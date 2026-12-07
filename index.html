@@ -101,7 +101,7 @@ html[data-farm-density=comfy] {
   cursor: pointer;
 }
 .farm-seg-on {
-  color: #fff;
+  color: var(--ds-page);
   background: var(--ds-ink);
   border-color: var(--ds-ink);
 }
@@ -196,7 +196,7 @@ html[data-farm-density=comfy] {
   font-size: var(--farm-fs);
   line-height: 1.4;
   color: var(--ds-ink);
-  background: #fff;
+  background: var(--farm-surface);
   border: 1px solid var(--ds-hairline);
   border-radius: 4px;
   padding: 4px 6px;
@@ -499,7 +499,7 @@ html[data-farm-density=comfy] {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  background: #fff;
+  background: var(--farm-surface);
   border-radius: 6px;
   padding: 3px 8px;
   font-size: var(--farm-fs-sm);
@@ -515,7 +515,7 @@ html[data-farm-density=comfy] {
 .farm-day-lines,
 .farm-day-meds {
   margin-top: 4px;
-  background: #fff;
+  background: var(--farm-surface);
   border-radius: 6px;
   padding: 3px 8px;
 }
@@ -785,7 +785,7 @@ html[data-farm-density=comfy] {
   margin: 0 0 10px;
   border: 1px solid var(--ds-hairline);
   border-radius: 12px;
-  background: #fff;
+  background: var(--farm-surface);
 }
 .farm-field-block:last-child {
   margin-bottom: 0;
@@ -804,7 +804,7 @@ html[data-farm-density=comfy] {
   padding: 14px;
   border: 1px solid var(--ds-hairline);
   border-radius: 14px;
-  background: #fff;
+  background: var(--farm-surface);
 }
 .farm-sec:last-child {
   margin-bottom: 0;
@@ -857,7 +857,7 @@ html[data-farm-density=comfy] {
   border: 1px solid var(--ds-hairline);
   border-radius: 12px;
   padding: 12px;
-  background: #fff;
+  background: var(--farm-surface);
 }
 .farm-day-line {
   display: flex;
@@ -939,7 +939,7 @@ html[data-farm-density=comfy] {
 .farm-barn {
   border: 1px solid var(--ds-hairline);
   border-radius: 14px;
-  background: #fff;
+  background: var(--farm-surface);
   padding: 12px 14px;
 }
 .farm-barn + .farm-barn {
@@ -966,13 +966,13 @@ html[data-farm-density=comfy] {
 }
 .farm-field-block {
   border: 0;
-  background: var(--ds-page);
+  background: var(--farm-panel);
   border-radius: 10px;
   padding: 10px 12px;
 }
 .farm-feed-edit {
   border: 1px solid var(--ds-hairline);
-  background: #fff;
+  background: var(--farm-surface);
 }
 .farm-barn-summary {
   display: -webkit-box;
@@ -1008,7 +1008,7 @@ html[data-farm-density=comfy] {
   margin: 0;
   padding: 9px 12px;
   border-radius: 10px;
-  background: var(--ds-page);
+  background: var(--farm-panel);
   font-size: var(--farm-fs-sm);
   line-height: 1.5;
   color: var(--ds-ink-2);
@@ -1018,17 +1018,91 @@ html[data-farm-density=comfy] {
   font-weight: 600;
   color: var(--ds-ink);
 }
+html {
+  --ds-foreground-1: #241a18;
+  --ds-foreground-2: #4a3b36;
+  --ds-hairline: rgba(36, 26, 24, 0.16);
+  --farm-surface: #ffffff;
+  --farm-panel: #f4f0ec;
+}
+html[data-farm-theme=night] {
+  color-scheme: dark;
+  --ds-foreground-1: #ece4d8;
+  --ds-foreground-2: #c4b9aa;
+  --ds-background-2: #16130f;
+  --ds-muted: #201c17;
+  --ds-hairline: rgba(236, 228, 216, 0.17);
+  --ds-hover: rgba(236, 228, 216, 0.07);
+  --farm-surface: #201c17;
+  --farm-panel: #262119;
+  --ds-white: #201c17;
+  --ds-shadow-control: none;
+}
+body {
+  color: var(--ds-ink);
+  background: var(--ds-page);
+}
+.farm-page .file-title,
+.farm-page .file-group-heading,
+.farm-barn-title {
+  color: var(--ds-ink);
+}
+.farm-field-label {
+  color: var(--ds-ink-2);
+  font-weight: 600;
+}
+.farm-day-line-name,
+.farm-feed-date {
+  color: var(--ds-ink);
+  font-weight: 600;
+}
+.farm-day-line-values,
+.farm-feed-amount,
+.farm-barn-summary,
+.farm-sec-hint,
+.farm-feed-note {
+  color: var(--ds-ink-2);
+}
+.farm-clear-line {
+  margin: 0 0 10px;
+  font-size: var(--farm-fs);
+  line-height: 1.6;
+  color: var(--ds-ink-2);
+}
+.farm-clear-line b {
+  color: var(--ds-ink);
+}
+.farm-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  justify-content: flex-end;
+}
+.farm-switches .farm-density {
+  margin: 0;
+}
+.farm-formulas {
+  margin: 10px 0 0;
+}
+@media print {
+  html {
+    --ds-foreground-1: #000 !important;
+    --ds-foreground-2: #222 !important;
+    --farm-surface: #fff !important;
+    --farm-panel: #f4f0ec !important;
+  }
+}
 
 </style>
 <style>
 
-html, body { margin: 0; padding: 0; background: #fdfcfb; }
+html, body { margin: 0; padding: 0; background: var(--ds-page); }
 /* شريط Netlify المجاني ثابت تحت في الركن، فنسيب مساحة تحته عشان مفيش حاجة تقعد وراه */
 body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 /* #root هو اللي بيسكرول فعلاً، فالمساحة بتتحط عليه مش على body */
 #root { max-width: 780px; margin: 0 auto; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 /* من غير كارت أو هوامش حوالين التطبيق: الصفحة كلها هي التطبيق */
-.ds-file-card, .file-card, [class*="FileCard"] { box-shadow: none !important; border: 0 !important; border-radius: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; background: #fdfcfb !important; }
+.ds-file-card, .file-card, [class*="FileCard"] { box-shadow: none !important; border: 0 !important; border-radius: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; background: var(--ds-page) !important; }
 @media (max-width: 820px) { #root { max-width: none; } }
 
 </style>
@@ -16447,14 +16521,14 @@ function Backup({ barns, disabled, savedReady, savedMessage, onRestore, onReset 
   )), restoreNote ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, restoreNote) : null, /* @__PURE__ */ react_shim_default.createElement("details", { className: "farm-backup-paste" }, /* @__PURE__ */ react_shim_default.createElement("summary", null, "\u0623\u0648 \u0627\u0644\u0635\u0642 \u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629 \u0647\u0646\u0627"), /* @__PURE__ */ react_shim_default.createElement("textarea", { className: "farm-backup-text", rows: 4, value: paste, dir: "ltr", placeholder: '{"app":"farm-log",\u2026}', onChange: (event) => setPaste(event.target.value), "aria-label": "\u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0645\u0644\u0635\u0648\u0642" }), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: () => accept(paste, "\u0646\u0635 \u0645\u0644\u0635\u0648\u0642", new TextEncoder().encode(paste).length), disabled: paste.trim() === "" }, "\u0627\u0641\u062D\u0635 \u0627\u0644\u0646\u0635"))), pending ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-restore" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-restore-head" }, "\u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0644\u064A \u0627\u062E\u062A\u0627\u0631\u062A\u0647\u0627: ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, pending.name)), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-stats" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-stat" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-stat-line" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-stat-label" }, "\u0639\u0646\u0627\u0628\u0631 \u0641\u064A\u0647\u0627 \u0628\u064A\u0627\u0646\u0627\u062A"), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-stat-value" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(pending.summary.barnsWithData))))), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-stat" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-stat-line" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-stat-label" }, "\u0623\u064A\u0627\u0645 \u0645\u0633\u062C\u0644\u0629"), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-stat-value" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(pending.summary.days))))), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-stat" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-stat-line" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-stat-label" }, "\u0634\u0643\u0627\u064A\u0631 \u0645\u0633\u062C\u0644\u0629"), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-stat-value" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtSacks(pending.summary.sacks))))), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-stat" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-stat-line" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-stat-label" }, "\u0646\u0627\u0641\u0642 \u0645\u0633\u062C\u0644"), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-stat-value" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(pending.summary.deaths))))), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-stat" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-stat-line" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-stat-label" }, "\u0634\u062D\u0646\u0627\u062A \u0639\u0644\u0641"), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-stat-value" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(pending.summary.shipments))))), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-stat" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-stat-line" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-stat-label" }, "\u062D\u062C\u0645 \u0627\u0644\u0645\u0644\u0641"), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-stat-value" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, sizeLabel(pending.bytes)))))), /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-restore-range" }, pending.summary.first && pending.summary.last ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0645\u0646 ", fmtDate(pending.summary.first), " \u0644\u0640 ", fmtDate(pending.summary.last)) : "\u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A \u0641\u064A\u0647\u0627 \u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0646 \u063A\u064A\u0631 \u0623\u064A\u0627\u0645 \u0645\u0633\u062C\u0644\u0629."), /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, "\u0639\u0644\u0649 \u0627\u0644\u0635\u0641\u062D\u0629 \u062F\u0644\u0648\u0642\u062A\u064A: ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(farm.loggedDays)), " \u064A\u0648\u0645 \u0641\u064A ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(farm.barnsWithData)), " \u0639\u0646\u0628\u0631."), /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0627\u0644\u0627\u0633\u062A\u0628\u062F\u0627\u0644 \u0628\u064A\u0634\u064A\u0644 \u0627\u0644\u0644\u064A \u0639\u0644\u0649 \u0627\u0644\u0635\u0641\u062D\u0629 \u062F\u0644\u0648\u0642\u062A\u064A", tone: "warning" }, "\u0644\u0645\u0627 \u062A\u0648\u0627\u0641\u0642\u060C \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0635\u0641\u062D\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u0628\u062A\u062A\u0628\u062F\u0644 \u0628\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0644\u0641. \u0644\u0648 \u0645\u0634 \u0645\u062A\u0623\u0643\u062F\u060C \u0627\u0642\u0641\u0644 \u062F\u064A \u0648\u0646\u0632\u0651\u0644 \u0646\u0633\u062E\u0629 \u0645\u0646 \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062D\u0627\u0644\u064A \u0627\u0644\u0623\u0648\u0644."), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: apply }, "\u0627\u0633\u062A\u0628\u062F\u0644 \u0628\u064A\u0627\u0646\u0627\u062A\u064A \u0628\u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A"), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: () => {
     setPending(null);
     setNote("\u0623\u0644\u063A\u064A\u062A \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639. \u0645\u0641\u064A\u0634 \u0623\u064A \u062D\u0627\u062C\u0629 \u0627\u062A\u063A\u064A\u0631\u062A.");
-  } }, "\u0625\u0644\u063A\u0627\u0621"))) : null, /* @__PURE__ */ react_shim_default.createElement("h4", { className: "farm-sub" }, "\u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632"), /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0643\u0644 \u0627\u0644\u0644\u064A \u0628\u062A\u0643\u062A\u0628\u0647 \u0628\u064A\u062A\u0633\u062C\u0644 \u0641\u064A \u0627\u0644\u0635\u0641\u062D\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u0627\u0644\u0644\u064A \u0641\u0627\u062A\u062D\u0647\u0627\u060C \u0648\u064A\u0641\u0636\u0644 \u0645\u0648\u062C\u0648\u062F \u0628\u0639\u062F \u0645\u0627 \u062A\u0642\u0641\u0644\u0647\u0627 \u0648\u062A\u0631\u062C\u0639 \u062A\u0641\u062A\u062D\u0647\u0627. \u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0628\u062A\u062A\u0628\u0639\u062A \u0644\u0623\u064A \u062D\u062F."), !savedReady ? /* @__PURE__ */ react_shim_default.createElement(Caption, null, "\u0628\u0646\u062C\u0647\u0632 \u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632\u2026") : savedMessage ? /* @__PURE__ */ react_shim_default.createElement(Caption, null, savedMessage) : null, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(
+  } }, "\u0625\u0644\u063A\u0627\u0621"))) : null, /* @__PURE__ */ react_shim_default.createElement("h4", { className: "farm-sub" }, "\u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632"), /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0643\u0644 \u0627\u0644\u0644\u064A \u0628\u062A\u0643\u062A\u0628\u0647 \u0628\u064A\u062A\u0633\u062C\u0644 \u0641\u064A \u0627\u0644\u0635\u0641\u062D\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u0627\u0644\u0644\u064A \u0641\u0627\u062A\u062D\u0647\u0627\u060C \u0648\u064A\u0641\u0636\u0644 \u0645\u0648\u062C\u0648\u062F \u0628\u0639\u062F \u0645\u0627 \u062A\u0642\u0641\u0644\u0647\u0627 \u0648\u062A\u0631\u062C\u0639 \u062A\u0641\u062A\u062D\u0647\u0627. \u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0628\u062A\u062A\u0628\u0639\u062A \u0644\u0623\u064A \u062D\u062F."), !savedReady ? /* @__PURE__ */ react_shim_default.createElement(Caption, null, "\u0628\u0646\u062C\u0647\u0632 \u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632\u2026") : savedMessage ? /* @__PURE__ */ react_shim_default.createElement(Caption, null, savedMessage) : null, onReset ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(
     FileButton,
     {
       variant: confirmReset ? "primary" : "secondary",
       compact: true,
       onClick: () => {
         if (confirmReset) {
-          onReset();
+          onReset?.();
           setConfirmReset(false);
           setNote("\u0627\u062A\u0635\u0641\u0651\u0631\u062A \u0643\u0644 \u0627\u0644\u0639\u0646\u0627\u0628\u0631. \u0644\u0648 \u0643\u0646\u062A \u0646\u0632\u0651\u0644\u062A \u0646\u0633\u062E\u0629\u060C \u062A\u0642\u062F\u0631 \u062A\u0631\u062C\u0639\u0647\u0627 \u0645\u0646 \u0641\u0648\u0642.");
         } else {
@@ -16463,7 +16537,46 @@ function Backup({ barns, disabled, savedReady, savedMessage, onRestore, onReset 
       }
     },
     confirmReset ? "\u0645\u062A\u0623\u0643\u062F\u061F \u0627\u0636\u063A\u0637 \u062A\u0627\u0646\u064A \u0644\u062A\u0635\u0641\u064A\u0631 \u0643\u0644 \u0627\u0644\u0639\u0646\u0627\u0628\u0631" : "\u062A\u0635\u0641\u064A\u0631 \u0643\u0644 \u0627\u0644\u0639\u0646\u0627\u0628\u0631"
-  )));
+  ))) : null);
+}
+
+// ../../downloads/farm-app/src/clear.tsx
+function ClearBarns({ barns, disabled, onClear }) {
+  const farm = calcFarm(barns);
+  const days = barns.reduce((total, barn) => total + barn.days.length, 0);
+  const shipments = barns.reduce((total, barn) => total + barn.received.length, 0);
+  const [step, setStep] = react_shim_default.useState("idle");
+  const [note, setNote] = react_shim_default.useState("");
+  const backup = () => {
+    const text = JSON.stringify({ app: "farm-log", version: 1, savedAt: (/* @__PURE__ */ new Date()).toISOString(), barns: compactBarns(barns) });
+    const name = `farm-backup-${todayIso()}.json`;
+    try {
+      const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4e3);
+      setNote(`\u0646\u0632\u0644\u062A \u0646\u0633\u062E\u0629 \u0628\u0627\u0633\u0645 ${name}. \u0647\u062A\u0644\u0627\u0642\u064A\u0647\u0627 \u0641\u064A \u0627\u0644\u062A\u0646\u0632\u064A\u0644\u0627\u062A.`);
+    } catch {
+      setNote("\u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0645\u0634 \u0631\u0627\u0636\u064A \u064A\u0646\u0632\u0651\u0644 \u0627\u0644\u0645\u0644\u0641. \u062E\u062F \u0646\u0633\u062E\u0629 \u0645\u0646 \xAB\u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629\xBB \u0641\u0648\u0642 \u0627\u0644\u0623\u0648\u0644.");
+    }
+  };
+  if (step === "done") {
+    return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-block" }, /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0627\u0644\u0639\u0646\u0627\u0628\u0631 \u0627\u062A\u0635\u0641\u0631\u062A", tone: "note" }, "\u0643\u0644 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0646\u0627\u0628\u0631 \u0627\u0644\u062B\u0645\u0627\u0646\u064A\u0629 \u0627\u062A\u0645\u0633\u062D\u062A \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632. \u0644\u0648 \u0646\u0632\u0651\u0644\u062A \u0646\u0633\u062E\u0629 \u0642\u0628\u0644 \u0627\u0644\u062A\u0635\u0641\u064A\u0631\u060C \u062A\u0631\u062C\u0651\u0639\u0647\u0627 \u0645\u0646 \xAB\u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629\xBB."));
+  }
+  if (step === "idle") {
+    return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-block" }, /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-clear-line" }, "\u0627\u0644\u0639\u0646\u0627\u0628\u0631 \u0627\u0644\u062B\u0645\u0627\u0646\u064A\u0629 \u0641\u064A\u0647\u0627 \u062F\u0644\u0648\u0642\u062A\u064A ", /* @__PURE__ */ react_shim_default.createElement("b", null, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(farm.barnsWithData))), " \u0639\u0646\u0628\u0631 \u0628\u0628\u064A\u0627\u0646\u0627\u062A\u060C \u0648", /* @__PURE__ */ react_shim_default.createElement("b", null, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(days))), " \u064A\u0648\u0645 \u0645\u0633\u062C\u0644\u060C \u0648", /* @__PURE__ */ react_shim_default.createElement("b", null, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(shipments))), " \u0634\u062D\u0646\u0629 \u0639\u0644\u0641."), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: () => setStep("confirm"), disabled }, "\u062A\u0635\u0641\u064A\u0631 \u0627\u0644\u0639\u0646\u0627\u0628\u0631 \u0627\u0644\u062B\u0645\u0627\u0646\u064A\u0629")), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null);
+  }
+  return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-block" }, /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0647\u064A\u062A\u0645\u0633\u062D \u0625\u064A\u0647 \u0628\u0627\u0644\u0638\u0628\u0637", tone: "danger" }, "\u0643\u0644 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0646\u0627\u0628\u0631 \u0627\u0644\u062B\u0645\u0627\u0646\u064A\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632: \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A\u060C \u0648\u0627\u0644\u0623\u0648\u0632\u0627\u0646\u060C \u0648\u0627\u0644\u0634\u0631\u0628\u060C \u0648\u0627\u0644\u062A\u0643\u0627\u0644\u064A\u0641\u060C \u0648\u0627\u0644\u062F\u0648\u0627\u060C \u0648", /* @__PURE__ */ react_shim_default.createElement("b", null, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(days))), " \u064A\u0648\u0645 \u0641\u064A \u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645\u064A\u060C \u0648", /* @__PURE__ */ react_shim_default.createElement("b", null, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(shipments))), " \u0634\u062D\u0646\u0629 \u0639\u0644\u0641. \u0645\u0641\u064A\u0634 \u0631\u062C\u0648\u0639 \u0625\u0644\u0627 \u0645\u0646 \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629."), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: backup }, "\u062E\u062F \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0627\u0644\u0623\u0648\u0644"), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: () => {
+    onClear();
+    setStep("done");
+  } }, "\u0645\u062A\u0623\u0643\u062F: \u0627\u0645\u0633\u062D \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0646\u0627\u0628\u0631"), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: () => {
+    setStep("idle");
+    setNote("\u0627\u062A\u0644\u063A\u0649 \u0627\u0644\u062A\u0635\u0641\u064A\u0631. \u0645\u0641\u064A\u0634 \u0623\u064A \u062D\u0627\u062C\u0629 \u0627\u062A\u063A\u064A\u0631\u062A.");
+  } }, "\u0625\u0644\u063A\u0627\u0621")), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null);
 }
 
 // ../../downloads/farm-app/src/App.tsx
@@ -16473,6 +16586,9 @@ function Formula({ name, math }) {
 }
 function DensitySwitch({ value, onChange }) {
   return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-density", role: "group", "aria-label": "\u0643\u062B\u0627\u0641\u0629 \u0627\u0644\u0639\u0631\u0636" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-density-label" }, "\u0627\u0644\u0639\u0631\u0636"), /* @__PURE__ */ react_shim_default.createElement("button", { type: "button", className: `farm-seg${value === "dense" ? " farm-seg-on" : ""}`, "aria-pressed": value === "dense", onClick: () => onChange("dense") }, "\u0645\u0636\u063A\u0648\u0637"), /* @__PURE__ */ react_shim_default.createElement("button", { type: "button", className: `farm-seg${value === "comfy" ? " farm-seg-on" : ""}`, "aria-pressed": value === "comfy", onClick: () => onChange("comfy") }, "\u0645\u0631\u064A\u062D"));
+}
+function ThemeSwitch({ value, onChange }) {
+  return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-density", role: "group", "aria-label": "\u0627\u0644\u0648\u0636\u0639" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-density-label" }, "\u0627\u0644\u0648\u0636\u0639"), /* @__PURE__ */ react_shim_default.createElement("button", { type: "button", className: `farm-seg${value === "light" ? " farm-seg-on" : ""}`, "aria-pressed": value === "light", onClick: () => onChange("light") }, "\u0646\u0647\u0627\u0631\u064A"), /* @__PURE__ */ react_shim_default.createElement("button", { type: "button", className: `farm-seg${value === "night" ? " farm-seg-on" : ""}`, "aria-pressed": value === "night", onClick: () => onChange("night") }, "\u0644\u064A\u0644\u064A"));
 }
 var copyrightYear = (/* @__PURE__ */ new Date()).getFullYear();
 function App() {
@@ -16491,6 +16607,21 @@ function App() {
       return "dense";
     }
   });
+  const [theme, setTheme] = react_shim_default.useState(() => {
+    try {
+      return localStorage.getItem("farm.theme") === "night" ? "night" : "light";
+    } catch {
+      return "light";
+    }
+  });
+  const [showFormulas, setShowFormulas] = react_shim_default.useState(false);
+  react_shim_default.useEffect(() => {
+    document.documentElement.dataset.farmTheme = theme;
+    try {
+      localStorage.setItem("farm.theme", theme);
+    } catch {
+    }
+  }, [theme]);
   react_shim_default.useEffect(() => {
     document.documentElement.dataset.farmDensity = density;
     try {
@@ -16542,7 +16673,23 @@ function App() {
       fact: `\u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062C\u0644\u0629: ${fmtInt(farm.placed)} \xB7 \u0623\u064A\u0627\u0645 \u0645\u0633\u062C\u0644\u0629: ${fmtInt(farm.loggedDays)}`,
       intro: "\u0643\u0644 \u0631\u0642\u0645 \u0628\u064A\u062A\u062D\u0633\u0628 \u0647\u0646\u0627\u060C \u0648\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0628\u062A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643."
     }
-  ), /* @__PURE__ */ react_shim_default.createElement(DensitySwitch, { value: density, onChange: setDensity }), saved.message ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0645\u0634\u0643\u0644\u0629 \u0641\u064A \u0627\u0644\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632", tone: "danger" }, saved.message) : null, /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0627\u0644\u0645\u062C\u0645\u0648\u0639", heading: "\u0627\u0644\u0645\u0632\u0631\u0639\u0629 \u0643\u0644\u0647\u0627" }, farm.hasData ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u0627\u0644\u0639\u0644\u0641", two: true, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
+  ), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-switches" }, /* @__PURE__ */ react_shim_default.createElement(DensitySwitch, { value: density, onChange: setDensity }), /* @__PURE__ */ react_shim_default.createElement(ThemeSwitch, { value: theme, onChange: setTheme })), saved.message ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0645\u0634\u0643\u0644\u0629 \u0641\u064A \u0627\u0644\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632", tone: "danger" }, saved.message) : null, /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644", heading: "\u0627\u0644\u0639\u0646\u0627\u0628\u0631 \u0627\u0644\u062B\u0645\u0627\u0646\u064A\u0629" }, barns.map((barn, index) => /* @__PURE__ */ react_shim_default.createElement(
+    BarnCard,
+    {
+      key: index,
+      index,
+      barn,
+      open: Boolean(open[index]),
+      onToggle: () => setOpen({ ...open, [index]: !open[index] }),
+      onChange: (field, value) => update(index, field, value),
+      onSaveDay: (row) => saveDay(index, row),
+      onRemoveDay: (date) => removeDay(index, date),
+      onAddFeed: (kg, date) => addFeed(index, kg, date),
+      onRemoveFeed: (position) => removeFeed(index, position),
+      onClear: () => clearBarn(index),
+      disabled: !saved.ready
+    }
+  ))), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0627\u0644\u0645\u062C\u0645\u0648\u0639", heading: "\u0627\u0644\u0645\u0632\u0631\u0639\u0629 \u0643\u0644\u0647\u0627" }, farm.hasData ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u0627\u0644\u0639\u0644\u0641", two: true, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
     Row,
     {
       tone: "in",
@@ -16699,26 +16846,9 @@ function App() {
       disabled: !saved.ready,
       savedReady: saved.ready,
       savedMessage: saved.message ?? "",
-      onRestore: restore,
-      onReset: clearAll
+      onRestore: restore
     }
-  )), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644", heading: "\u0627\u0644\u0639\u0646\u0627\u0628\u0631 \u0627\u0644\u062B\u0645\u0627\u0646\u064A\u0629" }, barns.map((barn, index) => /* @__PURE__ */ react_shim_default.createElement(
-    BarnCard,
-    {
-      key: index,
-      index,
-      barn,
-      open: Boolean(open[index]),
-      onToggle: () => setOpen({ ...open, [index]: !open[index] }),
-      onChange: (field, value) => update(index, field, value),
-      onSaveDay: (row) => saveDay(index, row),
-      onRemoveDay: (date) => removeDay(index, date),
-      onAddFeed: (kg, date) => addFeed(index, kg, date),
-      onRemoveFeed: (position) => removeFeed(index, position),
-      onClear: () => clearBarn(index),
-      disabled: !saved.ready
-    }
-  ))), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062D\u0633\u0627\u0628", heading: "\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u062F\u064A \u0637\u0644\u0639\u062A \u0625\u0632\u0627\u064A" }, /* @__PURE__ */ react_shim_default.createElement("ol", { className: "farm-formulas" }, /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0643\u064A\u0644\u0648", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0639\u062F\u062F \u0627\u0644\u0634\u0643\u0627\u064A\u0631 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 50")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "160 \u0634\u064A\u0643\u0627\u0631\u0629\u060C \u064A\u0639\u0646\u064A ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "8000"), " \u0643\u064A\u0644\u0648 \u0623\u0648 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "8"), " \u0637\u0646") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0648\u0627\u0631\u062F \u0628\u0627\u0644\u0643\u064A\u0644\u0648", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0637\u0646 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 1000"), "\u060C \u0648\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0634\u062D\u0646\u0627\u062A \u0643\u0644\u0647\u0627") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0641\u064A \u0627\u0644\u0639\u0646\u0628\u0631", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0648\u0627\u0631\u062F \u2212 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643 \u0645\u0646 \u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645\u064A") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0646\u0627\u0641\u0642 \u0627\u0644\u0645\u0633\u062C\u0644 \u0641\u064A \u0643\u0644 \u064A\u0648\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0646\u0633\u0628\u0629 \u0627\u0644\u0646\u0627\u0641\u0642", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642 \xF7 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0646\u0633\u0628\u0629 \u0627\u0644\u0625\u0639\u0627\u0634\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \xF7 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629 \u2212 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \xD7 \u0648\u0632\u0646 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u0628\u0627\u0644\u062C\u0631\u0627\u0645 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xF7 1000")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0648\u0632\u0646\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \xD7 (\u0648\u0632\u0646 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u2212 \u0648\u0632\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629) ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xF7 1000")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u0639\u062F\u0644 \u0627\u0644\u0646\u0645\u0648 \u0627\u0644\u064A\u0648\u0645\u064A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "(\u0648\u0632\u0646 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u2212 \u0648\u0632\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629) \xF7 \u0639\u0645\u0631 \u0627\u0644\u0643\u062A\u0643\u0648\u062A \u0628\u0627\u0644\u0623\u064A\u0627\u0645\u060C \u0628\u0627\u0644\u062C\u0631\u0627\u0645 \u0641\u064A \u0627\u0644\u064A\u0648\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 (\u0645\u0646 \u0623\u0648\u0644 \u0627\u0644\u062F\u0648\u0631\u0629) \xF7 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A \u0628\u0627\u0644\u0643\u064A\u0644\u0648") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u062A\u0648\u0633\u0637 \u0627\u0644\u0639\u0644\u0641 \u0644\u0644\u0643\u062A\u0643\u0648\u062A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0639\u0644\u0641 \u0627\u0644\u0643\u062A\u0643\u0648\u062A \u0641\u064A \u0627\u0644\u064A\u0648\u0645", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0634\u0643\u0627\u064A\u0631 \u0627\u0644\u064A\u0648\u0645 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 50 \xD7 1000"), " \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629\u060C \u0628\u0627\u0644\u062C\u0631\u0627\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0646\u0633\u0628\u0629 \u0627\u0644\u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645 \xF7 (\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 + \u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645) ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u064A\u0648\u0645\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0634\u0643\u0627\u064A\u0631 \u0622\u062E\u0631 \u064A\u0648\u0645 \u2212 \u0634\u0643\u0627\u064A\u0631 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0644\u0644\u0643\u062A\u0643\u0648\u062A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 1000"), " \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629\u060C \u0628\u0627\u0644\u062C\u0631\u0627\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0634\u0631\u0628 \u0645\u0642\u0627\u0628\u0644 \u0627\u0644\u0639\u0644\u0641", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0634\u0631\u0628 \u0628\u0627\u0644\u0644\u062A\u0631 \xF7 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643 \u0628\u0627\u0644\u0643\u064A\u0644\u0648") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u0624\u0634\u0631 \u0627\u0644\u0643\u0641\u0627\u0621\u0629 (EPEF)", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0646\u0633\u0628\u0629 \u0627\u0644\u0625\u0639\u0627\u0634\u0629 \xD7 \u0648\u0632\u0646 \u0627\u0644\u0637\u0627\u0626\u0631 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 \xF7 (\u0627\u0644\u0639\u0645\u0631 \u0628\u0627\u0644\u0623\u064A\u0627\u0645 \xD7 \u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644) ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u062A\u0643\u0644\u0641\u0629 \u0643\u064A\u0644\u0648 \u0627\u0644\u0644\u062D\u0645", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u062A\u0643\u0627\u0644\u064A\u0641 (\u062A\u0643\u0627\u0644\u064A\u0641 \u0627\u0644\u0639\u0646\u0628\u0631 + \u062A\u0643\u0627\u0644\u064A\u0641 \u0627\u0644\u0623\u064A\u0627\u0645) \xF7 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u0637\u0627\u0626\u0631", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u062A\u0643\u0627\u0644\u064A\u0641 \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629") })), /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0645\u0632\u0631\u0639\u0629 \u0628\u064A\u062C\u0645\u0639 \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0645\u0634 \u0627\u0644\u0646\u0633\u0628: \u0627\u0644\u0646\u0627\u0641\u0642 \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A\u060C \u0648\u0627\u0644\u0639\u0644\u0641 \xF7 \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A.")), /* @__PURE__ */ react_shim_default.createElement("footer", { className: "farm-credit" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-credit-brand" }, "\u0642\u0637\u064A\u0639"), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-credit-name" }, "\u0627\u0644\u0645\u0635\u0645\u0645: \u0645/\u0639\u0628\u062F\u0627\u0644\u0631\u062D\u0645\u0646 \u062C\u0645\u0639\u0629"), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-credit-line" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xA9 ", copyrightYear), " \u0642\u0637\u064A\u0639 \xB7 \u0643\u0644 \u0627\u0644\u062D\u0642\u0648\u0642 \u0645\u062D\u0641\u0648\u0638\u0629"))));
+  )), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u062A\u0635\u0641\u064A\u0631", heading: "\u062A\u0635\u0641\u064A\u0631 \u0627\u0644\u0639\u0646\u0627\u0628\u0631 \u0627\u0644\u062B\u0645\u0627\u0646\u064A\u0629" }, /* @__PURE__ */ react_shim_default.createElement(ClearBarns, { barns, disabled: !saved.ready, onClear: clearAll })), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062D\u0633\u0627\u0628", heading: "\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u062F\u064A \u0637\u0644\u0639\u062A \u0625\u0632\u0627\u064A" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: () => setShowFormulas(!showFormulas) }, showFormulas ? "\u0627\u062E\u0641\u064A \u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062D\u0633\u0627\u0628" : "\u0627\u0639\u0631\u0636 \u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062D\u0633\u0627\u0628")), showFormulas ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement("ol", { className: "farm-formulas" }, /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0643\u064A\u0644\u0648", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0639\u062F\u062F \u0627\u0644\u0634\u0643\u0627\u064A\u0631 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 50")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "160 \u0634\u064A\u0643\u0627\u0631\u0629\u060C \u064A\u0639\u0646\u064A ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "8000"), " \u0643\u064A\u0644\u0648 \u0623\u0648 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "8"), " \u0637\u0646") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0648\u0627\u0631\u062F \u0628\u0627\u0644\u0643\u064A\u0644\u0648", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0637\u0646 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 1000"), "\u060C \u0648\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0634\u062D\u0646\u0627\u062A \u0643\u0644\u0647\u0627") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0641\u064A \u0627\u0644\u0639\u0646\u0628\u0631", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0648\u0627\u0631\u062F \u2212 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643 \u0645\u0646 \u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645\u064A") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0646\u0627\u0641\u0642 \u0627\u0644\u0645\u0633\u062C\u0644 \u0641\u064A \u0643\u0644 \u064A\u0648\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0646\u0633\u0628\u0629 \u0627\u0644\u0646\u0627\u0641\u0642", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642 \xF7 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0646\u0633\u0628\u0629 \u0627\u0644\u0625\u0639\u0627\u0634\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \xF7 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629 \u2212 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \xD7 \u0648\u0632\u0646 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u0628\u0627\u0644\u062C\u0631\u0627\u0645 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xF7 1000")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0648\u0632\u0646\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \xD7 (\u0648\u0632\u0646 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u2212 \u0648\u0632\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629) ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xF7 1000")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u0639\u062F\u0644 \u0627\u0644\u0646\u0645\u0648 \u0627\u0644\u064A\u0648\u0645\u064A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "(\u0648\u0632\u0646 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u2212 \u0648\u0632\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629) \xF7 \u0639\u0645\u0631 \u0627\u0644\u0643\u062A\u0643\u0648\u062A \u0628\u0627\u0644\u0623\u064A\u0627\u0645\u060C \u0628\u0627\u0644\u062C\u0631\u0627\u0645 \u0641\u064A \u0627\u0644\u064A\u0648\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 (\u0645\u0646 \u0623\u0648\u0644 \u0627\u0644\u062F\u0648\u0631\u0629) \xF7 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A \u0628\u0627\u0644\u0643\u064A\u0644\u0648") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u062A\u0648\u0633\u0637 \u0627\u0644\u0639\u0644\u0641 \u0644\u0644\u0643\u062A\u0643\u0648\u062A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0639\u0644\u0641 \u0627\u0644\u0643\u062A\u0643\u0648\u062A \u0641\u064A \u0627\u0644\u064A\u0648\u0645", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0634\u0643\u0627\u064A\u0631 \u0627\u0644\u064A\u0648\u0645 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 50 \xD7 1000"), " \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629\u060C \u0628\u0627\u0644\u062C\u0631\u0627\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0646\u0633\u0628\u0629 \u0627\u0644\u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645 \xF7 (\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 + \u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645) ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u064A\u0648\u0645\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0634\u0643\u0627\u064A\u0631 \u0622\u062E\u0631 \u064A\u0648\u0645 \u2212 \u0634\u0643\u0627\u064A\u0631 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0644\u0644\u0643\u062A\u0643\u0648\u062A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 1000"), " \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629\u060C \u0628\u0627\u0644\u062C\u0631\u0627\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0634\u0631\u0628 \u0645\u0642\u0627\u0628\u0644 \u0627\u0644\u0639\u0644\u0641", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0634\u0631\u0628 \u0628\u0627\u0644\u0644\u062A\u0631 \xF7 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643 \u0628\u0627\u0644\u0643\u064A\u0644\u0648") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u0624\u0634\u0631 \u0627\u0644\u0643\u0641\u0627\u0621\u0629 (EPEF)", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0646\u0633\u0628\u0629 \u0627\u0644\u0625\u0639\u0627\u0634\u0629 \xD7 \u0648\u0632\u0646 \u0627\u0644\u0637\u0627\u0626\u0631 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 \xF7 (\u0627\u0644\u0639\u0645\u0631 \u0628\u0627\u0644\u0623\u064A\u0627\u0645 \xD7 \u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644) ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u062A\u0643\u0644\u0641\u0629 \u0643\u064A\u0644\u0648 \u0627\u0644\u0644\u062D\u0645", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u062A\u0643\u0627\u0644\u064A\u0641 (\u062A\u0643\u0627\u0644\u064A\u0641 \u0627\u0644\u0639\u0646\u0628\u0631 + \u062A\u0643\u0627\u0644\u064A\u0641 \u0627\u0644\u0623\u064A\u0627\u0645) \xF7 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u0637\u0627\u0626\u0631", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u062A\u0643\u0627\u0644\u064A\u0641 \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629") })), /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0645\u0632\u0631\u0639\u0629 \u0628\u064A\u062C\u0645\u0639 \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0645\u0634 \u0627\u0644\u0646\u0633\u0628: \u0627\u0644\u0646\u0627\u0641\u0642 \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A\u060C \u0648\u0627\u0644\u0639\u0644\u0641 \xF7 \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A.")) : null), /* @__PURE__ */ react_shim_default.createElement("footer", { className: "farm-credit" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-credit-brand" }, "\u0642\u0637\u064A\u0639"), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-credit-name" }, "\u0627\u0644\u0645\u0635\u0645\u0645: \u0645/\u0639\u0628\u062F\u0627\u0644\u0631\u062D\u0645\u0646 \u062C\u0645\u0639\u0629"), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-credit-line" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xA9 ", copyrightYear), " \u0642\u0637\u064A\u0639 \xB7 \u0643\u0644 \u0627\u0644\u062D\u0642\u0648\u0642 \u0645\u062D\u0641\u0648\u0638\u0629"))));
 }
 
 // ../../downloads/farm-app/src/main.tsx
