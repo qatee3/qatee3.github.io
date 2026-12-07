@@ -48,7 +48,9 @@ html[data-farm-density=comfy] {
   --farm-gap: 12px;
 }
 .farm-page {
-  display: contents;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 .farm-page p {
   font-size: var(--farm-fs);
@@ -989,6 +991,12 @@ html[data-farm-density=comfy] {
   padding: 0;
 }
 .farm-page .file-group-head > * {
+  margin: 0;
+}
+.farm-page .file-group {
+  margin-top: 0;
+}
+.farm-page .farm-density {
   margin: 0;
 }
 
