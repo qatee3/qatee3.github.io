@@ -16423,7 +16423,7 @@ function DailyLog({ barn, disabled, onSave, onRemove }) {
     setStartW("");
     setFollowW("");
     setWater("");
-    setNote(`\u0627\u062A\u0633\u062C\u0644 \u064A\u0648\u0645 ${fmtDate(date)}: ${fmtSacks(sacksValue)} \u0634\u064A\u0643\u0627\u0631\u0629\u060C \u0646\u0627\u0641\u0642 ${fmtInt(deathsValue)}${medsValue ? `\u060C \u062F\u0648\u0627: ${medsValue}` : ""}${costValue > 0 ? `\u060C ${fmtInt(costValue)} \u062C\u0646\u064A\u0647` : ""}.`);
+    setNote(`اتسجل يوم ${fmtDate(date)}: ${[sacksValue > 0 ? `${fmtSacks(sacksValue)} شيكارة` : "", deathsValue > 0 ? `نافق ${fmtInt(deathsValue)}` : "", ageValue > 0 ? `عمر ${fmtInt(ageValue)} يوم` : "", followWValue > 0 ? `وزن ${fmtInt(followWValue)} جم` : "", startWValue > 0 ? `بداية ${fmtInt(startWValue)} جم` : "", waterValue > 0 ? `شرب ${fmtInt(waterValue)} لتر` : "", medsValue ? `دوا: ${medsValue}` : "", costValue > 0 ? `${fmtInt(costValue)} جنيه` : ""].filter(Boolean).join("، ")}.`);
   };
   return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-block" }, /* @__PURE__ */ react_shim_default.createElement("h4", { className: "farm-sub" }, "\u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645\u064A"), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-form" }, /* @__PURE__ */ react_shim_default.createElement(
     DateFields,
