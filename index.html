@@ -16118,6 +16118,13 @@ function fmtTwo(value) {
 function fmtSacks(value) {
   return sacksFormat.format(value);
 }
+
+// عدد الشكاير المتبقية: نفس SACK_KG (50 كيلو للشيكارة) ونفس fmtSacks المستخدمين في باقي التطبيق.
+function sacksLeftText(kg) {
+  const sacks = kg / SACK_KG;
+  const text = fmtSacks(Math.abs(sacks));
+  return sacks < 0 ? `\u0646\u0627\u0642\u0635 ${text} \u0634\u064A\u0643\u0627\u0631\u0629` : `${text} \u0634\u064A\u0643\u0627\u0631\u0629`;
+}
 function fmtTons(kg) {
   return twoFormat.format(kg / 1e3);
 }
@@ -16525,7 +16532,7 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
       label: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0641\u064A \u0627\u0644\u0639\u0646\u0628\u0631",
       value: row.remainingKg === null ? "\u2014" : fmtInt(row.remainingKg),
       unit: row.remainingKg === null ? void 0 : "\u0643\u064A\u0644\u0648",
-      note: row.remainingKg === null ? "\u0645\u062D\u062A\u0627\u062C \u0634\u062D\u0646\u0629" : `${fmtTons(row.remainingKg)} \u0637\u0646`,
+      note: row.remainingKg === null ? "\u0645\u062D\u062A\u0627\u062C \u0634\u062D\u0646\u0629" : `${fmtTons(row.remainingKg)} \u0637\u0646 \xB7 ${sacksLeftText(row.remainingKg)}`,
       formula: row.remainingKg === null ? void 0 : `= ${fmtInt(row.receivedKg)} \u2212 ${fmtInt(log.kg)}`
     }
   ), log.feedUpSacks !== null ? /* @__PURE__ */ react_shim_default.createElement(
@@ -17119,7 +17126,7 @@ function App() {
       label: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0641\u064A \u0627\u0644\u0639\u0646\u0627\u0628\u0631",
       value: farm.remainingKg === null ? "\u2014" : fmtInt(farm.remainingKg),
       unit: farm.remainingKg === null ? void 0 : "\u0643\u064A\u0644\u0648",
-      note: farm.remainingKg === null ? "\u0645\u062D\u062A\u0627\u062C \u0634\u062D\u0646\u0629" : `${fmtTons(farm.remainingKg)} \u0637\u0646`,
+      note: farm.remainingKg === null ? "\u0645\u062D\u062A\u0627\u062C \u0634\u062D\u0646\u0629" : `${fmtTons(farm.remainingKg)} \u0637\u0646 \xB7 ${sacksLeftText(farm.remainingKg)}`,
       formula: farm.remainingKg === null ? void 0 : `= ${fmtInt(farm.receivedKg)} \u2212 ${fmtInt(farm.kg)}`
     }
   ), farmFeedUp !== null ? /* @__PURE__ */ react_shim_default.createElement(
