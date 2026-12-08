@@ -15852,22 +15852,16 @@ function compactBarns(barns) {
 function calcDays(entries, today = todayIso()) {
   let sacks = 0;
   let deaths = 0;
-  let cost = 0;
-  let water = 0;
   let medsDays = 0;
   let todaySacks = 0;
   let todayDeaths = 0;
-  let todayCost = 0;
   for (const row of entries) {
     sacks += row.sacks;
     deaths += row.deaths;
-    cost += row.cost;
-    water += row.water;
     if (row.meds !== "") medsDays += 1;
     if (row.date === today) {
       todaySacks += row.sacks;
       todayDeaths += row.deaths;
-      todayCost += row.cost;
     }
   }
   const newest = entries[0] ?? null;
@@ -15892,8 +15886,6 @@ function calcDays(entries, today = todayIso()) {
     tons: sacks * SACK_KG / 1e3,
     trucks: sacks / TRUCK_SACKS,
     deaths,
-    cost,
-    water,
     age,
     followW,
     startW,
@@ -15903,14 +15895,12 @@ function calcDays(entries, today = todayIso()) {
     deathsPerDay: entries.length > 0 ? deaths / entries.length : null,
     todaySacks,
     todayDeaths,
-    todayCost,
     lastDate: newest ? newest.date : null,
     prevDate: before ? before.date : null,
     lastSacks: newest ? newest.sacks : 0,
     prevSacks: before ? before.sacks : 0,
     lastDeaths: newest ? newest.deaths : 0,
     lastMeds: newest ? newest.meds : "",
-    lastCost: newest ? newest.cost : 0,
     feedUpSacks,
     feedUpKg: feedUpSacks === null ? null : feedUpSacks * SACK_KG
   };
@@ -15922,22 +15912,16 @@ function calcBarn(barn) {
   const followW = log.followW > 0 ? log.followW : num(carry.followW);
   const startW = log.startW > 0 ? log.startW : num(carry.startW);
   const age = log.age > 0 ? log.age : num(carry.age);
-  const water = log.water > 0 ? log.water : num(carry.water);
-  const cost = num(carry.cost);
   const dead = log.deaths;
   const alive = Math.max(placed - dead, 0);
   const receivedKg = round2(readReceived(barn.received).reduce((sum, shipment) => sum + shipment.kg, 0));
   const remainingKg = receivedKg > 0 ? round2(receivedKg - log.kg) : null;
-  const totalCost = cost + log.cost;
   const mortalityPct = placed > 0 ? dead / placed * 100 : null;
   const livabilityPct = placed > 0 ? alive / placed * 100 : null;
   const liveKg = alive > 0 && followW > 0 ? alive * followW / 1e3 : null;
   const gainKg = alive > 0 && followW > 0 && startW > 0 && followW > startW ? alive * (followW - startW) / 1e3 : null;
   const fcr = liveKg !== null && liveKg > 0 && log.kg > 0 ? log.kg / liveKg : null;
   const feedPerBird = alive > 0 && log.kg > 0 ? log.kg / alive : null;
-  const costPerKg = liveKg !== null && liveKg > 0 && totalCost > 0 ? totalCost / liveKg : null;
-  const costPerBird = alive > 0 && totalCost > 0 ? totalCost / alive : null;
-  const waterPerFeed = water > 0 && log.kg > 0 ? water / log.kg : null;
   const dailyGain = age > 0 && followW > 0 && startW > 0 && followW > startW ? (followW - startW) / age : null;
   const epef = livabilityPct !== null && followW > 0 && age > 0 && fcr !== null && fcr > 0 ? livabilityPct * (followW / 1e3) / (age * fcr) * 100 : null;
   const feedPerChickToday = alive > 0 && log.lastSacks > 0 ? log.lastSacks * SACK_KG * 1e3 / alive : null;
@@ -15957,21 +15941,15 @@ function calcBarn(barn) {
     log,
     receivedKg,
     remainingKg,
-    water,
-    cost,
-    totalCost,
     fcr,
     feedPerBird,
-    costPerKg,
-    costPerBird,
-    waterPerFeed,
     dailyGain,
     epef,
     feedPerChickToday,
     mortalityTodayPct,
     feedUpPerChickG,
     deadOverPlaced: placed > 0 && dead > placed,
-    hasData: placed > 0 || log.sacks > 0 || log.deaths > 0 || totalCost > 0 || followW > 0 || receivedKg > 0
+    hasData: placed > 0 || log.sacks > 0 || log.deaths > 0 || followW > 0 || receivedKg > 0
   };
 }
 function calcFarm(barns) {
@@ -15981,9 +15959,6 @@ function calcFarm(barns) {
   let sacks = 0;
   let todaySacks = 0;
   let todayDeaths = 0;
-  let water = 0;
-  let cost = 0;
-  let dayCost = 0;
   let liveKg = 0;
   let gainKg = 0;
   let receivedKg = 0;
@@ -15999,9 +15974,6 @@ function calcFarm(barns) {
     sacks += row.log.sacks;
     todaySacks += row.log.todaySacks;
     todayDeaths += row.log.todayDeaths;
-    water += row.water;
-    cost += row.cost;
-    dayCost += row.log.cost;
     medsDays += row.log.medsDays;
     liveKg += row.liveKg ?? 0;
     gainKg += row.gainKg ?? 0;
@@ -16012,7 +15984,6 @@ function calcFarm(barns) {
   }
   const kg = sacks * SACK_KG;
   const totalReceived = round2(receivedKg);
-  const totalCost = cost + dayCost;
   return {
     placed,
     dead,
@@ -16025,22 +15996,15 @@ function calcFarm(barns) {
     trucks: sacks / TRUCK_SACKS,
     todaySacks,
     todayDeaths,
-    water,
-    cost,
-    dayCost,
-    totalCost,
     liveKg,
     gainKg,
     fcr: liveKg > 0 && kg > 0 ? kg / liveKg : null,
-    costPerKg: liveKg > 0 && totalCost > 0 ? totalCost / liveKg : null,
-    costPerBird: alive > 0 && totalCost > 0 ? totalCost / alive : null,
     feedPerBird: alive > 0 && kg > 0 ? kg / alive : null,
-    waterPerFeed: water > 0 && kg > 0 ? water / kg : null,
     medsDays,
     receivedKg: totalReceived,
     remainingKg: totalReceived > 0 ? round2(totalReceived - kg) : null,
     deadOverPlaced,
-    hasData: placed > 0 || sacks > 0 || dead > 0 || totalCost > 0,
+    hasData: placed > 0 || sacks > 0 || dead > 0,
     barnsWithData,
     loggedDays: dates.size
   };
@@ -16055,8 +16019,7 @@ function farmDays(barns) {
         sacks: day.sacks,
         kg: day.sacks * SACK_KG,
         deaths: day.deaths,
-        meds: day.meds,
-        cost: day.cost
+        meds: day.meds
       };
       const list = byDate.get(day.date);
       if (list) list.push(line);
@@ -16074,7 +16037,6 @@ function calcDay(barns, date) {
   const prevLines = prevDate ? byDate.get(prevDate) ?? [] : [];
   const sacks = lines.reduce((sum, line) => sum + line.sacks, 0);
   const deaths = lines.reduce((sum, line) => sum + line.deaths, 0);
-  const cost = lines.reduce((sum, line) => sum + line.cost, 0);
   const meds = lines.filter((line) => line.meds !== "").map((line) => ({ barn: line.name, text: line.meds }));
   const shipments = [];
   barns.forEach((barn, index) => {
@@ -16090,7 +16052,6 @@ function calcDay(barns, date) {
     sacks,
     kg: sacks * SACK_KG,
     deaths,
-    cost,
     meds,
     shipments,
     receivedKg: round2(shipments.reduce((sum, shipment) => sum + shipment.kg, 0)),
@@ -16113,7 +16074,6 @@ function calcDayList(barns) {
       sacks,
       kg: sacks * SACK_KG,
       deaths: lines.reduce((sum, line) => sum + line.deaths, 0),
-      cost: lines.reduce((sum, line) => sum + line.cost, 0),
       barns: lines.length,
       meds: lines.filter((line) => line.meds !== "").map((line) => ({ barn: line.name, text: line.meds })),
       deltaSacks: prevSacks === null ? null : sacks - prevSacks,
@@ -16318,11 +16278,11 @@ function DayEditor({ entry, takenDates, prevSacks, disabled, onSave, onCancel })
   const [sacks, setSacks] = react_shim_default.useState(entry.sacks > 0 ? String(entry.sacks) : "");
   const [deaths, setDeaths] = react_shim_default.useState(entry.deaths > 0 ? String(entry.deaths) : "");
   const [meds, setMeds] = react_shim_default.useState(entry.meds);
-  const [cost, setCost] = react_shim_default.useState(entry.cost > 0 ? String(entry.cost) : "");
+  const [cost, setCost] = react_shim_default.useState("");
   const [age, setAge] = react_shim_default.useState(entry.age > 0 ? String(entry.age) : "");
   const [startW, setStartW] = react_shim_default.useState(entry.startW > 0 ? String(entry.startW) : "");
   const [followW, setFollowW] = react_shim_default.useState(entry.followW > 0 ? String(entry.followW) : "");
-  const [water, setWater] = react_shim_default.useState(entry.water > 0 ? String(entry.water) : "");
+  const [water, setWater] = react_shim_default.useState("");
   const [note, setNote] = react_shim_default.useState("");
   const save = () => {
     if (disabled) return;
@@ -16338,6 +16298,8 @@ function DayEditor({ entry, takenDates, prevSacks, disabled, onSave, onCancel })
     const sacksValue = sacks === "" ? 0 : Number(sacks);
     const deathsValue = deaths === "" ? 0 : Number(deaths);
     const costValue = cost === "" ? 0 : Number(cost);
+    const keptCost = entry.cost > 0 ? entry.cost : 0;
+    const keptWater = entry.water > 0 ? entry.water : 0;
     const medsValue = meds.trim();
     const ageValue = age === "" ? 0 : Number(age);
     const startWValue = startW === "" ? 0 : Number(startW);
@@ -16351,7 +16313,7 @@ function DayEditor({ entry, takenDates, prevSacks, disabled, onSave, onCancel })
       setNote("\u0627\u0644\u064A\u0648\u0645 \u062F\u0647 \u0641\u0627\u0636\u064A. \u0644\u0648 \u0639\u0627\u064A\u0632 \u062A\u0634\u064A\u0644\u0647 \u062E\u0627\u0644\u0635\u060C \u0627\u0633\u062A\u062E\u062F\u0645 \u062D\u0630\u0641.");
       return;
     }
-    onSave({ date, sacks: sacksValue, deaths: deathsValue, meds: medsValue, cost: costValue, age: ageValue, startW: startWValue, followW: followWValue, water: waterValue });
+    onSave({ date, sacks: sacksValue, deaths: deathsValue, meds: medsValue, cost: keptCost, age: ageValue, startW: startWValue, followW: followWValue, water: keptWater });
   };
   return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-row farm-feed-edit" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-top" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-feed-date" }, "\u062A\u0639\u062F\u064A\u0644 \u064A\u0648\u0645 ", fmtDate(entry.date)), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: onCancel }, "\u0625\u0644\u063A\u0627\u0621")), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-form" }, /* @__PURE__ */ react_shim_default.createElement(
     DateFields,
@@ -16365,10 +16327,10 @@ function DayEditor({ entry, takenDates, prevSacks, disabled, onSave, onCancel })
       onYear: setYear,
       disabled
     }
-  ), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "\u0627\u0644\u0639\u0644\u0641" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0639\u062F\u062F \u0627\u0644\u0634\u0643\u0627\u064A\u0631", value: sacks, placeholder: "0", onChange: setSacks, disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "\u0627\u0644\u0646\u0627\u0641\u0642" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645", value: deaths, placeholder: "0", onChange: setDeaths, disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "العمر والأوزان" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "عمر الكتكوت (يوم)", value: age, placeholder: "0", onChange: setAge, disabled }), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "وزن البداية", value: startW, placeholder: "0", onChange: setStartW, disabled }), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "وزن المتابعة", value: followW, placeholder: "0", onChange: setFollowW, disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "الشرب" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "الشرب (لتر)", value: water, placeholder: "0", onChange: setWater, disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "\u0627\u0644\u062F\u0648\u0627 \u0648\u0627\u0644\u062A\u0643\u0644\u0641\u0629" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0627\u0644\u062F\u0648\u0627 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647", kind: "text", value: meds, placeholder: "\u0627\u0633\u0645 \u0627\u0644\u062F\u0648\u0627 \u0648\u0627\u0644\u062C\u0631\u0639\u0629", onChange: setMeds, disabled }), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u064A\u0648\u0645 (\u062C\u0646\u064A\u0647)", value: cost, placeholder: "0", onChange: setCost, disabled })), prevSacks !== null && prevSacks !== void 0 ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note farm-feed-note-inline" }, /* @__PURE__ */ react_shim_default.createElement("span", null, "\u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0639\u0646 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647"), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-feed-note-values" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtSigned(entry.sacks - prevSacks)), " \u0634\u064A\u0643\u0627\u0631\u0629 \xB7 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtSigned((entry.sacks - prevSacks) * SACK_KG)), " \u0643\u064A\u0644\u0648")) : null, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-save" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: save }, "\u0627\u062D\u0641\u0638 \u0627\u0644\u062A\u0639\u062F\u064A\u0644"))), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null);
+  ), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "\u0627\u0644\u0639\u0644\u0641" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0639\u062F\u062F \u0627\u0644\u0634\u0643\u0627\u064A\u0631", value: sacks, placeholder: "0", onChange: setSacks, disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "\u0627\u0644\u0646\u0627\u0641\u0642" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645", value: deaths, placeholder: "0", onChange: setDeaths, disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "العمر والأوزان" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "عمر الكتكوت (يوم)", value: age, placeholder: "0", onChange: setAge, disabled }), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "وزن البداية", value: startW, placeholder: "0", onChange: setStartW, disabled }), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "وزن المتابعة", value: followW, placeholder: "0", onChange: setFollowW, disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "\u0627\u0644\u062F\u0648\u0627" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0627\u0644\u062F\u0648\u0627 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647", kind: "text", value: meds, placeholder: "\u0627\u0633\u0645 \u0627\u0644\u062F\u0648\u0627 \u0648\u0627\u0644\u062C\u0631\u0639\u0629", onChange: setMeds, disabled })), prevSacks !== null && prevSacks !== void 0 ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note farm-feed-note-inline" }, /* @__PURE__ */ react_shim_default.createElement("span", null, "\u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0639\u0646 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647"), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-feed-note-values" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtSigned(entry.sacks - prevSacks)), " \u0634\u064A\u0643\u0627\u0631\u0629 \xB7 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtSigned((entry.sacks - prevSacks) * SACK_KG)), " \u0643\u064A\u0644\u0648")) : null, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-save" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: save }, "\u0627\u062D\u0641\u0638 \u0627\u0644\u062A\u0639\u062F\u064A\u0644"))), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null);
 }
 function DayRowView({ entry, disabled, onEdit, onRemove }) {
-  return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-row" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-top" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-feed-date" }, fmtDate(entry.date)), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: onEdit, disabled }, "\u062A\u0639\u062F\u064A\u0644"), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: onRemove, disabled }, "\u062D\u0630\u0641"))), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-amount" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtSacks(entry.sacks)), " \u0634\u064A\u0643\u0627\u0631\u0629 \xB7 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(entry.sacks * SACK_KG)), " \u0643\u064A\u0644\u0648 \xB7 \u0646\u0627\u0641\u0642 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(entry.deaths)), entry.cost > 0 ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, " \xB7 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(entry.cost)), " \u062C\u0646\u064A\u0647") : null), entry.age > 0 || entry.startW > 0 || entry.followW > 0 || entry.water > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-amount" }, [entry.age > 0 ? `عمر ${fmtInt(entry.age)} يوم` : "", entry.followW > 0 ? `وزن ${fmtInt(entry.followW)} جم` : "", entry.startW > 0 ? `بداية ${fmtInt(entry.startW)} جم` : "", entry.water > 0 ? `شرب ${fmtInt(entry.water)} لتر` : ""].filter(Boolean).join(" · ")) : null, entry.meds ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-meds" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-feed-meds-icon" }, GLYPH.pill), entry.meds) : null);
+  return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-row" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-top" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-feed-date" }, fmtDate(entry.date)), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: onEdit, disabled }, "\u062A\u0639\u062F\u064A\u0644"), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: onRemove, disabled }, "\u062D\u0630\u0641"))), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-amount" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtSacks(entry.sacks)), " \u0634\u064A\u0643\u0627\u0631\u0629 \xB7 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(entry.sacks * SACK_KG)), " \u0643\u064A\u0644\u0648 \xB7 \u0646\u0627\u0641\u0642 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(entry.deaths))), entry.age > 0 || entry.startW > 0 || entry.followW > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-amount" }, [entry.age > 0 ? `عمر ${fmtInt(entry.age)} يوم` : "", entry.followW > 0 ? `وزن ${fmtInt(entry.followW)} جم` : "", entry.startW > 0 ? `بداية ${fmtInt(entry.startW)} جم` : ""].filter(Boolean).join(" · ")) : null, entry.meds ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-meds" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-feed-meds-icon" }, GLYPH.pill), entry.meds) : null);
 }
 function DailyLog({ barn, disabled, onSave, onRemove }) {
   const today = todayIso();
@@ -16401,6 +16363,8 @@ function DailyLog({ barn, disabled, onSave, onRemove }) {
     const sacksValue = sacks === "" ? existing ? existing.sacks : 0 : Number(sacks);
     const deathsValue = deaths === "" ? existing ? existing.deaths : 0 : Number(deaths);
     const costValue = cost === "" ? existing ? existing.cost : 0 : Number(cost);
+    const keptCost = existing && existing.cost > 0 ? existing.cost : 0;
+    const keptWater = existing && existing.water > 0 ? existing.water : 0;
     const medsValue = meds.trim() === "" ? existing ? existing.meds : "" : meds.trim();
     const ageValue = age === "" ? existing && existing.age ? existing.age : 0 : Number(age);
     const startWValue = startW === "" ? existing && existing.startW ? existing.startW : 0 : Number(startW);
@@ -16414,7 +16378,7 @@ function DailyLog({ barn, disabled, onSave, onRemove }) {
       setNote("\u0627\u0643\u062A\u0628 \u0639\u062F\u062F \u0627\u0644\u0634\u064A\u0643\u0627\u0631\u0629 \u0623\u0648 \u0627\u0644\u0646\u0627\u0641\u0642 \u0623\u0648 \u0627\u0644\u062F\u0648\u0627 \u0623\u0648 \u0627\u0644\u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u0623\u0648\u0644.");
       return;
     }
-    onSave({ date, sacks: sacksValue, deaths: deathsValue, meds: medsValue, cost: costValue, age: ageValue, startW: startWValue, followW: followWValue, water: waterValue });
+    onSave({ date, sacks: sacksValue, deaths: deathsValue, meds: medsValue, cost: keptCost, age: ageValue, startW: startWValue, followW: followWValue, water: keptWater });
     setSacks("");
     setDeaths("");
     setMeds("");
@@ -16423,7 +16387,7 @@ function DailyLog({ barn, disabled, onSave, onRemove }) {
     setStartW("");
     setFollowW("");
     setWater("");
-    setNote(`اتسجل يوم ${fmtDate(date)}: ${[sacksValue > 0 ? `${fmtSacks(sacksValue)} شيكارة` : "", deathsValue > 0 ? `نافق ${fmtInt(deathsValue)}` : "", ageValue > 0 ? `عمر ${fmtInt(ageValue)} يوم` : "", followWValue > 0 ? `وزن ${fmtInt(followWValue)} جم` : "", startWValue > 0 ? `بداية ${fmtInt(startWValue)} جم` : "", waterValue > 0 ? `شرب ${fmtInt(waterValue)} لتر` : "", medsValue ? `دوا: ${medsValue}` : "", costValue > 0 ? `${fmtInt(costValue)} جنيه` : ""].filter(Boolean).join("، ")}.`);
+    setNote(`اتسجل يوم ${fmtDate(date)}: ${[sacksValue > 0 ? `${fmtSacks(sacksValue)} شيكارة` : "", deathsValue > 0 ? `نافق ${fmtInt(deathsValue)}` : "", ageValue > 0 ? `عمر ${fmtInt(ageValue)} يوم` : "", followWValue > 0 ? `وزن ${fmtInt(followWValue)} جم` : "", startWValue > 0 ? `بداية ${fmtInt(startWValue)} جم` : "", medsValue ? `دوا: ${medsValue}` : ""].filter(Boolean).join("، ")}.`);
   };
   return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-block" }, /* @__PURE__ */ react_shim_default.createElement("h4", { className: "farm-sub" }, "\u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645\u064A"), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-form" }, /* @__PURE__ */ react_shim_default.createElement(
     DateFields,
@@ -16437,7 +16401,7 @@ function DailyLog({ barn, disabled, onSave, onRemove }) {
       onYear: setYear,
       disabled
     }
-  ), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "\u0627\u0644\u0639\u0644\u0641" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0639\u062F\u062F \u0627\u0644\u0634\u0643\u0627\u064A\u0631", value: sacks, placeholder: "0", onChange: setSacks, disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "\u0627\u0644\u0646\u0627\u0641\u0642" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645", value: deaths, placeholder: "0", onChange: setDeaths, disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "العمر والأوزان" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "عمر الكتكوت (يوم)", value: age, placeholder: "0", onChange: setAge, disabled }), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "وزن البداية", value: startW, placeholder: "0", onChange: setStartW, disabled }), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "وزن المتابعة", value: followW, placeholder: "0", onChange: setFollowW, disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "الشرب" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "الشرب (لتر)", value: water, placeholder: "0", onChange: setWater, disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "\u0627\u0644\u062F\u0648\u0627 \u0648\u0627\u0644\u062A\u0643\u0644\u0641\u0629" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0627\u0644\u062F\u0648\u0627 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647", kind: "text", value: meds, placeholder: "\u0627\u0633\u0645 \u0627\u0644\u062F\u0648\u0627 \u0648\u0627\u0644\u062C\u0631\u0639\u0629", onChange: setMeds, disabled }), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u064A\u0648\u0645 (\u062C\u0646\u064A\u0647)", value: cost, placeholder: "0", onChange: setCost, disabled })), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-save" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: save }, "\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645"))), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null, log.days > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-stats farm-stats-feed" }, /* @__PURE__ */ react_shim_default.createElement(Stat, { label: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0634\u0643\u0627\u064A\u0631", value: fmtSacks(log.sacks), unit: "\u0634\u064A\u0643\u0627\u0631\u0629", formula: `= ${fmtInt(log.kg)} \xF7 ${SACK_KG}` }), /* @__PURE__ */ react_shim_default.createElement(Stat, { label: "\u0628\u0627\u0644\u0639\u0631\u0628\u064A\u0629 (160 \u0634\u064A\u0643\u0627\u0631\u0629)", value: fmtTwo(log.trucks), unit: "\u0639\u0631\u0628\u064A\u0629", formula: `= ${fmtSacks(log.sacks)} \xF7 ${TRUCK_SACKS}` }), /* @__PURE__ */ react_shim_default.createElement(Stat, { label: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642", value: fmtInt(log.deaths), unit: "\u0643\u062A\u0643\u0648\u062A", formula: `= \u0645\u062C\u0645\u0648\u0639 ${log.days} \u064A\u0648\u0645` }), log.cost > 0 ? /* @__PURE__ */ react_shim_default.createElement(Stat, { label: "\u062A\u0643\u0627\u0644\u064A\u0641 \u0627\u0644\u0623\u064A\u0627\u0645", value: fmtInt(log.cost), unit: "\u062C\u0646\u064A\u0647", formula: `= \u0645\u062C\u0645\u0648\u0639 ${log.days} \u064A\u0648\u0645` }) : null, log.medsDays > 0 ? /* @__PURE__ */ react_shim_default.createElement(Stat, { label: "\u0623\u064A\u0627\u0645 \u0641\u064A\u0647\u0627 \u062F\u0648\u0627", value: fmtInt(log.medsDays), unit: "\u064A\u0648\u0645", formula: `\u0645\u0646 ${log.days} \u064A\u0648\u0645 \u0645\u0633\u062C\u0644` }) : null, log.sacksPerDay !== null ? /* @__PURE__ */ react_shim_default.createElement(Stat, { label: "\u0645\u062A\u0648\u0633\u0637 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u064A\u0648\u0645\u064A", value: fmtSacks(log.sacksPerDay), unit: "\u0634\u064A\u0643\u0627\u0631\u0629", formula: `= ${fmtSacks(log.sacks)} \xF7 ${log.days} \u064A\u0648\u0645` }) : null) : /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u064A\u0627\u0645 \u0645\u0633\u062C\u0644\u0629 \u0644\u0644\u0639\u0646\u0628\u0631 \u062F\u0647. \u0623\u0648\u0644 \u0645\u0627 \u062A\u0633\u062C\u0644 \u064A\u0648\u0645\u060C \u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627."), barn.days.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-list" }, shown.map((entry) => editing === entry.date ? /* @__PURE__ */ react_shim_default.createElement(
+  ), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "\u0627\u0644\u0639\u0644\u0641" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0639\u062F\u062F \u0627\u0644\u0634\u0643\u0627\u064A\u0631", value: sacks, placeholder: "0", onChange: setSacks, disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "\u0627\u0644\u0646\u0627\u0641\u0642" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645", value: deaths, placeholder: "0", onChange: setDeaths, disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "العمر والأوزان" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "عمر الكتكوت (يوم)", value: age, placeholder: "0", onChange: setAge, disabled }), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "وزن البداية", value: startW, placeholder: "0", onChange: setStartW, disabled }), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "وزن المتابعة", value: followW, placeholder: "0", onChange: setFollowW, disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "\u0627\u0644\u062F\u0648\u0627" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0627\u0644\u062F\u0648\u0627 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647", kind: "text", value: meds, placeholder: "\u0627\u0633\u0645 \u0627\u0644\u062F\u0648\u0627 \u0648\u0627\u0644\u062C\u0631\u0639\u0629", onChange: setMeds, disabled })), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-save" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: save }, "\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645"))), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null, log.days > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-stats farm-stats-feed" }, /* @__PURE__ */ react_shim_default.createElement(Stat, { label: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0634\u0643\u0627\u064A\u0631", value: fmtSacks(log.sacks), unit: "\u0634\u064A\u0643\u0627\u0631\u0629", formula: `= ${fmtInt(log.kg)} \xF7 ${SACK_KG}` }), /* @__PURE__ */ react_shim_default.createElement(Stat, { label: "\u0628\u0627\u0644\u0639\u0631\u0628\u064A\u0629 (160 \u0634\u064A\u0643\u0627\u0631\u0629)", value: fmtTwo(log.trucks), unit: "\u0639\u0631\u0628\u064A\u0629", formula: `= ${fmtSacks(log.sacks)} \xF7 ${TRUCK_SACKS}` }), /* @__PURE__ */ react_shim_default.createElement(Stat, { label: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642", value: fmtInt(log.deaths), unit: "\u0643\u062A\u0643\u0648\u062A", formula: `= \u0645\u062C\u0645\u0648\u0639 ${log.days} \u064A\u0648\u0645` }), log.medsDays > 0 ? /* @__PURE__ */ react_shim_default.createElement(Stat, { label: "\u0623\u064A\u0627\u0645 \u0641\u064A\u0647\u0627 \u062F\u0648\u0627", value: fmtInt(log.medsDays), unit: "\u064A\u0648\u0645", formula: `\u0645\u0646 ${log.days} \u064A\u0648\u0645 \u0645\u0633\u062C\u0644` }) : null, log.sacksPerDay !== null ? /* @__PURE__ */ react_shim_default.createElement(Stat, { label: "\u0645\u062A\u0648\u0633\u0637 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u064A\u0648\u0645\u064A", value: fmtSacks(log.sacksPerDay), unit: "\u0634\u064A\u0643\u0627\u0631\u0629", formula: `= ${fmtSacks(log.sacks)} \xF7 ${log.days} \u064A\u0648\u0645` }) : null) : /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u064A\u0627\u0645 \u0645\u0633\u062C\u0644\u0629 \u0644\u0644\u0639\u0646\u0628\u0631 \u062F\u0647. \u0623\u0648\u0644 \u0645\u0627 \u062A\u0633\u062C\u0644 \u064A\u0648\u0645\u060C \u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627."), barn.days.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-list" }, shown.map((entry) => editing === entry.date ? /* @__PURE__ */ react_shim_default.createElement(
     DayEditor,
     {
       key: entry.date,
@@ -16448,7 +16412,7 @@ function DailyLog({ barn, disabled, onSave, onRemove }) {
       onSave: (next) => {
         onSave(next);
         setEditing(null);
-        setNote(next.date === entry.date ? `\u0627\u062A\u0639\u062F\u0644 \u064A\u0648\u0645 ${fmtDate(next.date)}: ${fmtSacks(next.sacks)} \u0634\u064A\u0643\u0627\u0631\u0629\u060C \u0646\u0627\u0641\u0642 ${fmtInt(next.deaths)}${next.meds ? `\u060C \u062F\u0648\u0627: ${next.meds}` : ""}${next.cost > 0 ? `\u060C ${fmtInt(next.cost)} \u062C\u0646\u064A\u0647` : ""}.` : `\u0627\u062A\u0646\u0642\u0644 \u0627\u0644\u064A\u0648\u0645 \u0645\u0646 ${fmtDate(entry.date)} \u0644\u0640 ${fmtDate(next.date)}: ${fmtSacks(next.sacks)} \u0634\u064A\u0643\u0627\u0631\u0629\u060C \u0646\u0627\u0641\u0642 ${fmtInt(next.deaths)}.`);
+        setNote(next.date === entry.date ? `\u0627\u062A\u0639\u062F\u0644 \u064A\u0648\u0645 ${fmtDate(next.date)}: ${fmtSacks(next.sacks)} \u0634\u064A\u0643\u0627\u0631\u0629\u060C \u0646\u0627\u0641\u0642 ${fmtInt(next.deaths)}${next.meds ? `\u060C \u062F\u0648\u0627: ${next.meds}` : ""}.` : `\u0627\u062A\u0646\u0642\u0644 \u0627\u0644\u064A\u0648\u0645 \u0645\u0646 ${fmtDate(entry.date)} \u0644\u0640 ${fmtDate(next.date)}: ${fmtSacks(next.sacks)} \u0634\u064A\u0643\u0627\u0631\u0629\u060C \u0646\u0627\u0641\u0642 ${fmtInt(next.deaths)}.`);
       }
     }
   ) : /* @__PURE__ */ react_shim_default.createElement(
@@ -16645,34 +16609,6 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
       unit: row.dailyGain === null ? void 0 : "\u062C\u0631\u0627\u0645 \u0641\u064A \u0627\u0644\u064A\u0648\u0645",
       formula: row.dailyGain === null ? void 0 : `= (${fmtInt(followW)} \u2212 ${fmtInt(startW)}) \xF7 ${fmtInt(row.age)} \u064A\u0648\u0645`
     }
-  )) }), /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u0627\u0644\u062A\u0643\u0627\u0644\u064A\u0641", rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
-    Row,
-    {
-      tone: "cost",
-      label: "\u0627\u0644\u062A\u0643\u0627\u0644\u064A\u0641",
-      value: row.totalCost > 0 ? fmtInt(row.totalCost) : "\u2014",
-      unit: row.totalCost > 0 ? "\u062C\u0646\u064A\u0647" : void 0,
-      note: row.totalCost > 0 ? `من ${fmtInt(log.days)} يوم` : "سجل التكاليف",
-      formula: row.totalCost > 0 ? `= مجموع ${fmtInt(log.days)} يوم` : void 0
-    }
-  ), /* @__PURE__ */ react_shim_default.createElement(
-    Row,
-    {
-      tone: "cost",
-      label: "\u062A\u0643\u0644\u0641\u0629 \u0643\u064A\u0644\u0648 \u0627\u0644\u0644\u062D\u0645",
-      value: row.costPerKg === null ? "\u2014" : fmtTwo(row.costPerKg),
-      unit: row.costPerKg === null ? void 0 : "\u062C\u0646\u064A\u0647",
-      formula: row.costPerKg === null || row.liveKg === null ? void 0 : `= ${fmtInt(row.totalCost)} \xF7 ${fmtOne(row.liveKg)}`
-    }
-  ), /* @__PURE__ */ react_shim_default.createElement(
-    Row,
-    {
-      tone: "cost",
-      label: "\u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u0637\u0627\u0626\u0631",
-      value: row.costPerBird === null ? "\u2014" : fmtTwo(row.costPerBird),
-      unit: row.costPerBird === null ? void 0 : "\u062C\u0646\u064A\u0647",
-      formula: row.costPerBird === null ? void 0 : `= ${fmtInt(row.totalCost)} \xF7 ${fmtInt(row.alive)}`
-    }
   )) }), /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u062D\u0633\u0627\u0628\u0627\u062A \u0627\u0644\u062F\u0648\u0631\u0629", rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
     Row,
     {
@@ -16700,15 +16636,6 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
       formula: row.feedPerChickToday === null ? void 0 : `= ${fmtSacks(log.lastSacks)} \xD7 50 \xD7 1000 \xF7 ${fmtInt(row.alive)}`
     }
   ), /* @__PURE__ */ react_shim_default.createElement(
-    Row,
-    {
-      tone: "plain",
-      label: "\u0627\u0644\u0634\u0631\u0628 \u0645\u0642\u0627\u0628\u0644 \u0627\u0644\u0639\u0644\u0641",
-      value: row.waterPerFeed === null ? "\u2014" : fmtTwo(row.waterPerFeed),
-      unit: row.waterPerFeed === null ? void 0 : "\u0644\u062A\u0631 \u0644\u0643\u0644 \u0643\u064A\u0644\u0648 \u0639\u0644\u0641",
-      formula: row.waterPerFeed === null ? void 0 : `= ${fmtInt(row.water)} \xF7 ${fmtInt(log.kg)}`
-    }
-  ), row.water > 0 ? /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0627\u0644\u0634\u0631\u0628", value: fmtInt(row.water), unit: "\u0644\u062A\u0631" }) : null, /* @__PURE__ */ react_shim_default.createElement(
     Row,
     {
       tone: "plain",
@@ -16783,15 +16710,6 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
   ), /* @__PURE__ */ react_shim_default.createElement(
     Row,
     {
-      tone: "cost",
-      label: "\u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u064A\u0648\u0645",
-      value: record.cost > 0 ? fmtInt(record.cost) : "\u2014",
-      unit: record.cost > 0 ? "\u062C\u0646\u064A\u0647" : void 0,
-      note: record.cost > 0 ? void 0 : "\u0645\u0641\u064A\u0634 \u062A\u0643\u0644\u0641\u0629 \u0645\u0633\u062C\u0644\u0629"
-    }
-  ), /* @__PURE__ */ react_shim_default.createElement(
-    Row,
-    {
       tone: "in",
       label: "\u0639\u0644\u0641 \u062F\u062E\u0644 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647",
       value: record.receivedKg > 0 ? fmtInt(record.receivedKg) : "\u2014",
@@ -16820,8 +16738,8 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
         }
       );
     }
-    return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-line", key: line.index }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-day-line-name" }, line.name), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-day-line-values" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtSacks(line.sacks)), " \u0634\u064A\u0643\u0627\u0631\u0629 \xB7 \u0646\u0627\u0641\u0642 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(line.deaths)), line.cost > 0 ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, " \xB7 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(line.cost)), " \u062C\u0646\u064A\u0647") : null), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: () => setEditing(line.index) }, "\u062A\u0639\u062F\u064A\u0644"));
-  })), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-meds" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-lines-head" }, "\u0627\u0644\u062F\u0648\u0627 \u0641\u064A \u0627\u0644\u064A\u0648\u0645 \u062F\u0647"), record.meds.length > 0 ? record.meds.map((med, position) => /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-med", key: position }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-feed-meds-icon" }, GLYPH.pill), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-day-med-text" }, /* @__PURE__ */ react_shim_default.createElement("b", null, med.barn, ":"), " ", med.text))) : /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, "\u0645\u0641\u064A\u0634 \u062F\u0648\u0627 \u0645\u0633\u062C\u0644 \u0641\u064A \u0627\u0644\u064A\u0648\u0645 \u062F\u0647.")), record.shipments.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-lines" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-lines-head" }, "\u0639\u0644\u0641 \u062F\u062E\u0644 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647"), record.shipments.map((shipment, position) => /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-line", key: position }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-day-line-name" }, shipment.barn), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-day-line-values" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtTons(shipment.kg)), " \u0637\u0646 \xB7 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(shipment.kg)), " \u0643\u064A\u0644\u0648")))) : null) : null, days.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-days" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-lines-head" }, "\u0643\u0644 \u0627\u0644\u0623\u064A\u0627\u0645"), listed.map((row) => /* @__PURE__ */ react_shim_default.createElement("div", { className: `farm-days-row${row.date === shown ? " farm-days-row-active" : ""}`, key: row.date }, /* @__PURE__ */ react_shim_default.createElement("button", { type: "button", className: "farm-days-main", onClick: () => look(row.date) }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-days-date" }, fmtDateMedium(row.date)), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-days-values" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtSacks(row.sacks)), " \u0634\u064A\u0643\u0627\u0631\u0629 \xB7 \u0646\u0627\u0641\u0642 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(row.deaths)), row.cost > 0 ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, " \xB7 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(row.cost)), " \u062C\u0646\u064A\u0647") : null, row.meds.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-days-med", title: row.meds.map((med) => `${med.barn}: ${med.text}`).join(" \xB7 ") }, " \xB7 \u062F\u0648\u0627") : null), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-days-delta" }, row.deltaSacks === null ? "\u0623\u0648\u0644 \u064A\u0648\u0645" : `${fmtSigned(row.deltaSacks)} \u0634\u064A\u0643\u0627\u0631\u0629 \u0639\u0646 \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647`)))), days.length > 10 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: () => setShowAll(!showAll) }, showAll ? "\u0627\u0639\u0631\u0636 \u0622\u062E\u0631 10 \u0623\u064A\u0627\u0645 \u0628\u0633" : `\u0643\u0644 \u0627\u0644\u0623\u064A\u0627\u0645 (${days.length})`)) : null) : /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u064A\u0627\u0645 \u0645\u0633\u062C\u0644\u0629 \u0641\u064A \u0623\u064A \u0639\u0646\u0628\u0631. \u0633\u062C\u0644 \u064A\u0648\u0645 \u0645\u0646 \u0633\u062C\u0644 \u0627\u0644\u0639\u0646\u0628\u0631\u060C \u0648\u0647\u062A\u0644\u0627\u0642\u064A\u0647 \u0647\u0646\u0627."));
+    return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-line", key: line.index }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-day-line-name" }, line.name), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-day-line-values" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtSacks(line.sacks)), " \u0634\u064A\u0643\u0627\u0631\u0629 \xB7 \u0646\u0627\u0641\u0642 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(line.deaths))), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: () => setEditing(line.index) }, "\u062A\u0639\u062F\u064A\u0644"));
+  })), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-meds" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-lines-head" }, "\u0627\u0644\u062F\u0648\u0627 \u0641\u064A \u0627\u0644\u064A\u0648\u0645 \u062F\u0647"), record.meds.length > 0 ? record.meds.map((med, position) => /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-med", key: position }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-feed-meds-icon" }, GLYPH.pill), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-day-med-text" }, /* @__PURE__ */ react_shim_default.createElement("b", null, med.barn, ":"), " ", med.text))) : /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, "\u0645\u0641\u064A\u0634 \u062F\u0648\u0627 \u0645\u0633\u062C\u0644 \u0641\u064A \u0627\u0644\u064A\u0648\u0645 \u062F\u0647.")), record.shipments.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-lines" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-lines-head" }, "\u0639\u0644\u0641 \u062F\u062E\u0644 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647"), record.shipments.map((shipment, position) => /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-line", key: position }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-day-line-name" }, shipment.barn), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-day-line-values" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtTons(shipment.kg)), " \u0637\u0646 \xB7 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(shipment.kg)), " \u0643\u064A\u0644\u0648")))) : null) : null, days.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-days" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-lines-head" }, "\u0643\u0644 \u0627\u0644\u0623\u064A\u0627\u0645"), listed.map((row) => /* @__PURE__ */ react_shim_default.createElement("div", { className: `farm-days-row${row.date === shown ? " farm-days-row-active" : ""}`, key: row.date }, /* @__PURE__ */ react_shim_default.createElement("button", { type: "button", className: "farm-days-main", onClick: () => look(row.date) }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-days-date" }, fmtDateMedium(row.date)), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-days-values" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtSacks(row.sacks)), " \u0634\u064A\u0643\u0627\u0631\u0629 \xB7 \u0646\u0627\u0641\u0642 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(row.deaths)), row.meds.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-days-med", title: row.meds.map((med) => `${med.barn}: ${med.text}`).join(" \xB7 ") }, " \xB7 \u062F\u0648\u0627") : null), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-days-delta" }, row.deltaSacks === null ? "\u0623\u0648\u0644 \u064A\u0648\u0645" : `${fmtSigned(row.deltaSacks)} \u0634\u064A\u0643\u0627\u0631\u0629 \u0639\u0646 \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647`)))), days.length > 10 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: () => setShowAll(!showAll) }, showAll ? "\u0627\u0639\u0631\u0636 \u0622\u062E\u0631 10 \u0623\u064A\u0627\u0645 \u0628\u0633" : `\u0643\u0644 \u0627\u0644\u0623\u064A\u0627\u0645 (${days.length})`)) : null) : /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u064A\u0627\u0645 \u0645\u0633\u062C\u0644\u0629 \u0641\u064A \u0623\u064A \u0639\u0646\u0628\u0631. \u0633\u062C\u0644 \u064A\u0648\u0645 \u0645\u0646 \u0633\u062C\u0644 \u0627\u0644\u0639\u0646\u0628\u0631\u060C \u0648\u0647\u062A\u0644\u0627\u0642\u064A\u0647 \u0647\u0646\u0627."));
 }
 
 // ../../downloads/farm-app/src/backup.tsx
@@ -17247,35 +17165,7 @@ function App() {
       unit: "\u0643\u064A\u0644\u0648",
       note: `${fmtInt(farm.alive)} \u0643\u062A\u0643\u0648\u062A \u062D\u064A`
     }
-  )) }), /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u0627\u0644\u062A\u0643\u0627\u0644\u064A\u0641", two: true, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
-    Row,
-    {
-      tone: "cost",
-      label: "\u0627\u0644\u062A\u0643\u0627\u0644\u064A\u0641",
-      value: fmtInt(farm.totalCost),
-      unit: "\u062C\u0646\u064A\u0647",
-      note: farm.totalCost > 0 ? "من السجل اليومي" : "سجل التكاليف",
-      formula: farm.totalCost > 0 ? `= مجموع تكاليف الأيام` : void 0
-    }
-  ), /* @__PURE__ */ react_shim_default.createElement(
-    Row,
-    {
-      tone: "cost",
-      label: "\u062A\u0643\u0644\u0641\u0629 \u0643\u064A\u0644\u0648 \u0627\u0644\u0644\u062D\u0645",
-      value: farm.costPerKg === null ? "\u2014" : fmtTwo(farm.costPerKg),
-      unit: farm.costPerKg === null ? void 0 : "\u062C\u0646\u064A\u0647",
-      formula: farm.costPerKg === null ? void 0 : `= ${fmtInt(farm.totalCost)} \xF7 ${fmtOne(farm.liveKg)}`
-    }
-  ), /* @__PURE__ */ react_shim_default.createElement(
-    Row,
-    {
-      tone: "cost",
-      label: "\u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u0637\u0627\u0626\u0631",
-      value: farm.costPerBird === null ? "\u2014" : fmtTwo(farm.costPerBird),
-      unit: farm.costPerBird === null ? void 0 : "\u062C\u0646\u064A\u0647",
-      formula: farm.costPerBird === null ? void 0 : `= ${fmtInt(farm.totalCost)} \xF7 ${fmtInt(farm.alive)}`
-    }
-  )) }), /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u062D\u0633\u0627\u0628\u0627\u062A \u0627\u0644\u0645\u0632\u0631\u0639\u0629", two: true, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0634\u0643\u0627\u064A\u0631", value: fmtSacks(farm.sacks), unit: "\u0634\u064A\u0643\u0627\u0631\u0629", formula: `= ${fmtInt(farm.kg)} \xF7 ${SACK_KG}` }), /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0628\u0627\u0644\u0639\u0631\u0628\u064A\u0629 (160 \u0634\u064A\u0643\u0627\u0631\u0629)", value: fmtTwo(farm.trucks), unit: "\u0639\u0631\u0628\u064A\u0629", formula: `= ${fmtSacks(farm.sacks)} \xF7 ${TRUCK_SACKS}` }), /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0639\u0644\u0641 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647", value: fmtSacks(farm.todaySacks), unit: "\u0634\u064A\u0643\u0627\u0631\u0629", formula: farm.todaySacks > 0 ? `= ${fmtInt(farm.todaySacks * SACK_KG)} \u0643\u064A\u0644\u0648` : void 0 }), /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0634\u0631\u0628", value: fmtInt(farm.water), unit: "\u0644\u062A\u0631" }), /* @__PURE__ */ react_shim_default.createElement(
+  )) }), /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u062D\u0633\u0627\u0628\u0627\u062A \u0627\u0644\u0645\u0632\u0631\u0639\u0629", two: true, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0634\u0643\u0627\u064A\u0631", value: fmtSacks(farm.sacks), unit: "\u0634\u064A\u0643\u0627\u0631\u0629", formula: `= ${fmtInt(farm.kg)} \xF7 ${SACK_KG}` }), /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0628\u0627\u0644\u0639\u0631\u0628\u064A\u0629 (160 \u0634\u064A\u0643\u0627\u0631\u0629)", value: fmtTwo(farm.trucks), unit: "\u0639\u0631\u0628\u064A\u0629", formula: `= ${fmtSacks(farm.sacks)} \xF7 ${TRUCK_SACKS}` }), /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0639\u0644\u0641 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647", value: fmtSacks(farm.todaySacks), unit: "\u0634\u064A\u0643\u0627\u0631\u0629", formula: farm.todaySacks > 0 ? `= ${fmtInt(farm.todaySacks * SACK_KG)} \u0643\u064A\u0644\u0648` : void 0 }), /* @__PURE__ */ react_shim_default.createElement(
     Row,
     {
       tone: "plain",
@@ -17292,15 +17182,6 @@ function App() {
       unit: farm.feedPerBird === null ? void 0 : "\u0643\u064A\u0644\u0648",
       formula: farm.feedPerBird === null ? void 0 : `= ${fmtInt(farm.kg)} \xF7 ${fmtInt(farm.alive)}`
     }
-  ), /* @__PURE__ */ react_shim_default.createElement(
-    Row,
-    {
-      tone: "plain",
-      label: "\u0627\u0644\u0634\u0631\u0628 \u0645\u0642\u0627\u0628\u0644 \u0627\u0644\u0639\u0644\u0641",
-      value: farm.waterPerFeed === null ? "\u2014" : fmtTwo(farm.waterPerFeed),
-      unit: farm.waterPerFeed === null ? void 0 : "\u0644\u062A\u0631 \u0644\u0643\u0644 \u0643\u064A\u0644\u0648 \u0639\u0644\u0641",
-      formula: farm.waterPerFeed === null ? void 0 : `= ${fmtInt(farm.water)} \xF7 ${fmtInt(farm.kg)}`
-    }
   ), /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0623\u064A\u0627\u0645 \u0641\u064A\u0647\u0627 \u062F\u0648\u0627", value: fmtInt(farm.medsDays), unit: "\u064A\u0648\u0645", formula: `\u0645\u0646 ${fmtInt(farm.loggedDays)} \u064A\u0648\u0645 \u0645\u0633\u062C\u0644` })) })) : /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u0631\u0642\u0627\u0645. \u0627\u0645\u0644\u0627 \u0628\u064A\u0627\u0646\u0627\u062A \u0623\u064A \u0639\u0646\u0628\u0631\u060C \u0648\u0627\u0644\u0645\u062C\u0645\u0648\u0639 \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627."), farm.deadOverPlaced ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0623\u0631\u0642\u0627\u0645", tone: "danger" }, "\u0641\u064A \u0639\u0646\u0628\u0631 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642 \u0641\u064A\u0647 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A. \u0635\u0644\u0651\u062D\u0647 \u0639\u0634\u0627\u0646 \u0627\u0644\u0645\u062C\u0645\u0648\u0639 \u064A\u0628\u0642\u0649 \u0635\u062D.") : null, farm.hasData ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0627\u0644\u0645\u062C\u0645\u0648\u0639 \u062A\u0642\u0631\u064A\u0628\u064A", tone: "note" }, "\u0627\u0644\u0639\u0646\u0627\u0628\u0631 \u0628\u0623\u0639\u0645\u0627\u0631 \u0645\u062E\u062A\u0644\u0641\u0629\u060C \u0641\u062A\u062D\u0648\u064A\u0644 \u0627\u0644\u0645\u0632\u0631\u0639\u0629 \u062A\u0642\u0631\u064A\u0628\u064A\u060C \u0648\u0645\u0624\u0634\u0631 \u0627\u0644\u0643\u0641\u0627\u0621\u0629 \u0628\u064A\u062A\u062D\u0633\u0628 \u0644\u0643\u0644 \u0639\u0646\u0628\u0631 \u0644\u0648\u062D\u062F\u0647.") : null), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629", heading: "\u0645\u0631\u0627\u062C\u0639\u0629 \u064A\u0648\u0645" }, /* @__PURE__ */ react_shim_default.createElement(DayReview, { barns, onSaveDay: saveDay, onRemoveDay: removeDay })), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629", heading: "\u062E\u062F \u0646\u0633\u062E\u0629 \u0645\u0646 \u0628\u064A\u0627\u0646\u0627\u062A\u0643" }, /* @__PURE__ */ react_shim_default.createElement(
     Backup,
     {
@@ -17310,7 +17191,7 @@ function App() {
       savedMessage: saved.message ?? "",
       onRestore: restore
     }
-  )), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u062A\u0635\u0641\u064A\u0631", heading: "\u062a\u0635\u0641\u064a\u0631 \u0643\u0644 \u0627\u0644\u0639\u0646\u0627\u0628\u0631" }, /* @__PURE__ */ react_shim_default.createElement(ClearBarns, { barns, disabled: !saved.ready, onClear: clearAll })), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062D\u0633\u0627\u0628", heading: "\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u062F\u064A \u0637\u0644\u0639\u062A \u0625\u0632\u0627\u064A" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: () => setShowFormulas(!showFormulas) }, showFormulas ? "\u0627\u062E\u0641\u064A \u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062D\u0633\u0627\u0628" : "\u0627\u0639\u0631\u0636 \u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062D\u0633\u0627\u0628")), showFormulas ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement("ol", { className: "farm-formulas" }, /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0643\u064A\u0644\u0648", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0639\u062F\u062F \u0627\u0644\u0634\u0643\u0627\u064A\u0631 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 50")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "160 \u0634\u064A\u0643\u0627\u0631\u0629\u060C \u064A\u0639\u0646\u064A ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "8000"), " \u0643\u064A\u0644\u0648 \u0623\u0648 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "8"), " \u0637\u0646") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0648\u0627\u0631\u062F \u0628\u0627\u0644\u0643\u064A\u0644\u0648", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0637\u0646 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 1000"), "\u060C \u0648\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0634\u062D\u0646\u0627\u062A \u0643\u0644\u0647\u0627") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0641\u064A \u0627\u0644\u0639\u0646\u0628\u0631", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0648\u0627\u0631\u062F \u2212 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643 \u0645\u0646 \u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645\u064A") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0646\u0627\u0641\u0642 \u0627\u0644\u0645\u0633\u062C\u0644 \u0641\u064A \u0643\u0644 \u064A\u0648\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0646\u0633\u0628\u0629 \u0627\u0644\u0646\u0627\u0641\u0642", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642 \xF7 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0646\u0633\u0628\u0629 \u0627\u0644\u0625\u0639\u0627\u0634\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \xF7 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629 \u2212 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \xD7 \u0648\u0632\u0646 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u0628\u0627\u0644\u062C\u0631\u0627\u0645 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xF7 1000")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0648\u0632\u0646\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \xD7 (\u0648\u0632\u0646 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u2212 \u0648\u0632\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629) ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xF7 1000")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u0639\u062F\u0644 \u0627\u0644\u0646\u0645\u0648 \u0627\u0644\u064A\u0648\u0645\u064A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "(\u0648\u0632\u0646 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u2212 \u0648\u0632\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629) \xF7 \u0639\u0645\u0631 \u0627\u0644\u0643\u062A\u0643\u0648\u062A \u0628\u0627\u0644\u0623\u064A\u0627\u0645\u060C \u0628\u0627\u0644\u062C\u0631\u0627\u0645 \u0641\u064A \u0627\u0644\u064A\u0648\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 (\u0645\u0646 \u0623\u0648\u0644 \u0627\u0644\u062F\u0648\u0631\u0629) \xF7 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A \u0628\u0627\u0644\u0643\u064A\u0644\u0648") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u062A\u0648\u0633\u0637 \u0627\u0644\u0639\u0644\u0641 \u0644\u0644\u0643\u062A\u0643\u0648\u062A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0639\u0644\u0641 \u0627\u0644\u0643\u062A\u0643\u0648\u062A \u0641\u064A \u0627\u0644\u064A\u0648\u0645", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0634\u0643\u0627\u064A\u0631 \u0627\u0644\u064A\u0648\u0645 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 50 \xD7 1000"), " \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629\u060C \u0628\u0627\u0644\u062C\u0631\u0627\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0646\u0633\u0628\u0629 \u0627\u0644\u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645 \xF7 (\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 + \u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645) ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u064A\u0648\u0645\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0634\u0643\u0627\u064A\u0631 \u0622\u062E\u0631 \u064A\u0648\u0645 \u2212 \u0634\u0643\u0627\u064A\u0631 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0644\u0644\u0643\u062A\u0643\u0648\u062A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 1000"), " \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629\u060C \u0628\u0627\u0644\u062C\u0631\u0627\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0634\u0631\u0628 \u0645\u0642\u0627\u0628\u0644 \u0627\u0644\u0639\u0644\u0641", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0634\u0631\u0628 \u0628\u0627\u0644\u0644\u062A\u0631 \xF7 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643 \u0628\u0627\u0644\u0643\u064A\u0644\u0648") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u0624\u0634\u0631 \u0627\u0644\u0643\u0641\u0627\u0621\u0629 (EPEF)", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0646\u0633\u0628\u0629 \u0627\u0644\u0625\u0639\u0627\u0634\u0629 \xD7 \u0648\u0632\u0646 \u0627\u0644\u0637\u0627\u0626\u0631 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 \xF7 (\u0627\u0644\u0639\u0645\u0631 \u0628\u0627\u0644\u0623\u064A\u0627\u0645 \xD7 \u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644) ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u062A\u0643\u0644\u0641\u0629 \u0643\u064A\u0644\u0648 \u0627\u0644\u0644\u062D\u0645", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u062A\u0643\u0627\u0644\u064A\u0641 (\u062A\u0643\u0627\u0644\u064A\u0641 \u0627\u0644\u0639\u0646\u0628\u0631 + \u062A\u0643\u0627\u0644\u064A\u0641 \u0627\u0644\u0623\u064A\u0627\u0645) \xF7 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u0637\u0627\u0626\u0631", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u062A\u0643\u0627\u0644\u064A\u0641 \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629") })), /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0645\u0632\u0631\u0639\u0629 \u0628\u064A\u062C\u0645\u0639 \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0645\u0634 \u0627\u0644\u0646\u0633\u0628: \u0627\u0644\u0646\u0627\u0641\u0642 \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A\u060C \u0648\u0627\u0644\u0639\u0644\u0641 \xF7 \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A.")) : null), /* @__PURE__ */ react_shim_default.createElement("section", { className: "farm-contact", dir: "rtl" },
+  )), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u062A\u0635\u0641\u064A\u0631", heading: "\u062a\u0635\u0641\u064a\u0631 \u0643\u0644 \u0627\u0644\u0639\u0646\u0627\u0628\u0631" }, /* @__PURE__ */ react_shim_default.createElement(ClearBarns, { barns, disabled: !saved.ready, onClear: clearAll })), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062D\u0633\u0627\u0628", heading: "\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u062F\u064A \u0637\u0644\u0639\u062A \u0625\u0632\u0627\u064A" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: () => setShowFormulas(!showFormulas) }, showFormulas ? "\u0627\u062E\u0641\u064A \u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062D\u0633\u0627\u0628" : "\u0627\u0639\u0631\u0636 \u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062D\u0633\u0627\u0628")), showFormulas ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement("ol", { className: "farm-formulas" }, /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0643\u064A\u0644\u0648", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0639\u062F\u062F \u0627\u0644\u0634\u0643\u0627\u064A\u0631 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 50")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "160 \u0634\u064A\u0643\u0627\u0631\u0629\u060C \u064A\u0639\u0646\u064A ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "8000"), " \u0643\u064A\u0644\u0648 \u0623\u0648 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "8"), " \u0637\u0646") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0648\u0627\u0631\u062F \u0628\u0627\u0644\u0643\u064A\u0644\u0648", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0637\u0646 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 1000"), "\u060C \u0648\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0634\u062D\u0646\u0627\u062A \u0643\u0644\u0647\u0627") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0641\u064A \u0627\u0644\u0639\u0646\u0628\u0631", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0648\u0627\u0631\u062F \u2212 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643 \u0645\u0646 \u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645\u064A") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0646\u0627\u0641\u0642 \u0627\u0644\u0645\u0633\u062C\u0644 \u0641\u064A \u0643\u0644 \u064A\u0648\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0646\u0633\u0628\u0629 \u0627\u0644\u0646\u0627\u0641\u0642", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642 \xF7 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0646\u0633\u0628\u0629 \u0627\u0644\u0625\u0639\u0627\u0634\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \xF7 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629 \u2212 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \xD7 \u0648\u0632\u0646 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u0628\u0627\u0644\u062C\u0631\u0627\u0645 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xF7 1000")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0648\u0632\u0646\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \xD7 (\u0648\u0632\u0646 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u2212 \u0648\u0632\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629) ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xF7 1000")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u0639\u062F\u0644 \u0627\u0644\u0646\u0645\u0648 \u0627\u0644\u064A\u0648\u0645\u064A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "(\u0648\u0632\u0646 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u2212 \u0648\u0632\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629) \xF7 \u0639\u0645\u0631 \u0627\u0644\u0643\u062A\u0643\u0648\u062A \u0628\u0627\u0644\u0623\u064A\u0627\u0645\u060C \u0628\u0627\u0644\u062C\u0631\u0627\u0645 \u0641\u064A \u0627\u0644\u064A\u0648\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 (\u0645\u0646 \u0623\u0648\u0644 \u0627\u0644\u062F\u0648\u0631\u0629) \xF7 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A \u0628\u0627\u0644\u0643\u064A\u0644\u0648") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u062A\u0648\u0633\u0637 \u0627\u0644\u0639\u0644\u0641 \u0644\u0644\u0643\u062A\u0643\u0648\u062A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0639\u0644\u0641 \u0627\u0644\u0643\u062A\u0643\u0648\u062A \u0641\u064A \u0627\u0644\u064A\u0648\u0645", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0634\u0643\u0627\u064A\u0631 \u0627\u0644\u064A\u0648\u0645 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 50 \xD7 1000"), " \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629\u060C \u0628\u0627\u0644\u062C\u0631\u0627\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0646\u0633\u0628\u0629 \u0627\u0644\u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645 \xF7 (\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 + \u0646\u0627\u0641\u0642 \u0627\u0644\u064A\u0648\u0645) ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u064A\u0648\u0645\u064A\u0629", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0634\u0643\u0627\u064A\u0631 \u0622\u062E\u0631 \u064A\u0648\u0645 \u2212 \u0634\u0643\u0627\u064A\u0631 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0644\u0644\u0643\u062A\u0643\u0648\u062A", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 1000"), " \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629\u060C \u0628\u0627\u0644\u062C\u0631\u0627\u0645") }), /* @__PURE__ */ react_shim_default.createElement(Formula, { name: "\u0645\u0624\u0634\u0631 \u0627\u0644\u0643\u0641\u0627\u0621\u0629 (EPEF)", math: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, "\u0646\u0633\u0628\u0629 \u0627\u0644\u0625\u0639\u0627\u0634\u0629 \xD7 \u0648\u0632\u0646 \u0627\u0644\u0637\u0627\u0626\u0631 \u0628\u0627\u0644\u0643\u064A\u0644\u0648 \xF7 (\u0627\u0644\u0639\u0645\u0631 \u0628\u0627\u0644\u0623\u064A\u0627\u0645 \xD7 \u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644) ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, "\xD7 100")) })), /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u0645\u0632\u0631\u0639\u0629 \u0628\u064A\u062C\u0645\u0639 \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0645\u0634 \u0627\u0644\u0646\u0633\u0628: \u0627\u0644\u0646\u0627\u0641\u0642 \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A\u060C \u0648\u0627\u0644\u0639\u0644\u0641 \xF7 \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A.")) : null), /* @__PURE__ */ react_shim_default.createElement("section", { className: "farm-contact", dir: "rtl" },
   react_shim_default.createElement("p", { className: "farm-contact-title" }, "للتواصل وأي استفسارات"),
   react_shim_default.createElement("p", { className: "farm-contact-note" }, "عايز تضيف ميزة أو تلغيها؟ كلّم المصمم على واتساب على الرقم ده."),
   react_shim_default.createElement("div", { className: "farm-contact-row" },
@@ -17652,22 +17533,16 @@ function compactBarns(barns) {
 function calcDays(entries, today = todayIso()) {
   let sacks = 0;
   let deaths = 0;
-  let cost = 0;
-  let water = 0;
   let medsDays = 0;
   let todaySacks = 0;
   let todayDeaths = 0;
-  let todayCost = 0;
   for (const row of entries) {
     sacks += row.sacks;
     deaths += row.deaths;
-    cost += row.cost;
-    water += row.water;
     if (row.meds !== "") medsDays += 1;
     if (row.date === today) {
       todaySacks += row.sacks;
       todayDeaths += row.deaths;
-      todayCost += row.cost;
     }
   }
   const newest = entries[0] ?? null;
@@ -17692,8 +17567,6 @@ function calcDays(entries, today = todayIso()) {
     tons: sacks * SACK_KG / 1e3,
     trucks: sacks / TRUCK_SACKS,
     deaths,
-    cost,
-    water,
     age,
     followW,
     startW,
@@ -17703,14 +17576,12 @@ function calcDays(entries, today = todayIso()) {
     deathsPerDay: entries.length > 0 ? deaths / entries.length : null,
     todaySacks,
     todayDeaths,
-    todayCost,
     lastDate: newest ? newest.date : null,
     prevDate: before ? before.date : null,
     lastSacks: newest ? newest.sacks : 0,
     prevSacks: before ? before.sacks : 0,
     lastDeaths: newest ? newest.deaths : 0,
     lastMeds: newest ? newest.meds : "",
-    lastCost: newest ? newest.cost : 0,
     feedUpSacks,
     feedUpKg: feedUpSacks === null ? null : feedUpSacks * SACK_KG
   };
@@ -17722,22 +17593,16 @@ function calcBarn(barn) {
   const followW = log.followW > 0 ? log.followW : num(carry.followW);
   const startW = log.startW > 0 ? log.startW : num(carry.startW);
   const age = log.age > 0 ? log.age : num(carry.age);
-  const water = log.water > 0 ? log.water : num(carry.water);
-  const cost = num(carry.cost);
   const dead = log.deaths;
   const alive = Math.max(placed - dead, 0);
   const receivedKg = round2(readReceived(barn.received).reduce((sum, shipment) => sum + shipment.kg, 0));
   const remainingKg = receivedKg > 0 ? round2(receivedKg - log.kg) : null;
-  const totalCost = cost + log.cost;
   const mortalityPct = placed > 0 ? dead / placed * 100 : null;
   const livabilityPct = placed > 0 ? alive / placed * 100 : null;
   const liveKg = alive > 0 && followW > 0 ? alive * followW / 1e3 : null;
   const gainKg = alive > 0 && followW > 0 && startW > 0 && followW > startW ? alive * (followW - startW) / 1e3 : null;
   const fcr = liveKg !== null && liveKg > 0 && log.kg > 0 ? log.kg / liveKg : null;
   const feedPerBird = alive > 0 && log.kg > 0 ? log.kg / alive : null;
-  const costPerKg = liveKg !== null && liveKg > 0 && totalCost > 0 ? totalCost / liveKg : null;
-  const costPerBird = alive > 0 && totalCost > 0 ? totalCost / alive : null;
-  const waterPerFeed = water > 0 && log.kg > 0 ? water / log.kg : null;
   const dailyGain = age > 0 && followW > 0 && startW > 0 && followW > startW ? (followW - startW) / age : null;
   const epef = livabilityPct !== null && followW > 0 && age > 0 && fcr !== null && fcr > 0 ? livabilityPct * (followW / 1e3) / (age * fcr) * 100 : null;
   const feedPerChickToday = alive > 0 && log.lastSacks > 0 ? log.lastSacks * SACK_KG * 1e3 / alive : null;
@@ -17757,21 +17622,15 @@ function calcBarn(barn) {
     log,
     receivedKg,
     remainingKg,
-    water,
-    cost,
-    totalCost,
     fcr,
     feedPerBird,
-    costPerKg,
-    costPerBird,
-    waterPerFeed,
     dailyGain,
     epef,
     feedPerChickToday,
     mortalityTodayPct,
     feedUpPerChickG,
     deadOverPlaced: placed > 0 && dead > placed,
-    hasData: placed > 0 || log.sacks > 0 || log.deaths > 0 || totalCost > 0 || followW > 0 || receivedKg > 0
+    hasData: placed > 0 || log.sacks > 0 || log.deaths > 0 || followW > 0 || receivedKg > 0
   };
 }
 function calcFarm(barns) {
@@ -17781,9 +17640,6 @@ function calcFarm(barns) {
   let sacks = 0;
   let todaySacks = 0;
   let todayDeaths = 0;
-  let water = 0;
-  let cost = 0;
-  let dayCost = 0;
   let liveKg = 0;
   let gainKg = 0;
   let receivedKg = 0;
@@ -17799,9 +17655,6 @@ function calcFarm(barns) {
     sacks += row.log.sacks;
     todaySacks += row.log.todaySacks;
     todayDeaths += row.log.todayDeaths;
-    water += row.water;
-    cost += row.cost;
-    dayCost += row.log.cost;
     medsDays += row.log.medsDays;
     liveKg += row.liveKg ?? 0;
     gainKg += row.gainKg ?? 0;
@@ -17812,7 +17665,6 @@ function calcFarm(barns) {
   }
   const kg = sacks * SACK_KG;
   const totalReceived = round2(receivedKg);
-  const totalCost = cost + dayCost;
   return {
     placed,
     dead,
@@ -17825,22 +17677,15 @@ function calcFarm(barns) {
     trucks: sacks / TRUCK_SACKS,
     todaySacks,
     todayDeaths,
-    water,
-    cost,
-    dayCost,
-    totalCost,
     liveKg,
     gainKg,
     fcr: liveKg > 0 && kg > 0 ? kg / liveKg : null,
-    costPerKg: liveKg > 0 && totalCost > 0 ? totalCost / liveKg : null,
-    costPerBird: alive > 0 && totalCost > 0 ? totalCost / alive : null,
     feedPerBird: alive > 0 && kg > 0 ? kg / alive : null,
-    waterPerFeed: water > 0 && kg > 0 ? water / kg : null,
     medsDays,
     receivedKg: totalReceived,
     remainingKg: totalReceived > 0 ? round2(totalReceived - kg) : null,
     deadOverPlaced,
-    hasData: placed > 0 || sacks > 0 || dead > 0 || totalCost > 0,
+    hasData: placed > 0 || sacks > 0 || dead > 0,
     barnsWithData,
     loggedDays: dates.size
   };
@@ -17855,8 +17700,7 @@ function farmDays(barns) {
         sacks: day.sacks,
         kg: day.sacks * SACK_KG,
         deaths: day.deaths,
-        meds: day.meds,
-        cost: day.cost
+        meds: day.meds
       };
       const list = byDate.get(day.date);
       if (list) list.push(line);
@@ -17874,7 +17718,6 @@ function calcDay(barns, date) {
   const prevLines = prevDate ? byDate.get(prevDate) ?? [] : [];
   const sacks = lines.reduce((sum, line) => sum + line.sacks, 0);
   const deaths = lines.reduce((sum, line) => sum + line.deaths, 0);
-  const cost = lines.reduce((sum, line) => sum + line.cost, 0);
   const meds = lines.filter((line) => line.meds !== "").map((line) => ({ barn: line.name, text: line.meds }));
   const shipments = [];
   barns.forEach((barn, index) => {
@@ -17890,7 +17733,6 @@ function calcDay(barns, date) {
     sacks,
     kg: sacks * SACK_KG,
     deaths,
-    cost,
     meds,
     shipments,
     receivedKg: round2(shipments.reduce((sum, shipment) => sum + shipment.kg, 0)),
@@ -17913,7 +17755,6 @@ function calcDayList(barns) {
       sacks,
       kg: sacks * SACK_KG,
       deaths: lines.reduce((sum, line) => sum + line.deaths, 0),
-      cost: lines.reduce((sum, line) => sum + line.cost, 0),
       barns: lines.length,
       meds: lines.filter((line) => line.meds !== "").map((line) => ({ barn: line.name, text: line.meds })),
       deltaSacks: prevSacks === null ? null : sacks - prevSacks,
@@ -18012,10 +17853,8 @@ function calcDayList(barns) {
       out += item("نافق", fmtInt(row.dead), pct(row.mortalityPct));
       out += item("أيام مسجلة", fmtInt(days), "يوم");
       out += item("العلف المستهلك", n2(row.log.kg), "كجم");
-      out += item("إجمالي التكلفة", n2(row.totalCost), "جنيه");
       out += item("الوزن الحي", n2(row.liveKg), "كجم");
       out += item("معامل التحويل", n2(row.fcr), "");
-      out += item("تكلفة الطير", n2(row.costPerBird), "جنيه");
       if (row.receivedKg > 0) out += item("المتبقي من العلف", n2(row.remainingKg), "كجم");
       out += item("إعاشة", pct(row.livabilityPct), "");
       out += "</div></article>";
