@@ -1362,6 +1362,40 @@ html[data-farm-page="summary"] .farm-sum-page { display: block; }
 .farm-sum-item .v { font-size: 15px; font-weight: 700; color: var(--ds-ink); }
 .farm-sum-item .u { font-size: var(--farm-fs-xs); font-weight: 400; color: var(--ds-ink-2); }
 .farm-sum-empty { font-size: var(--farm-fs-sm); color: var(--ds-ink-2); padding: 10px 0; }
+/* surface ladder: page -> card -> field, each layer clearly separate in both themes */
+html {
+  --farm-card: #ffffff;
+  --farm-field: #efe9df;
+  --farm-field-line: rgba(77, 53, 51, 0.26);
+  --farm-card-line: rgba(77, 53, 51, 0.14);
+  --ds-foreground-2: rgba(77, 53, 51, 0.84);
+  --ds-foreground-4: rgba(77, 53, 51, 0.42);
+}
+html[data-farm-theme=night] {
+  --farm-card: #1e2419;
+  --farm-field: #333d2e;
+  --farm-field-line: rgba(236, 228, 216, 0.30);
+  --farm-card-line: rgba(236, 228, 216, 0.13);
+  --ds-foreground-2: #d9d0c1;
+  --ds-foreground-4: #a89e90;
+  --ds-hairline: rgba(236, 228, 216, 0.20);
+  --farm-panel: #262c20;
+  --ds-muted: #1e2419;
+  --ds-background-2: #10130d;
+}
+html body .farm-page .farm-barn,
+html body .farm-sum-card { background: var(--farm-card); border-color: var(--farm-card-line); }
+html body .farm-page .farm-input,
+html body .farm-page .farm-date input,
+html body .farm-page textarea,
+html body .farm-page select { background: var(--farm-field); border-color: var(--farm-field-line); }
+html body .farm-page .farm-field-label { color: var(--ds-ink-2); }
+
+/* phones: give the cards and fields nearly the full screen width */
+@media (max-width: 767px) {
+  html body main.file-card { --file-pad-x: 10px; }
+}
+
 @media print { .farm-nav, .farm-drawer, .farm-scrim { display: none !important; } #root { padding-top: 0 !important; } }
 </style>
 </head>
@@ -17760,7 +17794,7 @@ function calcDayList(barns) {
     return null;
   }
   function currentTheme() { return html.getAttribute("data-farm-theme") === "night" ? "night" : "light"; }
-  var THEME_COLORS = { light: "#e9eee2", night: "#14170f" };
+  var THEME_COLORS = { light: "#e9eee2", night: "#10130d" };
   function syncThemeColor() {
     var tag = document.querySelector('meta[name="theme-color"]');
     if (tag) tag.setAttribute("content", THEME_COLORS[currentTheme()]);
