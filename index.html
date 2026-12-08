@@ -1227,12 +1227,11 @@ html.farm-drawer-open .farm-scrim { opacity: 1; }
   padding: calc(16px + env(safe-area-inset-top, 0px)) 12px 20px;
   background: var(--farm-surface);
   border-left: 1px solid var(--ds-hairline);
-  transform: translateX(100%);
-  transition: transform .2s ease;
-  display: flex; flex-direction: column; gap: 2px;
+  display: none; flex-direction: column; gap: 2px;
   overflow-y: auto;
 }
-html.farm-drawer-open .farm-drawer { transform: translateX(0); }
+html.farm-drawer-open .farm-drawer { display: flex; animation: farm-drawer-in .18s ease; }
+@keyframes farm-drawer-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
 .farm-drawer-head {
   font-size: 18px; font-weight: 700; color: var(--ds-ink);
   padding: 4px 12px 14px; border-bottom: 1px solid var(--ds-hairline); margin-bottom: 8px;
