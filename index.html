@@ -1245,6 +1245,15 @@ html.farm-drawer-open .farm-drawer { transform: translateX(0); }
 .farm-drawer-link[aria-current="page"] { background: var(--farm-panel); }
 .farm-drawer-link:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: -2px; }
 
+/* phone width guard: nothing may push the document wider than the screen */
+html, body { overflow-x: hidden; }
+html body img, html body svg, html body canvas, html body video,
+html body input, html body textarea, html body select { max-width: 100%; }
+html body .farm-credit-line { white-space: normal; }
+html body .farm-sum-card-head { min-width: 0; flex-wrap: wrap; }
+html body .farm-sum-card-name, html body .farm-sum-item .v { overflow-wrap: anywhere; }
+html body .farm-sum-grid { min-width: 0; }
+
 /* page switching */
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(4),
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(5),
