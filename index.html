@@ -1253,6 +1253,23 @@ html body .farm-sum-card-head { min-width: 0; flex-wrap: wrap; }
 html body .farm-sum-card-name, html body .farm-sum-item .v { overflow-wrap: anywhere; }
 html body .farm-sum-grid { min-width: 0; }
 
+/* display controls: the theme lives in the drawer, density is gone */
+.farm-density { display: none !important; }
+.farm-drawer-theme {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 2px 12px 12px; border-bottom: 1px solid var(--ds-hairline); margin-bottom: 8px;
+}
+.farm-drawer-theme-label { font-size: var(--farm-fs-sm); color: var(--ds-ink-2); }
+.farm-theme-seg { display: flex; gap: 4px; }
+.farm-theme-btn {
+  font: inherit; font-size: var(--farm-fs-sm); line-height: 1.4;
+  color: var(--ds-ink-2); background: transparent;
+  border: 1px solid var(--ds-hairline); border-radius: 999px;
+  padding: 3px 12px; cursor: pointer;
+}
+.farm-theme-btn[aria-pressed="true"] { color: var(--ds-page); background: var(--ds-ink); border-color: var(--ds-ink); }
+.farm-theme-btn:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 1px; }
+
 /* page switching */
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(4),
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(5),
@@ -1323,6 +1340,13 @@ html[data-farm-page="summary"] .farm-sum-page { display: block; }
 <div class="farm-scrim" id="farmScrim" hidden></div>
 <aside class="farm-drawer" id="farmDrawer" aria-label="صفحات التطبيق" aria-hidden="true">
   <div class="farm-drawer-head">قطيع</div>
+  <div class="farm-drawer-theme">
+    <span class="farm-drawer-theme-label">الوضع</span>
+    <div class="farm-theme-seg" role="group" aria-label="الوضع">
+      <button class="farm-theme-btn" type="button" data-theme="light" aria-pressed="false">نهاري</button>
+      <button class="farm-theme-btn" type="button" data-theme="night" aria-pressed="false">ليلي</button>
+    </div>
+  </div>
   <button class="farm-drawer-link" type="button" data-page="daily">اليومية</button>
   <button class="farm-drawer-link" type="button" data-page="summary">ملخص العنابر</button>
   <button class="farm-drawer-link" type="button" data-page="calc">طريقة الحساب</button>
@@ -17691,6 +17715,36 @@ function calcDayList(barns) {
   }
   function isOpen() { return html.classList.contains("farm-drawer-open"); }
 
+  function appSegButton(label) {
+    var groups = document.querySelectorAll(".farm-density");
+    for (var g = 0; g < groups.length; g += 1) {
+      var btns = groups[g].querySelectorAll("button");
+      for (var i = 0; i < btns.length; i += 1) {
+        if (btns[i].textContent.trim() === label) return btns[i];
+      }
+    }
+    return null;
+  }
+  function currentTheme() { return html.getAttribute("data-farm-theme") === "night" ? "night" : "light"; }
+  function syncThemeButtons() {
+    var segs = document.querySelectorAll(".farm-theme-btn");
+    var now = currentTheme();
+    for (var i = 0; i < segs.length; i += 1) {
+      segs[i].setAttribute("aria-pressed", segs[i].getAttribute("data-theme") === now ? "true" : "false");
+    }
+  }
+  function setTheme(which) {
+    var btn = appSegButton(which === "night" ? "ليلي" : "نهاري");
+    if (btn) btn.click();
+    syncThemeButtons();
+  }
+  function settleDensity() {
+    var comfy = appSegButton("مريح");
+    if (!comfy) return false;
+    if (comfy.getAttribute("aria-pressed") !== "true") comfy.click();
+    return true;
+  }
+
   function placeSummary() {
     var page = document.querySelector(".farm-page");
     if (!page || !sumPage) return;
@@ -17758,7 +17812,9 @@ function calcDayList(barns) {
   scrim.addEventListener("click", closeDrawer);
   drawer.addEventListener("click", function (event) {
     var link = event.target.closest ? event.target.closest(".farm-drawer-link") : null;
-    if (link) setPage(link.getAttribute("data-page"));
+    if (link) { setPage(link.getAttribute("data-page")); return; }
+    var themeBtn = event.target.closest ? event.target.closest(".farm-theme-btn") : null;
+    if (themeBtn) setTheme(themeBtn.getAttribute("data-theme"));
   });
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && isOpen()) { closeDrawer(); navBtn.focus(); }
@@ -17774,6 +17830,16 @@ function calcDayList(barns) {
       if (tries < 60) setTimeout(settle, 100);
     })();
     setPage(PAGES[saved] ? saved : "daily", { keepScroll: true });
+    var densityTries = 0;
+    (function settleDensityLoop() {
+      if (settleDensity()) return;
+      densityTries += 1;
+      if (densityTries < 60) setTimeout(settleDensityLoop, 100);
+    })();
+    syncThemeButtons();
+    try {
+      new MutationObserver(syncThemeButtons).observe(html, { attributes: true, attributeFilter: ["data-farm-theme"] });
+    } catch (err) {}
     window.addEventListener("storage", function (event) { if (event.key === STORE_KEY && html.getAttribute("data-farm-page") === "summary") renderSummary(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
