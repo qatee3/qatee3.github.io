@@ -6,7 +6,7 @@
 <title>قطيع</title>
 <meta name="description" content="سجل بيانات كل عنبر لوحده، وسجل كل يوم كام شيكارة أكل وكام نافق وإيه الدوا وتكلفة اليوم، وكل شحنة علف داخلة العنبر.">
 <link rel="manifest" href="./manifest.webmanifest?v=2">
-<meta name="theme-color" content="#c95f5b">
+<meta name="theme-color" content="#e9eee2">
 <link rel="icon" href="./favicon-32-v2.png" sizes="32x32" type="image/png">
 <link rel="icon" href="./icon-192-v2.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="./apple-touch-icon-v2.png">
@@ -1252,6 +1252,10 @@ html body .farm-credit-line { white-space: normal; }
 html body .farm-sum-card-head { min-width: 0; flex-wrap: wrap; }
 html body .farm-sum-card-name, html body .farm-sum-item .v { overflow-wrap: anywhere; }
 html body .farm-sum-grid { min-width: 0; }
+
+/* calm outer background: soft sage instead of the warm red */
+:root { --ds-background-2: #e9eee2; }
+html[data-farm-theme=night] { --ds-background-2: #14170f; }
 
 /* one comfortable, larger scale for the whole app */
 html, html[data-farm-density=comfy], html[data-farm-density=dense] {
@@ -17756,7 +17760,13 @@ function calcDayList(barns) {
     return null;
   }
   function currentTheme() { return html.getAttribute("data-farm-theme") === "night" ? "night" : "light"; }
+  var THEME_COLORS = { light: "#e9eee2", night: "#14170f" };
+  function syncThemeColor() {
+    var tag = document.querySelector('meta[name="theme-color"]');
+    if (tag) tag.setAttribute("content", THEME_COLORS[currentTheme()]);
+  }
   function syncThemeButtons() {
+    syncThemeColor();
     var segs = document.querySelectorAll(".farm-theme-btn");
     var now = currentTheme();
     for (var i = 0; i < segs.length; i += 1) {
