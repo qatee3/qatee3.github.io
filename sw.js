@@ -1,5 +1,5 @@
 /* قطيع: كاش بسيط للشل كله، فيشتغل التطبيق من غير نت بعد أول فتحة. */
-const CACHE = 'qatee3-v17';
+const CACHE = 'qatee3-v18';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-512-v2.png', './apple-touch-icon-v2.png', './favicon-32-v2.png'];
 
 self.addEventListener('install', (event) => {
@@ -17,6 +17,20 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const request = event.request;
     if (request.method !== 'GET') return;
+    const wantsHtml = request.mode === 'navigate' || (request.headers.get('accept') || '').indexOf('text/html') !== -1;
+    if (wantsHtml) {
+        // الصفحة نفسها: هاتها من النت الأول، والكاش بس لو مفيش نت، عشان التحديث يوصل على طول
+        event.respondWith(
+            fetch(request).then((response) => {
+                if (response && response.ok) {
+                    const copy = response.clone();
+                    caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+                }
+                return response;
+            }).catch(() => caches.match('./index.html', { ignoreSearch: true }))
+        );
+        return;
+    }
     event.respondWith(
         caches.match(request, { ignoreSearch: true }).then((hit) => {
             if (hit) return hit;
