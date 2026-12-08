@@ -17654,7 +17654,7 @@ function calcDayList(barns) {
     drawer.setAttribute("aria-hidden", "false");
     navBtn.setAttribute("aria-expanded", "true");
     scrim.hidden = false;
-    var first = drawer.querySelector(".farm-drawer-link");
+    var first = drawer.querySelector('.farm-drawer-link[aria-current="page"]') || drawer.querySelector(".farm-drawer-link");
     if (first) first.focus();
   }
   function closeDrawer() {
