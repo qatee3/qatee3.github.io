@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-farm-page="daily">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -1194,9 +1194,123 @@ body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-botto
   .farm-contact-title, .farm-contact-num { color: #000 !important; }
 }
 </style>
+<style>
+/* ---------- app shell: nav bar, drawer, pages ---------- */
+:root { --farm-nav-h: 52px; }
+#root { padding-top: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px)); }
+.farm-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  height: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 12px 0;
+  display: flex; align-items: center; gap: 10px;
+  background: var(--ds-bg1);
+  border-bottom: 1px solid var(--ds-hairline);
+}
+.farm-nav-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; flex: 0 0 auto;
+  border: 1px solid var(--ds-hairline); border-radius: 10px;
+  background: transparent; color: var(--ds-ink);
+  font-size: 19px; line-height: 1; cursor: pointer; padding: 0;
+}
+.farm-nav-btn:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 2px; }
+.farm-nav-title { font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
+.farm-scrim {
+  position: fixed; inset: 0; z-index: 70;
+  background: rgba(20, 16, 12, .48);
+  opacity: 0; transition: opacity .18s ease;
+}
+html.farm-drawer-open .farm-scrim { opacity: 1; }
+.farm-drawer {
+  position: fixed; top: 0; bottom: 0; right: 0; z-index: 80;
+  width: min(80vw, 300px);
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 12px 20px;
+  background: var(--ds-bg1);
+  border-left: 1px solid var(--ds-hairline);
+  transform: translateX(100%);
+  transition: transform .2s ease;
+  display: flex; flex-direction: column; gap: 2px;
+  overflow-y: auto;
+}
+html.farm-drawer-open .farm-drawer { transform: translateX(0); }
+.farm-drawer-head {
+  font-size: 18px; font-weight: 700; color: var(--ds-ink);
+  padding: 4px 12px 14px; border-bottom: 1px solid var(--ds-hairline); margin-bottom: 8px;
+}
+.farm-drawer-link {
+  font: inherit; font-size: 16px; font-weight: 700; text-align: right;
+  color: var(--ds-ink); background: transparent; border: 0; border-radius: 10px;
+  padding: 12px; cursor: pointer; width: 100%;
+}
+.farm-drawer-link[aria-current="page"] { background: var(--ds-raised); }
+.farm-drawer-link:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: -2px; }
+
+/* page switching */
+html[data-farm-page="daily"] .farm-page > section:nth-of-type(2),
+html[data-farm-page="daily"] .farm-page > section:nth-of-type(4),
+html[data-farm-page="daily"] .farm-page > section:nth-of-type(5),
+html[data-farm-page="daily"] .farm-page > section:nth-of-type(6),
+html[data-farm-page="summary"] .farm-page > section:nth-of-type(1),
+html[data-farm-page="summary"] .farm-page > section:nth-of-type(3),
+html[data-farm-page="summary"] .farm-page > section:nth-of-type(4),
+html[data-farm-page="summary"] .farm-page > section:nth-of-type(5),
+html[data-farm-page="summary"] .farm-page > section:nth-of-type(6),
+html[data-farm-page="calc"] .farm-page > section:nth-of-type(1),
+html[data-farm-page="calc"] .farm-page > section:nth-of-type(2),
+html[data-farm-page="calc"] .farm-page > section:nth-of-type(3),
+html[data-farm-page="calc"] .farm-page > section:nth-of-type(4),
+html[data-farm-page="calc"] .farm-page > section:nth-of-type(5),
+html[data-farm-page="backup"] .farm-page > section:nth-of-type(1),
+html[data-farm-page="backup"] .farm-page > section:nth-of-type(2),
+html[data-farm-page="backup"] .farm-page > section:nth-of-type(3),
+html[data-farm-page="backup"] .farm-page > section:nth-of-type(6) { display: none !important; }
+
+/* summary page */
+.farm-sum-page { display: none; }
+html[data-farm-page="summary"] .farm-sum-page { display: block; }
+.farm-sum-head { margin-bottom: 4px; }
+.farm-sum-title { font-size: 18px; font-weight: 700; color: var(--ds-ink); margin: 0 0 2px; }
+.farm-sum-note { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); margin: 0; }
+.farm-sum-card {
+  background: var(--ds-raised); border-radius: 10px;
+  padding: var(--farm-card-pad); margin-top: 10px;
+}
+.farm-sum-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.farm-sum-card-name { font-size: 16px; font-weight: 700; color: var(--ds-ink); }
+.farm-sum-card-tag { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
+.farm-sum-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 10px;
+}
+.farm-sum-item { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.farm-sum-item .k { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
+.farm-sum-item .v { font-size: 15px; font-weight: 700; color: var(--ds-ink); }
+.farm-sum-item .u { font-size: var(--farm-fs-xs); font-weight: 400; color: var(--ds-ink-2); }
+.farm-sum-empty { font-size: var(--farm-fs-sm); color: var(--ds-ink-2); padding: 10px 0; }
+@media print { .farm-nav, .farm-drawer, .farm-scrim { display: none !important; } #root { padding-top: 0 !important; } }
+</style>
 </head>
 <body>
 <div id="root"></div>
+<div class="farm-nav" role="banner">
+  <button class="farm-nav-btn" id="farmNavBtn" type="button" aria-label="القائمة" aria-controls="farmDrawer" aria-expanded="false"><span aria-hidden="true">&#9776;</span></button>
+  <span class="farm-nav-title" id="farmNavTitle">اليومية</span>
+</div>
+<div class="farm-scrim" id="farmScrim" hidden></div>
+<aside class="farm-drawer" id="farmDrawer" aria-label="صفحات التطبيق" aria-hidden="true">
+  <div class="farm-drawer-head">قطيع</div>
+  <button class="farm-drawer-link" type="button" data-page="daily">اليومية</button>
+  <button class="farm-drawer-link" type="button" data-page="summary">ملخص العنابر</button>
+  <button class="farm-drawer-link" type="button" data-page="calc">طريقة الحساب</button>
+  <button class="farm-drawer-link" type="button" data-page="backup">النسخ الاحتياطي</button>
+</aside>
+<section class="farm-sum-page" id="farmSummaryPage" aria-label="ملخص العنابر">
+  <div class="farm-sum-head">
+    <h2 class="farm-sum-title">ملخص العنابر</h2>
+    <p class="farm-sum-note" id="farmSumNote"></p>
+  </div>
+  <div id="farmSummaryCards"></div>
+</section>
+
 <script type="module">
 // ../../skills/platform/files/render/page-kit/kit.js
 var H3 = Object.create;
@@ -17121,6 +17235,519 @@ document.addEventListener('click', function (event) {
     fallback();
   }
 });
+</script>
+<script>
+(function () {
+  var PAGES = { daily: "اليومية", summary: "ملخص العنابر", calc: "طريقة الحساب", backup: "النسخ الاحتياطي" };
+  var PAGE_KEY = "farm.page";
+  var STORE_KEY = "farm.v1";
+  var html = document.documentElement;
+  var navBtn = document.getElementById("farmNavBtn");
+  var drawer = document.getElementById("farmDrawer");
+  var scrim = document.getElementById("farmScrim");
+  var title = document.getElementById("farmNavTitle");
+  var sumPage = document.getElementById("farmSummaryPage");
+
+  /* ---- calc code copied from the app bundle (same source, frozen formulas) ---- */
+  const intFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  const fmtInt = (value) => intFormat.format(value);
+var DEFAULT_BARN_COUNT = 8;
+var MAX_BARN_COUNT = 100;
+var SACK_KG = 50;
+var TRUCK_SACKS = 160;
+function round2(value) {
+  return Math.round(value * 100) / 100;
+}
+function positive(value) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed <= 0) return 0;
+  return parsed;
+}
+function emptyBarn(index) {
+  return {
+    name: `\u0639\u0646\u0628\u0631 ${index + 1}`,
+    chick: "",
+    age: "",
+    placed: "",
+    startW: "",
+    followW: "",
+    water: "",
+    meds: "",
+    cost: "",
+    days: [],
+    received: []
+  };
+}
+function num(value) {
+  if (!value) return 0;
+  const parsed = Number(String(value).replace(/,/g, "").trim());
+  if (!Number.isFinite(parsed) || parsed <= 0) return 0;
+  return parsed;
+}
+function todayIso() {
+  const now = /* @__PURE__ */ new Date();
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+var ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+function readDays(value) {
+  if (!Array.isArray(value)) return [];
+  const rows = [];
+  for (const item of value) {
+    let date = "";
+    let sacks = 0;
+    let deaths = 0;
+    let meds = "";
+    let cost = 0;
+    if (Array.isArray(item)) {
+      if (typeof item[0] !== "string") continue;
+      date = item[0];
+      sacks = positive(item[1]);
+      deaths = positive(item[2]);
+      meds = typeof item[3] === "string" ? item[3].trim() : "";
+      cost = positive(item[4]);
+    } else if (item && typeof item === "object") {
+      const saved = item;
+      if (typeof saved.date !== "string") continue;
+      date = saved.date;
+      sacks = positive(saved.sacks);
+      deaths = positive(saved.deaths);
+      meds = typeof saved.meds === "string" ? saved.meds.trim() : "";
+      cost = positive(saved.cost);
+    } else {
+      continue;
+    }
+    if (!ISO_DAY.test(date)) continue;
+    if (sacks === 0 && deaths === 0 && cost === 0 && meds === "") continue;
+    rows.push({ date, sacks, deaths, meds, cost });
+  }
+  const byDate = /* @__PURE__ */ new Map();
+  for (const row of rows) byDate.set(row.date, row);
+  return [...byDate.values()].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+}
+function readReceived(value) {
+  if (!Array.isArray(value)) return [];
+  const rows = [];
+  for (const item of value) {
+    if (Array.isArray(item)) {
+      const kg = positive(item[1]);
+      const date = typeof item[0] === "string" && ISO_DAY.test(item[0]) ? item[0] : "";
+      if (kg > 0) rows.push({ date, kg: round2(kg) });
+      continue;
+    }
+    if (typeof item === "number" || typeof item === "string") {
+      const kg = positive(item);
+      if (kg > 0) rows.push({ date: "", kg: round2(kg) });
+      continue;
+    }
+    if (item && typeof item === "object") {
+      const saved = item;
+      const kg = positive(saved.kg);
+      const date = typeof saved.date === "string" && ISO_DAY.test(saved.date) ? saved.date : "";
+      if (kg > 0) rows.push({ date, kg: round2(kg) });
+    }
+  }
+  return rows;
+}
+function readBarns(stored) {
+  const list = stored && typeof stored === "object" && Array.isArray(stored.barns) ? stored.barns : [];
+  const count = list.length === 0 ? DEFAULT_BARN_COUNT : list.length;
+  return Array.from({ length: count }, (_, index) => {
+    const saved = list[index] && typeof list[index] === "object" ? list[index] : {};
+    return { ...emptyBarn(index), ...saved, days: readDays(saved.days), received: readReceived(saved.received) };
+  });
+}
+function barnCountWord(count) {
+  if (count === 1) return "\u0639\u0646\u0628\u0631 \u0648\u0627\u062d\u062f";
+  if (count === 2) return "\u0639\u0646\u0628\u0631\u064a\u0646";
+  if (count <= 10) return `${fmtInt(count)} \u0639\u0646\u0627\u0628\u0631`;
+  return `${fmtInt(count)} \u0639\u0646\u0628\u0631`;
+}
+function nextBarnName(barns) {
+  const arabic = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
+  const extended = "\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9";
+  let highest = barns.length;
+  for (const barn of barns) {
+    let text = "";
+    for (const character of String(barn.name || "")) {
+      const first = arabic.indexOf(character);
+      if (first >= 0) {
+        text += String(first);
+        continue;
+      }
+      const second = extended.indexOf(character);
+      text += second >= 0 ? String(second) : character;
+    }
+    const match = /(\d+)\s*$/.exec(text.trim());
+    if (!match) continue;
+    const value = Number(match[1]);
+    if (Number.isFinite(value) && value > highest) highest = value;
+  }
+  return `\u0639\u0646\u0628\u0631 ${highest + 1}`;
+}
+function compactDay(row) {
+  if (row.meds !== "" && row.cost > 0) return [row.date, row.sacks, row.deaths, row.meds, row.cost];
+  if (row.meds !== "") return [row.date, row.sacks, row.deaths, row.meds];
+  if (row.cost > 0) return [row.date, row.sacks, row.deaths, "", row.cost];
+  return [row.date, row.sacks, row.deaths];
+}
+function compactBarns(barns) {
+  return barns.map((barn) => ({
+    ...barn,
+    days: barn.days.map(compactDay),
+    received: barn.received.map((shipment) => [shipment.date, shipment.kg])
+  }));
+}
+function calcDays(entries, today = todayIso()) {
+  let sacks = 0;
+  let deaths = 0;
+  let cost = 0;
+  let medsDays = 0;
+  let todaySacks = 0;
+  let todayDeaths = 0;
+  let todayCost = 0;
+  for (const row of entries) {
+    sacks += row.sacks;
+    deaths += row.deaths;
+    cost += row.cost;
+    if (row.meds !== "") medsDays += 1;
+    if (row.date === today) {
+      todaySacks += row.sacks;
+      todayDeaths += row.deaths;
+      todayCost += row.cost;
+    }
+  }
+  const newest = entries[0] ?? null;
+  const before = entries[1] ?? null;
+  const feedUpSacks = newest && before ? newest.sacks - before.sacks : null;
+  return {
+    sacks,
+    kg: sacks * SACK_KG,
+    tons: sacks * SACK_KG / 1e3,
+    trucks: sacks / TRUCK_SACKS,
+    deaths,
+    cost,
+    medsDays,
+    days: entries.length,
+    sacksPerDay: entries.length > 0 ? sacks / entries.length : null,
+    deathsPerDay: entries.length > 0 ? deaths / entries.length : null,
+    todaySacks,
+    todayDeaths,
+    todayCost,
+    lastDate: newest ? newest.date : null,
+    prevDate: before ? before.date : null,
+    lastSacks: newest ? newest.sacks : 0,
+    prevSacks: before ? before.sacks : 0,
+    lastDeaths: newest ? newest.deaths : 0,
+    lastMeds: newest ? newest.meds : "",
+    lastCost: newest ? newest.cost : 0,
+    feedUpSacks,
+    feedUpKg: feedUpSacks === null ? null : feedUpSacks * SACK_KG
+  };
+}
+function calcBarn(barn) {
+  const placed = num(barn.placed);
+  const followW = num(barn.followW);
+  const startW = num(barn.startW);
+  const age = num(barn.age);
+  const water = num(barn.water);
+  const cost = num(barn.cost);
+  const log = calcDays(barn.days);
+  const dead = log.deaths;
+  const alive = Math.max(placed - dead, 0);
+  const receivedKg = round2(readReceived(barn.received).reduce((sum, shipment) => sum + shipment.kg, 0));
+  const remainingKg = receivedKg > 0 ? round2(receivedKg - log.kg) : null;
+  const totalCost = cost + log.cost;
+  const mortalityPct = placed > 0 ? dead / placed * 100 : null;
+  const livabilityPct = placed > 0 ? alive / placed * 100 : null;
+  const liveKg = alive > 0 && followW > 0 ? alive * followW / 1e3 : null;
+  const gainKg = alive > 0 && followW > 0 && startW > 0 && followW > startW ? alive * (followW - startW) / 1e3 : null;
+  const fcr = liveKg !== null && liveKg > 0 && log.kg > 0 ? log.kg / liveKg : null;
+  const feedPerBird = alive > 0 && log.kg > 0 ? log.kg / alive : null;
+  const costPerKg = liveKg !== null && liveKg > 0 && totalCost > 0 ? totalCost / liveKg : null;
+  const costPerBird = alive > 0 && totalCost > 0 ? totalCost / alive : null;
+  const waterPerFeed = water > 0 && log.kg > 0 ? water / log.kg : null;
+  const dailyGain = age > 0 && followW > 0 && startW > 0 && followW > startW ? (followW - startW) / age : null;
+  const epef = livabilityPct !== null && followW > 0 && age > 0 && fcr !== null && fcr > 0 ? livabilityPct * (followW / 1e3) / (age * fcr) * 100 : null;
+  const feedPerChickToday = alive > 0 && log.lastSacks > 0 ? log.lastSacks * SACK_KG * 1e3 / alive : null;
+  const mortalityTodayPct = log.lastDate !== null && log.lastDeaths > 0 && alive + log.lastDeaths > 0 ? log.lastDeaths / (alive + log.lastDeaths) * 100 : null;
+  const feedUpPerChickG = alive > 0 && log.feedUpKg !== null ? log.feedUpKg * 1e3 / alive : null;
+  return {
+    placed,
+    dead,
+    alive,
+    mortalityPct,
+    livabilityPct,
+    liveKg,
+    gainKg,
+    log,
+    receivedKg,
+    remainingKg,
+    water,
+    cost,
+    totalCost,
+    fcr,
+    feedPerBird,
+    costPerKg,
+    costPerBird,
+    waterPerFeed,
+    dailyGain,
+    epef,
+    feedPerChickToday,
+    mortalityTodayPct,
+    feedUpPerChickG,
+    deadOverPlaced: placed > 0 && dead > placed,
+    hasData: placed > 0 || log.sacks > 0 || log.deaths > 0 || totalCost > 0 || followW > 0 || receivedKg > 0
+  };
+}
+function calcFarm(barns) {
+  let placed = 0;
+  let dead = 0;
+  let alive = 0;
+  let sacks = 0;
+  let todaySacks = 0;
+  let todayDeaths = 0;
+  let water = 0;
+  let cost = 0;
+  let dayCost = 0;
+  let liveKg = 0;
+  let gainKg = 0;
+  let receivedKg = 0;
+  let medsDays = 0;
+  let deadOverPlaced = false;
+  let barnsWithData = 0;
+  const dates = /* @__PURE__ */ new Set();
+  for (const barn of barns) {
+    const row = calcBarn(barn);
+    placed += row.placed;
+    dead += row.dead;
+    alive += row.alive;
+    sacks += row.log.sacks;
+    todaySacks += row.log.todaySacks;
+    todayDeaths += row.log.todayDeaths;
+    water += row.water;
+    cost += row.cost;
+    dayCost += row.log.cost;
+    medsDays += row.log.medsDays;
+    liveKg += row.liveKg ?? 0;
+    gainKg += row.gainKg ?? 0;
+    receivedKg += row.receivedKg;
+    if (row.deadOverPlaced) deadOverPlaced = true;
+    if (row.hasData) barnsWithData += 1;
+    for (const day of barn.days) dates.add(day.date);
+  }
+  const kg = sacks * SACK_KG;
+  const totalReceived = round2(receivedKg);
+  const totalCost = cost + dayCost;
+  return {
+    placed,
+    dead,
+    alive,
+    mortalityPct: placed > 0 ? dead / placed * 100 : null,
+    livabilityPct: placed > 0 ? alive / placed * 100 : null,
+    sacks,
+    kg,
+    tons: kg / 1e3,
+    trucks: sacks / TRUCK_SACKS,
+    todaySacks,
+    todayDeaths,
+    water,
+    cost,
+    dayCost,
+    totalCost,
+    liveKg,
+    gainKg,
+    fcr: liveKg > 0 && kg > 0 ? kg / liveKg : null,
+    costPerKg: liveKg > 0 && totalCost > 0 ? totalCost / liveKg : null,
+    costPerBird: alive > 0 && totalCost > 0 ? totalCost / alive : null,
+    feedPerBird: alive > 0 && kg > 0 ? kg / alive : null,
+    waterPerFeed: water > 0 && kg > 0 ? water / kg : null,
+    medsDays,
+    receivedKg: totalReceived,
+    remainingKg: totalReceived > 0 ? round2(totalReceived - kg) : null,
+    deadOverPlaced,
+    hasData: placed > 0 || sacks > 0 || dead > 0 || totalCost > 0,
+    barnsWithData,
+    loggedDays: dates.size
+  };
+}
+function farmDays(barns) {
+  const byDate = /* @__PURE__ */ new Map();
+  barns.forEach((barn, index) => {
+    for (const day of barn.days) {
+      const line = {
+        index,
+        name: barn.name.trim() || `\u0639\u0646\u0628\u0631 ${index + 1}`,
+        sacks: day.sacks,
+        kg: day.sacks * SACK_KG,
+        deaths: day.deaths,
+        meds: day.meds,
+        cost: day.cost
+      };
+      const list = byDate.get(day.date);
+      if (list) list.push(line);
+      else byDate.set(day.date, [line]);
+    }
+  });
+  return byDate;
+}
+function calcDay(barns, date) {
+  const byDate = farmDays(barns);
+  const lines = (byDate.get(date) ?? []).slice().sort((a, b) => a.index - b.index);
+  const dates = [...byDate.keys()].sort((a, b) => a < b ? 1 : a > b ? -1 : 0);
+  const older = dates.filter((entry) => entry < date);
+  const prevDate = older.length > 0 ? older[0] : null;
+  const prevLines = prevDate ? byDate.get(prevDate) ?? [] : [];
+  const sacks = lines.reduce((sum, line) => sum + line.sacks, 0);
+  const deaths = lines.reduce((sum, line) => sum + line.deaths, 0);
+  const cost = lines.reduce((sum, line) => sum + line.cost, 0);
+  const meds = lines.filter((line) => line.meds !== "").map((line) => ({ barn: line.name, text: line.meds }));
+  const shipments = [];
+  barns.forEach((barn, index) => {
+    const name = barn.name.trim() || `\u0639\u0646\u0628\u0631 ${index + 1}`;
+    for (const shipment of barn.received) {
+      if (shipment.date === date) shipments.push({ barn: name, kg: shipment.kg });
+    }
+  });
+  const prevSacks = prevDate ? prevLines.reduce((sum, line) => sum + line.sacks, 0) : null;
+  return {
+    date,
+    lines,
+    sacks,
+    kg: sacks * SACK_KG,
+    deaths,
+    cost,
+    meds,
+    shipments,
+    receivedKg: round2(shipments.reduce((sum, shipment) => sum + shipment.kg, 0)),
+    prevDate,
+    prevSacks,
+    deltaSacks: prevSacks === null ? null : sacks - prevSacks,
+    deltaKg: prevSacks === null ? null : (sacks - prevSacks) * SACK_KG
+  };
+}
+function calcDayList(barns) {
+  const byDate = farmDays(barns);
+  const dates = [...byDate.keys()].sort((a, b) => a < b ? 1 : a > b ? -1 : 0);
+  return dates.map((date, position) => {
+    const lines = byDate.get(date) ?? [];
+    const sacks = lines.reduce((sum, line) => sum + line.sacks, 0);
+    const prev = position + 1 < dates.length ? byDate.get(dates[position + 1]) ?? [] : null;
+    const prevSacks = prev ? prev.reduce((sum, line) => sum + line.sacks, 0) : null;
+    return {
+      date,
+      sacks,
+      kg: sacks * SACK_KG,
+      deaths: lines.reduce((sum, line) => sum + line.deaths, 0),
+      cost: lines.reduce((sum, line) => sum + line.cost, 0),
+      barns: lines.length,
+      meds: lines.filter((line) => line.meds !== "").map((line) => ({ barn: line.name, text: line.meds })),
+      deltaSacks: prevSacks === null ? null : sacks - prevSacks,
+      deltaKg: prevSacks === null ? null : (sacks - prevSacks) * SACK_KG
+    };
+  });
+}
+
+
+  function openDrawer() {
+    html.classList.add("farm-drawer-open");
+    drawer.setAttribute("aria-hidden", "false");
+    navBtn.setAttribute("aria-expanded", "true");
+    scrim.hidden = false;
+    var first = drawer.querySelector(".farm-drawer-link");
+    if (first) first.focus();
+  }
+  function closeDrawer() {
+    html.classList.remove("farm-drawer-open");
+    drawer.setAttribute("aria-hidden", "true");
+    navBtn.setAttribute("aria-expanded", "false");
+    scrim.hidden = true;
+  }
+  function isOpen() { return html.classList.contains("farm-drawer-open"); }
+
+  function placeSummary() {
+    var page = document.querySelector(".farm-page");
+    if (!page || !sumPage) return;
+    if (sumPage.parentNode === page) return;
+    var sections = page.querySelectorAll(":scope > section");
+    var anchor = sections[1] || page.querySelector(".farm-contact") || page.querySelector("footer");
+    if (anchor) page.insertBefore(sumPage, anchor); else page.appendChild(sumPage);
+  }
+
+  function item(key, value, unit) {
+    return '<div class="farm-sum-item"><span class="k">' + key + '</span><span class="v"><bdi dir="ltr">' + value + "</bdi>" + (unit ? ' <span class="u">' + unit + "</span>" : "") + "</span></div>";
+  }
+  function pct(value) { return value === null || value === undefined ? "—" : value.toFixed(2) + "٪"; }
+  function n2(value) { return value === null || value === undefined ? "—" : (Math.round(value * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+
+  function renderSummary() {
+    var host = document.getElementById("farmSummaryCards");
+    var note = document.getElementById("farmSumNote");
+    if (!host) return;
+    var stored = null;
+    try { stored = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (err) { stored = null; }
+    var barns = readBarns(stored);
+    var farm = calcFarm(barns);
+    if (note) {
+      note.textContent = barns.length + " عنبر · " + fmtInt(farm.placed) + " كتكوت · نافق " + pct(farm.mortalityPct) + " · أيام مسجلة " + fmtInt(farm.loggedDays);
+    }
+    if (!barns.length) { host.innerHTML = '<p class="farm-sum-empty">لسه مفيش عنابر.</p>'; return; }
+    var out = "";
+    barns.forEach(function (barn) {
+      var row = calcBarn(barn);
+      var days = barn.days.length;
+      var tag = row.hasData ? "فيه بيانات" : "لسه فاضي";
+      out += '<article class="farm-sum-card"><div class="farm-sum-card-head"><span class="farm-sum-card-name">' + (barn.name || "عنبر") + '</span><span class="farm-sum-card-tag">' + tag + "</span></div><div class=\"farm-sum-grid\">";
+      out += item("الكتاكيت", fmtInt(row.placed), "كتكوت");
+      out += item("نافق", fmtInt(row.dead), pct(row.mortalityPct));
+      out += item("أيام مسجلة", fmtInt(days), "يوم");
+      out += item("العلف المستهلك", n2(row.log.kg), "كجم");
+      out += item("إجمالي التكلفة", n2(row.totalCost), "جنيه");
+      out += item("الوزن الحي", n2(row.liveKg), "كجم");
+      out += item("معامل التحويل", n2(row.fcr), "");
+      out += item("تكلفة الطير", n2(row.costPerBird), "جنيه");
+      if (row.receivedKg > 0) out += item("المتبقي من العلف", n2(row.remainingKg), "كجم");
+      out += item("إعاشة", pct(row.livabilityPct), "");
+      out += "</div></article>";
+    });
+    host.innerHTML = out;
+  }
+
+  function setPage(page, opts) {
+    if (!PAGES[page]) page = "daily";
+    html.setAttribute("data-farm-page", page);
+    if (title) title.textContent = PAGES[page];
+    var links = drawer.querySelectorAll(".farm-drawer-link");
+    for (var i = 0; i < links.length; i += 1) {
+      if (links[i].getAttribute("data-page") === page) links[i].setAttribute("aria-current", "page");
+      else links[i].removeAttribute("aria-current");
+    }
+    try { localStorage.setItem(PAGE_KEY, page); } catch (err) {}
+    if (page === "summary") { placeSummary(); renderSummary(); }
+    closeDrawer();
+    if (!opts || !opts.keepScroll) { try { window.scrollTo(0, 0); } catch (err) {} }
+  }
+
+  navBtn.addEventListener("click", function () { if (isOpen()) closeDrawer(); else openDrawer(); });
+  scrim.addEventListener("click", closeDrawer);
+  drawer.addEventListener("click", function (event) {
+    var link = event.target.closest ? event.target.closest(".farm-drawer-link") : null;
+    if (link) setPage(link.getAttribute("data-page"));
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && isOpen()) { closeDrawer(); navBtn.focus(); }
+  });
+
+  function boot() {
+    var saved = null;
+    try { saved = localStorage.getItem(PAGE_KEY); } catch (err) {}
+    placeSummary();
+    setPage(PAGES[saved] ? saved : "daily", { keepScroll: true });
+    window.addEventListener("storage", function (event) { if (event.key === STORE_KEY && html.getAttribute("data-farm-page") === "summary") renderSummary(); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
 </script>
 </body>
 </html>
