@@ -1249,21 +1249,38 @@ html.farm-drawer-open .farm-drawer { transform: translateX(0); }
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(4),
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(5),
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(6),
+html[data-farm-page="daily"] .farm-page > section:nth-of-type(7),
 html[data-farm-page="summary"] .farm-page > section:nth-of-type(1),
 html[data-farm-page="summary"] .farm-page > section:nth-of-type(2),
 html[data-farm-page="summary"] .farm-page > section:nth-of-type(3),
 html[data-farm-page="summary"] .farm-page > section:nth-of-type(4),
 html[data-farm-page="summary"] .farm-page > section:nth-of-type(5),
 html[data-farm-page="summary"] .farm-page > section:nth-of-type(6),
+html[data-farm-page="summary"] .farm-page > section:nth-of-type(7),
 html[data-farm-page="calc"] .farm-page > section:nth-of-type(1),
 html[data-farm-page="calc"] .farm-page > section:nth-of-type(2),
 html[data-farm-page="calc"] .farm-page > section:nth-of-type(3),
 html[data-farm-page="calc"] .farm-page > section:nth-of-type(4),
 html[data-farm-page="calc"] .farm-page > section:nth-of-type(5),
+html[data-farm-page="calc"] .farm-page > section:nth-of-type(7),
 html[data-farm-page="backup"] .farm-page > section:nth-of-type(1),
 html[data-farm-page="backup"] .farm-page > section:nth-of-type(2),
 html[data-farm-page="backup"] .farm-page > section:nth-of-type(3),
-html[data-farm-page="backup"] .farm-page > section:nth-of-type(6) { display: none !important; }
+html[data-farm-page="backup"] .farm-page > section:nth-of-type(6),
+html[data-farm-page="backup"] .farm-page > section:nth-of-type(7),
+html[data-farm-page="about"] .farm-page > section:nth-of-type(1),
+html[data-farm-page="about"] .farm-page > section:nth-of-type(2),
+html[data-farm-page="about"] .farm-page > section:nth-of-type(3),
+html[data-farm-page="about"] .farm-page > section:nth-of-type(4),
+html[data-farm-page="about"] .farm-page > section:nth-of-type(5),
+html[data-farm-page="about"] .farm-page > section:nth-of-type(6) { display: none !important; }
+
+/* credit: full credit on the about page, only the thin copyright line elsewhere */
+.farm-credit-brand, .farm-credit-name { display: none; }
+html[data-farm-page="about"] .farm-credit-brand,
+html[data-farm-page="about"] .farm-credit-name { display: block; }
+html:not([data-farm-page="about"]) .farm-credit { margin: 34px 0 12px; padding-top: 12px; align-items: center; }
+html:not([data-farm-page="about"]) .farm-credit-line { font-size: 11px; opacity: .85; }
 
 /* summary page */
 .farm-sum-page { display: none; }
@@ -1302,6 +1319,7 @@ html[data-farm-page="summary"] .farm-sum-page { display: block; }
   <button class="farm-drawer-link" type="button" data-page="summary">ملخص العنابر</button>
   <button class="farm-drawer-link" type="button" data-page="calc">طريقة الحساب</button>
   <button class="farm-drawer-link" type="button" data-page="backup">النسخ الاحتياطي</button>
+  <button class="farm-drawer-link" type="button" data-page="about">عن التطبيق</button>
 </aside>
 <div class="farm-sum-page" id="farmSummaryPage" role="region" aria-label="ملخص العنابر">
   <div class="farm-sum-head">
@@ -17238,7 +17256,7 @@ document.addEventListener('click', function (event) {
 </script>
 <script>
 (function () {
-  var PAGES = { daily: "اليومية", summary: "ملخص العنابر", calc: "طريقة الحساب", backup: "النسخ الاحتياطي" };
+  var PAGES = { daily: "اليومية", summary: "ملخص العنابر", calc: "طريقة الحساب", backup: "النسخ الاحتياطي", about: "عن التطبيق" };
   var PAGE_KEY = "farm.page";
   var STORE_KEY = "farm.v1";
   var html = document.documentElement;
