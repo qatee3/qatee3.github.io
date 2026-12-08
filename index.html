@@ -1203,7 +1203,7 @@ body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-botto
   height: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px));
   padding: env(safe-area-inset-top, 0px) 12px 0;
   display: flex; align-items: center; gap: 10px;
-  background: var(--ds-bg1);
+  background: var(--farm-surface);
   border-bottom: 1px solid var(--ds-hairline);
 }
 .farm-nav-btn {
@@ -1225,7 +1225,7 @@ html.farm-drawer-open .farm-scrim { opacity: 1; }
   position: fixed; top: 0; bottom: 0; right: 0; z-index: 80;
   width: min(80vw, 300px);
   padding: calc(16px + env(safe-area-inset-top, 0px)) 12px 20px;
-  background: var(--ds-bg1);
+  background: var(--farm-surface);
   border-left: 1px solid var(--ds-hairline);
   transform: translateX(100%);
   transition: transform .2s ease;
@@ -1242,7 +1242,7 @@ html.farm-drawer-open .farm-drawer { transform: translateX(0); }
   color: var(--ds-ink); background: transparent; border: 0; border-radius: 10px;
   padding: 12px; cursor: pointer; width: 100%;
 }
-.farm-drawer-link[aria-current="page"] { background: var(--ds-raised); }
+.farm-drawer-link[aria-current="page"] { background: var(--farm-panel); }
 .farm-drawer-link:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: -2px; }
 
 /* page switching */
@@ -1303,13 +1303,13 @@ html[data-farm-page="summary"] .farm-sum-page { display: block; }
   <button class="farm-drawer-link" type="button" data-page="calc">طريقة الحساب</button>
   <button class="farm-drawer-link" type="button" data-page="backup">النسخ الاحتياطي</button>
 </aside>
-<section class="farm-sum-page" id="farmSummaryPage" aria-label="ملخص العنابر">
+<div class="farm-sum-page" id="farmSummaryPage" role="region" aria-label="ملخص العنابر">
   <div class="farm-sum-head">
     <h2 class="farm-sum-title">ملخص العنابر</h2>
     <p class="farm-sum-note" id="farmSumNote"></p>
   </div>
   <div id="farmSummaryCards"></div>
-</section>
+</div>
 
 <script type="module">
 // ../../skills/platform/files/render/page-kit/kit.js
