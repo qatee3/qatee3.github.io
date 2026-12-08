@@ -1363,7 +1363,7 @@ html[data-farm-page="summary"] .farm-sum-page { display: block; }
 .farm-sum-item .u { font-size: var(--farm-fs-xs); font-weight: 400; color: var(--ds-ink-2); }
 .farm-sum-empty { font-size: var(--farm-fs-sm); color: var(--ds-ink-2); padding: 10px 0; }
 /* surface ladder: page -> card -> field, each layer clearly separate in both themes */
-html {
+:root, html[data-farm-theme=light] {
   --farm-card: #ffffff;
   --farm-field: #efe9df;
   --farm-field-line: rgba(77, 53, 51, 0.26);
