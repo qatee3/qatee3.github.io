@@ -1,6 +1,6 @@
 /* قطيع: كاش بسيط للشل كله، فيشتغل التطبيق من غير نت بعد أول فتحة. */
-const CACHE = 'qatee3-v30';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-512-v2.png', './apple-touch-icon-v2.png', './favicon-32-v2.png'];
+const CACHE = 'qatee3-v31';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192-v3.png', './icon-512-v3.png', './icon-maskable-512-v3.png', './apple-touch-icon-v3.png', './favicon-32-v3.png'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
