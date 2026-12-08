@@ -1253,6 +1253,36 @@ html body .farm-sum-card-head { min-width: 0; flex-wrap: wrap; }
 html body .farm-sum-card-name, html body .farm-sum-item .v { overflow-wrap: anywhere; }
 html body .farm-sum-grid { min-width: 0; }
 
+/* one comfortable, larger scale for the whole app */
+html, html[data-farm-density=comfy], html[data-farm-density=dense] {
+  --farm-fs: 17px;
+  --farm-fs-sm: 14px;
+  --farm-fs-xs: 12.5px;
+  --farm-row-pad: 8px;
+  --farm-sec-gap: 18px;
+  --farm-input-h: 48px;
+  --farm-card-pad: 16px;
+  --farm-gap: 12px;
+}
+html body .farm-page .farm-input { height: var(--farm-input-h); min-height: var(--farm-input-h); padding: 6px 8px; }
+html body .farm-page .file-button { min-height: 46px; font-size: var(--farm-fs); padding: 10px 16px; }
+html body .farm-page .file-group-heading { font-size: 19px; }
+html body .farm-page .file-group-label,
+html body .farm-page .farm-field-label { font-size: var(--farm-fs-sm); }
+html body .farm-page .farm-barn-summary { font-size: var(--farm-fs-sm); font-weight: 600; color: var(--ds-ink); -webkit-line-clamp: 3; }
+html body .farm-page .farm-days-date { font-size: var(--farm-fs); font-weight: 700; }
+html body .farm-page .farm-days-values { font-size: var(--farm-fs-sm); }
+html body .farm-page .farm-days-delta { font-size: var(--farm-fs-xs); }
+html body .farm-sum-card-name { font-size: 18px; }
+html body .farm-sum-item .k { font-size: var(--farm-fs-xs); }
+html body .farm-sum-item .v { font-size: calc(var(--farm-fs) + 1px); font-weight: 700; }
+html body .farm-sum-note { font-size: var(--farm-fs-sm); }
+html body .farm-page .farm-contact-num { font-size: 22px; }
+html body .farm-drawer-head { font-size: 20px; }
+html body .farm-drawer-link { font-size: 15px; min-height: 48px; }
+html body .farm-drawer-theme-label, html body .farm-theme-btn { font-size: 14px; }
+html body .farm-theme-btn { min-height: 40px; }
+
 /* display controls: the theme lives in the drawer, density is gone */
 .farm-density { display: none !important; }
 .farm-drawer-theme {
