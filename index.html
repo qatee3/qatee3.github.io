@@ -1215,7 +1215,7 @@ body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-botto
 </style>
 <style>
 /* ---------- app shell: nav bar, drawer, pages ---------- */
-:root { --farm-nav-h: 56px; }
+:root { --farm-nav-h: 60px; }
 #root { padding-top: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px)); }
 .farm-nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 60;
@@ -1227,10 +1227,10 @@ body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-botto
 }
 .farm-nav-btn {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 48px; height: 48px; flex: 0 0 auto;
+  width: 54px; height: 54px; flex: 0 0 auto;
   border: 1px solid var(--ds-hairline); border-radius: 10px;
   background: transparent; color: var(--ds-ink);
-  font-size: 23px; line-height: 1; cursor: pointer; padding: 0;
+  font-size: 25px; line-height: 1; cursor: pointer; padding: 0;
 }
 .farm-nav-btn:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 2px; }
 .farm-nav-title { font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
@@ -1242,7 +1242,7 @@ body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-botto
 html.farm-drawer-open .farm-scrim { opacity: 1; }
 .farm-drawer {
   position: fixed; top: 0; bottom: 0; right: 0; z-index: 80;
-  width: min(80vw, 300px);
+  width: min(86vw, 360px);
   padding: calc(16px + env(safe-area-inset-top, 0px)) 12px 20px;
   background: var(--farm-surface);
   border-left: 1px solid var(--ds-hairline);
@@ -1301,10 +1301,10 @@ html body .farm-sum-item .k { font-size: var(--farm-fs-xs); }
 html body .farm-sum-item .v { font-size: calc(var(--farm-fs) + 2px); font-weight: 700; }
 html body .farm-sum-note { font-size: var(--farm-fs-sm); }
 html body .farm-page .farm-contact-num { font-size: 22px; }
-html body .farm-drawer-head { font-size: 20px; }
-html body .farm-drawer-link { font-size: 15px; min-height: 48px; }
-html body .farm-drawer-theme-label, html body .farm-theme-btn { font-size: 14px; }
-html body .farm-theme-btn { min-height: 40px; }
+html body .farm-drawer-head { font-size: 22px; }
+html body .farm-drawer-link { font-size: 17px; line-height: 25.5px; min-height: 48px; }
+html body .farm-drawer-theme-label, html body .farm-theme-btn { font-size: 15px; }
+html body .farm-theme-btn { min-height: 44px; }
 
 /* display controls: the theme lives in the drawer, density is gone */
 .farm-density { display: none !important; }
