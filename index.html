@@ -1073,6 +1073,7 @@ html[data-farm-theme=night] {
 body {
   color: var(--ds-ink);
   background: var(--ds-page);
+  font-size: 15px;
 }
 .farm-page .file-title,
 .farm-page .file-group-heading,
@@ -1215,7 +1216,7 @@ body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-botto
 </style>
 <style>
 /* ---------- app shell: nav bar, drawer, pages ---------- */
-:root { --farm-nav-h: 60px; }
+:root { --farm-nav-h: 56px; }
 #root { padding-top: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px)); }
 .farm-nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 60;
@@ -1227,10 +1228,10 @@ body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-botto
 }
 .farm-nav-btn {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 54px; height: 54px; flex: 0 0 auto;
+  width: 46px; height: 46px; flex: 0 0 auto;
   border: 1px solid var(--ds-hairline); border-radius: 10px;
   background: transparent; color: var(--ds-ink);
-  font-size: 25px; line-height: 1; cursor: pointer; padding: 0;
+  font-size: 22px; line-height: 1; cursor: pointer; padding: 0;
 }
 .farm-nav-btn:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 2px; }
 .farm-nav-title { font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
@@ -1242,7 +1243,7 @@ body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-botto
 html.farm-drawer-open .farm-scrim { opacity: 1; }
 .farm-drawer {
   position: fixed; top: 0; bottom: 0; right: 0; z-index: 80;
-  width: min(86vw, 360px);
+  width: min(82vw, 330px);
   padding: calc(16px + env(safe-area-inset-top, 0px)) 12px 20px;
   background: var(--farm-surface);
   border-left: 1px solid var(--ds-hairline);
@@ -1278,9 +1279,9 @@ html[data-farm-theme=night] { --ds-background-2: #14170f; }
 
 /* one comfortable, larger scale for the whole app */
 html, html[data-farm-density=comfy], html[data-farm-density=dense] {
-  --farm-fs: 18px;
-  --farm-fs-sm: 15px;
-  --farm-fs-xs: 13px;
+  --farm-fs: 16px;
+  --farm-fs-sm: 14px;
+  --farm-fs-xs: 12px;
   --farm-row-pad: 9px;
   --farm-sec-gap: 18px;
   --farm-input-h: 50px;
@@ -1289,10 +1290,11 @@ html, html[data-farm-density=comfy], html[data-farm-density=dense] {
 }
 html body .farm-page .farm-input { height: var(--farm-input-h); min-height: var(--farm-input-h); padding: 6px 8px; }
 html body .farm-page .file-button { min-height: 46px; font-size: var(--farm-fs); padding: 10px 16px; }
-html body .farm-page .file-group-heading { font-size: 19px; }
+html body .farm-page .file-group-heading { font-size: 17px; }
 html body .farm-page .file-group-label,
 html body .farm-page .farm-field-label { font-size: var(--farm-fs-sm); }
-html body .farm-page .farm-barn-summary { font-size: var(--farm-fs-sm); font-weight: 600; color: var(--ds-ink); -webkit-line-clamp: 3; }
+html body .farm-page .farm-barn-summary { font-size: var(--farm-fs-sm); font-weight: 600; color: var(--ds-ink); display: flex; flex-wrap: wrap; column-gap: 10px; }
+html body .farm-page .farm-barn-summary > span { white-space: nowrap; }
 html body .farm-page .farm-days-date { font-size: var(--farm-fs); font-weight: 700; }
 html body .farm-page .farm-days-values { font-size: var(--farm-fs-sm); }
 html body .farm-page .farm-days-delta { font-size: var(--farm-fs-xs); }
@@ -1301,10 +1303,10 @@ html body .farm-sum-item .k { font-size: var(--farm-fs-xs); }
 html body .farm-sum-item .v { font-size: calc(var(--farm-fs) + 2px); font-weight: 700; }
 html body .farm-sum-note { font-size: var(--farm-fs-sm); }
 html body .farm-page .farm-contact-num { font-size: 22px; }
-html body .farm-drawer-head { font-size: 22px; }
-html body .farm-drawer-link { font-size: 17px; line-height: 25.5px; min-height: 48px; }
-html body .farm-drawer-theme-label, html body .farm-theme-btn { font-size: 15px; }
-html body .farm-theme-btn { min-height: 44px; }
+html body .farm-drawer-head { font-size: 20px; }
+html body .farm-drawer-link { font-size: 15px; line-height: 22.5px; min-height: 48px; }
+html body .farm-drawer-theme-label, html body .farm-theme-btn { font-size: 14px; }
+html body .farm-theme-btn { min-height: 40px; }
 
 /* display controls: the theme lives in the drawer, density is gone */
 .farm-density { display: none !important; }
@@ -16519,7 +16521,7 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
   if (row.mortalityPct !== null) summaryBits.push(`\u0646\u0627\u0641\u0642 ${fmtTwo(row.mortalityPct)}%`);
   if (row.fcr !== null) summaryBits.push(`\u062A\u062D\u0648\u064A\u0644 ${fmtTwo(row.fcr)}`);
   const summary = summaryBits.length ? summaryBits.join(" \xB7 ") : "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u0631\u0642\u0627\u0645 \u0641\u064A \u0627\u0644\u0639\u0646\u0628\u0631 \u062F\u0647";
-  return /* @__PURE__ */ react_shim_default.createElement("section", { className: `farm-barn${open ? " farm-barn-open" : ""}` }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-head" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-id" }, /* @__PURE__ */ react_shim_default.createElement("h3", { className: "farm-barn-title" }, name), /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-barn-summary" }, summary)), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: onToggle }, open ? "\u0625\u063A\u0644\u0627\u0642" : "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A")), open ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-body" }, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "بيانات العنبر", rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "العنبر" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "اسم العنبر", kind: "text", value: barn.name, placeholder: `عنبر ${index + 1}`, onChange: (v) => onChange("name", v), disabled }), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "نوع الكتكوت", kind: "text", value: barn.chick, placeholder: "مثال: كوب 500", onChange: (v) => onChange("chick", v), disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "الكتاكيت" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "عدد الكتاكيت المستلمة", value: barn.placed, placeholder: "0", onChange: (v) => onChange("placed", v), disabled }))) }), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-sec" }, /* @__PURE__ */ react_shim_default.createElement(DailyLog, { barn, disabled, onSave: onSaveDay, onRemove: onRemoveDay })), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-sec" }, /* @__PURE__ */ react_shim_default.createElement(FeedStock, { barn, disabled, onAdd: onAddFeed, onRemove: onRemoveFeed })), row.hasData ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u0627\u0644\u0639\u0644\u0641", rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
+  return /* @__PURE__ */ react_shim_default.createElement("section", { className: `farm-barn${open ? " farm-barn-open" : ""}` }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-head" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-id" }, /* @__PURE__ */ react_shim_default.createElement("h3", { className: "farm-barn-title" }, name), /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-barn-summary" }, summaryBits.length ? summaryBits.map((bit, i) => react_shim_default.createElement("span", { key: i }, bit)) : summary)), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: onToggle }, open ? "\u0625\u063A\u0644\u0627\u0642" : "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A")), open ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-body" }, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "بيانات العنبر", rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "العنبر" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "اسم العنبر", kind: "text", value: barn.name, placeholder: `عنبر ${index + 1}`, onChange: (v) => onChange("name", v), disabled }), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "نوع الكتكوت", kind: "text", value: barn.chick, placeholder: "مثال: كوب 500", onChange: (v) => onChange("chick", v), disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "الكتاكيت" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "عدد الكتاكيت المستلمة", value: barn.placed, placeholder: "0", onChange: (v) => onChange("placed", v), disabled }))) }), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-sec" }, /* @__PURE__ */ react_shim_default.createElement(DailyLog, { barn, disabled, onSave: onSaveDay, onRemove: onRemoveDay })), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-sec" }, /* @__PURE__ */ react_shim_default.createElement(FeedStock, { barn, disabled, onAdd: onAddFeed, onRemove: onRemoveFeed })), row.hasData ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u0627\u0644\u0639\u0644\u0641", rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
     Row,
     {
       tone: "in",
@@ -17969,36 +17971,6 @@ function calcDayList(barns) {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
-})();
-</script>
-<script>
-/* DIAG41 (temporary): prints the real layout numbers on the about page. Delete this whole block after the read. */
-(function () {
-  function paint() {
-    if (document.documentElement.getAttribute("data-farm-page") !== "about") return;
-    if (document.getElementById("farmDiag")) return;
-    var secs = [].slice.call(document.querySelectorAll(".farm-page > section")).filter(function (s) { return s.offsetParent !== null; });
-    var host = secs.length ? secs[secs.length - 1] : document.querySelector(".farm-page");
-    if (!host) return;
-    var p = document.createElement("p");
-    p.id = "farmDiag";
-    p.className = "farm-feed-note";
-    p.dir = "ltr";
-    p.style.textAlign = "left";
-    p.style.wordBreak = "break-word";
-    p.style.marginTop = "10px";
-    p.textContent = "innerWidth " + window.innerWidth + " \u00b7 outerWidth " + window.outerWidth +
-      " \u00b7 dpr " + window.devicePixelRatio + " \u00b7 screen " + window.screen.width + "x" + window.screen.height +
-      " \u00b7 " + navigator.userAgent;
-    host.appendChild(p);
-  }
-  function tick() { paint(); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tick); else tick();
-  document.addEventListener("click", function (e) {
-    if (e.target.closest && e.target.closest(".farm-drawer-link")) setTimeout(tick, 80);
-  }, true);
-  try { new MutationObserver(tick).observe(document.documentElement, { attributes: true, attributeFilter: ["data-farm-page"] }); } catch (err) {}
-  setTimeout(tick, 1200);
 })();
 </script>
 </body>
