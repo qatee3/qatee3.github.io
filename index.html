@@ -17971,5 +17971,35 @@ function calcDayList(barns) {
   else boot();
 })();
 </script>
+<script>
+/* DIAG41 (temporary): prints the real layout numbers on the about page. Delete this whole block after the read. */
+(function () {
+  function paint() {
+    if (document.documentElement.getAttribute("data-farm-page") !== "about") return;
+    if (document.getElementById("farmDiag")) return;
+    var secs = [].slice.call(document.querySelectorAll(".farm-page > section")).filter(function (s) { return s.offsetParent !== null; });
+    var host = secs.length ? secs[secs.length - 1] : document.querySelector(".farm-page");
+    if (!host) return;
+    var p = document.createElement("p");
+    p.id = "farmDiag";
+    p.className = "farm-feed-note";
+    p.dir = "ltr";
+    p.style.textAlign = "left";
+    p.style.wordBreak = "break-word";
+    p.style.marginTop = "10px";
+    p.textContent = "innerWidth " + window.innerWidth + " \u00b7 outerWidth " + window.outerWidth +
+      " \u00b7 dpr " + window.devicePixelRatio + " \u00b7 screen " + window.screen.width + "x" + window.screen.height +
+      " \u00b7 " + navigator.userAgent;
+    host.appendChild(p);
+  }
+  function tick() { paint(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tick); else tick();
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest(".farm-drawer-link")) setTimeout(tick, 80);
+  }, true);
+  try { new MutationObserver(tick).observe(document.documentElement, { attributes: true, attributeFilter: ["data-farm-page"] }); } catch (err) {}
+  setTimeout(tick, 1200);
+})();
+</script>
 </body>
 </html>
