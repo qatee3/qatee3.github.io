@@ -1481,6 +1481,24 @@ html[data-farm-page="daily"] .farm-page > section:nth-of-type(3) {
 /* ---- a barn fold inside an open group keeps its own open/closed state ---- */
 .farm-fold.is-closed > .farm-collapse-body { display: none; }
 .farm-fold.is-closed .farm-collapse-chev { transform: none; }
+
+/* ---- v56: compact scale on phone widths, and nothing may run off the side ---- */
+html, body { overflow-x: clip; }
+.farm-barn, .farm-barn-head, .farm-barn-title, .farm-fold, .farm-collapse-text, .farm-collapse-title, .farm-barn-id { min-width: 0; }
+.farm-barn-title, .farm-collapse-title { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  html, html[data-farm-density=comfy], html[data-farm-density=dense] {
+    --farm-fs: 13.5px; --farm-fs-sm: 11.5px; --farm-fs-xs: 10.5px;
+    --farm-row-pad: 4px; --farm-sec-gap: 12px; --farm-input-h: 40px; --farm-card-pad: 12px; --farm-gap: 8px;
+  }
+  html body .farm-page .file-title { font-size: 21px; }
+  html body .farm-page .file-group-heading { font-size: 15px; }
+  .file-card { padding: 16px 10px; gap: 24px; }
+  .farm-barn { padding: 10px 12px; border-radius: 12px; }
+  .farm-barn-title { font-size: 13px; }
+  .farm-collapse-head { padding: 8px 12px; min-height: 48px; border-radius: 10px; gap: 8px; }
+  .farm-actions-barn > button, .file-button { min-height: 42px; font-size: 14px; padding: 8px 12px; }
+}
 </style>
 </head>
 <body>
