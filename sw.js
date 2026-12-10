@@ -1,6 +1,8 @@
 /* قطيع: كاش بسيط للشل كله، فيشتغل التطبيق من غير نت بعد أول فتحة. */
-const CACHE = 'qatee3-v54';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192-v3.png', './icon-512-v3.png', './icon-maskable-512-v3.png', './apple-touch-icon-v3.png', './favicon-32-v3.png'];
+const CACHE = 'qatee3-v55';
+/* نسخة واحدة بس من الصفحة (مش نسختين)، والأيقونات الكبيرة بتتحفظ وقت ما تتطلب
+   بدل ما تنزل كلها مع أول فتحة، عشان أول فتحة ما تشيلش داتا ومساحة على الفاضي. */
+const ASSETS = ['./index.html', './manifest.webmanifest', './favicon-32-v3.png'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
