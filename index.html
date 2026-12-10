@@ -1419,25 +1419,12 @@ html body .farm-page .farm-field-label { color: var(--ds-ink-2); }
 
 @media print { .farm-nav, .farm-drawer, .farm-scrim { display: none !important; } #root { padding-top: 0 !important; } }
 
-/* ---- مراجعة اليوم: فاصل واضح بين «المجموع تقريبي» و«المراجعة» + زر إغلاق للمراجعة ---- */
+/* ---- مراجعة اليوم: فاصل واضح بين «المجموع تقريبي» و«المراجعة» ---- */
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(3) {
   margin-top: 10px;
   padding-top: 18px;
   border-top: 1px solid var(--ds-hairline);
 }
-.farm-day-close {
-  margin-inline-start: auto;
-  gap: 6px;
-  font-weight: 600;
-  border-radius: 10px;
-  border: 1.5px solid var(--ds-ink-2) !important;
-  background: var(--farm-field) !important;
-  color: var(--ds-ink) !important;
-  padding: 8px 14px !important;
-  min-height: 48px;
-  box-shadow: none !important;
-}
-.farm-day-close .farm-day-close-x { font-size: 15px; line-height: 1; opacity: .9; }
 /* خط فاصل تحت صف العنوان، من غير ما يزحزح أي حاجة تحته */
 .farm-day-head { box-shadow: 0 1px 0 var(--ds-hairline); }
 
@@ -16825,6 +16812,7 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
   const [editing, setEditing] = react_shim_default.useState(null);
   const days = calcDayList(barns);
   const record = shown ? calcDay(barns, shown) : null;
+  const dayOpen = Boolean(record && record.lines.length > 0);
   const listed = showAll ? days : days.slice(0, 10);
   const look = (iso) => {
     setShown(iso);
@@ -16855,7 +16843,7 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
       onMonth: setMonth,
       onYear: setYear
     }
-  ), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-save" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: showTyped }, "\u0627\u0639\u0631\u0636 \u0627\u0644\u064A\u0648\u0645"))), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null, record && record.lines.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-head" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-day-icon" }, GLYPH.calendar), /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-title" }, fmtDate(record.date)), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-sub" }, "\u0645\u0633\u062C\u0644 \u0641\u064A ", fmtInt(record.lines.length), " \u0639\u0646\u0628\u0631")), react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, className: "farm-day-close", onClick: function () { setShown(null); } }, react_shim_default.createElement(react_shim_default.Fragment, null, react_shim_default.createElement("span", { className: "farm-day-close-x", "aria-hidden": "true" }, "\u2715"), react_shim_default.createElement("span", null, "\u0625\u063A\u0644\u0627\u0642")))), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-rows" }, /* @__PURE__ */ react_shim_default.createElement(
+  ), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-save" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: dayOpen ? function () { setShown(null); setNote(""); } : showTyped }, dayOpen ? "\u0627\u063A\u0644\u0642 \u0627\u0644\u064A\u0648\u0645" : "\u0627\u0639\u0631\u0636 \u0627\u0644\u064A\u0648\u0645"))), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null, record && record.lines.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-head" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-day-icon" }, GLYPH.calendar), /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-title" }, fmtDate(record.date)), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-day-sub" }, "\u0645\u0633\u062C\u0644 \u0641\u064A ", fmtInt(record.lines.length), " \u0639\u0646\u0628\u0631"))), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-rows" }, /* @__PURE__ */ react_shim_default.createElement(
     Row,
     {
       tone: "eaten",
