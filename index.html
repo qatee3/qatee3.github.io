@@ -1440,6 +1440,46 @@ html[data-farm-page="daily"] .farm-page > section:nth-of-type(3) {
 .farm-day-close .farm-day-close-x { font-size: 15px; line-height: 1; opacity: .9; }
 /* خط فاصل تحت صف العنوان، من غير ما يزحزح أي حاجة تحته */
 .farm-day-head { box-shadow: 0 1px 0 var(--ds-hairline); }
+
+/* ---- open/closed heads for the two long sections: a real button, whole row tappable, turning chevron ---- */
+.farm-collapse-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 14px;
+  min-height: 56px;
+  text-align: start;
+  border-radius: 12px;
+  border: 1.5px solid var(--ds-ink-2);
+  background: var(--farm-field);
+  color: var(--ds-ink);
+  box-shadow: none;
+}
+.farm-collapse-head:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 2px; }
+.farm-collapse-text { display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto; min-width: 0; }
+.farm-collapse-peek { display: flex; flex-direction: column; gap: 2px; flex: 0 0 auto; font-size: var(--farm-fs-xs); line-height: 1.4; color: var(--ds-ink-2); }
+.farm-collapse-peek > span { white-space: nowrap; }
+.farm-collapse-chev { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; color: var(--ds-ink-2); transition: transform .18s ease; }
+.file-group.is-open .farm-collapse-chev { transform: rotate(180deg); }
+.farm-collapse-body { display: none; flex-direction: column; gap: 24px; }
+.file-group.is-open .farm-collapse-body { display: flex; }
+@media (prefers-reduced-motion: reduce) { .farm-collapse-chev { transition: none; } }
+
+/* ---- rename control inside the barn actions row ---- */
+.farm-rename { flex: 1 1 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.farm-rename .farm-input { font-size: var(--farm-fs); }
+
+/* ---- the delete control when it is blocked, and the name shown as a value ---- */
+.farm-actions-note { margin: 2px 0 0; flex: 0 1 auto; font-size: var(--farm-fs-xs); line-height: 1.5; color: var(--ds-ink-2); }
+.farm-name-value {
+  font-size: calc(var(--farm-fs) + 1px);
+  line-height: 1.45;
+  font-weight: 700;
+  color: var(--ds-ink);
+  font-variant-numeric: tabular-nums;
+}
 </style>
 </head>
 <body>
@@ -14579,9 +14619,40 @@ function Cm(e6) {
 function E5({ title: e6, fact: t, factKnown: r = false, intro: n }) {
   return (0, U.jsxs)("header", { ...We(), className: "file-header", children: [(0, U.jsx)("h1", { className: "file-title", children: e6 }), t && (0, U.jsx)("p", { className: r ? "file-fact is-known" : "file-fact", children: t }), n && (0, U.jsx)("p", { className: "file-intro", children: n })] });
 }
-function R5({ label: e6, heading: t = false, children: r }) {
+function R5({ label: e6, heading: t = false, children: r, collapsible: cl = false, peek: pk = null }) {
   let n = wa.default.useId();
-  return (0, U.jsxs)("section", { ...We("loop"), className: "file-group", "aria-labelledby": n, children: [typeof t == "string" ? (0, U.jsxs)("hgroup", { className: "file-group-head", children: [(0, U.jsx)("p", { className: "file-group-label", children: e6 }), (0, U.jsx)("h2", { id: n, className: "file-group-heading", children: t })] }) : (0, U.jsx)("h2", { id: n, className: t ? "file-group-heading" : "file-group-label", children: e6 }), r] });
+  let pair = wa.default.useState(function () {
+    if (!cl) return true;
+    try {
+      var stored = window.localStorage.getItem("farm.collapse." + e6);
+      if (stored === "1") return true;
+      if (stored === "0") return false;
+    } catch (err) {}
+    return false;
+  });
+  let open = pair[0];
+  let setOpen = pair[1];
+  function toggle() {
+    let next = !open;
+    setOpen(next);
+    try {
+      window.localStorage.setItem("farm.collapse." + e6, next ? "1" : "0");
+    } catch (err) {}
+  }
+  if (!cl) {
+    return (0, U.jsxs)("section", { ...We("loop"), className: "file-group", "aria-labelledby": n, children: [typeof t == "string" ? (0, U.jsxs)("hgroup", { className: "file-group-head", children: [(0, U.jsx)("p", { className: "file-group-label", children: e6 }), (0, U.jsx)("h2", { id: n, className: "file-group-heading", children: t })] }) : (0, U.jsx)("h2", { id: n, className: t ? "file-group-heading" : "file-group-label", children: e6 }), r] });
+  }
+  return (0, U.jsxs)("section", { ...We("loop"), className: "file-group" + (open ? " is-open" : " is-closed"), "aria-labelledby": n, children: [
+    (0, U.jsxs)("button", { type: "button", id: n, className: "farm-collapse-head", "aria-expanded": open ? "true" : "false", "aria-controls": n + "-body", onClick: toggle, children: [
+      (0, U.jsxs)("span", { className: "farm-collapse-text", children: [
+        (0, U.jsx)("span", { className: "file-group-label", children: e6 }),
+        typeof t == "string" ? (0, U.jsx)("span", { className: "file-group-heading", children: t }) : null
+      ] }),
+      open || !pk ? null : (0, U.jsx)("span", { className: "farm-collapse-peek", children: pk }),
+      (0, U.jsx)("span", { className: "farm-collapse-chev", "aria-hidden": "true", children: (0, U.jsx)("svg", { viewBox: "0 0 24 24", width: "16", height: "16", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round", children: (0, U.jsx)("path", { d: "M6 9l6 6 6-6" }) }) })
+    ] }),
+    (0, U.jsx)("div", { id: n + "-body", className: "farm-collapse-body", children: r })
+  ] });
 }
 var S5 = (0, wa.createContext)(false);
 function C5({ numbered: e6 = false, children: t }) {
@@ -16276,6 +16347,7 @@ function ConfirmButton({ label, confirmLabel, onConfirm, disabled }) {
     {
       variant: "secondary",
       compact: true,
+      disabled: disabled,
       onClick: () => {
         if (disabled) return;
         if (armed) {
@@ -16521,7 +16593,7 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
   if (row.mortalityPct !== null) summaryBits.push(`\u0646\u0627\u0641\u0642 ${fmtTwo(row.mortalityPct)}%`);
   if (row.fcr !== null) summaryBits.push(`\u062A\u062D\u0648\u064A\u0644 ${fmtTwo(row.fcr)}`);
   const summary = summaryBits.length ? summaryBits.join(" \xB7 ") : "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u0631\u0642\u0627\u0645 \u0641\u064A \u0627\u0644\u0639\u0646\u0628\u0631 \u062F\u0647";
-  return /* @__PURE__ */ react_shim_default.createElement("section", { className: `farm-barn${open ? " farm-barn-open" : ""}` }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-head" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-id" }, /* @__PURE__ */ react_shim_default.createElement("h3", { className: "farm-barn-title" }, name), /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-barn-summary" }, summaryBits.length ? summaryBits.map((bit, i) => react_shim_default.createElement("span", { key: i }, bit)) : summary)), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: onToggle }, open ? "\u0625\u063A\u0644\u0627\u0642" : "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A")), open ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-body" }, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "بيانات العنبر", rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "العنبر" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "اسم العنبر", kind: "text", value: barn.name, placeholder: `عنبر ${index + 1}`, onChange: (v) => onChange("name", v), disabled }), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "نوع الكتكوت", kind: "text", value: barn.chick, placeholder: "مثال: كوب 500", onChange: (v) => onChange("chick", v), disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "الكتاكيت" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "عدد الكتاكيت المستلمة", value: barn.placed, placeholder: "0", onChange: (v) => onChange("placed", v), disabled }))) }), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-sec" }, /* @__PURE__ */ react_shim_default.createElement(DailyLog, { barn, disabled, onSave: onSaveDay, onRemove: onRemoveDay })), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-sec" }, /* @__PURE__ */ react_shim_default.createElement(FeedStock, { barn, disabled, onAdd: onAddFeed, onRemove: onRemoveFeed })), row.hasData ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u0627\u0644\u0639\u0644\u0641", rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
+  return /* @__PURE__ */ react_shim_default.createElement("section", { className: `farm-barn${open ? " farm-barn-open" : ""}` }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-head" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-id" }, /* @__PURE__ */ react_shim_default.createElement("h3", { className: "farm-barn-title" }, name), /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-barn-summary" }, summaryBits.length ? summaryBits.map((bit, i) => react_shim_default.createElement("span", { key: i }, bit)) : summary)), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: onToggle }, open ? "\u0625\u063A\u0644\u0627\u0642" : "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A")), open ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-body" }, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "بيانات العنبر", rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "العنبر" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-field" }, react_shim_default.createElement("span", { className: "farm-field-label" }, "اسم العنبر"), react_shim_default.createElement("span", { className: "farm-name-value" }, name)), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "نوع الكتكوت", kind: "text", value: barn.chick, placeholder: "مثال: كوب 500", onChange: (v) => onChange("chick", v), disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "الكتاكيت" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "عدد الكتاكيت المستلمة", value: barn.placed, placeholder: "0", onChange: (v) => onChange("placed", v), disabled }))) }), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-sec" }, /* @__PURE__ */ react_shim_default.createElement(DailyLog, { barn, disabled, onSave: onSaveDay, onRemove: onRemoveDay })), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-sec" }, /* @__PURE__ */ react_shim_default.createElement(FeedStock, { barn, disabled, onAdd: onAddFeed, onRemove: onRemoveFeed })), row.hasData ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u0627\u0644\u0639\u0644\u0641", rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
     Row,
     {
       tone: "in",
@@ -16654,7 +16726,7 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
       unit: row.dailyGain === null ? void 0 : "\u062C\u0631\u0627\u0645 \u0641\u064A \u0627\u0644\u064A\u0648\u0645",
       formula: row.dailyGain === null ? void 0 : `= (${fmtInt(followW)} \u2212 ${fmtInt(startW)}) \xF7 ${fmtInt(row.age)} \u064A\u0648\u0645`
     }
-  )) }), /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u062D\u0633\u0627\u0628\u0627\u062A \u0627\u0644\u062F\u0648\u0631\u0629", rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
+  )) }), /* @__PURE__ */ react_shim_default.createElement(Section, { title: `\u062D\u0633\u0627\u0628\u0627\u062A \u0627\u0644\u062F\u0648\u0631\u0629 \xB7 ${name}`, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
     Row,
     {
       tone: "plain",
@@ -16688,8 +16760,21 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
       value: row.epef === null ? "\u2014" : fmtInt(row.epef),
       formula: row.epef === null ? void 0 : `= ${row.livabilityPct === null ? "\u2014" : fmtTwo(row.livabilityPct)} \xD7 ${(followW / 1e3).toFixed(2)} \xF7 (${fmtInt(row.age)} \xD7 ${row.fcr === null ? "\u2014" : fmtTwo(row.fcr)}) \xD7 100`
     }
-  )) })) : /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0627\u0645\u0644\u0627 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0648\u0627\u0644\u0623\u0648\u0632\u0627\u0646\u060C \u0648\u0627\u0644\u062D\u0633\u0627\u0628\u0627\u062A \u0647\u062A\u0638\u0647\u0631 \u0647\u0646\u0627."), row.deadOverPlaced ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0623\u0631\u0642\u0627\u0645", tone: "danger" }, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629\u060C \u0641\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \u0628\u062A\u0637\u0644\u0639 \u0635\u0641\u0631. \u0631\u0627\u062C\u0639 \u0627\u0644\u0646\u0627\u0641\u0642 \u0627\u0644\u0645\u0633\u062C\u0644 \u0641\u064A \u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645\u064A.") : null, row.fcr !== null && row.fcr > 6 ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0648\u062D\u062F\u0627\u062A", tone: "warning" }, "\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u0637\u0644\u0639 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0623\u064A \u0631\u0642\u0645 \u0645\u0639\u0642\u0648\u0644. \u0627\u062A\u0623\u0643\u062F \u0625\u0646 \u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0634\u064A\u0643\u0627\u0631\u0629 (50 \u0643\u064A\u0644\u0648) \u0648\u0627\u0644\u0648\u0632\u0646 \u0628\u0627\u0644\u062C\u0631\u0627\u0645 \u0644\u0644\u0643\u062A\u0643\u0648\u062A\u060C \u0645\u0634 \u0628\u0627\u0644\u0643\u064A\u0644\u0648.") : null, followW > 0 && startW > 0 && followW <= startW ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0623\u0648\u0632\u0627\u0646", tone: "warning" }, "\u0648\u0632\u0646 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u0644\u0627\u0632\u0645 \u064A\u0643\u0648\u0646 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0648\u0632\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u060C \u0639\u0634\u0627\u0646 \u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0648\u0632\u0646\u064A\u0629 \u0648\u0645\u0639\u062F\u0644 \u0627\u0644\u0646\u0645\u0648 \u064A\u062A\u062D\u0633\u0628\u0648\u0627.") : null, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(ConfirmButton, { label: "\u062A\u0641\u0631\u064A\u063A \u0627\u0644\u0639\u0646\u0628\u0631", confirmLabel: "\u0645\u062A\u0623\u0643\u062F\u061F \u0627\u0636\u063A\u0637 \u062A\u0627\u0646\u064A \u0644\u0644\u062A\u0641\u0631\u064A\u063A", onConfirm: onClear, disabled }), /* @__PURE__ */ react_shim_default.createElement(ConfirmButton, { label: "\u0627\u062d\u0630\u0641 \u0627\u0644\u0639\u0646\u0628\u0631", confirmLabel: `\u0645\u062a\u0623\u0643\u062f\u061f \xAB${name}\xBB \u0647\u064a\u062a\u0645\u0633\u062d \u0648\u0645\u0639\u0627\u0647 \u0643\u0644 \u0628\u064a\u0627\u0646\u0627\u062a\u0647`, onConfirm: onRemove, disabled: disabled || !canRemove }))) : null);
+  )) })) : /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0627\u0645\u0644\u0627 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0648\u0627\u0644\u0623\u0648\u0632\u0627\u0646\u060C \u0648\u0627\u0644\u062D\u0633\u0627\u0628\u0627\u062A \u0647\u062A\u0638\u0647\u0631 \u0647\u0646\u0627."), row.deadOverPlaced ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0623\u0631\u0642\u0627\u0645", tone: "danger" }, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629\u060C \u0641\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \u0628\u062A\u0637\u0644\u0639 \u0635\u0641\u0631. \u0631\u0627\u062C\u0639 \u0627\u0644\u0646\u0627\u0641\u0642 \u0627\u0644\u0645\u0633\u062C\u0644 \u0641\u064A \u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645\u064A.") : null, row.fcr !== null && row.fcr > 6 ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0648\u062D\u062F\u0627\u062A", tone: "warning" }, "\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u0637\u0644\u0639 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0623\u064A \u0631\u0642\u0645 \u0645\u0639\u0642\u0648\u0644. \u0627\u062A\u0623\u0643\u062F \u0625\u0646 \u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0634\u064A\u0643\u0627\u0631\u0629 (50 \u0643\u064A\u0644\u0648) \u0648\u0627\u0644\u0648\u0632\u0646 \u0628\u0627\u0644\u062C\u0631\u0627\u0645 \u0644\u0644\u0643\u062A\u0643\u0648\u062A\u060C \u0645\u0634 \u0628\u0627\u0644\u0643\u064A\u0644\u0648.") : null, followW > 0 && startW > 0 && followW <= startW ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0623\u0648\u0632\u0627\u0646", tone: "warning" }, "\u0648\u0632\u0646 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u0644\u0627\u0632\u0645 \u064A\u0643\u0648\u0646 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0648\u0632\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u060C \u0639\u0634\u0627\u0646 \u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0648\u0632\u0646\u064A\u0629 \u0648\u0645\u0639\u062F\u0644 \u0627\u0644\u0646\u0645\u0648 \u064A\u062A\u062D\u0633\u0628\u0648\u0627.") : null, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, react_shim_default.createElement(RenameBarn, { name: name, current: barn.name, onSave: function (value) { onChange("name", value); }, disabled: disabled }), /* @__PURE__ */ react_shim_default.createElement(ConfirmButton, { label: "\u062A\u0641\u0631\u064A\u063A \u0627\u0644\u0639\u0646\u0628\u0631", confirmLabel: "\u0645\u062A\u0623\u0643\u062F\u061F \u0627\u0636\u063A\u0637 \u062A\u0627\u0646\u064A \u0644\u0644\u062A\u0641\u0631\u064A\u063A", onConfirm: onClear, disabled }), /* @__PURE__ */ react_shim_default.createElement(ConfirmButton, { label: "\u0627\u062d\u0630\u0641 \u0627\u0644\u0639\u0646\u0628\u0631", confirmLabel: `\u0645\u062a\u0623\u0643\u062f\u061f \xAB${name}\xBB \u0647\u064a\u062a\u0645\u0633\u062d \u0648\u0645\u0639\u0627\u0647 \u0643\u0644 \u0628\u064a\u0627\u0646\u0627\u062a\u0647`, onConfirm: onRemove, disabled: disabled || !canRemove }), !canRemove ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-actions-note" }, "لازم يفضل عنبر واحد على الأقل") : null)) : null);
 }
+function RenameBarn({ name, current, onSave, disabled }) {
+  const pair = react_shim_default.useState(false);
+  const editing = pair[0];
+  const setEditing = pair[1];
+  const tpair = react_shim_default.useState(current);
+  const text = tpair[0];
+  const setText = tpair[1];
+  if (!editing) {
+    return react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: function () { setText(current); setEditing(true); }, disabled: disabled }, "\u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u0627\u0633\u0645");
+  }
+  return react_shim_default.createElement("div", { className: "farm-rename" }, react_shim_default.createElement("label", { className: "farm-field" }, react_shim_default.createElement("span", { className: "farm-field-label" }, "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u062C\u062F\u064A\u062F"), react_shim_default.createElement("input", { className: "farm-input", type: "text", dir: "rtl", value: text, placeholder: name, autoFocus: true, onFocus: function (event) { event.target.select(); }, onChange: function (event) { setText(event.target.value); } })), react_shim_default.createElement("div", { className: "farm-actions" }, react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: function () { onSave(String(text).trim()); setEditing(false); } }, "\u062D\u0641\u0638 \u0627\u0644\u0627\u0633\u0645"), react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: function () { setText(current); setEditing(false); } }, "\u0625\u0644\u063A\u0627\u0621")));
+}
+
 
 // ../../downloads/farm-app/src/dayReview.tsx
 function DayReview({ barns, onSaveDay, onRemoveDay }) {
@@ -17123,8 +17208,7 @@ function App() {
       disabled: !saved.ready
     }
   )), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-add" },
-    /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-barn-add-line" }, `\u0639\u0646\u062f\u0643 ${barnCountWord(barns.length)} \u0641\u064a \u0627\u0644\u0635\u0641\u062d\u0629. \u0639\u0627\u064a\u0632 \u062a\u0632\u0648\u062f \u0639\u0646\u0628\u0631\u061f \u0627\u0636\u063a\u0637 \u0627\u0644\u0644\u064a \u062a\u062d\u062a. \u0648\u062a\u062d\u0630\u0641 \u0639\u0646\u0628\u0631\u060c \u0627\u0641\u062a\u062d\u0647 \u0648\u0627\u062e\u062a\u0627\u0631 \xAB\u0627\u062d\u0630\u0641 \u0627\u0644\u0639\u0646\u0628\u0631\xBB.`),
-    /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: addBarn, disabled: !saved.ready || barns.length >= MAX_BARN_COUNT }, "\u0623\u0636\u0641 \u0639\u0646\u0628\u0631"))), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0627\u0644\u0645\u062C\u0645\u0648\u0639", heading: "\u0627\u0644\u0645\u0632\u0631\u0639\u0629 \u0643\u0644\u0647\u0627" }, farm.hasData ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u0627\u0644\u0639\u0644\u0641", two: true, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
+    /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: addBarn, disabled: !saved.ready || barns.length >= MAX_BARN_COUNT }, "\u0623\u0636\u0641 \u0639\u0646\u0628\u0631"))), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0627\u0644\u0645\u062C\u0645\u0648\u0639", heading: "\u0627\u0644\u0645\u0632\u0631\u0639\u0629 \u0643\u0644\u0647\u0627", collapsible: true, peek: farm.hasData ? react_shim_default.createElement(react_shim_default.Fragment, null, react_shim_default.createElement("span", null, "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 ", react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(farm.alive))), react_shim_default.createElement("span", null, "\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 ", react_shim_default.createElement("bdi", { dir: "ltr" }, farm.fcr === null ? "\u2014" : fmtTwo(farm.fcr)))) : null }, farm.hasData ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u0627\u0644\u0639\u0644\u0641", two: true, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
     Row,
     {
       tone: "in",
@@ -17229,7 +17313,7 @@ function App() {
       unit: "\u0643\u064A\u0644\u0648",
       note: `${fmtInt(farm.alive)} \u0643\u062A\u0643\u0648\u062A \u062D\u064A`
     }
-  )) }), /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u062D\u0633\u0627\u0628\u0627\u062A \u0627\u0644\u0645\u0632\u0631\u0639\u0629", two: true, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0627\u0644\u0634\u0643\u0627\u064A\u0631 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643\u0629", value: fmtSacks(farm.sacks), unit: "\u0634\u064A\u0643\u0627\u0631\u0629", formula: `= ${fmtInt(farm.kg)} \xF7 ${SACK_KG}` }), /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0628\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643\u0629 (160 \u0634\u064A\u0643\u0627\u0631\u0629)", value: fmtTwo(farm.trucks), unit: "\u0639\u0631\u0628\u064A\u0629", formula: `= ${fmtSacks(farm.sacks)} \xF7 ${TRUCK_SACKS}` }), /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0634\u0643\u0627\u064A\u0631 \u0645\u0633\u062A\u0647\u0644\u0643\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647", value: fmtSacks(farm.todaySacks), unit: "\u0634\u064A\u0643\u0627\u0631\u0629", formula: farm.todaySacks > 0 ? `= ${fmtInt(farm.todaySacks * SACK_KG)} \u0643\u064A\u0644\u0648` : void 0 }), /* @__PURE__ */ react_shim_default.createElement(
+  )) }), /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u062D\u0633\u0627\u0628 \u0627\u0644\u062F\u0648\u0631\u0629 \u0627\u0644\u0643\u0644\u064A", two: true, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0627\u0644\u0634\u0643\u0627\u064A\u0631 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643\u0629", value: fmtSacks(farm.sacks), unit: "\u0634\u064A\u0643\u0627\u0631\u0629", formula: `= ${fmtInt(farm.kg)} \xF7 ${SACK_KG}` }), /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0628\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643\u0629 (160 \u0634\u064A\u0643\u0627\u0631\u0629)", value: fmtTwo(farm.trucks), unit: "\u0639\u0631\u0628\u064A\u0629", formula: `= ${fmtSacks(farm.sacks)} \xF7 ${TRUCK_SACKS}` }), /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0634\u0643\u0627\u064A\u0631 \u0645\u0633\u062A\u0647\u0644\u0643\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647", value: fmtSacks(farm.todaySacks), unit: "\u0634\u064A\u0643\u0627\u0631\u0629", formula: farm.todaySacks > 0 ? `= ${fmtInt(farm.todaySacks * SACK_KG)} \u0643\u064A\u0644\u0648` : void 0 }), /* @__PURE__ */ react_shim_default.createElement(
     Row,
     {
       tone: "plain",
@@ -17246,7 +17330,7 @@ function App() {
       unit: farm.feedPerBird === null ? void 0 : "\u0643\u064A\u0644\u0648",
       formula: farm.feedPerBird === null ? void 0 : `= ${fmtInt(farm.kg)} \xF7 ${fmtInt(farm.alive)}`
     }
-  ), /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0623\u064A\u0627\u0645 \u0641\u064A\u0647\u0627 \u062F\u0648\u0627", value: fmtInt(farm.medsDays), unit: "\u064A\u0648\u0645", formula: `\u0645\u0646 ${fmtInt(farm.loggedDays)} \u064A\u0648\u0645 \u0645\u0633\u062C\u0644` })) })) : /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u0631\u0642\u0627\u0645. \u0627\u0645\u0644\u0627 \u0628\u064A\u0627\u0646\u0627\u062A \u0623\u064A \u0639\u0646\u0628\u0631\u060C \u0648\u0627\u0644\u0645\u062C\u0645\u0648\u0639 \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627."), farm.deadOverPlaced ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0623\u0631\u0642\u0627\u0645", tone: "danger" }, "\u0641\u064A \u0639\u0646\u0628\u0631 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642 \u0641\u064A\u0647 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A. \u0635\u0644\u0651\u062D\u0647 \u0639\u0634\u0627\u0646 \u0627\u0644\u0645\u062C\u0645\u0648\u0639 \u064A\u0628\u0642\u0649 \u0635\u062D.") : null, farm.hasData ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0627\u0644\u0645\u062C\u0645\u0648\u0639 \u062A\u0642\u0631\u064A\u0628\u064A", tone: "note" }, "\u0627\u0644\u0639\u0646\u0627\u0628\u0631 \u0628\u0623\u0639\u0645\u0627\u0631 \u0645\u062E\u062A\u0644\u0641\u0629\u060C \u0641\u062A\u062D\u0648\u064A\u0644 \u0627\u0644\u0645\u0632\u0631\u0639\u0629 \u062A\u0642\u0631\u064A\u0628\u064A\u060C \u0648\u0645\u0624\u0634\u0631 \u0627\u0644\u0643\u0641\u0627\u0621\u0629 \u0628\u064A\u062A\u062D\u0633\u0628 \u0644\u0643\u0644 \u0639\u0646\u0628\u0631 \u0644\u0648\u062D\u062F\u0647.") : null), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629", heading: "\u0645\u0631\u0627\u062C\u0639\u0629 \u064A\u0648\u0645" }, /* @__PURE__ */ react_shim_default.createElement(DayReview, { barns, onSaveDay: saveDay, onRemoveDay: removeDay })), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629", heading: "\u062E\u062F \u0646\u0633\u062E\u0629 \u0645\u0646 \u0628\u064A\u0627\u0646\u0627\u062A\u0643" }, /* @__PURE__ */ react_shim_default.createElement(
+  ), /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0623\u064A\u0627\u0645 \u0641\u064A\u0647\u0627 \u062F\u0648\u0627", value: fmtInt(farm.medsDays), unit: "\u064A\u0648\u0645", formula: `\u0645\u0646 ${fmtInt(farm.loggedDays)} \u064A\u0648\u0645 \u0645\u0633\u062C\u0644` })) })) : /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u0631\u0642\u0627\u0645. \u0627\u0645\u0644\u0627 \u0628\u064A\u0627\u0646\u0627\u062A \u0623\u064A \u0639\u0646\u0628\u0631\u060C \u0648\u0627\u0644\u0645\u062C\u0645\u0648\u0639 \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627."), farm.deadOverPlaced ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0623\u0631\u0642\u0627\u0645", tone: "danger" }, "\u0641\u064A \u0639\u0646\u0628\u0631 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642 \u0641\u064A\u0647 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A. \u0635\u0644\u0651\u062D\u0647 \u0639\u0634\u0627\u0646 \u0627\u0644\u0645\u062C\u0645\u0648\u0639 \u064A\u0628\u0642\u0649 \u0635\u062D.") : null, farm.hasData ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0627\u0644\u0645\u062C\u0645\u0648\u0639 \u062A\u0642\u0631\u064A\u0628\u064A", tone: "note" }, "\u0627\u0644\u0639\u0646\u0627\u0628\u0631 \u0628\u0623\u0639\u0645\u0627\u0631 \u0645\u062E\u062A\u0644\u0641\u0629\u060C \u0641\u062A\u062D\u0648\u064A\u0644 \u0627\u0644\u0645\u0632\u0631\u0639\u0629 \u062A\u0642\u0631\u064A\u0628\u064A\u060C \u0648\u0645\u0624\u0634\u0631 \u0627\u0644\u0643\u0641\u0627\u0621\u0629 \u0628\u064A\u062A\u062D\u0633\u0628 \u0644\u0643\u0644 \u0639\u0646\u0628\u0631 \u0644\u0648\u062D\u062F\u0647.") : null), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629", heading: "\u0645\u0631\u0627\u062C\u0639\u0629 \u064A\u0648\u0645", collapsible: true, peek: (function () { var rows = calcDayList(barns); var row = rows.find(function (r) { return r.date === todayIso(); }); return react_shim_default.createElement("span", null, row ? "\u0645\u0633\u062C\u0644 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647 " + fmtInt(row.barns) + " \u0645\u0646 " + fmtInt(barns.length) : "\u0644\u0633\u0647 \u0645\u0627 \u0627\u062A\u0633\u062C\u0644\u0634 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647"); })() }, /* @__PURE__ */ react_shim_default.createElement(DayReview, { barns, onSaveDay: saveDay, onRemoveDay: removeDay })), /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629", heading: "\u062E\u062F \u0646\u0633\u062E\u0629 \u0645\u0646 \u0628\u064A\u0627\u0646\u0627\u062A\u0643" }, /* @__PURE__ */ react_shim_default.createElement(
     Backup,
     {
       barns,
