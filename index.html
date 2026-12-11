@@ -1531,6 +1531,12 @@ html, body { overflow-x: clip; }
   html body .farm-nav-btn { width: 42px !important; height: 42px !important; }
   html body .farm-nav-title { font-size: 11px !important; }
 }
+
+/* ---- v59: drawer close button, and the phone back button closes the drawer ---- */
+.farm-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.farm-drawer-close { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; flex: 0 0 auto; border: 1px solid var(--ds-hairline); border-radius: 10px; background: transparent; color: var(--ds-ink); font-size: 15px; line-height: 1; cursor: pointer; }
+.farm-drawer-close:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 2px; }
+@media (max-width: 480px) { html body .farm-drawer-close { width: 38px !important; height: 38px !important; font-size: 14px !important; } }
 </style>
 </head>
 <body>
@@ -1541,7 +1547,7 @@ html, body { overflow-x: clip; }
 </div>
 <div class="farm-scrim" id="farmScrim" hidden></div>
 <aside class="farm-drawer" id="farmDrawer" aria-label="صفحات التطبيق" aria-hidden="true">
-  <div class="farm-drawer-head">قطيع</div>
+  <div class="farm-drawer-head"><span class="farm-drawer-title">قطيع</span><button class="farm-drawer-close" id="farmDrawerClose" type="button" aria-label="إغلاق القائمة"><span aria-hidden="true">&#10005;</span></button></div>
   <div class="farm-drawer-theme">
     <span class="farm-drawer-theme-label">الوضع</span>
     <div class="farm-theme-seg" role="group" aria-label="الوضع">
@@ -17962,20 +17968,34 @@ function calcDayList(barns) {
 }
 
 
+  var drawerHistory = false;
   function openDrawer() {
+    if (isOpen()) return;
     html.classList.add("farm-drawer-open");
     drawer.setAttribute("aria-hidden", "false");
     navBtn.setAttribute("aria-expanded", "true");
     scrim.hidden = false;
+    if (!drawerHistory) {
+      drawerHistory = true;
+      try { history.pushState({ qatee3Drawer: 1 }, ""); } catch (err) { drawerHistory = false; }
+    }
     var first = drawer.querySelector('.farm-drawer-link[aria-current="page"]') || drawer.querySelector(".farm-drawer-link");
     if (first) first.focus();
   }
-  function closeDrawer() {
+  function closeDrawer(fromHistory) {
+    if (!isOpen()) { scrim.hidden = true; return; }
     html.classList.remove("farm-drawer-open");
     drawer.setAttribute("aria-hidden", "true");
     navBtn.setAttribute("aria-expanded", "false");
     scrim.hidden = true;
+    if (drawerHistory) {
+      drawerHistory = false;
+      if (!fromHistory) { try { history.back(); } catch (err) {} }
+    }
   }
+  window.addEventListener("popstate", function () {
+    if (isOpen()) { drawerHistory = false; closeDrawer(true); navBtn.focus(); }
+  });
   function isOpen() { return html.classList.contains("farm-drawer-open"); }
 
   function appSegButton(label) {
@@ -18076,7 +18096,9 @@ function calcDayList(barns) {
   }
 
   navBtn.addEventListener("click", function () { if (isOpen()) closeDrawer(); else openDrawer(); });
-  scrim.addEventListener("click", closeDrawer);
+  scrim.addEventListener("click", function () { closeDrawer(); });
+  var drawerCloseBtn = document.getElementById("farmDrawerClose");
+  if (drawerCloseBtn) drawerCloseBtn.addEventListener("click", function () { closeDrawer(); navBtn.focus(); });
   drawer.addEventListener("click", function (event) {
     var link = event.target.closest ? event.target.closest(".farm-drawer-link") : null;
     if (link) { setPage(link.getAttribute("data-page")); return; }
