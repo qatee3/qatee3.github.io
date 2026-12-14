@@ -15840,15 +15840,6 @@ var MAX_BARN_COUNT = 100;
 var SACK_KG = 50;
 var FEED_TYPES = ["\u0628\u0627\u062F\u0626", "\u0646\u0627\u0645\u064A", "\u0646\u0627\u0647\u064A"];
 var FEED_TYPE_NONE = "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
-var FEED_STAGE_1 = 14;
-var FEED_STAGE_2 = 25;
-function feedTypeForAge(age) {
-  var value = Number(age);
-  if (!(value > 0)) return "";
-  if (value <= FEED_STAGE_1) return FEED_TYPES[0];
-  if (value <= FEED_STAGE_2) return FEED_TYPES[1];
-  return FEED_TYPES[2];
-}
 function feedTypeLabel(type) { return type && FEED_TYPES.indexOf(type) >= 0 ? type : FEED_TYPE_NONE; }
 function feedTypeTotals(barn) {
   var inKg = { "": 0 }, usedSacks = { "": 0 }, last = "";
@@ -15864,9 +15855,7 @@ function feedTypeTotals(barn) {
       if (order.length) last = order[order.length - 1];
       return;
     }
-    var type = day.age > 0 ? feedTypeForAge(day.age) : last;
-    usedSacks[type] += day.sacks;
-    if (type) last = type;
+    usedSacks[""] += day.sacks;
   });
   readReceived(barn && barn.received ? barn.received : []).forEach(function (shipment) {
     var type = FEED_TYPES.indexOf(shipment.type) >= 0 ? shipment.type : "";
@@ -16523,7 +16512,7 @@ function DayEditor({ entry, takenDates, prevSacks, firstDate, baselineW, disable
   const [day, setDay] = react_shim_default.useState(start.day);
   const [month, setMonth] = react_shim_default.useState(start.month);
   const [year, setYear] = react_shim_default.useState(start.year);
-  const [sacks, setSacks] = react_shim_default.useState(entry.sacks > 0 ? String(entry.sacks) : "");   const splitKeys0 = entry.split && typeof entry.split === "object" ? Object.keys(entry.split).filter(function (k) { return entry.split[k] > 0; }) : [];   const [feedType, setFeedType] = react_shim_default.useState(splitKeys0[0] || "");   const [feedType2, setFeedType2] = react_shim_default.useState(splitKeys0[1] || "");   const [sacks2, setSacks2] = react_shim_default.useState(splitKeys0[1] ? String(entry.split[splitKeys0[1]]) : "");   const [showType2, setShowType2] = react_shim_default.useState(splitKeys0.length > 1);
+  const [sacks, setSacks] = react_shim_default.useState(entry.sacks > 0 ? String(entry.sacks) : "");   const splitKeys0 = entry.split && typeof entry.split === "object" ? Object.keys(entry.split).filter(function (k) { return entry.split[k] > 0; }) : [];   const [feedType, setFeedType] = react_shim_default.useState(splitKeys0[0] || "");   const [feedType2, setFeedType2] = react_shim_default.useState(splitKeys0[1] || "");   const [sacks2, setSacks2] = react_shim_default.useState(splitKeys0[1] ? String(entry.split[splitKeys0[1]]) : "");   const [showType2, setShowType2] = react_shim_default.useState(splitKeys0.length > 1);   const lastBarnType = "";
   const [deaths, setDeaths] = react_shim_default.useState(entry.deaths > 0 ? String(entry.deaths) : "");
   const [meds, setMeds] = react_shim_default.useState(entry.meds);
   const [age, setAge] = react_shim_default.useState(entry.age > 0 ? String(entry.age) : "");
@@ -16554,7 +16543,7 @@ function DayEditor({ entry, takenDates, prevSacks, firstDate, baselineW, disable
     const secondSacksValue = showType2 && sacks2 !== "" ? Number(sacks2) : 0;
     const secondOk = Number.isFinite(secondSacksValue) && secondSacksValue > 0;
     const totalSacks = sacksValue + (secondOk ? secondSacksValue : 0);
-    const primaryType = feedType || feedTypeForAge(ageValue) || FEED_TYPES[0];
+    const primaryType = feedType || lastBarnType;
     const secondType = feedType2 || FEED_TYPES[1];
     if (sacksValue <= 0 && totalSacks <= 0 && deathsValue <= 0 && medsValue === "" && ageValue <= 0 && startWValue <= 0 && followWValue <= 0) {
       setNote("\u0627\u0644\u064A\u0648\u0645 \u062F\u0647 \u0641\u0627\u0636\u064A. \u0644\u0648 \u0639\u0627\u064A\u0632 \u062A\u0634\u064A\u0644\u0647 \u062E\u0627\u0644\u0635\u060C \u0627\u0633\u062A\u062E\u062F\u0645 \u062D\u0630\u0641.");
@@ -16582,7 +16571,7 @@ function DayEditor({ entry, takenDates, prevSacks, firstDate, baselineW, disable
     }
   ), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "\u0627\u0644\u0639\u0644\u0641" },
   /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0639\u062F\u062F \u0634\u0643\u0627\u064A\u0631 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643\u0629", value: sacks, placeholder: "0", onChange: setSacks, disabled }),
-  /* @__PURE__ */ react_shim_default.createElement(FeedTypeSelect, { label: "\u0646\u0648\u0639 \u0627\u0644\u0639\u0644\u0641", value: feedType || feedTypeForAge(Number(age) || 0) || FEED_TYPES[0], onChange: setFeedType, disabled }),
+  /* @__PURE__ */ react_shim_default.createElement(FeedTypeSelect, { label: "\u0646\u0648\u0639 \u0627\u0644\u0639\u0644\u0641", value: feedType || lastBarnType, onChange: setFeedType, disabled }),
   showType2 ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null,
     /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0634\u0643\u0627\u064A\u0631 \u0627\u0644\u0646\u0648\u0639 \u0627\u0644\u062A\u0627\u0646\u064A", value: sacks2, placeholder: "0", onChange: setSacks2, disabled }),
     /* @__PURE__ */ react_shim_default.createElement(FeedTypeSelect, { label: "\u0646\u0648\u0639 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u062A\u0627\u0646\u064A", value: feedType2 || FEED_TYPES[1], onChange: setFeedType2, disabled })
@@ -16603,7 +16592,7 @@ function DailyLog({ index, barn, disabled, onSave, onRemove }) {
   const [day, setDay] = react_shim_default.useState(start.day);
   const [month, setMonth] = react_shim_default.useState(start.month);
   const [year, setYear] = react_shim_default.useState(start.year);
-  const [sacks, setSacks] = react_shim_default.useState("");   const [feedType, setFeedType] = react_shim_default.useState("");   const [feedType2, setFeedType2] = react_shim_default.useState("");   const [sacks2, setSacks2] = react_shim_default.useState("");   const [showType2, setShowType2] = react_shim_default.useState(false);
+  const [sacks, setSacks] = react_shim_default.useState("");   const [feedType, setFeedType] = react_shim_default.useState("");   const [feedType2, setFeedType2] = react_shim_default.useState("");   const [sacks2, setSacks2] = react_shim_default.useState("");   const [showType2, setShowType2] = react_shim_default.useState(false);   const lastBarnType = feedTypeTotals(barn).lastType || "";
   const [deaths, setDeaths] = react_shim_default.useState("");
   const [meds, setMeds] = react_shim_default.useState("");
   const [age, setAge] = react_shim_default.useState("");
@@ -16639,7 +16628,7 @@ function DailyLog({ index, barn, disabled, onSave, onRemove }) {
     const secondSacksValue = showType2 && sacks2 !== "" ? Number(sacks2) : 0;
     const secondOk = Number.isFinite(secondSacksValue) && secondSacksValue > 0;
     const totalSacks = sacksValue + (secondOk ? secondSacksValue : 0);
-    const primaryType = feedType || feedTypeForAge(ageValue) || FEED_TYPES[0];
+    const primaryType = feedType || lastBarnType;
     const secondType = feedType2 || FEED_TYPES[1];
     if (sacksValue <= 0 && totalSacks <= 0 && deathsValue <= 0 && medsValue === "" && ageValue <= 0 && startWValue <= 0 && followWValue <= 0) {
       setNote("\u0627\u0643\u062A\u0628 \u0639\u062F\u062F \u0627\u0644\u0634\u064A\u0643\u0627\u0631\u0629 \u0623\u0648 \u0627\u0644\u0646\u0627\u0641\u0642 \u0623\u0648 \u0627\u0644\u062F\u0648\u0627 \u0623\u0648 \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u0623\u0648\u0644.");
@@ -16674,7 +16663,7 @@ function DailyLog({ index, barn, disabled, onSave, onRemove }) {
     }
   ), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "\u0627\u0644\u0639\u0644\u0641" },
   /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0639\u062F\u062F \u0634\u0643\u0627\u064A\u0631 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643\u0629", value: sacks, placeholder: "0", onChange: setSacks, disabled }),
-  /* @__PURE__ */ react_shim_default.createElement(FeedTypeSelect, { label: "\u0646\u0648\u0639 \u0627\u0644\u0639\u0644\u0641", value: feedType || feedTypeForAge(Number(age) || 0) || FEED_TYPES[0], onChange: setFeedType, disabled }),
+  /* @__PURE__ */ react_shim_default.createElement(FeedTypeSelect, { label: "\u0646\u0648\u0639 \u0627\u0644\u0639\u0644\u0641", value: feedType || lastBarnType, onChange: setFeedType, disabled }),
   showType2 ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null,
     /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0634\u0643\u0627\u064A\u0631 \u0627\u0644\u0646\u0648\u0639 \u0627\u0644\u062A\u0627\u0646\u064A", value: sacks2, placeholder: "0", onChange: setSacks2, disabled }),
     /* @__PURE__ */ react_shim_default.createElement(FeedTypeSelect, { label: "\u0646\u0648\u0639 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u062A\u0627\u0646\u064A", value: feedType2 || FEED_TYPES[1], onChange: setFeedType2, disabled })
@@ -16731,7 +16720,7 @@ function FeedStock({ barn, disabled, onAdd, onRemove, onType }) {
       return;
     }
     const kg = Math.round(value * 1e3 * 100) / 100;
-    onAdd(kg, date, feedType || typeTotals.lastType || FEED_TYPES[0]);
+    onAdd(kg, date, feedType || typeTotals.lastType || "");
     setNote(`\u0627\u062A\u0636\u0627\u0641\u062A \u0634\u062D\u0646\u0629 ${fmtTons(kg)} \u0637\u0646 \u064A\u0648\u0645 ${fmtDate(date)}\u060C \u064A\u0639\u0646\u064A ${fmtInt(kg)} \u0643\u064A\u0644\u0648.`);
   };
   const save = () => {
@@ -16750,7 +16739,7 @@ function FeedStock({ barn, disabled, onAdd, onRemove, onType }) {
       onYear: setYear,
       disabled
     }
-  ), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0634\u062D\u0646\u0629 \u0639\u0644\u0641 \u062C\u062F\u064A\u062F\u0629 (\u0637\u0646)", value: tons, placeholder: "\u0645\u062B\u0627\u0644: 1.5", onChange: setTons, disabled }), /* @__PURE__ */ react_shim_default.createElement(FeedTypeSelect, { label: "\u0646\u0648\u0639 \u0627\u0644\u0639\u0644\u0641", value: feedType || typeTotals.lastType || FEED_TYPES[0], onChange: setFeedType, disabled }), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-save" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: save }, "\u0623\u0636\u0641 \u0627\u0644\u0634\u062D\u0646\u0629"))), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, FEED_QUICK.map(([value, label]) => /* @__PURE__ */ react_shim_default.createElement(FileButton, { key: value, variant: "secondary", compact: true, onClick: () => add(value), disabled }, label))), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null, received.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-list" }, received.map((shipment, position) => /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-row", key: `${position}-${shipment.date}-${shipment.kg}` }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-top" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-feed-date" }, shipment.date ? fmtDate(shipment.date) : "\u0634\u062D\u0646\u0629 \u0645\u0646 \u063A\u064A\u0631 \u062A\u0627\u0631\u064A\u062E"), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: () => onRemove(position), disabled }, "\u062D\u0630\u0641")), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-amount" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtTons(shipment.kg)), " \u0637\u0646 \xB7 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(shipment.kg)), " \u0643\u064A\u0644\u0648", /* @__PURE__ */ react_shim_default.createElement(FeedTypeSelect, { label: "\u0646\u0648\u0639 \u0627\u0644\u0634\u062D\u0646\u0629", value: shipment.type || "", onChange: function (value) { onType(position, value); }, disabled: disabled }))))) : null, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-types" }, FEED_TYPES.concat([""]).map(function (t) {
+  ), /* @__PURE__ */ react_shim_default.createElement(Field, { label: "\u0634\u062D\u0646\u0629 \u0639\u0644\u0641 \u062C\u062F\u064A\u062F\u0629 (\u0637\u0646)", value: tons, placeholder: "\u0645\u062B\u0627\u0644: 1.5", onChange: setTons, disabled }), /* @__PURE__ */ react_shim_default.createElement(FeedTypeSelect, { label: "\u0646\u0648\u0639 \u0627\u0644\u0639\u0644\u0641", value: feedType || typeTotals.lastType || "", onChange: setFeedType, disabled }), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-save" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: save }, "\u0623\u0636\u0641 \u0627\u0644\u0634\u062D\u0646\u0629"))), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, FEED_QUICK.map(([value, label]) => /* @__PURE__ */ react_shim_default.createElement(FileButton, { key: value, variant: "secondary", compact: true, onClick: () => add(value), disabled }, label))), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null, received.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-list" }, received.map((shipment, position) => /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-row", key: `${position}-${shipment.date}-${shipment.kg}` }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-top" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-feed-date" }, shipment.date ? fmtDate(shipment.date) : "\u0634\u062D\u0646\u0629 \u0645\u0646 \u063A\u064A\u0631 \u062A\u0627\u0631\u064A\u062E"), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: () => onRemove(position), disabled }, "\u062D\u0630\u0641")), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-amount" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtTons(shipment.kg)), " \u0637\u0646 \xB7 ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(shipment.kg)), " \u0643\u064A\u0644\u0648", /* @__PURE__ */ react_shim_default.createElement(FeedTypeSelect, { label: "\u0646\u0648\u0639 \u0627\u0644\u0634\u062D\u0646\u0629", value: shipment.type || "", onChange: function (value) { onType(position, value); }, disabled: disabled }))))) : null, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-types" }, FEED_TYPES.concat([""]).map(function (t) {
       var inKg = typeTotals.inKg[t] || 0;
       var usedKg = typeTotals.usedKg[t] || 0;
       if (inKg <= 0 && usedKg <= 0) return null;
@@ -17676,15 +17665,6 @@ var MAX_BARN_COUNT = 100;
 var SACK_KG = 50;
 var FEED_TYPES = ["\u0628\u0627\u062F\u0626", "\u0646\u0627\u0645\u064A", "\u0646\u0627\u0647\u064A"];
 var FEED_TYPE_NONE = "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
-var FEED_STAGE_1 = 14;
-var FEED_STAGE_2 = 25;
-function feedTypeForAge(age) {
-  var value = Number(age);
-  if (!(value > 0)) return "";
-  if (value <= FEED_STAGE_1) return FEED_TYPES[0];
-  if (value <= FEED_STAGE_2) return FEED_TYPES[1];
-  return FEED_TYPES[2];
-}
 function feedTypeLabel(type) { return type && FEED_TYPES.indexOf(type) >= 0 ? type : FEED_TYPE_NONE; }
 function feedTypeTotals(barn) {
   var inKg = { "": 0 }, usedSacks = { "": 0 }, last = "";
@@ -17700,9 +17680,7 @@ function feedTypeTotals(barn) {
       if (order.length) last = order[order.length - 1];
       return;
     }
-    var type = day.age > 0 ? feedTypeForAge(day.age) : last;
-    usedSacks[type] += day.sacks;
-    if (type) last = type;
+    usedSacks[""] += day.sacks;
   });
   readReceived(barn && barn.received ? barn.received : []).forEach(function (shipment) {
     var type = FEED_TYPES.indexOf(shipment.type) >= 0 ? shipment.type : "";
