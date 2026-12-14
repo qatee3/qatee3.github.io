@@ -16555,7 +16555,7 @@ function DayEditor({ entry, takenDates, prevSacks, firstDate, baselineW, disable
     const secondOk = Number.isFinite(secondSacksValue) && secondSacksValue > 0;
     const totalSacks = sacksValue + (secondOk ? secondSacksValue : 0);
     const primaryType = feedType || feedTypeForAge(ageValue) || FEED_TYPES[0];
-    const secondType = feedType2 && feedType2 !== primaryType ? feedType2 : (primaryType === FEED_TYPES[0] ? FEED_TYPES[1] : FEED_TYPES[0]);
+    const secondType = feedType2 || FEED_TYPES[1];
     if (sacksValue <= 0 && totalSacks <= 0 && deathsValue <= 0 && medsValue === "" && ageValue <= 0 && startWValue <= 0 && followWValue <= 0) {
       setNote("\u0627\u0644\u064A\u0648\u0645 \u062F\u0647 \u0641\u0627\u0636\u064A. \u0644\u0648 \u0639\u0627\u064A\u0632 \u062A\u0634\u064A\u0644\u0647 \u062E\u0627\u0644\u0635\u060C \u0627\u0633\u062A\u062E\u062F\u0645 \u062D\u0630\u0641.");
       return;
@@ -16640,7 +16640,7 @@ function DailyLog({ index, barn, disabled, onSave, onRemove }) {
     const secondOk = Number.isFinite(secondSacksValue) && secondSacksValue > 0;
     const totalSacks = sacksValue + (secondOk ? secondSacksValue : 0);
     const primaryType = feedType || feedTypeForAge(ageValue) || FEED_TYPES[0];
-    const secondType = feedType2 && feedType2 !== primaryType ? feedType2 : (primaryType === FEED_TYPES[0] ? FEED_TYPES[1] : FEED_TYPES[0]);
+    const secondType = feedType2 || FEED_TYPES[1];
     if (sacksValue <= 0 && totalSacks <= 0 && deathsValue <= 0 && medsValue === "" && ageValue <= 0 && startWValue <= 0 && followWValue <= 0) {
       setNote("\u0627\u0643\u062A\u0628 \u0639\u062F\u062F \u0627\u0644\u0634\u064A\u0643\u0627\u0631\u0629 \u0623\u0648 \u0627\u0644\u0646\u0627\u0641\u0642 \u0623\u0648 \u0627\u0644\u062F\u0648\u0627 \u0623\u0648 \u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u0623\u0648\u0644.");
       return;
