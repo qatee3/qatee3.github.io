@@ -16251,6 +16251,9 @@ function calcBarn(barn) {
   const soldKg = sales.kg;
   const soldAvgG = sales.avgG;
   const remainingBirds = Math.max(alive - soldCount, 0);
+  const currentAvgG = followW > 0 ? followW : soldAvgG > 0 ? soldAvgG : 0;
+  const producedKg = currentAvgG > 0 ? soldKg + remainingBirds * currentAvgG / 1e3 : soldKg > 0 && remainingBirds === 0 ? soldKg : null;
+  const avgProdKg = producedKg !== null && alive > 0 ? producedKg / alive : null;
   const soldOut = barnSoldOutDate(barn);
   const receivedKg = round2(readReceived(barn.received).reduce((sum, shipment) => sum + shipment.kg, 0));
   const remainingKg = receivedKg > 0 ? round2(receivedKg - log.kg) : null;
@@ -16258,10 +16261,10 @@ function calcBarn(barn) {
   const livabilityPct = placed > 0 ? alive / placed * 100 : null;
   const liveKg = alive > 0 && followW > 0 ? alive * followW / 1e3 : null;
   const gainKg = alive > 0 && followW > 0 && startW > 0 && followW > startW ? alive * (followW - startW) / 1e3 : null;
-  const fcr = liveKg !== null && liveKg > 0 && log.kg > 0 ? log.kg / liveKg : null;
+  const fcr = producedKg !== null && producedKg > 0 && log.kg > 0 ? log.kg / producedKg : null;
   const feedPerBird = alive > 0 && log.kg > 0 ? log.kg / alive : null;
   const dailyGain = age > 0 && followW > 0 && startW > 0 && followW > startW ? (followW - startW) / age : null;
-  const epef = livabilityPct !== null && followW > 0 && age > 0 && fcr !== null && fcr > 0 ? livabilityPct * (followW / 1e3) / (age * fcr) * 100 : null;
+  const epef = livabilityPct !== null && avgProdKg !== null && avgProdKg > 0 && age > 0 && fcr !== null && fcr > 0 ? livabilityPct * avgProdKg / (age * fcr) * 100 : null;
   const feedPerChickToday = alive > 0 && log.lastSacks > 0 ? log.lastSacks * SACK_KG * 1e3 / alive : null;
   const mortalityTodayPct = log.lastDate !== null && log.lastDeaths > 0 && alive + log.lastDeaths > 0 ? log.lastDeaths / (alive + log.lastDeaths) * 100 : null;
   const feedUpPerChickG = alive > 0 && log.feedUpKg !== null ? log.feedUpKg * 1e3 / alive : null;
@@ -16273,6 +16276,9 @@ function calcBarn(barn) {
     soldKg,
     soldAvgG,
     remainingBirds,
+    producedKg,
+    avgProdKg,
+    currentAvgG,
     soldOut,
     age,
     ageToday: barnAgeOn(barn, todayIso()),
@@ -16305,6 +16311,10 @@ function calcFarm(barns) {
   let todayDeaths = 0;
   let liveKg = 0;
   let gainKg = 0;
+  let soldKg = 0;
+  let soldCount = 0;
+  let remainingBirds = 0;
+  let producedKg = 0;
   let receivedKg = 0;
   let medsDays = 0;
   let deadOverPlaced = false;
@@ -16321,6 +16331,10 @@ function calcFarm(barns) {
     medsDays += row.log.medsDays;
     liveKg += row.liveKg ?? 0;
     gainKg += row.gainKg ?? 0;
+    soldKg += row.soldKg ?? 0;
+    soldCount += row.soldCount ?? 0;
+    remainingBirds += row.remainingBirds ?? 0;
+    producedKg += row.producedKg ?? 0;
     receivedKg += row.receivedKg;
     if (row.deadOverPlaced) deadOverPlaced = true;
     if (row.hasData) barnsWithData += 1;
@@ -16342,7 +16356,11 @@ function calcFarm(barns) {
     todayDeaths,
     liveKg,
     gainKg,
-    fcr: liveKg > 0 && kg > 0 ? kg / liveKg : null,
+    soldKg: round2(soldKg),
+    soldCount,
+    remainingBirds,
+    producedKg,
+    fcr: producedKg > 0 && kg > 0 ? kg / producedKg : null,
     feedPerBird: alive > 0 && kg > 0 ? kg / alive : null,
     medsDays,
     receivedKg: totalReceived,
@@ -17094,7 +17112,8 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
       tone: "plain",
       label: "\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 (\u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643 \xF7 \u0627\u0644\u0644\u062D\u0645)",
       value: row.fcr === null ? "\u2014" : fmtTwo(row.fcr),
-      formula: row.fcr === null || row.liveKg === null ? void 0 : `= ${fmtInt(log.kg)} \xF7 ${fmtOne(row.liveKg)}`
+      note: row.fcr === null || row.soldCount <= 0 ? void 0 : `${fmtInt(row.soldKg)} \u0643\u064A\u0644\u0648 \u0627\u062A\u0628\u0627\u0639 + ${fmtInt(row.remainingBirds)} \u0641\u0631\u062E \xD7 ${fmtInt(row.currentAvgG)} \u062C\u0645`,
+      formula: row.fcr === null || row.producedKg === null ? void 0 : `= ${fmtInt(log.kg)} \xF7 ${fmtOne(row.producedKg)}`
     }
   ), /* @__PURE__ */ react_shim_default.createElement(
     Row,
@@ -17120,7 +17139,7 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
       tone: "plain",
       label: "\u0645\u0624\u0634\u0631 \u0627\u0644\u0643\u0641\u0627\u0621\u0629 (EPEF)",
       value: row.epef === null ? "\u2014" : fmtInt(row.epef),
-      formula: row.epef === null ? void 0 : `= ${row.livabilityPct === null ? "\u2014" : fmtTwo(row.livabilityPct)} \xD7 ${(followW / 1e3).toFixed(2)} \xF7 (${fmtInt(row.age)} \xD7 ${row.fcr === null ? "\u2014" : fmtTwo(row.fcr)}) \xD7 100`
+      formula: row.epef === null ? void 0 : `= ${row.livabilityPct === null ? "\u2014" : fmtTwo(row.livabilityPct)} \xD7 ${row.avgProdKg.toFixed(2)} \xF7 (${fmtInt(row.age)} \xD7 ${row.fcr === null ? "\u2014" : fmtTwo(row.fcr)}) \xD7 100`
     }
   )) })) : /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0627\u0645\u0644\u0627 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0648\u0627\u0644\u0623\u0648\u0632\u0627\u0646\u060C \u0648\u0627\u0644\u062D\u0633\u0627\u0628\u0627\u062A \u0647\u062A\u0638\u0647\u0631 \u0647\u0646\u0627."), row.deadOverPlaced ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0623\u0631\u0642\u0627\u0645", tone: "danger" }, "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629\u060C \u0641\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \u0628\u062A\u0637\u0644\u0639 \u0635\u0641\u0631. \u0631\u0627\u062C\u0639 \u0627\u0644\u0646\u0627\u0641\u0642 \u0627\u0644\u0645\u0633\u062C\u0644 \u0641\u064A \u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645\u064A.") : null, row.fcr !== null && row.fcr > 6 ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0648\u062D\u062F\u0627\u062A", tone: "warning" }, "\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u0637\u0644\u0639 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0623\u064A \u0631\u0642\u0645 \u0645\u0639\u0642\u0648\u0644. \u0627\u062A\u0623\u0643\u062F \u0625\u0646 \u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0634\u064A\u0643\u0627\u0631\u0629 (50 \u0643\u064A\u0644\u0648) \u0648\u0627\u0644\u0648\u0632\u0646 \u0628\u0627\u0644\u062C\u0631\u0627\u0645 \u0644\u0644\u0643\u062A\u0643\u0648\u062A\u060C \u0645\u0634 \u0628\u0627\u0644\u0643\u064A\u0644\u0648.") : null, followW > 0 && startW > 0 && followW <= startW ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0623\u0648\u0632\u0627\u0646", tone: "warning" }, "\u0648\u0632\u0646 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u0644\u0627\u0632\u0645 \u064A\u0643\u0648\u0646 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0648\u0632\u0646 \u0627\u0644\u0628\u062F\u0627\u064A\u0629\u060C \u0639\u0634\u0627\u0646 \u0627\u0644\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0648\u0632\u0646\u064A\u0629 \u0648\u0645\u0639\u062F\u0644 \u0627\u0644\u0646\u0645\u0648 \u064A\u062A\u062D\u0633\u0628\u0648\u0627.") : null, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions farm-actions-barn" }, react_shim_default.createElement(RenameBarn, { name: name, current: barn.name, onSave: function (value) { onChange("name", value); }, disabled: disabled }), /* @__PURE__ */ react_shim_default.createElement(ConfirmButton, { label: `\u062A\u0641\u0631\u064A\u063A \u0628\u064A\u0627\u0646\u0627\u062A ${name}`, confirmLabel: "\u0645\u062A\u0623\u0643\u062F\u061F \u0627\u0636\u063A\u0637 \u062A\u0627\u0646\u064A \u0644\u0644\u062A\u0641\u0631\u064A\u063A", onConfirm: onClear, disabled }), /* @__PURE__ */ react_shim_default.createElement(ConfirmButton, { label: `\u062D\u0630\u0641 ${name} \u0646\u0647\u0627\u0626\u064A\u0627\u064B`, confirmLabel: `\u0645\u062a\u0623\u0643\u062f\u061f \xAB${name}\xBB \u0647\u064a\u062a\u0645\u0633\u062d \u0648\u0645\u0639\u0627\u0647 \u0643\u0644 \u0628\u064a\u0627\u0646\u0627\u062a\u0647`, onConfirm: onRemove, disabled: disabled || !canRemove }), !canRemove ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-actions-note" }, "لازم يفضل عنبر واحد على الأقل") : null)) : null);
 }
@@ -17655,7 +17674,7 @@ function App() {
       note: farm.livabilityPct === null ? void 0 : `إعاشة ${fmtTwo(farm.livabilityPct)}%`,
       formula: farm.mortalityPct === null ? void 0 : `= ${fmtInt(farm.dead)} \xF7 ${fmtInt(farm.placed)} \xD7 100`
     }
-  ), /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A", value: fmtInt(farm.placed), unit: "\u0643\u062A\u0643\u0648\u062A" }), /* @__PURE__ */ react_shim_default.createElement(
+  ), /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A", value: fmtInt(farm.placed), unit: "\u0643\u062A\u0643\u0648\u062A", note: farm.soldCount > 0 ? `\u0641\u0627\u0636\u0644 ${fmtInt(farm.remainingBirds)} \u0641\u0631\u062E` : void 0 }), /* @__PURE__ */ react_shim_default.createElement(
     Row,
     {
       tone: "plain",
@@ -17679,7 +17698,8 @@ function App() {
       tone: "plain",
       label: "إجمالي معامل التحويل (المستهلك ÷ اللحم)",
       value: farm.fcr === null ? "\u2014" : fmtTwo(farm.fcr),
-      formula: farm.fcr === null ? void 0 : `= ${fmtInt(farm.kg)} \xF7 ${fmtOne(farm.liveKg)}`
+      note: farm.fcr === null || farm.soldCount <= 0 ? void 0 : `${fmtInt(farm.soldKg)} \u0643\u064A\u0644\u0648 \u0627\u062A\u0628\u0627\u0639 + ${fmtInt(farm.remainingBirds)} \u0641\u0631\u062E \xD7 \u0627\u0644\u0648\u0632\u0646`,
+      formula: farm.fcr === null ? void 0 : `= ${fmtInt(farm.kg)} \xF7 ${fmtOne(farm.producedKg)}`
     }
   ), /* @__PURE__ */ react_shim_default.createElement(
     Row,
@@ -18221,6 +18241,9 @@ function calcBarn(barn) {
   const soldKg = sales.kg;
   const soldAvgG = sales.avgG;
   const remainingBirds = Math.max(alive - soldCount, 0);
+  const currentAvgG = followW > 0 ? followW : soldAvgG > 0 ? soldAvgG : 0;
+  const producedKg = currentAvgG > 0 ? soldKg + remainingBirds * currentAvgG / 1e3 : soldKg > 0 && remainingBirds === 0 ? soldKg : null;
+  const avgProdKg = producedKg !== null && alive > 0 ? producedKg / alive : null;
   const soldOut = barnSoldOutDate(barn);
   const receivedKg = round2(readReceived(barn.received).reduce((sum, shipment) => sum + shipment.kg, 0));
   const remainingKg = receivedKg > 0 ? round2(receivedKg - log.kg) : null;
@@ -18228,10 +18251,10 @@ function calcBarn(barn) {
   const livabilityPct = placed > 0 ? alive / placed * 100 : null;
   const liveKg = alive > 0 && followW > 0 ? alive * followW / 1e3 : null;
   const gainKg = alive > 0 && followW > 0 && startW > 0 && followW > startW ? alive * (followW - startW) / 1e3 : null;
-  const fcr = liveKg !== null && liveKg > 0 && log.kg > 0 ? log.kg / liveKg : null;
+  const fcr = producedKg !== null && producedKg > 0 && log.kg > 0 ? log.kg / producedKg : null;
   const feedPerBird = alive > 0 && log.kg > 0 ? log.kg / alive : null;
   const dailyGain = age > 0 && followW > 0 && startW > 0 && followW > startW ? (followW - startW) / age : null;
-  const epef = livabilityPct !== null && followW > 0 && age > 0 && fcr !== null && fcr > 0 ? livabilityPct * (followW / 1e3) / (age * fcr) * 100 : null;
+  const epef = livabilityPct !== null && avgProdKg !== null && avgProdKg > 0 && age > 0 && fcr !== null && fcr > 0 ? livabilityPct * avgProdKg / (age * fcr) * 100 : null;
   const feedPerChickToday = alive > 0 && log.lastSacks > 0 ? log.lastSacks * SACK_KG * 1e3 / alive : null;
   const mortalityTodayPct = log.lastDate !== null && log.lastDeaths > 0 && alive + log.lastDeaths > 0 ? log.lastDeaths / (alive + log.lastDeaths) * 100 : null;
   const feedUpPerChickG = alive > 0 && log.feedUpKg !== null ? log.feedUpKg * 1e3 / alive : null;
@@ -18243,6 +18266,9 @@ function calcBarn(barn) {
     soldKg,
     soldAvgG,
     remainingBirds,
+    producedKg,
+    avgProdKg,
+    currentAvgG,
     soldOut,
     age,
     ageToday: barnAgeOn(barn, todayIso()),
@@ -18275,6 +18301,10 @@ function calcFarm(barns) {
   let todayDeaths = 0;
   let liveKg = 0;
   let gainKg = 0;
+  let soldKg = 0;
+  let soldCount = 0;
+  let remainingBirds = 0;
+  let producedKg = 0;
   let receivedKg = 0;
   let medsDays = 0;
   let deadOverPlaced = false;
@@ -18291,6 +18321,10 @@ function calcFarm(barns) {
     medsDays += row.log.medsDays;
     liveKg += row.liveKg ?? 0;
     gainKg += row.gainKg ?? 0;
+    soldKg += row.soldKg ?? 0;
+    soldCount += row.soldCount ?? 0;
+    remainingBirds += row.remainingBirds ?? 0;
+    producedKg += row.producedKg ?? 0;
     receivedKg += row.receivedKg;
     if (row.deadOverPlaced) deadOverPlaced = true;
     if (row.hasData) barnsWithData += 1;
@@ -18312,7 +18346,11 @@ function calcFarm(barns) {
     todayDeaths,
     liveKg,
     gainKg,
-    fcr: liveKg > 0 && kg > 0 ? kg / liveKg : null,
+    soldKg: round2(soldKg),
+    soldCount,
+    remainingBirds,
+    producedKg,
+    fcr: producedKg > 0 && kg > 0 ? kg / producedKg : null,
     feedPerBird: alive > 0 && kg > 0 ? kg / alive : null,
     medsDays,
     receivedKg: totalReceived,
