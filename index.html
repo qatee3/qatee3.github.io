@@ -16254,6 +16254,7 @@ function calcBarn(barn) {
   const currentAvgG = followW > 0 ? followW : soldAvgG > 0 ? soldAvgG : 0;
   const producedKg = currentAvgG > 0 ? soldKg + remainingBirds * currentAvgG / 1e3 : soldKg > 0 && remainingBirds === 0 ? soldKg : null;
   const avgProdKg = producedKg !== null && alive > 0 ? producedKg / alive : null;
+  const birdsKg = currentAvgG > 0 ? remainingBirds * currentAvgG / 1e3 : remainingBirds === 0 ? 0 : null;
   const soldOut = barnSoldOutDate(barn);
   const receivedKg = round2(readReceived(barn.received).reduce((sum, shipment) => sum + shipment.kg, 0));
   const remainingKg = receivedKg > 0 ? round2(receivedKg - log.kg) : null;
@@ -16279,6 +16280,7 @@ function calcBarn(barn) {
     producedKg,
     avgProdKg,
     currentAvgG,
+    birdsKg,
     soldOut,
     age,
     ageToday: barnAgeOn(barn, todayIso()),
@@ -16315,6 +16317,8 @@ function calcFarm(barns) {
   let soldCount = 0;
   let remainingBirds = 0;
   let producedKg = 0;
+  let birdsKg = 0;
+  let birdsKgBarns = 0;
   let receivedKg = 0;
   let medsDays = 0;
   let deadOverPlaced = false;
@@ -16335,6 +16339,10 @@ function calcFarm(barns) {
     soldCount += row.soldCount ?? 0;
     remainingBirds += row.remainingBirds ?? 0;
     producedKg += row.producedKg ?? 0;
+    if (row.birdsKg !== null && row.birdsKg !== void 0) {
+      birdsKg += row.birdsKg;
+      birdsKgBarns += 1;
+    }
     receivedKg += row.receivedKg;
     if (row.deadOverPlaced) deadOverPlaced = true;
     if (row.hasData) barnsWithData += 1;
@@ -16360,6 +16368,7 @@ function calcFarm(barns) {
     soldCount,
     remainingBirds,
     producedKg,
+    birdsKg: birdsKgBarns > 0 ? birdsKg : null,
     fcr: producedKg > 0 && kg > 0 ? kg / producedKg : null,
     feedPerBird: alive > 0 && kg > 0 ? kg / alive : null,
     medsDays,
@@ -16987,7 +16996,7 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
     feedin: row.receivedKg > 0 ? [foldItem("", fmtInt(row.receivedKg), " \u0643\u064A\u0644\u0648"), foldItem("", fmtInt(barn.received.length), " \u0634\u062D\u0646\u0629")] : [/* @__PURE__ */ react_shim_default.createElement("span", null, "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0634\u062D\u0646\u0627\u062A")],
     feed: row.remainingKg === null ? [/* @__PURE__ */ react_shim_default.createElement("span", null, "\u0645\u062D\u062A\u0627\u062C \u0634\u062D\u0646\u0629"), foldItem("\u0645\u0633\u062A\u0647\u0644\u0643 ", fmtInt(log.kg), " \u0643\u064A\u0644\u0648")] : [foldItem("\u0645\u062A\u0628\u0642\u064A ", fmtInt(row.remainingKg), " \u0643\u064A\u0644\u0648"), foldItem("\u0645\u0633\u062A\u0647\u0644\u0643 ", fmtInt(log.kg), " \u0643\u064A\u0644\u0648")],
     dead: row.mortalityPct === null ? [foldItem("", fmtInt(row.dead), " \u0643\u062A\u0643\u0648\u062A")] : [foldItem("", fmtInt(row.dead), " \u0643\u062A\u0643\u0648\u062A"), foldItem("", fmtTwo(row.mortalityPct) + "%", "")],
-    weights: row.liveKg === null ? [/* @__PURE__ */ react_shim_default.createElement("span", null, "\u0633\u062C\u0644 \u0627\u0644\u0648\u0632\u0646 \u0648\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A")] : [foldItem("", fmtOne(row.liveKg), " \u0643\u064A\u0644\u0648"), foldItem("", fmtInt(followW), " \u062C\u0645")],
+    weights: row.birdsKg === null ? [/* @__PURE__ */ react_shim_default.createElement("span", null, "\u0633\u062C\u0644 \u0627\u0644\u0648\u0632\u0646")] : [foldItem("", fmtOne(row.birdsKg), " \u0643\u064A\u0644\u0648"), foldItem("", fmtInt(row.currentAvgG), " \u062C\u0645")],
     sales: row.soldCount > 0 ? [foldItem("اتباع ", fmtInt(row.soldCount), " فرخ"), foldItem("فاضل ", fmtInt(row.remainingBirds), " فرخ")] : [/* @__PURE__ */ react_shim_default.createElement("span", null, "لسه مفيش بيع")],
     cycle: (row.fcr === null && row.epef === null) ? [/* @__PURE__ */ react_shim_default.createElement("span", null, "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u0631\u0642\u0627\u0645")] : [row.fcr === null ? null : foldItem("\u062A\u062D\u0648\u064A\u0644 ", fmtTwo(row.fcr), ""), row.epef === null ? null : foldItem("\u0643\u0641\u0627\u0621\u0629 ", fmtInt(row.epef), "")]
   };
@@ -17038,7 +17047,7 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
       label: "\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643 \u0644\u0644\u0643\u062A\u0643\u0648\u062A",
       value: row.feedUpPerChickG === null ? "\u2014" : fmtInt(row.feedUpPerChickG),
       unit: "\u062C\u0631\u0627\u0645",
-      note: "\u0627\u0644\u0632\u064A\u0627\u062F\u0629 \xF7 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629",
+      note: "الزيادة \xF7 كتاكيت عاشت",
       formula: row.feedUpPerChickG === null ? void 0 : `= ${fmtInt(log.feedUpKg ?? 0)} \xD7 1000 \xF7 ${fmtInt(row.alive)}`
     }
   ) : null), hint: log.feedUpSacks !== null && log.lastDate && log.prevDate ? `${fmtDateMedium(log.lastDate)} \u0645\u0642\u0627\u0628\u0644 ${fmtDateMedium(log.prevDate)}` : "\u0645\u062D\u062A\u0627\u062C \u064A\u0648\u0645\u064A\u0646 \u0645\u0633\u062C\u0644\u064A\u0646." }), /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u0627\u0644\u0646\u0627\u0641\u0642", fold: { index: index, id: "dead", peek: foldPeek.dead }, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
@@ -17064,7 +17073,7 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
     Row,
     {
       tone: "dead",
-      label: "\u0643\u062A\u0627\u0643\u064A\u062A \u062D\u064A\u0629",
+      label: "كتاكيت عاشت",
       value: fmtInt(row.alive),
       unit: "\u0643\u062A\u0643\u0648\u062A",
       formula: row.deadOverPlaced ? void 0 : `= ${fmtInt(row.placed)} \u2212 ${fmtInt(row.dead)}`
@@ -17082,11 +17091,11 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
     Row,
     {
       tone: "weight",
-      label: "\u0627\u0644\u0648\u0632\u0646 \u0627\u0644\u062D\u064A",
-      value: row.liveKg === null ? "\u2014" : fmtOne(row.liveKg),
-      unit: row.liveKg === null ? void 0 : "\u0643\u064A\u0644\u0648",
-      note: row.liveKg === null ? "سجل الوزن والكتاكيت" : `${fmtInt(followW)} جم للكتكوت` + (startW > 0 ? ` · بداية ${fmtInt(startW)} جم` : ""),
-      formula: row.liveKg === null ? void 0 : `= ${fmtInt(row.alive)} \xD7 ${fmtInt(followW)} \xF7 1000`
+      label: "وزن الفراخ اللي في العنبر",
+      value: row.birdsKg === null ? "\u2014" : fmtOne(row.birdsKg),
+      unit: row.birdsKg === null ? void 0 : "\u0643\u064A\u0644\u0648",
+      note: row.birdsKg === null ? "سجل الوزن" : row.remainingBirds === 0 ? "العنبر فاضي" : `${fmtInt(row.remainingBirds)} فرخ \xD7 ${fmtInt(row.currentAvgG)} جم`,
+      formula: row.birdsKg === null ? void 0 : `= ${fmtInt(row.remainingBirds)} \xD7 ${fmtInt(row.currentAvgG)} \xF7 1000`
     }
   ), /* @__PURE__ */ react_shim_default.createElement(
     Row,
@@ -17678,7 +17687,7 @@ function App() {
     Row,
     {
       tone: "plain",
-      label: "\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629",
+      label: "كتاكيت عاشت",
       value: fmtInt(farm.alive),
       unit: "\u0643\u062A\u0643\u0648\u062A",
       formula: `= ${fmtInt(farm.placed)} \u2212 ${fmtInt(farm.dead)}`
@@ -17687,10 +17696,11 @@ function App() {
     Row,
     {
       tone: "weight",
-      label: "إجمالي الوزن الحي",
-      value: fmtOne(farm.liveKg),
+      label: "وزن الفراخ اللي في العنابر",
+      value: farm.birdsKg === null ? "\u2014" : fmtOne(farm.birdsKg),
       unit: "\u0643\u064A\u0644\u0648",
-      note: `${fmtInt(farm.alive)} \u0643\u062A\u0643\u0648\u062A \u062D\u064A`
+      note: `${fmtInt(farm.remainingBirds)} \u0641\u0631\u062E \u0628\u0627\u0642\u064A\u0646`,
+      formula: `= \u0645\u062C\u0645\u0648\u0639 (\u0641\u0627\u0636\u0644 \u0643\u0644 \u0639\u0646\u0628\u0631 \xD7 \u0648\u0632\u0646\u0647)`
     }
   )) }), /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u062D\u0633\u0627\u0628 \u0627\u0644\u062F\u0648\u0631\u0629 \u0627\u0644\u0643\u0644\u064A", two: true, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(Row, { tone: "plain", label: "\u0628\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643\u0629 (160 \u0634\u064A\u0643\u0627\u0631\u0629)", value: fmtTwo(farm.trucks), unit: "\u0639\u0631\u0628\u064A\u0629", formula: `= ${fmtSacks(farm.sacks)} \xF7 ${TRUCK_SACKS}` }), /* @__PURE__ */ react_shim_default.createElement(
     Row,
@@ -18244,6 +18254,7 @@ function calcBarn(barn) {
   const currentAvgG = followW > 0 ? followW : soldAvgG > 0 ? soldAvgG : 0;
   const producedKg = currentAvgG > 0 ? soldKg + remainingBirds * currentAvgG / 1e3 : soldKg > 0 && remainingBirds === 0 ? soldKg : null;
   const avgProdKg = producedKg !== null && alive > 0 ? producedKg / alive : null;
+  const birdsKg = currentAvgG > 0 ? remainingBirds * currentAvgG / 1e3 : remainingBirds === 0 ? 0 : null;
   const soldOut = barnSoldOutDate(barn);
   const receivedKg = round2(readReceived(barn.received).reduce((sum, shipment) => sum + shipment.kg, 0));
   const remainingKg = receivedKg > 0 ? round2(receivedKg - log.kg) : null;
@@ -18269,6 +18280,7 @@ function calcBarn(barn) {
     producedKg,
     avgProdKg,
     currentAvgG,
+    birdsKg,
     soldOut,
     age,
     ageToday: barnAgeOn(barn, todayIso()),
@@ -18305,6 +18317,8 @@ function calcFarm(barns) {
   let soldCount = 0;
   let remainingBirds = 0;
   let producedKg = 0;
+  let birdsKg = 0;
+  let birdsKgBarns = 0;
   let receivedKg = 0;
   let medsDays = 0;
   let deadOverPlaced = false;
@@ -18325,6 +18339,10 @@ function calcFarm(barns) {
     soldCount += row.soldCount ?? 0;
     remainingBirds += row.remainingBirds ?? 0;
     producedKg += row.producedKg ?? 0;
+    if (row.birdsKg !== null && row.birdsKg !== void 0) {
+      birdsKg += row.birdsKg;
+      birdsKgBarns += 1;
+    }
     receivedKg += row.receivedKg;
     if (row.deadOverPlaced) deadOverPlaced = true;
     if (row.hasData) barnsWithData += 1;
@@ -18350,6 +18368,7 @@ function calcFarm(barns) {
     soldCount,
     remainingBirds,
     producedKg,
+    birdsKg: birdsKgBarns > 0 ? birdsKg : null,
     fcr: producedKg > 0 && kg > 0 ? kg / producedKg : null,
     feedPerBird: alive > 0 && kg > 0 ? kg / alive : null,
     medsDays,
@@ -18538,7 +18557,7 @@ function calcDayList(barns) {
       out += item("نافق", fmtInt(row.dead), pct(row.mortalityPct));
       out += item("أيام مسجلة", fmtInt(days), "يوم");
       out += item("العلف المستهلك", n2(row.log.kg), "كجم");
-      out += item("الوزن الحي", n2(row.liveKg), "كجم");
+      out += item("وزن الفراخ في العنبر", n2(row.birdsKg), "كجم");
       out += item("معامل التحويل", n2(row.fcr), "");
       if (row.receivedKg > 0) out += item("المتبقي من العلف", n2(row.remainingKg), "كجم");
       out += item("إعاشة", pct(row.livabilityPct), "");
