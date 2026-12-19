@@ -29,29 +29,29 @@ body {
   background: var(--ds-page);
 }
 html {
-  --farm-fs: 13px;
-  --farm-fs-sm: 11.5px;
-  --farm-fs-xs: 10.5px;
-  --farm-row-pad: 3px;
-  --farm-sec-gap: 10px;
-  --farm-input-h: 34px;
-  --farm-card-pad: 12px;
-  --farm-gap: 8px;
+  --farm-fs: 12.5px;
+  --farm-fs-sm: 11px;
+  --farm-fs-xs: 10px;
+  --farm-row-pad: 2px;
+  --farm-sec-gap: 7px;
+  --farm-input-h: 28px;
+  --farm-card-pad: 10px;
+  --farm-gap: 6px;
 }
 html[data-farm-density=comfy] {
-  --farm-fs: 14.5px;
-  --farm-fs-sm: 12.5px;
-  --farm-fs-xs: 11.5px;
-  --farm-row-pad: 7px;
-  --farm-sec-gap: 16px;
-  --farm-input-h: 42px;
-  --farm-card-pad: 16px;
-  --farm-gap: 12px;
+  --farm-fs: 14px;
+  --farm-fs-sm: 12px;
+  --farm-fs-xs: 11px;
+  --farm-row-pad: 5px;
+  --farm-sec-gap: 12px;
+  --farm-input-h: 36px;
+  --farm-card-pad: 13px;
+  --farm-gap: 9px;
 }
 .farm-page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 9px;
 }
 .farm-page p {
   font-size: var(--farm-fs);
@@ -144,13 +144,13 @@ html[data-farm-density=comfy] {
   color: var(--ds-ink-2);
 }
 .farm-barn-body {
-  margin-top: 8px;
+  margin-top: 6px;
 }
 .farm-barn-add {
-  margin-top: 8px;
+  margin-top: 6px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 .farm-barn-add-line {
   margin: 0;
@@ -167,13 +167,13 @@ html[data-farm-theme=night] {
 }
 .farm-block + .farm-block {
   margin-top: var(--farm-sec-gap);
-  padding-top: 18px;
+  padding-top: 11px;
   border-top: 2px solid var(--farm-rule);
 }
 .farm-sub,
 .farm-sec-head {
-  margin: var(--farm-sec-gap) 0 12px;
-  padding: 10px 0 8px;
+  margin: var(--farm-sec-gap) 0 8px;
+  padding: 6px 0 5px;
   border-top: 2px solid var(--farm-rule);
   border-bottom: 2px solid var(--farm-rule);
   font-size: var(--farm-fs-sm);
@@ -188,8 +188,8 @@ html[data-farm-theme=night] {
   border-top: 0;
 }
 .farm-feed-list {
-  margin-top: 14px;
-  padding-top: 14px;
+  margin-top: 9px;
+  padding-top: 9px;
   border-top: 2px solid var(--farm-rule);
 }
 .farm-sec-hint {
@@ -204,12 +204,12 @@ html[data-farm-theme=night] {
 .farm-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 8px;
+  gap: 4px 6px;
 }
 .farm-field {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
 }
 .farm-field-label {
@@ -227,7 +227,7 @@ html[data-farm-theme=night] {
   background: var(--farm-surface);
   border: 1px solid var(--ds-hairline);
   border-radius: 4px;
-  padding: 4px 6px;
+  padding: 2px 6px;
   height: var(--farm-input-h);
   min-height: var(--farm-input-h);
 }
@@ -248,13 +248,13 @@ html[data-farm-theme=night] {
 .farm-date {
   display: grid;
   grid-template-columns: 1fr 1fr 1.4fr;
-  gap: 6px;
+  gap: 4px;
 }
 .farm-feed-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 8px;
-  margin-top: 6px;
+  gap: 4px 6px;
+  margin-top: 4px;
   align-items: end;
 }
 .farm-feed-save {
@@ -267,7 +267,7 @@ html[data-farm-theme=night] {
   justify-content: center;
 }
 .farm-feed-note {
-  margin: 4px 0 0;
+  margin: 3px 0 0;
   font-size: var(--farm-fs-xs);
   line-height: 1.5;
   color: var(--ds-ink-2);
@@ -1133,7 +1133,7 @@ html, body { margin: 0; padding: 0; background: var(--ds-page); }
 /* شريط Netlify المجاني ثابت تحت في الركن، فنسيب مساحة تحته عشان مفيش حاجة تقعد وراه */
 body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 /* #root هو اللي بيسكرول فعلاً، فالمساحة بتتحط عليه مش على body */
-#root { max-width: 960px; margin: 0 auto; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+#root { max-width: 960px; margin: 0 auto; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 /* من غير كارت أو هوامش حوالين التطبيق: الصفحة كلها هي التطبيق */
 .ds-file-card, .file-card, [class*="FileCard"] { box-shadow: none !important; border: 0 !important; border-radius: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; background: var(--ds-page) !important; }
 @media (max-width: 820px) { #root { max-width: none; } }
@@ -1435,8 +1435,8 @@ html[data-farm-page="daily"] .farm-page > section:nth-of-type(3) {
   gap: 10px;
   width: 100%;
   margin: 0;
-  padding: 10px 14px;
-  min-height: 56px;
+  padding: 7px 12px;
+  min-height: 44px;
   text-align: start;
   border-radius: 12px;
   border: 1.5px solid var(--ds-ink-2);
@@ -1450,7 +1450,7 @@ html[data-farm-page="daily"] .farm-page > section:nth-of-type(3) {
 .farm-collapse-peek > span { white-space: nowrap; }
 .farm-collapse-chev { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; color: var(--ds-ink-2); transition: transform .18s ease; }
 .file-group.is-open .farm-collapse-chev { transform: rotate(180deg); }
-.farm-collapse-body { display: none; flex-direction: column; gap: 24px; }
+.farm-collapse-body { display: none; flex-direction: column; gap: 14px; }
 .file-group.is-open .farm-collapse-body { display: flex; }
 @media (prefers-reduced-motion: reduce) { .farm-collapse-chev { transition: none; } }
 
@@ -1465,13 +1465,13 @@ html[data-farm-page="daily"] .farm-page > section:nth-of-type(3) {
 .farm-fold { margin-top: var(--farm-sec-gap); min-width: 0; }
 .farm-barn-body > .farm-fold:first-child { grid-column: 1 / -1; }
 .farm-fold .farm-collapse-title { font-size: var(--farm-fs); line-height: 1.35; font-weight: 700; color: var(--ds-ink); }
-.farm-fold.is-open .farm-collapse-body { display: block; margin-top: 12px; }
+.farm-fold.is-open .farm-collapse-body { display: block; margin-top: 8px; }
 .farm-fold.is-open .farm-collapse-chev { transform: rotate(180deg); }
 .farm-fold .farm-sec-head { display: none; }
 .farm-fold .farm-block { margin-top: 0; padding-top: 0; border-top: none; }
 .farm-fold .farm-block > .farm-sub { display: none; }
 /* ---- each logged day opens and closes on its own, same bar as the barn sections ---- */
-.farm-day-folds { display: flex; flex-direction: column; gap: 8px; }
+.farm-day-folds { display: flex; flex-direction: column; gap: 6px; }
 .farm-day-folds > .farm-fold { margin-top: 0; }
 .farm-day-fold-inner { display: flex; flex-direction: column; gap: 6px; }
 .farm-day-fold-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
@@ -1544,6 +1544,33 @@ html, body { overflow-x: clip; }
 .farm-feed-type-name { font-weight: 700; }
 .farm-feed-type-nums { color: var(--ds-ink-2); font-variant-numeric: tabular-nums; }
 .farm-type-select { width: 100%; }
+
+/* ---- v67: one more notch tighter on phones, so more of the data fits without scrolling ---- */
+@media (max-width: 480px) {
+  html { --farm-fs: 12px; --farm-fs-sm: 10.5px; --farm-fs-xs: 9.5px; --farm-row-pad: 2px; --farm-sec-gap: 7px; --farm-input-h: 27px; --farm-card-pad: 8px; --farm-gap: 5px; }
+  html[data-farm-density=dense] { --farm-fs: 11.5px; --farm-fs-sm: 10px; --farm-fs-xs: 9px; --farm-row-pad: 1px; --farm-sec-gap: 6px; --farm-input-h: 25px; --farm-card-pad: 7px; --farm-gap: 4px; }
+  html[data-farm-density=comfy] { --farm-fs: 12.5px; --farm-fs-sm: 10.5px; --farm-fs-xs: 9.5px; --farm-row-pad: 2px; --farm-sec-gap: 8px; --farm-input-h: 29px; --farm-card-pad: 9px; --farm-gap: 5px; }
+  html body .farm-page .file-title { font-size: 17px !important; }
+  html body .file-card { padding: 9px 10px !important; gap: 10px !important; }
+  html body .farm-barn { padding: 7px 8px !important; }
+  html body .farm-collapse-head { padding: 5px 8px !important; min-height: 36px !important; gap: 6px !important; }
+  html body .farm-actions-barn > button, html body .file-button { min-height: 32px !important; font-size: 12px !important; padding: 4px 8px !important; }
+  html body .farm-input, html body .farm-page .farm-input, html body .farm-select { height: 27px !important; min-height: 27px !important; padding: 2px 6px !important; }
+  html body .farm-sec { padding: 7px !important; margin: 0 0 7px !important; }
+  html body .farm-sec > .farm-sub, html body .farm-sec > .farm-sec-head { margin: 0 0 6px !important; padding-bottom: 4px !important; }
+  html body .farm-field-block { padding: 5px 8px !important; margin: 0 0 6px !important; gap: 4px !important; }
+  html body .farm-field-block .farm-fields, html body .farm-feed-form { gap: 5px !important; }
+  html body .farm-fold { margin-top: 6px !important; }
+  html body .farm-actions-barn { margin-top: 6px !important; gap: 5px !important; }
+  html body .farm-feed-list { margin-top: 6px !important; padding-top: 6px !important; }
+  html body .farm-feed-note { margin: 2px 0 0 !important; }
+  html body .farm-day-folds { gap: 5px !important; }
+  html body .farm-page { gap: 7px !important; }
+  html body .farm-feed-type-row { padding: 4px 8px !important; }
+  html body .farm-feed-types { margin-top: 6px !important; gap: 3px !important; }
+  html body .farm-collapse-body { gap: 10px !important; }
+  html body .farm-fold.is-open .farm-collapse-body { margin-top: 6px !important; }
+}
 </style>
 </head>
 <body>
