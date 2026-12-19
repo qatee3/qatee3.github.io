@@ -1482,7 +1482,12 @@ html[data-farm-page="daily"] .farm-page > section:nth-of-type(3) {
 .farm-day-fold-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
 /* ---- barn actions: three long labelled buttons, one per row ---- */
 .farm-actions-barn { flex-direction: column; align-items: stretch; }
-.farm-actions-barn > button { width: 100%; }
+.farm-actions-barn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; align-items: stretch; }
+.farm-actions-barn > button { width: 100% !important; min-width: 0; white-space: normal !important; text-wrap: balance; text-align: center; line-height: 1.3 !important; padding: 4px 3px !important; font-size: 10px !important; min-height: 34px !important; }
+.farm-actions-barn > .farm-rename, .farm-actions-barn > .farm-confirm-armed { grid-column: 1 / -1; }
+.farm-actions-barn > p, .farm-actions-barn > .farm-note { grid-column: 1 / -1; }
+.farm-confirm-armed { display: flex; }
+.farm-confirm-armed > button { width: 100%; }
 /* ---- a barn fold inside an open group keeps its own open/closed state ---- */
 .farm-fold.is-closed > .farm-collapse-body { display: none; }
 .farm-fold.is-closed .farm-collapse-chev { transform: none; }
@@ -16710,7 +16715,7 @@ function ConfirmButton({ label, confirmLabel, onConfirm, disabled }) {
     const timer = setTimeout(() => setArmed(false), 6e3);
     return () => clearTimeout(timer);
   }, [armed]);
-  return /* @__PURE__ */ react_shim_default.createElement(
+  const button = /* @__PURE__ */ react_shim_default.createElement(
     FileButton,
     {
       variant: "secondary",
@@ -16728,6 +16733,8 @@ function ConfirmButton({ label, confirmLabel, onConfirm, disabled }) {
     },
     armed ? confirmLabel : label
   );
+  if (!armed) return button;
+  return react_shim_default.createElement("div", { className: "farm-confirm-armed" }, button);
 }
 function splitIso(iso) {
   return {
