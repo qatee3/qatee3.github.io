@@ -18849,5 +18849,110 @@ function calcDayList(barns) {
   else boot();
 })();
 </script>
+<style>
+#qatee3-pull{position:fixed;top:0;left:50%;z-index:2147483000;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(18,18,18,.86);color:#fff;font:600 12px/1.2 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.28);opacity:0;pointer-events:none;transform:translate(-50%,-44px);transition:opacity .14s linear}
+#qatee3-pull.is-on{opacity:1}
+#qatee3-pull .qatee3-pull-spin{display:none;width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff}
+#qatee3-pull.is-spinning .qatee3-pull-spin{display:inline-block;animation:qatee3-spin .7s linear infinite}
+@keyframes qatee3-spin{to{transform:rotate(360deg)}}
+</style>
+<script>
+/* v80: اسحب لأسفل من أول الصفحة عشان التطبيق يحدّث نفسه وبياناته */
+(function () {
+  if (window.__qatee3PullToRefresh) return;
+  window.__qatee3PullToRefresh = true;
+  var THRESHOLD = 62, MAX = 88, bar = null, label = null, spinner = null;
+  var startY = 0, startX = 0, dist = 0, pulling = false, busy = false;
+  function scroller() {
+    return document.getElementById("root") || document.scrollingElement || document.documentElement;
+  }
+  function atTop(el) {
+    if (!el) return true;
+    if (el === document.scrollingElement || el === document.documentElement) return (window.pageYOffset || 0) <= 0;
+    return el.scrollTop <= 0;
+  }
+  function insideScrolled(node) {
+    var el = node;
+    while (el && el !== document.body && el !== document.documentElement) {
+      var style = window.getComputedStyle(el);
+      if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 1 && el.scrollTop > 0) return true;
+      el = el.parentElement;
+    }
+    return false;
+  }
+  function build() {
+    if (bar) return;
+    bar = document.createElement("div");
+    bar.id = "qatee3-pull";
+    spinner = document.createElement("span");
+    spinner.className = "qatee3-pull-spin";
+    label = document.createElement("span");
+    bar.appendChild(spinner);
+    bar.appendChild(label);
+    document.body.appendChild(bar);
+  }
+  function show(text, spinning) {
+    build();
+    label.textContent = text;
+    if (spinning) bar.classList.add("is-spinning"); else bar.classList.remove("is-spinning");
+    bar.classList.add("is-on");
+  }
+  function place(px) { build(); bar.style.transform = "translate(-50%, " + Math.round(px - 44) + "px)"; }
+  function hide() { if (!bar) return; bar.classList.remove("is-on"); bar.style.transform = "translate(-50%, -44px)"; }
+  function refresh() {
+    if (busy) return;
+    busy = true;
+    show("جاري التحديث…", true);
+    var done = false;
+    function reload() { if (done) return; done = true; try { window.location.reload(); } catch (err) {} }
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+        navigator.serviceWorker.getRegistration().then(function (reg) {
+          if (!reg || !reg.update) return reload();
+          Promise.resolve(reg.update()).then(function () { setTimeout(reload, 650); }, function () { reload(); });
+        }).catch(function () { reload(); });
+        setTimeout(reload, 2600);
+        return;
+      }
+    } catch (err) {}
+    reload();
+  }
+  function onStart(event) {
+    if (busy || event.touches.length !== 1) return;
+    if (!atTop(scroller()) || insideScrolled(event.target)) { pulling = false; return; }
+    startY = event.touches[0].clientY;
+    startX = event.touches[0].clientX;
+    dist = 0;
+    pulling = true;
+  }
+  function onMove(event) {
+    if (!pulling || busy || event.touches.length !== 1) return;
+    var dy = event.touches[0].clientY - startY;
+    var dx = Math.abs(event.touches[0].clientX - startX);
+    if (dy <= 0 || dx > dy) { if (dist > 0) { dist = 0; hide(); } return; }
+    if (!atTop(scroller())) { pulling = false; hide(); return; }
+    if (event.cancelable) event.preventDefault();
+    dist = Math.min(dy * 0.55, MAX);
+    place(dist);
+    show(dist >= THRESHOLD ? "سيب عشان تحدّث" : "اسحب عشان تحدّث", false);
+  }
+  function onEnd() {
+    if (!pulling) return;
+    pulling = false;
+    if (dist >= THRESHOLD) { dist = 0; refresh(); return; }
+    dist = 0;
+    hide();
+  }
+  function boot() {
+    var el = scroller();
+    el.addEventListener("touchstart", onStart, { passive: true });
+    el.addEventListener("touchmove", onMove, { passive: false });
+    el.addEventListener("touchend", onEnd, { passive: true });
+    el.addEventListener("touchcancel", onEnd, { passive: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
 </body>
 </html>
