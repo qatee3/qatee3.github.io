@@ -16075,6 +16075,30 @@ function compactBarns(barns) {
     received: barn.received.map((shipment) => shipment.type ? [shipment.date, shipment.kg, shipment.type] : [shipment.date, shipment.kg])
   }));
 }
+function dayMs(iso) {
+  var parts = String(iso).split("-");
+  return Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+}
+function barnAgeAnchor(barn) {
+  var days = readDays(barn && barn.days ? barn.days : []);
+  var best = null;
+  days.forEach(function (day) {
+    if (day.age > 0 && (!best || day.date > best.date)) best = { date: day.date, age: day.age };
+  });
+  if (best) return best;
+  var carry = barn && barn.carry && typeof barn.carry === "object" ? barn.carry : {};
+  var carried = num(carry.age);
+  return carried > 0 ? { date: "", age: carried } : null;
+}
+function barnAgeOn(barn, date) {
+  var anchor = barnAgeAnchor(barn);
+  if (!anchor) return 0;
+  if (!anchor.date) return anchor.age;
+  var target = ISO_DAY.test(date || "") ? date : todayIso();
+  var elapsed = Math.round((dayMs(target) - dayMs(anchor.date)) / 86400000);
+  var value = anchor.age + elapsed;
+  return value > 0 ? value : 0;
+}
 function calcDays(entries, today = todayIso()) {
   let sacks = 0;
   let deaths = 0;
@@ -16158,6 +16182,7 @@ function calcBarn(barn) {
     dead,
     alive,
     age,
+    ageToday: barnAgeOn(barn, todayIso()),
     followW,
     startW,
     mortalityPct,
@@ -16595,7 +16620,7 @@ function DailyLog({ index, barn, disabled, onSave, onRemove }) {
   const [sacks, setSacks] = react_shim_default.useState("");   const [feedType, setFeedType] = react_shim_default.useState("");   const [feedType2, setFeedType2] = react_shim_default.useState("");   const [sacks2, setSacks2] = react_shim_default.useState("");   const [showType2, setShowType2] = react_shim_default.useState(false);   const lastBarnType = feedTypeTotals(barn).lastType || "";
   const [deaths, setDeaths] = react_shim_default.useState("");
   const [meds, setMeds] = react_shim_default.useState("");
-  const [age, setAge] = react_shim_default.useState("");
+  const [age, setAge] = react_shim_default.useState(() => { const autoAge = barnAgeOn(barn, todayIso()); return autoAge > 0 ? String(autoAge) : ""; });
   const [startW, setStartW] = react_shim_default.useState("");
   const [followW, setFollowW] = react_shim_default.useState("");
   const [note, setNote] = react_shim_default.useState("");
@@ -16791,7 +16816,7 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
   const summaryBits = [];
   if (row.placed > 0) summaryBits.push(`${fmtInt(row.placed)} \u0643\u062A\u0643\u0648\u062A`);
   if (barn.chick.trim()) summaryBits.push(barn.chick.trim());
-  if (row.age > 0) summaryBits.push(`${fmtInt(row.age)} \u064A\u0648\u0645`);
+  const shownAge = row.ageToday > 0 ? row.ageToday : row.age; if (shownAge > 0) summaryBits.push(`${fmtInt(shownAge)} \u064A\u0648\u0645`);
   const summary = summaryBits.length ? summaryBits.join(" \xB7 ") : "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u0631\u0642\u0627\u0645 \u0641\u064A \u0627\u0644\u0639\u0646\u0628\u0631 \u062F\u0647";
   const foldPeek = {
     feedin: row.receivedKg > 0 ? [foldItem("", fmtInt(row.receivedKg), " \u0643\u064A\u0644\u0648"), foldItem("", fmtInt(barn.received.length), " \u0634\u062D\u0646\u0629")] : [/* @__PURE__ */ react_shim_default.createElement("span", null, "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0634\u062D\u0646\u0627\u062A")],
@@ -17886,6 +17911,30 @@ function compactBarns(barns) {
     received: barn.received.map((shipment) => shipment.type ? [shipment.date, shipment.kg, shipment.type] : [shipment.date, shipment.kg])
   }));
 }
+function dayMs(iso) {
+  var parts = String(iso).split("-");
+  return Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+}
+function barnAgeAnchor(barn) {
+  var days = readDays(barn && barn.days ? barn.days : []);
+  var best = null;
+  days.forEach(function (day) {
+    if (day.age > 0 && (!best || day.date > best.date)) best = { date: day.date, age: day.age };
+  });
+  if (best) return best;
+  var carry = barn && barn.carry && typeof barn.carry === "object" ? barn.carry : {};
+  var carried = num(carry.age);
+  return carried > 0 ? { date: "", age: carried } : null;
+}
+function barnAgeOn(barn, date) {
+  var anchor = barnAgeAnchor(barn);
+  if (!anchor) return 0;
+  if (!anchor.date) return anchor.age;
+  var target = ISO_DAY.test(date || "") ? date : todayIso();
+  var elapsed = Math.round((dayMs(target) - dayMs(anchor.date)) / 86400000);
+  var value = anchor.age + elapsed;
+  return value > 0 ? value : 0;
+}
 function calcDays(entries, today = todayIso()) {
   let sacks = 0;
   let deaths = 0;
@@ -17969,6 +18018,7 @@ function calcBarn(barn) {
     dead,
     alive,
     age,
+    ageToday: barnAgeOn(barn, todayIso()),
     followW,
     startW,
     mortalityPct,
