@@ -1589,6 +1589,11 @@ html, body { overflow-x: clip; }
 .farm-feed-inline { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 6px; }
 .farm-feed-inline > .farm-field { flex: 1 1 auto; min-width: 0; }
 .farm-type-chip { position: relative; flex: 0 0 auto; display: flex; align-items: flex-end; }
+/* v88: the feed type chip rides on the sacks row itself (right of the sacks box); the second type box sits above its remove button */
+.farm-pair.farm-sacks-row { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+.farm-sacks-row > .farm-type-chip { grid-column: 1; align-self: end; }
+.farm-sacks-row > .farm-field-block { grid-column: auto; }
+.farm-type-toggle { justify-content: flex-start; }
 .farm-type-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box; height: var(--farm-input-h); min-height: var(--farm-input-h); padding: 0 8px; border: 1px solid var(--ds-hairline); border-radius: 6px; background: var(--farm-surface); color: var(--ds-ink); font: inherit; font-size: var(--farm-fs-sm); font-weight: 700; white-space: nowrap; cursor: pointer; }
 .farm-type-btn::after { content: ""; position: absolute; inset: -7px -3px; }
 .farm-type-btn.is-open { border-color: var(--ds-ink-2); background: var(--farm-panel); }
@@ -16830,16 +16835,16 @@ function DayEditor({ entry, takenDates, prevSacks, firstDate, baselineW, disable
       onYear: setYear,
       disabled
     }
-  ), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-pair" },
+  ), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-pair farm-sacks-row" },
+  react_shim_default.createElement(FeedTypeSelect, { label: "نوع العلف", value: feedType || lastBarnType, onChange: setFeedType, disabled }),
   react_shim_default.createElement(Field, { label: "عدد شكاير العلف المستهلكة", value: sacks, placeholder: "0", onChange: setSacks, disabled }),
   react_shim_default.createElement(Field, { label: "نافق اليوم", value: deaths, placeholder: "0", onChange: setDeaths, disabled })
-), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-inline is-compact" },
-  react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: function () { setShowType2(!showType2); }, disabled }, showType2 ? "شيل النوع التاني" : "+ نوع تاني"),
-  react_shim_default.createElement(FeedTypeSelect, { label: "نوع العلف", value: feedType || lastBarnType, onChange: setFeedType, disabled })
 ), showType2 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-inline is-compact" },
   react_shim_default.createElement(Field, { label: "شكاير النوع التاني", value: sacks2, placeholder: "0", onChange: setSacks2, disabled }),
   react_shim_default.createElement(FeedTypeSelect, { label: "نوع العلف التاني", value: feedType2 || FEED_TYPES[1], onChange: setFeedType2, disabled })
-) : null, react_shim_default.createElement("div", { className: "farm-pair" },
+) : null, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-inline is-compact farm-type-toggle" },
+  react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: function () { setShowType2(!showType2); }, disabled }, showType2 ? "شيل النوع التاني" : "+ نوع تاني")
+), react_shim_default.createElement("div", { className: "farm-pair" },
   react_shim_default.createElement(Field, { label: "الوزن الحالي (جرام)", value: followW, placeholder: "0", onChange: setFollowW, disabled }),
   react_shim_default.createElement(Field, { label: "الدواء المضاف", kind: "text", value: meds, placeholder: "اسم الدوا", onChange: setMeds, disabled })
 ), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-inline is-compact" },
@@ -16930,16 +16935,16 @@ function DailyLog({ index, barn, disabled, onSave, onRemove, age: sharedAge, onA
       onYear: setYear,
       disabled
     }
-  ), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-pair" },
+  ), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-pair farm-sacks-row" },
+  react_shim_default.createElement(FeedTypeSelect, { label: "نوع العلف", value: feedType || lastBarnType, onChange: setFeedType, disabled }),
   react_shim_default.createElement(Field, { label: "عدد شكاير العلف المستهلكة", value: sacks, placeholder: "0", onChange: setSacks, disabled }),
   react_shim_default.createElement(Field, { label: "نافق اليوم", value: deaths, placeholder: "0", onChange: setDeaths, disabled })
-), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-inline is-compact" },
-  react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: function () { setShowType2(!showType2); }, disabled }, showType2 ? "شيل النوع التاني" : "+ نوع تاني"),
-  react_shim_default.createElement(FeedTypeSelect, { label: "نوع العلف", value: feedType || lastBarnType, onChange: setFeedType, disabled })
 ), showType2 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-inline is-compact" },
   react_shim_default.createElement(Field, { label: "شكاير النوع التاني", value: sacks2, placeholder: "0", onChange: setSacks2, disabled }),
   react_shim_default.createElement(FeedTypeSelect, { label: "نوع العلف التاني", value: feedType2 || FEED_TYPES[1], onChange: setFeedType2, disabled })
-) : null, react_shim_default.createElement("div", { className: "farm-pair" },
+) : null, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-inline is-compact farm-type-toggle" },
+  react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: function () { setShowType2(!showType2); }, disabled }, showType2 ? "شيل النوع التاني" : "+ نوع تاني")
+), react_shim_default.createElement("div", { className: "farm-pair" },
   react_shim_default.createElement(Field, { label: "الوزن الحالي (جرام)", value: followW, placeholder: "0", onChange: setFollowW, disabled }),
   react_shim_default.createElement(Field, { label: "الدواء المضاف", kind: "text", value: meds, placeholder: "اسم الدوا", onChange: setMeds, disabled })
 ), showStartW || baselineW <= 0 ? null : /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, "وزن البداية من أول يوم: ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(baselineW)), " جرام")
