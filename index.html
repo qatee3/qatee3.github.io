@@ -1130,6 +1130,19 @@ body {
 .farm-formulas {
   margin: 10px 0 0;
 }
+/* صندوق النوع التاني بنفس عرض صندوق عدد شكاير العلف المستهلكة */
+.farm-sacks-row .farm-type-chip,
+.farm-feed-inline.is-compact:not(.farm-type-toggle) .farm-type-chip { min-width: 67px; }
+.farm-feed-inline.is-compact:not(.farm-type-toggle) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 4px;
+  align-items: end;
+}
+.farm-feed-inline.is-compact:not(.farm-type-toggle) > .farm-field { flex: none !important; min-width: 0; }
+@media (max-width: 400px) {
+  .farm-feed-inline.is-compact:not(.farm-type-toggle) { grid-template-columns: minmax(0, 1.16fr) auto minmax(0, 0.84fr); }
+}
 /* الأسطح البيضاء في النهار بقت أوف-وايت هادي بدل الأبيض الصريح */
 html:not([data-farm-theme=night]) {
   --ds-white: #f7f5f1;
