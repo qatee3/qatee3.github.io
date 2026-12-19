@@ -332,7 +332,7 @@ html[data-farm-theme=night] {
   font-variant-numeric: tabular-nums;
 }
 .farm-row-chip {
-  margin-inline-start: 6px;
+  margin-inline-end: 6px;
   padding: 0 6px;
   border-radius: 6px;
   background: var(--farm-panel);
@@ -16797,7 +16797,7 @@ function splitIso(iso) {
   };
 }
 function Row({ tone, label, value, unit, note, formula, strong, extra }) {
-  return /* @__PURE__ */ react_shim_default.createElement("div", { className: `farm-row${tone ? ` farm-tone-${tone}` : ""}${strong ? " farm-row-strong" : ""}` }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-dot", "aria-hidden": "true" }), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-body" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-line" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-label" }, label), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-value" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, value), unit ? /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-unit" }, " ", unit) : null, extra ? /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-chip" }, extra) : null)), note || formula ? /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-sub" }, note, note && formula ? " \xB7 " : null, formula ? /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, formula) : null) : null));
+  return /* @__PURE__ */ react_shim_default.createElement("div", { className: `farm-row${tone ? ` farm-tone-${tone}` : ""}${strong ? " farm-row-strong" : ""}` }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-dot", "aria-hidden": "true" }), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-body" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-line" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-label" }, label), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-value" }, extra ? /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-chip" }, extra) : null, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, value), unit ? /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-unit" }, " ", unit) : null)), note || formula ? /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-row-sub" }, note, note && formula ? " \xB7 " : null, formula ? /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, formula) : null) : null));
 }
 function Section({ title, hint, rows, two, fold }) {
   const body = /* @__PURE__ */ react_shim_default.createElement("section", { className: "farm-sec" }, /* @__PURE__ */ react_shim_default.createElement("h4", { className: "farm-sec-head" }, title), /* @__PURE__ */ react_shim_default.createElement("div", { className: `farm-rows${two ? " farm-rows-2" : ""}` }, rows), hint ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-sec-hint" }, hint) : null);
@@ -18824,8 +18824,8 @@ function calcDayList(barns) {
     if (anchor) page.insertBefore(sumPage, anchor); else page.appendChild(sumPage);
   }
 
-  function item(key, value, unit) {
-    return '<div class="farm-sum-item"><span class="k">' + key + '</span><span class="v"><bdi dir="ltr">' + value + "</bdi>" + (unit ? ' <span class="u">' + unit + "</span>" : "") + "</span></div>";
+  function item(key, value, unit, pre) {
+    return '<div class="farm-sum-item"><span class="k">' + key + '</span><span class="v">' + (pre ? '<span class="u">' + pre + "</span> " : "") + '<bdi dir="ltr">' + value + "</bdi>" + (unit ? ' <span class="u">' + unit + "</span>" : "") + "</span></div>";
   }
   function pct(value) { return value === null || value === undefined ? "—" : value.toFixed(2) + "٪"; }
   function n2(value) { return value === null || value === undefined ? "—" : (Math.round(value * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
@@ -18854,7 +18854,7 @@ function calcDayList(barns) {
       out += item("العلف المستهلك", n2(row.log.kg), "كجم");
       out += item("وزن الفراخ في العنبر", n2(row.birdsKg), "كجم");
       out += item("معامل التحويل", n2(row.fcr), "");
-      if (row.receivedKg > 0) out += item("المتبقي من العلف", n2(row.remainingKg), "كجم · " + (Math.abs(row.remainingKg) / SACK_KG).toLocaleString("en-US", { maximumFractionDigits: 1 }) + " شيكارة");
+      if (row.receivedKg > 0) out += item("المتبقي من العلف", n2(row.remainingKg), "كجم", (Math.abs(row.remainingKg) / SACK_KG).toLocaleString("en-US", { maximumFractionDigits: 1 }) + " شيكارة");
       out += item("إعاشة", pct(row.livabilityPct), "");
       out += "</div></article>";
     });
