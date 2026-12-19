@@ -1174,13 +1174,13 @@ body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-botto
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 18px;
+  font-size: var(--farm-fs);
   font-weight: 700;
   color: var(--ds-ink);
   text-decoration: none;
   border: 1px solid var(--ds-hairline);
   border-radius: 10px;
-  padding: 8px 12px;
+  padding: 6px 10px;
   background: transparent;
 }
 .farm-contact-num:hover,
@@ -1304,7 +1304,7 @@ html body .farm-sum-card-name { font-size: 18px; }
 html body .farm-sum-item .k { font-size: var(--farm-fs-xs); }
 html body .farm-sum-item .v { font-size: calc(var(--farm-fs) + 2px); font-weight: 700; }
 html body .farm-sum-note { font-size: var(--farm-fs-sm); }
-html body .farm-page .farm-contact-num { font-size: 22px; }
+html body .farm-page .farm-contact-num { font-size: var(--farm-fs); }
 html body .farm-drawer-head { font-size: 20px; }
 html body .farm-drawer-link { font-size: 15px; line-height: 22.5px; min-height: 48px; }
 html body .farm-drawer-theme-label, html body .farm-theme-btn { font-size: 14px; }
@@ -1365,6 +1365,9 @@ html:not([data-farm-page="about"]) .farm-credit { margin: 34px 0 12px; padding-t
 html:not([data-farm-page="about"]) .farm-credit-line { font-size: 11px; opacity: .85; }
 
 /* summary page */
+/* v82: the قطيع header and its summary line belong to اليومية only */
+html:not([data-farm-page="daily"]) .file-header { display: none; }
+html:not([data-farm-page="daily"]) .farm-contact { margin-top: 0; padding-top: 0; border-top: 0; }
 .farm-sum-page { display: none; }
 html[data-farm-page="summary"] .farm-sum-page { display: block; }
 .farm-sum-head { margin-bottom: 4px; }
@@ -18921,6 +18924,7 @@ function calcDayList(barns) {
   }
   function onStart(event) {
     if (busy || event.touches.length !== 1) return;
+    if (event.touches[0].clientX >= window.innerWidth - 24) { pulling = false; return; }
     if (!atTop(scroller()) || insideScrolled(event.target)) { pulling = false; return; }
     startY = event.touches[0].clientY;
     startX = event.touches[0].clientX;
@@ -18945,7 +18949,41 @@ function calcDayList(barns) {
     dist = 0;
     hide();
   }
+  var EDGE = 24, EDGE_DIST = 56;
+  var edgeActive = false, edgeX = 0, edgeY = 0, edgeDx = 0;
+  function drawerOpen() { return document.documentElement.classList.contains("farm-drawer-open"); }
+  function onEdgeStart(event) {
+    edgeActive = false;
+    if (event.touches.length !== 1 || drawerOpen()) return;
+    var t = event.touches[0];
+    if (t.clientX < window.innerWidth - EDGE) return;
+    edgeActive = true;
+    edgeX = t.clientX;
+    edgeY = t.clientY;
+    edgeDx = 0;
+  }
+  function onEdgeMove(event) {
+    if (!edgeActive || event.touches.length !== 1) return;
+    var t = event.touches[0];
+    var dx = edgeX - t.clientX;
+    var dy = Math.abs(t.clientY - edgeY);
+    if (dy > Math.abs(dx) + 6) { edgeActive = false; return; }
+    if (dx <= 0) { edgeDx = 0; return; }
+    if (event.cancelable) event.preventDefault();
+    edgeDx = dx;
+  }
+  function onEdgeEnd() {
+    if (!edgeActive) return;
+    edgeActive = false;
+    if (edgeDx < EDGE_DIST) return;
+    var btn = document.getElementById("farmNavBtn");
+    if (btn) btn.click();
+  }
   function boot() {
+    document.addEventListener("touchstart", onEdgeStart, { passive: true });
+    document.addEventListener("touchmove", onEdgeMove, { passive: false });
+    document.addEventListener("touchend", onEdgeEnd, { passive: true });
+    document.addEventListener("touchcancel", onEdgeEnd, { passive: true });
     var el = scroller();
     el.addEventListener("touchstart", onStart, { passive: true });
     el.addEventListener("touchmove", onMove, { passive: false });
