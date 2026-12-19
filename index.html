@@ -1066,8 +1066,9 @@ html {
   --ds-foreground-1: #241a18;
   --ds-foreground-2: #4a3b36;
   --ds-hairline: rgba(36, 26, 24, 0.16);
-  --farm-surface: #ffffff;
-  --farm-panel: #f4f0ec;
+  --ds-white: #f7f5f1;
+  --farm-surface: #f7f5f1;
+  --farm-panel: #ede7dd;
 }
 html[data-farm-theme=night] {
   color-scheme: dark;
@@ -1128,6 +1129,10 @@ body {
 }
 .farm-formulas {
   margin: 10px 0 0;
+}
+/* الأسطح البيضاء في النهار بقت أوف-وايت هادي بدل الأبيض الصريح */
+html:not([data-farm-theme=night]) {
+  --ds-white: #f7f5f1;
 }
 @media print {
   html {
@@ -1404,10 +1409,10 @@ html[data-farm-page="summary"] .farm-sum-page { display: block; }
 .farm-sum-empty { font-size: var(--farm-fs-sm); color: var(--ds-ink-2); padding: 10px 0; }
 /* surface ladder: page -> card -> field, each layer clearly separate in both themes */
 :root, html[data-farm-theme=light] {
-  --farm-card: #ffffff;
+  --farm-card: #e9f1f7;
   --farm-field: #efe9df;
   --farm-field-line: rgba(77, 53, 51, 0.26);
-  --farm-card-line: rgba(77, 53, 51, 0.14);
+  --farm-card-line: rgba(43, 76, 102, 0.18);
   --ds-foreground-2: rgba(77, 53, 51, 0.84);
   --ds-foreground-4: rgba(77, 53, 51, 0.42);
   --farm-tone-clear-bg: #e9a63c;
@@ -1421,10 +1426,10 @@ html[data-farm-page="summary"] .farm-sum-page { display: block; }
   --farm-tone-delete-armed-bg: #7a1710;
 }
 html[data-farm-theme=night] {
-  --farm-card: #1e2419;
+  --farm-card: #1b2530;
   --farm-field: #333d2e;
   --farm-field-line: rgba(236, 228, 216, 0.30);
-  --farm-card-line: rgba(236, 228, 216, 0.13);
+  --farm-card-line: rgba(190, 214, 232, 0.20);
   --ds-foreground-2: #d9d0c1;
   --ds-foreground-4: #a89e90;
   --ds-hairline: rgba(236, 228, 216, 0.20);
