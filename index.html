@@ -18956,14 +18956,15 @@ function calcDayList(barns) {
     dist = 0;
     hide();
   }
-  var EDGE = 24, EDGE_DIST = 56;
+  var EDGE_GAP = 44, EDGE_BAND = 144, EDGE_DIST = 56;
   var edgeActive = false, edgeX = 0, edgeY = 0, edgeDx = 0;
   function drawerOpen() { return document.documentElement.classList.contains("farm-drawer-open"); }
   function onEdgeStart(event) {
     edgeActive = false;
     if (event.touches.length !== 1 || drawerOpen()) return;
     var t = event.touches[0];
-    if (t.clientX < window.innerWidth - EDGE) return;
+    if (t.clientX > window.innerWidth - EDGE_GAP) return;
+    if (t.clientX < window.innerWidth - EDGE_BAND) return;
     edgeActive = true;
     edgeX = t.clientX;
     edgeY = t.clientY;
