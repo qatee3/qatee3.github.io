@@ -1544,6 +1544,14 @@ html, body { overflow-x: clip; }
 .farm-feed-type-name { font-weight: 700; }
 .farm-feed-type-nums { color: var(--ds-ink-2); font-variant-numeric: tabular-nums; }
 .farm-type-select { width: 100%; }
+/* v72: a sale bigger than what was left is visible, never a silent clamp */
+.farm-sale-warn { margin-top: 6px; padding: 8px 10px; border: 1px solid var(--farm-rule); border-radius: 9px; background: var(--farm-panel); display: flex; flex-direction: column; gap: 5px; }
+.farm-sale-warn-title { margin: 0; font-size: var(--farm-fs-sm); font-weight: 700; }
+.farm-sale-warn-rows { display: flex; flex-wrap: wrap; gap: 3px 12px; font-size: var(--farm-fs-sm); color: var(--ds-ink-2); font-variant-numeric: tabular-nums; }
+.farm-sale-warn-hint { margin: 0; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
+.farm-sale-warn-actions { display: flex; gap: 6px; margin-top: 2px; }
+.farm-sale-btns { display: inline-flex; gap: 4px; flex: 0 0 auto; }
+.farm-sale-over { margin-top: 3px; font-size: var(--farm-fs-xs); font-weight: 700; color: #d97706; }
 /* v70: the feed type is a small chip on the sacks row, tap it for the choices */
 .farm-feed-inline { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 6px; }
 .farm-feed-inline > .farm-field { flex: 1 1 auto; min-width: 0; }
@@ -16267,6 +16275,48 @@ function barnSoldOutDate(barn) {
   }
   return "";
 }
+function saleLedger(barn) {
+  const placed = num(barn && barn.placed);
+  const raw = Array.isArray(barn && barn.sales) ? barn.sales : [];
+  const rows = [];
+  raw.forEach((item, index) => {
+    let date = "";
+    let count = 0;
+    let kg = 0;
+    if (Array.isArray(item)) {
+      date = typeof item[0] === "string" && ISO_DAY.test(item[0]) ? item[0] : "";
+      count = Math.round(positive(item[1]));
+      kg = round2(positive(item[2]));
+    } else if (item && typeof item === "object") {
+      date = typeof item.date === "string" && ISO_DAY.test(item.date) ? item.date : "";
+      count = Math.round(positive(item.count));
+      kg = round2(positive(item.kg));
+    }
+    if (count > 0) rows.push({ index, date, count, kg, availableBefore: 0, overBy: 0 });
+  });
+  const events = [];
+  readDays(barn && barn.days ? barn.days : []).forEach((day) => {
+    if (day.deaths > 0) events.push({ date: day.date, kind: 0, out: day.deaths, index: -1 });
+  });
+  rows.forEach((row, position) => {
+    events.push({ date: row.date, kind: 1, out: row.count, index: position });
+  });
+  events.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.kind - b.kind);
+  let left = placed;
+  events.forEach((event) => {
+    if (event.kind === 1) {
+      const slot = rows[event.index];
+      slot.availableBefore = left;
+      slot.overBy = Math.max(event.out - left, 0);
+    }
+    left -= event.out;
+  });
+  const byIndex = {};
+  rows.forEach((row) => { byIndex[row.index] = row; });
+  const overSales = rows.filter((row) => row.overBy > 0);
+  const overBy = overSales.reduce((sum, row) => sum + row.overBy, 0);
+  return { rows, byIndex, overSales, overBy, firstOverDate: overSales.length ? overSales[0].date : "" };
+}
 function calcBarn(barn) {
   const placed = num(barn.placed);
   const log = calcDays(barn.days);
@@ -16881,7 +16931,7 @@ function DailyLog({ index, barn, disabled, onSave, onRemove }) {
     }
   )), barn.days.length > 7 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: () => setShowAll(!showAll) }, showAll ? "\u0627\u0639\u0631\u0636 \u0622\u062E\u0631 7 \u0623\u064A\u0627\u0645 \u0628\u0633" : `\u0643\u0644 \u0627\u0644\u0623\u064A\u0627\u0645 (${barn.days.length})`)) : null) : null);
 }
-function SaleLog({ barn, disabled, onAdd, onRemove }) {
+function SaleLog({ barn, disabled, onAdd, onRemove, onEdit }) {
   const today = todayIso();
   const start = splitIso(today);
   const [day, setDay] = react_shim_default.useState(start.day);
@@ -16892,9 +16942,42 @@ function SaleLog({ barn, disabled, onAdd, onRemove }) {
   const [note, setNote] = react_shim_default.useState("");
   const row = calcBarn(barn);
   const sales = Array.isArray(barn.sales) ? barn.sales : [];
+  const ledger = saleLedger(barn);
+  const [pending, setPending] = react_shim_default.useState(null);
+  const [editing, setEditing] = react_shim_default.useState(-1);
   const draftCount = Math.round(Number(count));
   const draftKg = Number(kg);
   const draftAvg = draftCount > 0 && draftKg > 0 ? draftKg * 1e3 / draftCount : null;
+  const commit = (sale, over) => {
+    const wasEditing = editing;
+    if (wasEditing >= 0 && onEdit) onEdit(wasEditing, sale); else onAdd(sale);
+    setCount("");
+    setKg("");
+    setPending(null);
+    setEditing(-1);
+    const head = wasEditing >= 0 ? `اتعدل البيع لـ ${fmtInt(sale.count)} فرخ يوم ${fmtDate(sale.date)}` : `اتسجل بيع ${fmtInt(sale.count)} فرخ يوم ${fmtDate(sale.date)}`;
+    setNote(over > 0 ? `${head}، وهو أكبر من الفاضل بـ ${fmtInt(over)} فرخ.` : `${head}، وزنه ${fmtInt(sale.kg)} كيلو.`);
+  };
+  const beginEdit = (position) => {
+    const sale = sales[position];
+    if (!sale) return;
+    const parts = splitIso(sale.date || todayIso());
+    setDay(parts.day);
+    setMonth(parts.month);
+    setYear(parts.year);
+    setCount(String(sale.count));
+    setKg(String(sale.kg));
+    setEditing(position);
+    setPending(null);
+    setNote("");
+  };
+  const cancelEdit = () => {
+    setEditing(-1);
+    setCount("");
+    setKg("");
+    setPending(null);
+    setNote("");
+  };
   const save = () => {
     if (disabled) return;
     if (!Number.isFinite(draftCount) || draftCount <= 0) {
@@ -16911,10 +16994,18 @@ function SaleLog({ barn, disabled, onAdd, onRemove }) {
       return;
     }
     const totalKg = Math.round(draftKg * 100) / 100;
-    onAdd({ date, count: draftCount, kg: totalKg });
-    setCount("");
-    setKg("");
-    setNote(`اتسجل بيع ${fmtInt(draftCount)} فرخ يوم ${fmtDate(date)}، وزنه ${fmtInt(totalKg)} كيلو.`);
+    const draft = { date, count: draftCount, kg: totalKg };
+    const probeSales = editing >= 0 ? sales.map((sale, kept) => kept === editing ? draft : sale) : sales.concat([draft]);
+    const probe = saleLedger({ ...barn, sales: probeSales });
+    const target = editing >= 0 ? probe.byIndex[editing] : probe.rows[probe.rows.length - 1];
+    const available = target && target.date === date && target.count === draftCount ? target.availableBefore : 0;
+    const over = Math.max(draftCount - available, 0);
+    if (over > 0) {
+      setNote("");
+      setPending({ sale: draft, available, over });
+      return;
+    }
+    commit(draft, 0);
   };
   return react_shim_default.createElement("div", { className: "farm-block" },
     react_shim_default.createElement("p", { className: "farm-feed-note" }, "فاضل في العنبر ", react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(row.remainingBirds)), " فرخ · اتباع ", react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(row.soldCount))),
@@ -16922,17 +17013,31 @@ function SaleLog({ barn, disabled, onAdd, onRemove }) {
       react_shim_default.createElement(DateFields, { label: "تاريخ البيع (يوم / شهر / سنة)", day, month, year, onDay: setDay, onMonth: setMonth, onYear: setYear, disabled }),
       react_shim_default.createElement(Field, { label: "عدد الفراخ المبيعة", value: count, placeholder: "0", onChange: setCount, disabled }),
       react_shim_default.createElement(Field, { label: "وزن البيع (كيلو)", value: kg, placeholder: "مثال: 950", onChange: setKg, disabled }),
-      react_shim_default.createElement("div", { className: "farm-feed-save" }, react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: save }, "أضف البيع"))),
+      react_shim_default.createElement("div", { className: "farm-feed-save" },
+        react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: save }, editing >= 0 ? "حفظ التعديل" : "أضف البيع"),
+        editing >= 0 ? react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: cancelEdit }, "إلغاء التعديل") : null)),
+    pending ? react_shim_default.createElement("div", { className: "farm-sale-warn" },
+      react_shim_default.createElement("p", { className: "farm-sale-warn-title" }, "البيع أكبر من الفاضل"),
+      react_shim_default.createElement("div", { className: "farm-sale-warn-rows" },
+        react_shim_default.createElement("span", null, "عدد البيع ", react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(pending.sale.count))),
+        react_shim_default.createElement("span", null, "الفاضل قبل البيع ", react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(pending.available))),
+        react_shim_default.createElement("span", null, "الفرق ", react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(pending.over)))),
+      react_shim_default.createElement("p", { className: "farm-sale-warn-hint" }, "لو ده صح، أكد البيع. لو فيه نافق لسه ما اتسجلش، اقفله وسجله الأول."),
+      react_shim_default.createElement("div", { className: "farm-sale-warn-actions" },
+        react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: () => commit(pending.sale, pending.over) }, "تأكيد البيع"),
+        react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: () => { setPending(null); setNote("اتلغى البيع."); } }, "إلغاء"))) : null,
     draftAvg === null ? null : react_shim_default.createElement("p", { className: "farm-feed-note" }, "متوسط الفرخ في البيع ده ", react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(draftAvg)), " جم"),
     note ? react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null,
     sales.length > 0 ? react_shim_default.createElement("div", { className: "farm-feed-list" }, sales.map((sale, position) => react_shim_default.createElement("div", { className: "farm-feed-row", key: `${position}-${sale.date}-${sale.count}` },
       react_shim_default.createElement("div", { className: "farm-feed-top" },
         react_shim_default.createElement("span", { className: "farm-feed-date" }, sale.date ? fmtDate(sale.date) : "بيع من غير تاريخ"),
-        react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: () => onRemove(position), disabled }, "حذف")),
+        react_shim_default.createElement("span", { className: "farm-sale-btns" },
+          react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: () => beginEdit(position), disabled }, "تعديل"),
+          react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: () => onRemove(position), disabled }, "حذف"))),
       react_shim_default.createElement("div", { className: "farm-feed-amount" },
         react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(sale.count)), " فرخ · ",
         react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(sale.kg)), " كيلو · متوسط ",
-        react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(sale.count > 0 ? sale.kg * 1e3 / sale.count : 0)), " جم"))))
+        react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(sale.count > 0 ? sale.kg * 1e3 / sale.count : 0)), " جم"), ledger.byIndex[position] && ledger.byIndex[position].overBy > 0 ? react_shim_default.createElement("div", { className: "farm-sale-over" }, "أكبر من الفاضل بـ ", react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(ledger.byIndex[position].overBy)), " فرخ") : null)))
       : react_shim_default.createElement("p", { className: "farm-feed-note" }, "لسه مفيش بيع مسجل."));
 }
 function FeedStock({ barn, disabled, onAdd, onRemove, onType }) {
@@ -17020,8 +17125,9 @@ function BarnFold({ index, id, title, peek, children }) {
       /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-collapse-chev", "aria-hidden": "true" }, /* @__PURE__ */ react_shim_default.createElement("svg", { viewBox: "0 0 24 24", width: "16", height: "16", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ react_shim_default.createElement("path", { d: "M6 9l6 6 6-6" })))),
     /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-collapse-body" }, children));
 }
-function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDay, onAddFeed, onRemoveFeed, onFeedType, onAddSale, onRemoveSale, onClear, onRemove, canRemove, disabled }) {
+function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDay, onAddFeed, onRemoveFeed, onFeedType, onAddSale, onRemoveSale, onEditSale, onClear, onRemove, canRemove, disabled }) {
   const row = calcBarn(barn);
+  const ledger = saleLedger(barn);
   const log = row.log;
   const name = barn.name.trim() || `\u0639\u0646\u0628\u0631 ${index + 1}`;
   const followW = row.followW;
@@ -17029,17 +17135,17 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
   const summaryBits = [];
   if (row.placed > 0) summaryBits.push(`${fmtInt(row.placed)} \u0643\u062A\u0643\u0648\u062A`);
   if (barn.chick.trim()) summaryBits.push(barn.chick.trim());
-  const shownAge = row.ageToday > 0 ? row.ageToday : row.age; if (shownAge > 0) summaryBits.push(`${fmtInt(shownAge)} \u064A\u0648\u0645`); if (row.soldCount > 0) summaryBits.push(`فاضل ${fmtInt(row.remainingBirds)} فرخ`);
+  const shownAge = row.ageToday > 0 ? row.ageToday : row.age; if (shownAge > 0) summaryBits.push(`${fmtInt(shownAge)} \u064A\u0648\u0645`); if (row.soldCount > 0) summaryBits.push(`فاضل ${fmtInt(row.remainingBirds)} فرخ`); if (ledger.overBy > 0) summaryBits.push(`زيادة بيع ${fmtInt(ledger.overBy)} فرخ`);
   const summary = summaryBits.length ? summaryBits.join(" \xB7 ") : "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u0631\u0642\u0627\u0645 \u0641\u064A \u0627\u0644\u0639\u0646\u0628\u0631 \u062F\u0647";
   const foldPeek = {
     feedin: row.receivedKg > 0 ? [foldItem("", fmtInt(row.receivedKg), " \u0643\u064A\u0644\u0648"), foldItem("", fmtInt(barn.received.length), " \u0634\u062D\u0646\u0629")] : [/* @__PURE__ */ react_shim_default.createElement("span", null, "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0634\u062D\u0646\u0627\u062A")],
     feed: row.remainingKg === null ? [/* @__PURE__ */ react_shim_default.createElement("span", null, "\u0645\u062D\u062A\u0627\u062C \u0634\u062D\u0646\u0629"), foldItem("\u0645\u0633\u062A\u0647\u0644\u0643 ", fmtInt(log.kg), " \u0643\u064A\u0644\u0648")] : [foldItem("\u0645\u062A\u0628\u0642\u064A ", fmtInt(row.remainingKg), " \u0643\u064A\u0644\u0648"), foldItem("\u0645\u0633\u062A\u0647\u0644\u0643 ", fmtInt(log.kg), " \u0643\u064A\u0644\u0648")],
     dead: row.mortalityPct === null ? [foldItem("", fmtInt(row.dead), " \u0643\u062A\u0643\u0648\u062A")] : [foldItem("", fmtInt(row.dead), " \u0643\u062A\u0643\u0648\u062A"), foldItem("", fmtTwo(row.mortalityPct) + "%", "")],
     weights: row.birdsKg === null ? [/* @__PURE__ */ react_shim_default.createElement("span", null, "\u0633\u062C\u0644 \u0627\u0644\u0648\u0632\u0646")] : [foldItem("", fmtOne(row.birdsKg), " \u0643\u064A\u0644\u0648"), foldItem("", fmtInt(row.currentAvgG), " \u062C\u0645")],
-    sales: row.soldCount > 0 ? [foldItem("اتباع ", fmtInt(row.soldCount), " فرخ"), foldItem("فاضل ", fmtInt(row.remainingBirds), " فرخ")] : [/* @__PURE__ */ react_shim_default.createElement("span", null, "لسه مفيش بيع")],
+    sales: row.soldCount > 0 ? [foldItem("اتباع ", fmtInt(row.soldCount), " فرخ"), foldItem("فاضل ", fmtInt(row.remainingBirds), " فرخ")].concat(ledger.overBy > 0 ? [foldItem("زيادة ", fmtInt(ledger.overBy), " فرخ")] : []) : [/* @__PURE__ */ react_shim_default.createElement("span", null, "لسه مفيش بيع")],
     cycle: (row.fcr === null && row.epef === null) ? [/* @__PURE__ */ react_shim_default.createElement("span", null, "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u0631\u0642\u0627\u0645")] : [row.fcr === null ? null : foldItem("\u062A\u062D\u0648\u064A\u0644 ", fmtTwo(row.fcr), ""), row.epef === null ? null : foldItem("\u0643\u0641\u0627\u0621\u0629 ", fmtInt(row.epef), "")]
   };
-  return /* @__PURE__ */ react_shim_default.createElement("section", { className: `farm-barn${open ? " farm-barn-open" : ""}` }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-head" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-id" }, /* @__PURE__ */ react_shim_default.createElement("h3", { className: "farm-barn-title" }, name), /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-barn-summary" }, summaryBits.length ? summaryBits.map((bit, i) => react_shim_default.createElement("span", { key: i }, bit)) : summary)), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: onToggle }, open ? "\u0625\u063A\u0644\u0627\u0642" : "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A")), open ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-body" }, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "بيانات العنبر", fold: { index: index, id: "info" }, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "العنبر" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "نوع الكتكوت", kind: "text", value: barn.chick, placeholder: "مثال: كوب 500", onChange: (v) => onChange("chick", v), disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "الكتاكيت" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "عدد الكتاكيت المستلمة", value: barn.placed, placeholder: "0", onChange: (v) => onChange("placed", v), disabled }))) }), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-sec" }, /* @__PURE__ */ react_shim_default.createElement(DailyLog, { index: index, barn, disabled, onSave: onSaveDay, onRemove: onRemoveDay })), /* @__PURE__ */ react_shim_default.createElement(BarnFold, { index: index, id: "sales", title: "البيع", peek: foldPeek.sales }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-sec" }, /* @__PURE__ */ react_shim_default.createElement(SaleLog, { barn, disabled, onAdd: onAddSale, onRemove: onRemoveSale }))), /* @__PURE__ */ react_shim_default.createElement(BarnFold, { index: index, id: "feedin", title: "\u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u062F\u0627\u062E\u0644 \u0627\u0644\u0639\u0646\u0628\u0631", peek: foldPeek.feedin }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-sec" }, /* @__PURE__ */ react_shim_default.createElement(FeedStock, { barn, disabled, onAdd: onAddFeed, onRemove: onRemoveFeed, onType: onFeedType }))), row.hasData ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u0627\u0644\u0639\u0644\u0641", fold: { index: index, id: "feed", peek: foldPeek.feed }, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
+  return /* @__PURE__ */ react_shim_default.createElement("section", { className: `farm-barn${open ? " farm-barn-open" : ""}` }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-head" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-id" }, /* @__PURE__ */ react_shim_default.createElement("h3", { className: "farm-barn-title" }, name), /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-barn-summary" }, summaryBits.length ? summaryBits.map((bit, i) => react_shim_default.createElement("span", { key: i }, bit)) : summary)), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: onToggle }, open ? "\u0625\u063A\u0644\u0627\u0642" : "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A")), open ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-barn-body" }, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "بيانات العنبر", fold: { index: index, id: "info" }, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "العنبر" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "نوع الكتكوت", kind: "text", value: barn.chick, placeholder: "مثال: كوب 500", onChange: (v) => onChange("chick", v), disabled })), /* @__PURE__ */ react_shim_default.createElement(FieldBlock, { title: "الكتاكيت" }, /* @__PURE__ */ react_shim_default.createElement(Field, { label: "عدد الكتاكيت المستلمة", value: barn.placed, placeholder: "0", onChange: (v) => onChange("placed", v), disabled }))) }), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-sec" }, /* @__PURE__ */ react_shim_default.createElement(DailyLog, { index: index, barn, disabled, onSave: onSaveDay, onRemove: onRemoveDay })), /* @__PURE__ */ react_shim_default.createElement(BarnFold, { index: index, id: "sales", title: "البيع", peek: foldPeek.sales }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-sec" }, /* @__PURE__ */ ledger.overBy > 0 ? react_shim_default.createElement(Callout, { title: "البيع أكبر من الفاضل", tone: "warning" }, `البيع المسجل أكبر من عدد الفراخ اللي كانت موجودة بـ ${fmtInt(ledger.overBy)} فرخ` + (ledger.firstOverDate ? ` (بيع يوم ${fmtDate(ledger.firstOverDate)})` : "") + `. البيع لسه موجود وتقدر تحذفه، وممكن يكون فيه نافق لسه ما اتسجلش.`) : null, react_shim_default.createElement(SaleLog, { barn, disabled, onAdd: onAddSale, onRemove: onRemoveSale, onEdit: onEditSale }))), /* @__PURE__ */ react_shim_default.createElement(BarnFold, { index: index, id: "feedin", title: "\u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u062F\u0627\u062E\u0644 \u0627\u0644\u0639\u0646\u0628\u0631", peek: foldPeek.feedin }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-sec" }, /* @__PURE__ */ react_shim_default.createElement(FeedStock, { barn, disabled, onAdd: onAddFeed, onRemove: onRemoveFeed, onType: onFeedType }))), row.hasData ? /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(Section, { title: "\u0627\u0644\u0639\u0644\u0641", fold: { index: index, id: "feed", peek: foldPeek.feed }, rows: /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, null, /* @__PURE__ */ react_shim_default.createElement(
     Row,
     {
       tone: "in",
@@ -17583,6 +17689,15 @@ function App() {
   const removeSale = (index, salePosition) => {
     write(barns.map((barn, position) => position === index ? { ...barn, sales: (barn.sales || []).filter((_, kept) => kept !== salePosition) } : barn));
   };
+  const editSale = (index, salePosition, sale) => {
+    write(barns.map((barn, position) => {
+      if (position !== index) return barn;
+      const kept = (barn.sales || []).slice();
+      kept[salePosition] = sale;
+      const sales = kept.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+      return { ...barn, sales };
+    }));
+  };
   const saveDay = (index, row) => {
     write(barns.map((barn, position) => {
       if (position !== index) return barn;
@@ -17648,6 +17763,7 @@ function App() {
       onRemoveFeed: (position) => removeFeed(index, position),       onFeedType: (position, type) => setFeedType(index, position, type),
       onAddSale: (sale) => addSale(index, sale),
       onRemoveSale: (position) => removeSale(index, position),
+      onEditSale: (position, sale) => editSale(index, position, sale),
       onClear: () => clearBarn(index),
       onRemove: () => removeBarn(index),
       canRemove: barns.length > 1,
@@ -18275,6 +18391,48 @@ function barnSoldOutDate(barn) {
     if (left <= 0) return event.date;
   }
   return "";
+}
+function saleLedger(barn) {
+  const placed = num(barn && barn.placed);
+  const raw = Array.isArray(barn && barn.sales) ? barn.sales : [];
+  const rows = [];
+  raw.forEach((item, index) => {
+    let date = "";
+    let count = 0;
+    let kg = 0;
+    if (Array.isArray(item)) {
+      date = typeof item[0] === "string" && ISO_DAY.test(item[0]) ? item[0] : "";
+      count = Math.round(positive(item[1]));
+      kg = round2(positive(item[2]));
+    } else if (item && typeof item === "object") {
+      date = typeof item.date === "string" && ISO_DAY.test(item.date) ? item.date : "";
+      count = Math.round(positive(item.count));
+      kg = round2(positive(item.kg));
+    }
+    if (count > 0) rows.push({ index, date, count, kg, availableBefore: 0, overBy: 0 });
+  });
+  const events = [];
+  readDays(barn && barn.days ? barn.days : []).forEach((day) => {
+    if (day.deaths > 0) events.push({ date: day.date, kind: 0, out: day.deaths, index: -1 });
+  });
+  rows.forEach((row, position) => {
+    events.push({ date: row.date, kind: 1, out: row.count, index: position });
+  });
+  events.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.kind - b.kind);
+  let left = placed;
+  events.forEach((event) => {
+    if (event.kind === 1) {
+      const slot = rows[event.index];
+      slot.availableBefore = left;
+      slot.overBy = Math.max(event.out - left, 0);
+    }
+    left -= event.out;
+  });
+  const byIndex = {};
+  rows.forEach((row) => { byIndex[row.index] = row; });
+  const overSales = rows.filter((row) => row.overBy > 0);
+  const overBy = overSales.reduce((sum, row) => sum + row.overBy, 0);
+  return { rows, byIndex, overSales, overBy, firstOverDate: overSales.length ? overSales[0].date : "" };
 }
 function calcBarn(barn) {
   const placed = num(barn.placed);
