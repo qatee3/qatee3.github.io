@@ -16827,11 +16827,11 @@ function DayEditor({ entry, takenDates, prevSacks, firstDate, baselineW, disable
       disabled
     }
   ), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-pair" },
-  react_shim_default.createElement(Field, { label: "نافق اليوم", value: deaths, placeholder: "0", onChange: setDeaths, disabled }),
-  react_shim_default.createElement(Field, { label: "عدد شكاير العلف المستهلكة", value: sacks, placeholder: "0", onChange: setSacks, disabled })
+  react_shim_default.createElement(Field, { label: "عدد شكاير العلف المستهلكة", value: sacks, placeholder: "0", onChange: setSacks, disabled }),
+  react_shim_default.createElement(Field, { label: "نافق اليوم", value: deaths, placeholder: "0", onChange: setDeaths, disabled })
 ), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-inline is-compact" },
-  react_shim_default.createElement(FeedTypeSelect, { label: "نوع العلف", value: feedType || lastBarnType, onChange: setFeedType, disabled }),
-  react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: function () { setShowType2(!showType2); }, disabled }, showType2 ? "شيل النوع التاني" : "+ نوع تاني")
+  react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: function () { setShowType2(!showType2); }, disabled }, showType2 ? "شيل النوع التاني" : "+ نوع تاني"),
+  react_shim_default.createElement(FeedTypeSelect, { label: "نوع العلف", value: feedType || lastBarnType, onChange: setFeedType, disabled })
 ), showType2 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-inline is-compact" },
   react_shim_default.createElement(Field, { label: "شكاير النوع التاني", value: sacks2, placeholder: "0", onChange: setSacks2, disabled }),
   react_shim_default.createElement(FeedTypeSelect, { label: "نوع العلف التاني", value: feedType2 || FEED_TYPES[1], onChange: setFeedType2, disabled })
@@ -16927,11 +16927,11 @@ function DailyLog({ index, barn, disabled, onSave, onRemove, age: sharedAge, onA
       disabled
     }
   ), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-pair" },
-  react_shim_default.createElement(Field, { label: "نافق اليوم", value: deaths, placeholder: "0", onChange: setDeaths, disabled }),
-  react_shim_default.createElement(Field, { label: "عدد شكاير العلف المستهلكة", value: sacks, placeholder: "0", onChange: setSacks, disabled })
+  react_shim_default.createElement(Field, { label: "عدد شكاير العلف المستهلكة", value: sacks, placeholder: "0", onChange: setSacks, disabled }),
+  react_shim_default.createElement(Field, { label: "نافق اليوم", value: deaths, placeholder: "0", onChange: setDeaths, disabled })
 ), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-inline is-compact" },
-  react_shim_default.createElement(FeedTypeSelect, { label: "نوع العلف", value: feedType || lastBarnType, onChange: setFeedType, disabled }),
-  react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: function () { setShowType2(!showType2); }, disabled }, showType2 ? "شيل النوع التاني" : "+ نوع تاني")
+  react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: function () { setShowType2(!showType2); }, disabled }, showType2 ? "شيل النوع التاني" : "+ نوع تاني"),
+  react_shim_default.createElement(FeedTypeSelect, { label: "نوع العلف", value: feedType || lastBarnType, onChange: setFeedType, disabled })
 ), showType2 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-inline is-compact" },
   react_shim_default.createElement(Field, { label: "شكاير النوع التاني", value: sacks2, placeholder: "0", onChange: setSacks2, disabled }),
   react_shim_default.createElement(FeedTypeSelect, { label: "نوع العلف التاني", value: feedType2 || FEED_TYPES[1], onChange: setFeedType2, disabled })
@@ -18959,10 +18959,23 @@ function calcDayList(barns) {
   var EDGE_GAP = 44, EDGE_BAND = 144, EDGE_DIST = 56;
   var edgeActive = false, edgeX = 0, edgeY = 0, edgeDx = 0;
   function drawerOpen() { return document.documentElement.classList.contains("farm-drawer-open"); }
+  var closeActive = false, closeX = 0, closeY = 0, closeDx = 0, CLOSE_BAND = 110;
   function onEdgeStart(event) {
     edgeActive = false;
-    if (event.touches.length !== 1 || drawerOpen()) return;
+    closeActive = false;
+    if (event.touches.length !== 1) return;
     var t = event.touches[0];
+    if (drawerOpen()) {
+      var panel = document.getElementById("farmDrawer");
+      if (!panel) return;
+      var left = panel.getBoundingClientRect().left;
+      if (t.clientX < left || t.clientX > left + CLOSE_BAND) return;
+      closeActive = true;
+      closeX = t.clientX;
+      closeY = t.clientY;
+      closeDx = 0;
+      return;
+    }
     if (t.clientX > window.innerWidth - EDGE_GAP) return;
     if (t.clientX < window.innerWidth - EDGE_BAND) return;
     edgeActive = true;
@@ -18971,6 +18984,16 @@ function calcDayList(barns) {
     edgeDx = 0;
   }
   function onEdgeMove(event) {
+    if (closeActive && event.touches.length === 1) {
+      var tc = event.touches[0];
+      var cdx = tc.clientX - closeX;
+      var cdy = Math.abs(tc.clientY - closeY);
+      if (cdy > Math.abs(cdx) + 6) { closeActive = false; return; }
+      if (cdx <= 0) { closeDx = 0; return; }
+      if (event.cancelable) event.preventDefault();
+      closeDx = cdx;
+      return;
+    }
     if (!edgeActive || event.touches.length !== 1) return;
     var t = event.touches[0];
     var dx = edgeX - t.clientX;
@@ -18981,6 +19004,13 @@ function calcDayList(barns) {
     edgeDx = dx;
   }
   function onEdgeEnd() {
+    if (closeActive) {
+      closeActive = false;
+      if (closeDx < EDGE_DIST) return;
+      var closer = document.getElementById("farmDrawerClose");
+      if (closer) closer.click();
+      return;
+    }
     if (!edgeActive) return;
     edgeActive = false;
     if (edgeDx < EDGE_DIST) return;
