@@ -2149,6 +2149,13 @@ html[data-farm-locked] .farm-stop { display: none !important; }
 .farm-lock-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
 .farm-lock-actions .file-button { width: 100%; justify-content: center; }
 .farm-lock-forgot { margin: 6px auto 0; padding: 4px 6px; border: 0; background: transparent; color: var(--ds-ink-2); font: inherit; font-size: var(--farm-fs-xs); text-decoration: underline; cursor: pointer; }
+.farm-lock-ask { display: flex; flex-direction: column; gap: 8px; }
+.farm-lock-question { margin: 0; padding: 8px 10px; border: 1px solid var(--farm-card-line); border-radius: 10px; background: var(--ds-page); text-align: center; font-size: var(--farm-fs-sm); font-weight: 700; line-height: 1.6; color: var(--ds-ink); }
+.farm-lock-answer { height: 42px !important; }
+.farm-lock-select { height: 42px !important; padding: 0 10px !important; font-size: var(--farm-fs-sm) !important; }
+.farm-dialog-tall { width: min(360px, 100%); max-height: calc(100vh - 36px); overflow-y: auto; }
+.farm-dialog-tall .farm-field { margin: 0 0 10px; }
+.farm-field-hint { font-size: var(--farm-fs-xs); line-height: 1.5; color: var(--ds-ink-2); }
 .farm-set-lock-msg { margin: 4px 0 0; font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink); }
 
 /* v147: منحنى الوزن والنافق */
@@ -2593,7 +2600,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v149';
+  var APP_VERSION = 'qatee3-v150';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -25675,19 +25682,104 @@ async function lockHash(code, saltB64, iterations) {
   );
   return lockB64(bits);
 }
-async function lockCreate(code) {
+function lockNormalize(text) {
+  let out = String(text === null || text === void 0 ? "" : text)
+    .trim()
+    .toLowerCase();
+  out = out.replace(/[\u064B-\u0652\u0670\u0640]/g, "");
+  out = out.replace(/[\u0623\u0625\u0622]/g, "\u0627");
+  out = out.replace(/\u0629/g, "\u0647");
+  out = out.replace(/\u0649/g, "\u064A");
+  out = out.replace(/[\u0660-\u0669]/g, (digit) =>
+    String(digit.charCodeAt(0) - 0x0660),
+  );
+  out = out.replace(/[\u06F0-\u06F9]/g, (digit) =>
+    String(digit.charCodeAt(0) - 0x06F0),
+  );
+  out = out.replace(/\s+/g, " ").trim();
+  return out;
+}
+async function lockCreate(code, question, answer) {
   const salt = lockB64(crypto.getRandomValues(new Uint8Array(16)));
   const hash = await lockHash(code, salt, LOCK_ITER);
+  const qsalt = lockB64(crypto.getRandomValues(new Uint8Array(16)));
+  const qhash = await lockHash(lockNormalize(answer), qsalt, LOCK_ITER);
   return {
-    v: 1,
+    v: 2,
     on: true,
     salt: salt,
     iterations: LOCK_ITER,
     hash: hash,
     bio: null,
+    q: String(question || "").trim(),
+    qsalt: qsalt,
+    qiter: LOCK_ITER,
+    qhash: qhash,
     at: todayIso(),
   };
 }
+async function lockCheckAnswer(cfg, answer) {
+  if (!cfg || !cfg.qhash || !cfg.qsalt) return false;
+  const hash = await lockHash(
+    lockNormalize(answer),
+    cfg.qsalt,
+    cfg.qiter || LOCK_ITER,
+  );
+  return hash === cfg.qhash;
+}
+var LOCK_TRY_KEY = "farm.locktry";
+function lockTries() {
+  try {
+    const raw = localStorage.getItem(LOCK_TRY_KEY);
+    const value = raw ? JSON.parse(raw) : null;
+    if (value && typeof value.n === "number")
+      return { n: value.n, until: Number(value.until) || 0 };
+  } catch (err) {}
+  return { n: 0, until: 0 };
+}
+function lockTrySave(value) {
+  try {
+    localStorage.setItem(LOCK_TRY_KEY, JSON.stringify(value));
+  } catch (err) {}
+}
+function lockWaitLeft(tries) {
+  const left = Math.ceil(((tries.until || 0) - Date.now()) / 1000);
+  return left > 0 ? left : 0;
+}
+function lockTryFail() {
+  const tries = lockTries();
+  const n = (tries.n || 0) + 1;
+  let until = tries.until || 0;
+  if (n % 5 === 0) {
+    const step = Math.min(900, 60 * Math.pow(2, Math.floor(n / 5) - 1));
+    until = Date.now() + step * 1000;
+  }
+  lockTrySave({ n: n, until: until });
+  return lockWaitLeft({ until: until });
+}
+function lockTryClear() {
+  lockTrySave({ n: 0, until: 0 });
+}
+function lockTriesLeft() {
+  const n = lockTries().n || 0;
+  const rest = 5 - (n % 5);
+  return rest === 5 ? 5 : rest;
+}
+function triesLeftText() {
+  const rest = lockTriesLeft();
+  return rest === 1
+    ? "دي آخر محاولة قبل الانتظار."
+    : `فاضلك ${fmtInt(rest)} محاولات قبل الانتظار.`;
+}
+var LOCK_QUESTIONS = [
+  "اسم أول عنبر فتحته في المحطة؟",
+  "اسم اللي جبت منه أول كتكوت؟",
+  "اسم البيطري اللي بتتعامل معاه؟",
+  "ماركة العلف اللي بتستعملها أكتر؟",
+  "اسم البلد اللي فيها المحطة؟",
+  "اسم أول مزرعة اشتغلت فيها؟",
+];
+var LOCK_OWN_QUESTION = "__own__";
 async function lockCheck(cfg, code) {
   if (!cfg) return false;
   const hash = await lockHash(code, cfg.salt, cfg.iterations || LOCK_ITER);
@@ -25746,12 +25838,28 @@ async function lockBioCheck(rawId) {
 }
 function LockScreen({ lock, onUnlock }) {
   const [code, setCode] = react_shim_default.useState("");
+  const [answer, setAnswer] = react_shim_default.useState("");
   const [note, setNote] = react_shim_default.useState("");
   const [busy, setBusy] = react_shim_default.useState(false);
-  const [ask, setAsk] = react_shim_default.useState(false);
+  const [forgot, setForgot] = react_shim_default.useState(false);
+  const [reset, setReset] = react_shim_default.useState(false);
   const [triedBio, setTriedBio] = react_shim_default.useState(false);
+  const [waitLeft, setWaitLeft] = react_shim_default.useState(function () {
+    return lockWaitLeft(lockTries());
+  });
+  react_shim_default.useEffect(() => {
+    if (waitLeft <= 0) return void 0;
+    const timer = setInterval(() => {
+      const left = lockWaitLeft(lockTries());
+      setWaitLeft(left);
+      if (left <= 0) clearInterval(timer);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [waitLeft > 0]);
+  const blocked = waitLeft > 0;
+  const waitText = `استنى ${fmtInt(waitLeft)} ثانية قبل ما تجرب تاني.`;
   const submit = async () => {
-    if (busy) return;
+    if (busy || blocked) return;
     if (code.length < 4) {
       setNote("كلمة المرور 4 أرقام على الأقل.");
       return;
@@ -25760,13 +25868,47 @@ function LockScreen({ lock, onUnlock }) {
     try {
       const ok = await lockCheck(lock, code);
       if (ok) {
+        lockTryClear();
         onUnlock();
         return;
       }
-      setNote("كلمة المرور مش صح. جرب تاني.");
+      const left = lockTryFail();
+      setWaitLeft(left);
+      setNote(
+        left > 0
+          ? "كلمة المرور مش صح. " + waitText
+          : "كلمة المرور مش صح. " + triesLeftText(),
+      );
       setCode("");
     } catch (err) {
       setNote("مش قادر أتأكد من كلمة المرور على الجهاز ده.");
+    }
+    setBusy(false);
+  };
+  const submitAnswer = async () => {
+    if (busy || blocked) return;
+    if (lockNormalize(answer) === "") {
+      setNote("اكتب إجابة السؤال.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const ok = await lockCheckAnswer(lock, answer);
+      if (ok) {
+        lockTryClear();
+        setReset(true);
+        setBusy(false);
+        return;
+      }
+      const left = lockTryFail();
+      setWaitLeft(left);
+      setNote(
+        left > 0
+          ? "الإجابة مش صح. " + waitText
+          : "الإجابة مش صح. " + triesLeftText(),
+      );
+    } catch (err) {
+      setNote("مش قادر أتحقق من الإجابة على الجهاز ده.");
     }
     setBusy(false);
   };
@@ -25776,6 +25918,7 @@ function LockScreen({ lock, onUnlock }) {
     try {
       const ok = await lockBioCheck(lock.bio);
       if (ok) {
+        lockTryClear();
         onUnlock();
         return;
       }
@@ -25790,6 +25933,14 @@ function LockScreen({ lock, onUnlock }) {
     setTriedBio(true);
     bio();
   }, []);
+  if (reset)
+    return react_shim_default.createElement(PasscodeDialog, {
+      mode: "setup",
+      lock: lock,
+      title: "اعمل كلمة مرور جديدة",
+      onCancel: () => onUnlock(),
+      onDone: () => onUnlock(),
+    });
   return react_shim_default.createElement(
     "div",
     { className: "farm-lock", dir: "rtl" },
@@ -25806,123 +25957,326 @@ function LockScreen({ lock, onUnlock }) {
         { className: "farm-lock-title" },
         "التطبيق مقفول",
       ),
-      react_shim_default.createElement(
-        "p",
-        { className: "farm-lock-sub" },
-        "اكتب كلمة المرور عشان تفتح بياناتك.",
-      ),
-      react_shim_default.createElement("input", {
-        className: "farm-input farm-lock-input",
-        type: "password",
-        inputMode: "numeric",
-        autoComplete: "off",
-        "aria-label": "كلمة المرور",
-        value: code,
-        onChange: (event) =>
-          setCode(event.target.value.replace(/[^0-9]/g, "").slice(0, 8)),
-        onKeyDown: (event) => {
-          if (event.key === "Enter") submit();
-        },
-      }),
-      note
+      forgot
         ? react_shim_default.createElement(
-            "p",
-            { className: "farm-lock-note" },
-            note,
+            "div",
+            { className: "farm-lock-ask" },
+            react_shim_default.createElement(
+              "p",
+              { className: "farm-lock-sub" },
+              "جاوب سؤال الأمان عشان تشيل القفل وتعمل كلمة مرور جديدة.",
+            ),
+            react_shim_default.createElement(
+              "p",
+              { className: "farm-lock-question" },
+              lock.q,
+            ),
+            react_shim_default.createElement("input", {
+              className: "farm-input farm-lock-answer",
+              type: "text",
+              dir: "rtl",
+              autoComplete: "off",
+              placeholder: "الإجابة",
+              "aria-label": "إجابة سؤال الأمان",
+              value: answer,
+              disabled: blocked,
+              onChange: (event) => setAnswer(event.target.value),
+              onKeyDown: (event) => {
+                if (event.key === "Enter") submitAnswer();
+              },
+            }),
+            note
+              ? react_shim_default.createElement(
+                  "p",
+                  { className: "farm-lock-note" },
+                  note,
+                )
+              : null,
+            blocked
+              ? react_shim_default.createElement(
+                  "p",
+                  { className: "farm-lock-note" },
+                  waitText,
+                )
+              : null,
+            react_shim_default.createElement(
+              "div",
+              { className: "farm-lock-actions" },
+              react_shim_default.createElement(
+                FileButton,
+                {
+                  variant: "primary",
+                  onClick: submitAnswer,
+                  disabled: busy || blocked,
+                },
+                "تحقق",
+              ),
+              react_shim_default.createElement(
+                FileButton,
+                {
+                  variant: "secondary",
+                  onClick: () => {
+                    setForgot(false);
+                    setNote("");
+                    setAnswer("");
+                  },
+                },
+                "رجوع لكلمة المرور",
+              ),
+            ),
           )
-        : null,
-      react_shim_default.createElement(
-        "div",
-        { className: "farm-lock-actions" },
-        react_shim_default.createElement(
-          FileButton,
-          {
-            variant: "primary",
-            onClick: submit,
-            disabled: busy || code.length < 4,
-          },
-          "افتح",
-        ),
-        lock.bio
-          ? react_shim_default.createElement(
-              FileButton,
-              { variant: "secondary", onClick: bio, disabled: busy },
-              "افتح بالبصمة",
-            )
-          : null,
-      ),
-      react_shim_default.createElement(
-        "button",
-        {
-          type: "button",
-          className: "farm-lock-forgot",
-          onClick: () => setAsk(true),
-        },
-        "نسيت كلمة المرور؟",
-      ),
+        : react_shim_default.createElement(
+            react_shim_default.Fragment,
+            null,
+            react_shim_default.createElement(
+              "p",
+              { className: "farm-lock-sub" },
+              "اكتب كلمة المرور عشان تفتح بياناتك.",
+            ),
+            react_shim_default.createElement("input", {
+              className: "farm-input farm-lock-input",
+              type: "password",
+              inputMode: "numeric",
+              autoComplete: "off",
+              "aria-label": "كلمة المرور",
+              value: code,
+              disabled: blocked,
+              onChange: (event) =>
+                setCode(event.target.value.replace(/[^0-9]/g, "").slice(0, 8)),
+              onKeyDown: (event) => {
+                if (event.key === "Enter") submit();
+              },
+            }),
+            note
+              ? react_shim_default.createElement(
+                  "p",
+                  { className: "farm-lock-note" },
+                  note,
+                )
+              : null,
+            blocked
+              ? react_shim_default.createElement(
+                  "p",
+                  { className: "farm-lock-note" },
+                  waitText,
+                )
+              : null,
+            react_shim_default.createElement(
+              "div",
+              { className: "farm-lock-actions" },
+              react_shim_default.createElement(
+                FileButton,
+                {
+                  variant: "primary",
+                  onClick: submit,
+                  disabled: busy || blocked || code.length < 4,
+                },
+                "افتح",
+              ),
+              lock.bio
+                ? react_shim_default.createElement(
+                    FileButton,
+                    { variant: "secondary", onClick: bio, disabled: busy || blocked },
+                    "افتح بالبصمة",
+                  )
+                : null,
+            ),
+          ),
+      lock.q && !forgot
+        ? react_shim_default.createElement(
+            "button",
+            {
+              type: "button",
+              className: "farm-lock-forgot",
+              onClick: () => {
+                setForgot(true);
+                setNote("");
+              },
+            },
+            "نسيت كلمة المرور؟",
+          )
+        : lock.q
+          ? null
+          : react_shim_default.createElement(
+              "p",
+              { className: "farm-lock-note" },
+              "القفل ده مش عليه سؤال أمان. اكتب كلمة المرور.",
+            ),
     ),
-    ask
-      ? react_shim_default.createElement(ConfirmDialog, {
-          title: "تفتح التطبيق من غير كلمة المرور؟",
-          text: "ده بيشيل القفل بس. بيانات العنابر والأيام والشحنات والنسخ مش هتتمسح، وهتفتح التطبيق عادي وتقدر تعمل قفل جديد. عشان كده القفل بيمنع الفتح بالغلط، ومش بيخفي البيانات عن حد عارف يتعامل مع التليفون نفسه.",
-          yesLabel: "شيل القفل وافتح",
-          noLabel: "لا، هرجع أكتبها",
-          onYes: () => {
-            lockWrite(null);
-            onUnlock();
-          },
-          onNo: () => setAsk(false),
-        })
-      : null,
   );
 }
-function PasscodeDialog({ mode, lock, onCancel, onDone }) {
+function QuestionFields({ question, setQuestion, own, setOwn, answer, setAnswer, disabled }) {
+  const list = LOCK_QUESTIONS.slice();
+  return react_shim_default.createElement(
+    react_shim_default.Fragment,
+    null,
+    react_shim_default.createElement(
+      "label",
+      { className: "farm-field" },
+      react_shim_default.createElement(
+        "span",
+        { className: "farm-field-label" },
+        "سؤال الأمان",
+      ),
+      react_shim_default.createElement(
+        "select",
+        {
+          className: "farm-input farm-lock-select",
+          value: question,
+          disabled: disabled,
+          onChange: (event) => setQuestion(event.target.value),
+        },
+        list.map((item, position) =>
+          react_shim_default.createElement(
+            "option",
+            { key: "q" + position, value: item },
+            item,
+          ),
+        ),
+        react_shim_default.createElement(
+          "option",
+          { value: LOCK_OWN_QUESTION },
+          "سؤال من عندك",
+        ),
+      ),
+    ),
+    question === LOCK_OWN_QUESTION
+      ? react_shim_default.createElement(
+          "label",
+          { className: "farm-field" },
+          react_shim_default.createElement(
+            "span",
+            { className: "farm-field-label" },
+            "اكتب سؤالك",
+          ),
+          react_shim_default.createElement("input", {
+            className: "farm-input",
+            type: "text",
+            dir: "rtl",
+            value: own,
+            disabled: disabled,
+            onChange: (event) => setOwn(event.target.value),
+          }),
+        )
+      : null,
+    react_shim_default.createElement(
+      "label",
+      { className: "farm-field" },
+      react_shim_default.createElement(
+        "span",
+        { className: "farm-field-label" },
+        "إجابة السؤال",
+      ),
+      react_shim_default.createElement("input", {
+        className: "farm-input",
+        type: "text",
+        dir: "rtl",
+        autoComplete: "off",
+        value: answer,
+        disabled: disabled,
+        onChange: (event) => setAnswer(event.target.value),
+      }),
+      react_shim_default.createElement(
+        "span",
+        { className: "farm-field-hint" },
+        "مش مهم المسافات ولا الهمزات ولا الحروف الكبيرة والصغيرة، بنساويهم وقت التحقق.",
+      ),
+    ),
+  );
+}
+function PasscodeDialog({ mode, lock, title, onCancel, onDone }) {
   const [code, setCode] = react_shim_default.useState("");
   const [again, setAgain] = react_shim_default.useState("");
+  const presetQuestion =
+    lock && lock.q && LOCK_QUESTIONS.indexOf(lock.q) > -1 ? lock.q : null;
+  const [question, setQuestion] = react_shim_default.useState(
+    lock && lock.q
+      ? presetQuestion || LOCK_OWN_QUESTION
+      : LOCK_QUESTIONS[0],
+  );
+  const [own, setOwn] = react_shim_default.useState(
+    lock && lock.q && !presetQuestion ? lock.q : "",
+  );
+  const [answer, setAnswer] = react_shim_default.useState("");
   const [note, setNote] = react_shim_default.useState("");
   const [busy, setBusy] = react_shim_default.useState(false);
   const setup = mode === "setup";
+  const askQuestion = mode === "question";
+  const finalQuestion = () =>
+    question === LOCK_OWN_QUESTION ? own.trim() : question;
   const save = async () => {
     if (busy) return;
     if (!lockReady()) {
       setNote("المتصفح ده مش بيدعم تشفير كلمة المرور.");
       return;
     }
-    if (!/^\d{4,8}$/.test(code)) {
-      setNote("كلمة المرور من 4 لـ 8 أرقام.");
-      return;
+    if (setup || mode === "verify") {
+      if (!/^\d{4,8}$/.test(code)) {
+        setNote("كلمة المرور من 4 لـ 8 أرقام.");
+        return;
+      }
+      if (setup && code !== again) {
+        setNote("الكلمتين مش زي بعض.");
+        return;
+      }
     }
-    if (setup && code !== again) {
-      setNote("الكلمتين مش زي بعض.");
-      return;
+    if (setup || askQuestion) {
+      const q = finalQuestion();
+      if (q.length < 3) {
+        setNote("اكتب سؤال الأمان.");
+        return;
+      }
+      if (lockNormalize(answer).length < 2) {
+        setNote("اكتب إجابة سؤال الأمان.");
+        return;
+      }
     }
     setBusy(true);
     try {
       if (setup) {
-        const cfg = await lockCreate(code);
+        const cfg = await lockCreate(code, finalQuestion(), answer);
         if (!lockWrite(cfg)) {
           setNote("مش قادر أحفظ القفل على التليفون.");
           setBusy(false);
           return;
         }
+        lockTryClear();
         onDone();
         return;
       }
-      const ok = await lockCheck(lock, code);
-      if (!ok) {
-        setNote("كلمة المرور مش صح.");
-        setCode("");
+      if (mode === "verify") {
+        const ok = await lockCheck(lock, code);
+        if (!ok) {
+          setNote("كلمة المرور مش صح.");
+          setCode("");
+          setBusy(false);
+          return;
+        }
+        lockTryClear();
+        onDone();
+        return;
+      }
+      const qsalt = lockB64(crypto.getRandomValues(new Uint8Array(16)));
+      const qhash = await lockHash(lockNormalize(answer), qsalt, LOCK_ITER);
+      const next = Object.assign({}, lock, {
+        q: finalQuestion(),
+        qsalt: qsalt,
+        qiter: LOCK_ITER,
+        qhash: qhash,
+      });
+      if (!lockWrite(next)) {
+        setNote("مش قادر أحفظ سؤال الأمان.");
         setBusy(false);
         return;
       }
       onDone();
       return;
     } catch (err) {
-      setNote("حصلت مشكلة وأنا بجهز كلمة المرور.");
+      setNote("حصلت مشكلة وأنا بجهز البيانات.");
     }
     setBusy(false);
   };
-  const field = (value, setValue, label) =>
+  const text = (value, setValue, label, secret) =>
     react_shim_default.createElement(
       "label",
       { className: "farm-field" },
@@ -25933,39 +26287,64 @@ function PasscodeDialog({ mode, lock, onCancel, onDone }) {
       ),
       react_shim_default.createElement("input", {
         className: "farm-input",
-        type: "password",
-        inputMode: "numeric",
+        type: secret ? "password" : "text",
+        inputMode: secret ? "numeric" : void 0,
+        dir: secret ? void 0 : "rtl",
         autoComplete: "off",
         value: value,
         onChange: (event) =>
-          setValue(event.target.value.replace(/[^0-9]/g, "").slice(0, 8)),
+          setValue(
+            secret
+              ? event.target.value.replace(/[^0-9]/g, "").slice(0, 8)
+              : event.target.value,
+          ),
       }),
     );
+  const dialogTitle = title
+    ? title
+    : setup
+      ? "اعمل كلمة مرور للتطبيق"
+      : askQuestion
+        ? "غيّر سؤال الأمان"
+        : "اكتب كلمة المرور";
   return react_shim_default.createElement(
     "div",
     { className: "farm-dialog-scrim" },
     react_shim_default.createElement(
       "div",
       {
-        className: "farm-dialog",
+        className: "farm-dialog farm-dialog-tall",
         role: "dialog",
         "aria-modal": "true",
-        "aria-label": setup ? "قفل التطبيق" : "كلمة المرور",
+        "aria-label": dialogTitle,
       },
       react_shim_default.createElement(
         "p",
         { className: "farm-dialog-title" },
-        setup ? "اعمل كلمة مرور للتطبيق" : "اكتب كلمة المرور",
+        dialogTitle,
       ),
       react_shim_default.createElement(
         "p",
         { className: "farm-dialog-text" },
         setup
-          ? "من 4 لـ 8 أرقام. التطبيق هيسألك عنها كل مرة تفتحه."
-          : "اكتب كلمة المرور عشان تشيل القفل.",
+          ? "من 4 لـ 8 أرقام. التطبيق هيسألك عنها كل مرة تفتحه، وسؤال الأمان هو اللي بيرجعك لو نسيتها."
+          : askQuestion
+            ? "السؤال ده هو اللي هيفتحلك التطبيق لو نسيت كلمة المرور."
+            : "اكتب كلمة المرور عشان تكمل.",
       ),
-      field(code, setCode, "كلمة المرور"),
-      setup ? field(again, setAgain, "أكّد كلمة المرور") : null,
+      setup ? text(code, setCode, "كلمة المرور", true) : null,
+      setup ? text(again, setAgain, "أكّد كلمة المرور", true) : null,
+      mode === "verify" ? text(code, setCode, "كلمة المرور", true) : null,
+      setup || askQuestion
+        ? react_shim_default.createElement(QuestionFields, {
+            question: question,
+            setQuestion: setQuestion,
+            own: own,
+            setOwn: setOwn,
+            answer: answer,
+            setAnswer: setAnswer,
+          })
+        : null,
       note
         ? react_shim_default.createElement(
             "p",
@@ -25984,7 +26363,7 @@ function PasscodeDialog({ mode, lock, onCancel, onDone }) {
             onClick: save,
             disabled: busy,
           },
-          setup ? "حفظ القفل" : "شيل القفل",
+          setup ? "حفظ القفل" : askQuestion ? "حفظ السؤال" : "تمام",
         ),
         react_shim_default.createElement(
           FileButton,
@@ -26084,6 +26463,27 @@ function LockSetting({ lock, onChanged }) {
             }),
           })
         : null,
+      on
+        ? react_shim_default.createElement(LookRow, {
+            label: "سؤال الأمان",
+            sub: lock.q
+              ? lock.q
+              : "مفيش سؤال أمان على القفل ده",
+            ctl: react_shim_default.createElement(
+              FileButton,
+              {
+                variant: "secondary",
+                compact: true,
+                className: "farm-tone-neutral",
+                onClick: () => {
+                  setMsg("");
+                  setDialog("question-verify");
+                },
+              },
+              "تغيير",
+            ),
+          })
+        : null,
       msg
         ? react_shim_default.createElement(
             "p",
@@ -26095,7 +26495,7 @@ function LockSetting({ lock, onChanged }) {
     react_shim_default.createElement(
       "p",
       { className: "farm-set-note" },
-      "القفل ده شاشة فوق البيانات، مش تشفير. بيمنع أي حد يفتح التطبيق بالغلط أو يلعب في أرقامك، لكن البيانات نفسها بتفضل محفوظة على التليفون زي ما هي، فلو حد عارف يتعامل مع التليفون نفسه يقدر يوصلها. كلمة المرور بتتحفظ مشفرة، ومش بتتحفظ زي ما هي. لو نسيتها، فيه زرار «نسيت كلمة المرور» بيشيل القفل بس وما بيمسحش أي بيانات.",
+      "القفل ده شاشة فوق البيانات، مش تشفير. بيمنع أي حد يفتح التطبيق بالغلط أو يلعب في أرقامك، لكن البيانات نفسها بتفضل محفوظة على التليفون زي ما هي، فلو حد عارف يتعامل مع التليفون نفسه يقدر يوصلها. كلمة المرور وإجابة سؤال الأمان بيتحفظوا مشفرين، ومش بيتحفظوا زي ما هم. لو نسيت كلمة المرور، بتجاوب سؤال الأمان وتعمل كلمة مرور جديدة، وبياناتك ما بتتمسحش.",
     ),
     dialog === "setup"
       ? react_shim_default.createElement(PasscodeDialog, {
@@ -26112,12 +26512,35 @@ function LockSetting({ lock, onChanged }) {
       ? react_shim_default.createElement(PasscodeDialog, {
           mode: "verify",
           lock: lock,
+          title: "اكتب كلمة المرور عشان تشيل القفل",
           onCancel: () => setDialog(null),
           onDone: () => {
             setDialog(null);
             lockWrite(null);
+            lockTryClear();
             onChanged(null);
             setMsg("القفل اتشال. التطبيق بيفتح على طول تاني.");
+          },
+        })
+      : null,
+    dialog === "question-verify"
+      ? react_shim_default.createElement(PasscodeDialog, {
+          mode: "verify",
+          lock: lock,
+          title: "اكتب كلمة المرور الأول",
+          onCancel: () => setDialog(null),
+          onDone: () => setDialog("question"),
+        })
+      : null,
+    dialog === "question"
+      ? react_shim_default.createElement(PasscodeDialog, {
+          mode: "question",
+          lock: lock,
+          onCancel: () => setDialog(null),
+          onDone: () => {
+            setDialog(null);
+            onChanged(lockRead());
+            setMsg("سؤال الأمان اتغير.");
           },
         })
       : null,
