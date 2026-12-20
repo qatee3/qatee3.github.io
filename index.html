@@ -2204,7 +2204,7 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v123';
+  var APP_VERSION = 'qatee3-v124';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -17791,7 +17791,7 @@ function DailyLog({ index, barn, disabled, onSave, onRemove, age: sharedAge, onA
   const hasDays = barn.days.length > 0;
   const showStartW = !hasDays;
   const baselineW = log.startW;
-  const shown = barn.days.slice(0, 7);
+  const shown = barn.days.slice(0, 3);
   const dayMonths = groupByMonth(barn.days, (entry) => entry.date);
   const renderDay = (entry) => editing === entry.date ? /* @__PURE__ */ react_shim_default.createElement(
     DayEditor,
@@ -17887,7 +17887,7 @@ function DailyLog({ index, barn, disabled, onSave, onRemove, age: sharedAge, onA
   react_shim_default.createElement(Field, { label: "الوزن الحالي (جرام)", value: followW, placeholder: "0", onChange: setFollowW, disabled }),
   react_shim_default.createElement(Field, { label: "الدواء المضاف", kind: "text", value: meds, placeholder: "اسم الدوا", onChange: setMeds, disabled })
 ), showStartW || baselineW <= 0 ? null : /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, "وزن البداية من أول يوم: ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(baselineW)), " جرام")
-    , /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-save" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: save }, "\u062D\u0641\u0638 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u064A\u0648\u0645"))), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null, log.days > 0 ? null : /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u064A\u0627\u0645 \u0645\u0633\u062C\u0644\u0629 \u0644\u0644\u0639\u0646\u0628\u0631 \u062F\u0647. \u0623\u0648\u0644 \u0645\u0627 \u062A\u0633\u062C\u0644 \u064A\u0648\u0645\u060C \u0627\u0644\u064A\u0648\u0645 \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627."), barn.days.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-list farm-day-folds" }, shown.map(renderDay), barn.days.length > 7 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: () => setShowAllDays(true) }, `كل الأيام (${barn.days.length})`)) : null) : null, showAllDays ? /* @__PURE__ */ react_shim_default.createElement(FullList, { title: `كل الأيام (${barn.days.length})`, onClose: () => setShowAllDays(false) },
+    , /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-save" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: save }, "\u062D\u0641\u0638 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u064A\u0648\u0645"))), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null, log.days > 0 ? null : /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0623\u064A\u0627\u0645 \u0645\u0633\u062C\u0644\u0629 \u0644\u0644\u0639\u0646\u0628\u0631 \u062F\u0647. \u0623\u0648\u0644 \u0645\u0627 \u062A\u0633\u062C\u0644 \u064A\u0648\u0645\u060C \u0627\u0644\u064A\u0648\u0645 \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627."), barn.days.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-list farm-day-folds" }, shown.map(renderDay), barn.days.length > 3 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: () => setShowAllDays(true) }, `كل الأيام (${barn.days.length})`)) : null) : null, showAllDays ? /* @__PURE__ */ react_shim_default.createElement(FullList, { title: `كل الأيام (${barn.days.length})`, onClose: () => setShowAllDays(false) },
       dayMonths.map((group) => /* @__PURE__ */ react_shim_default.createElement(react_shim_default.Fragment, { key: group.key },
         /* @__PURE__ */ react_shim_default.createElement("h4", { className: "farm-month-head" }, group.label),
         /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-list farm-day-folds" }, group.items.map(renderDay))))) : null);
