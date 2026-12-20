@@ -1819,19 +1819,26 @@ try { if (localStorage.getItem('farm.stop') === '1') { document.documentElement.
     </div>
     <p class="farm-owner-state">الحالة على الموقع: <b id="farmOwnerState">…</b></p>
     <p class="farm-owner-note" id="farmOwnerNote"></p>
+
+    <h2 class="farm-owner-sub">تغيير الحالة من غير مفتاح</h2>
+    <p class="farm-owner-note">افتح ملف الحالة في جيت هاب، غيّر <bdi dir="ltr">false</bdi> لـ <bdi dir="ltr">true</bdi> واضغط «Commit changes» عشان تقفل التطبيق عند الكل. ولما ترجّعه، غيّرها لـ <bdi dir="ltr">false</bdi> تاني. في الطريقة دي مفيش أي مفتاح بيتحفظ على التليفون ولا في الكود.</p>
     <div class="farm-actions">
-      <button class="file-button is-compact farm-tone-delete-soft" id="farmOwnerToggle" type="button" data-want="1">إيقاف التطبيق عند الكل</button>
+      <a class="file-button is-compact" id="farmOwnerGithubLink" href="https://github.com/qatee3/qatee3.github.io/edit/main/status.json" target="_blank" rel="noopener noreferrer">افتح صفحة التعديل في جيت هاب</a>
       <button class="file-button is-compact" id="farmOwnerRefresh" type="button">تحديث الحالة</button>
     </div>
-    <h2 class="farm-owner-sub">مفتاح جيت هاب</h2>
-    <p class="farm-owner-note" id="farmOwnerTokenNote">المفتاح بيتحفظ على التليفون ده بس، ومش موجود في الكود ولا على أي سيرفر.</p>
+
+    <h2 class="farm-owner-sub">أو بالمفتاح (اختياري)</h2>
+    <p class="farm-owner-note" id="farmOwnerTokenNote">المفتاح بيخلي فيه زرار جوه التطبيق. بيتحفظ على التليفون ده بس، ومش موجود في الكود.</p>
     <div id="farmOwnerTokenSaved" hidden>
-      <p class="farm-owner-state" id="farmOwnerTokenSavedLine">المفتاح محفوظ على التليفون ده.</p>
+      <p class="farm-owner-state">المفتاح محفوظ على التليفون ده.</p>
       <div class="farm-actions">
+        <button class="file-button is-compact farm-tone-delete-soft" id="farmOwnerToggle" type="button" data-want="1">إيقاف التطبيق عند الكل</button>
         <button class="file-button is-compact" id="farmOwnerForget" type="button">امسح المفتاح</button>
       </div>
+      <p class="farm-owner-note">«امسح المفتاح» بيشيل المفتاح من التليفون ده بس. بيانات العنابر والسجلات والنسخ مش بتتغير.</p>
     </div>
     <div id="farmOwnerTokenForm">
+      <p class="farm-owner-note">لو اخترت المفتاح: اعمله على <b>30 يوم بالكتير</b>، وبإذن <bdi dir="ltr">Contents: Read and write</bdi> على الريبو ده بس، وامسحه من جيت هاب أول ما تخلص.</p>
       <input class="farm-owner-input" id="farmOwnerToken" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_..." aria-label="مفتاح جيت هاب">
       <div class="farm-actions">
         <button class="file-button is-compact" id="farmOwnerSaveToken" type="button">احفظ المفتاح</button>
@@ -1839,6 +1846,7 @@ try { if (localStorage.getItem('farm.stop') === '1') { document.documentElement.
     </div>
   </div>
 </div>
+
 <div class="farm-dialog-scrim farm-owner-dialog" id="farmOwnerConfirm" hidden>
   <div class="farm-dialog" role="dialog" aria-modal="true" aria-labelledby="farmOwnerConfirmTitle">
     <p class="farm-dialog-title" id="farmOwnerConfirmTitle"></p>
@@ -1933,8 +1941,8 @@ try { if (localStorage.getItem('farm.stop') === '1') { document.documentElement.
     if (box) box.hidden = !saved;
     if (form) form.hidden = saved;
     if (tokenNote) tokenNote.textContent = saved
-      ? 'المفتاح محفوظ على التليفون ده بس. مفيش طريقة تعرضه تاني، ولو عايز تشيله اضغط «امسح المفتاح».'
-      : 'المفتاح بيتحفظ على التليفون ده بس، ومش موجود في الكود ولا على أي سيرفر.';
+      ? 'المفتاح محفوظ على التليفون ده بس، ومفيش طريقة تعرضه تاني.'
+      : 'المفتاح بيخلي فيه زرار جوه التطبيق. بيتحفظ على التليفون ده بس، ومش موجود في الكود.';
   }
 
   function refreshPanel(keepNote) {
