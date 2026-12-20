@@ -2131,6 +2131,19 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-med-with { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
 .farm-med-with.is-running { font-weight: 700; color: var(--ds-ink); }
 
+/* v147: منحنى الوزن والنافق */
+.farm-chart-wrap { padding: 2px 0 4px; }
+.farm-chart-title { margin: 6px 0 2px; font-size: var(--farm-fs-xs); font-weight: 700; color: var(--ds-ink-2); }
+.farm-chart-svg { display: block; width: 100%; height: auto; }
+.farm-chart-svg text { direction: ltr; }
+.farm-chart-base { stroke: var(--ds-hairline); stroke-width: 1; }
+.farm-chart-area { fill: var(--farm-panel); opacity: .45; }
+.farm-chart-line { fill: none; stroke: var(--ds-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.farm-chart-dot { fill: var(--ds-ink); }
+.farm-chart-text { fill: var(--ds-ink-2); font-size: 9px; font-weight: 700; }
+.farm-chart-empty { margin: 4px 0 2px; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
+.farm-chart-note { margin: 2px 0 6px; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
+
 /* v142: تنبيهات المزرعة */
 .farm-alerts { display: none; margin: 10px 0 2px; }
 html[data-farm-page="daily"] .farm-alerts { display: block; }
@@ -2555,7 +2568,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v146';
+  var APP_VERSION = 'qatee3-v147';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -21713,6 +21726,175 @@ function AlertStrip({ alerts, onDismiss, onClearAll }) {
   );
 }
 
+/* v147: منحنى الوزن والنافق لكل عنبر */
+function trendChartSvg(points, maxValue, ariaLabel) {
+  const width = 300;
+  const height = 96;
+  const padX = 30;
+  const padTop = 12;
+  const padBottom = 18;
+  const innerW = width - padX * 2;
+  const innerH = height - padTop - padBottom;
+  const max = Math.max(Number(maxValue) || 0, 1);
+  const step = points.length > 1 ? innerW / (points.length - 1) : 0;
+  const coords = points.map((point, position) => ({
+    x: padX + (points.length > 1 ? position * step : innerW / 2),
+    y: padTop + innerH - (Math.max(point.value, 0) / max) * innerH,
+    value: point.value,
+    date: point.date,
+  }));
+  const linePath = coords
+    .map(
+      (spot, position) =>
+        `${position === 0 ? "M" : "L"} ${spot.x.toFixed(1)} ${spot.y.toFixed(1)}`,
+    )
+    .join(" ");
+  const baseY = padTop + innerH;
+  const parts = [
+    react_shim_default.createElement("line", {
+      key: "base",
+      x1: padX,
+      y1: baseY,
+      x2: padX + innerW,
+      y2: baseY,
+      className: "farm-chart-base",
+    }),
+  ];
+  if (coords.length > 1) {
+    parts.push(
+      react_shim_default.createElement("path", {
+        key: "area",
+        d:
+          linePath +
+          ` L ${coords[coords.length - 1].x.toFixed(1)} ${baseY}` +
+          ` L ${coords[0].x.toFixed(1)} ${baseY} Z`,
+        className: "farm-chart-area",
+      }),
+    );
+    parts.push(
+      react_shim_default.createElement("path", {
+        key: "line",
+        d: linePath,
+        className: "farm-chart-line",
+      }),
+    );
+  }
+  coords.forEach((spot, position) => {
+    parts.push(
+      react_shim_default.createElement("circle", {
+        key: "dot" + position,
+        cx: spot.x,
+        cy: spot.y,
+        r: coords.length > 24 ? 1.6 : 2.4,
+        className: "farm-chart-dot",
+      }),
+    );
+  });
+  const shortDay = (iso) => {
+    const bits = splitIso(iso || "");
+    return bits.day && bits.month ? bits.day + "/" + bits.month : "";
+  };
+  const last = coords[coords.length - 1];
+  parts.push(
+    react_shim_default.createElement(
+      "text",
+      { key: "max", x: 2, y: padTop + 4, className: "farm-chart-text" },
+      fmtInt(max),
+    ),
+  );
+  parts.push(
+    react_shim_default.createElement(
+      "text",
+      { key: "first", x: padX, y: height - 4, className: "farm-chart-text" },
+      shortDay(coords[0].date),
+    ),
+  );
+  parts.push(
+    react_shim_default.createElement(
+      "text",
+      {
+        key: "last",
+        x: padX + innerW,
+        y: height - 4,
+        textAnchor: "end",
+        className: "farm-chart-text",
+      },
+      shortDay(last.date),
+    ),
+  );
+  return react_shim_default.createElement(
+    "svg",
+    {
+      className: "farm-chart-svg",
+      viewBox: `0 0 ${width} ${height}`,
+      role: "img",
+      "aria-label": ariaLabel,
+    },
+    parts,
+  );
+}
+function BarnTrend({ barn }) {
+  const row = calcBarn(barn);
+  const days = (barn.days || [])
+    .slice()
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const weights = [];
+  const mortality = [];
+  let dead = 0;
+  days.forEach((day) => {
+    dead += day.deaths;
+    if (day.followW > 0) weights.push({ date: day.date, value: day.followW });
+    if (row.placed > 0)
+      mortality.push({ date: day.date, value: (dead / row.placed) * 100 });
+  });
+  const weightMax = weights.reduce((top, point) => Math.max(top, point.value), 0);
+  const mortMax = Math.max(
+    2,
+    Math.ceil(mortality.reduce((top, point) => Math.max(top, point.value), 0)),
+  );
+  return react_shim_default.createElement(
+    "div",
+    { className: "farm-chart-wrap" },
+    react_shim_default.createElement(
+      "p",
+      { className: "farm-chart-title" },
+      "الوزن (جم)",
+    ),
+    weights.length > 0
+      ? trendChartSvg(weights, weightMax, "منحنى الوزن")
+      : react_shim_default.createElement(
+          "p",
+          { className: "farm-chart-empty" },
+          "لسه مفيش أوزان مسجلة في العنبر ده.",
+        ),
+    weights.length > 0
+      ? react_shim_default.createElement(
+          "p",
+          { className: "farm-chart-note" },
+          `آخر وزن ${fmtWeightG(weights[weights.length - 1].value)} جم يوم ${fmtDate(weights[weights.length - 1].date)}`,
+        )
+      : null,
+    react_shim_default.createElement(
+      "p",
+      { className: "farm-chart-title" },
+      "النافق التراكمي (٪)",
+    ),
+    mortality.length > 0
+      ? trendChartSvg(mortality, mortMax, "منحنى النافق")
+      : react_shim_default.createElement(
+          "p",
+          { className: "farm-chart-empty" },
+          "سجل عدد الكتاكيت الأول عشان نسبة النافق تتحسب.",
+        ),
+    mortality.length > 0
+      ? react_shim_default.createElement(
+          "p",
+          { className: "farm-chart-note" },
+          `آخر نسبة: ${fmtTwo(row.mortalityPct === null ? 0 : row.mortalityPct)}٪ · ${fmtInt(row.dead)} كتكوت`,
+        )
+      : null,
+  );
+}
 function BarnCard({
   index,
   barn,
@@ -21828,6 +22010,24 @@ function BarnCard({
                   ),
                 ],
           ),
+    chart:
+      row.followW > 0
+        ? [
+            foldItem("آخر وزن ", fmtWeightG(row.followW), " جم"),
+            row.mortalityPct === null
+              ? foldItem("", "مفيش نافق", "")
+              : foldItem("نافق ", fmtTwo(row.mortalityPct) + "%", ""),
+          ]
+        : [
+            react_shim_default.createElement(
+              "span",
+              null,
+              row.mortalityPct === null ? "سجل الوزن" : "مفيش وزن",
+            ),
+            row.mortalityPct === null
+              ? null
+              : foldItem("نافق ", fmtTwo(row.mortalityPct) + "%", ""),
+          ],
     dead:
       row.mortalityPct === null
         ? [foldItem("", fmtInt(row.dead), " \u0643\u062A\u0643\u0648\u062A")]
@@ -22336,6 +22536,11 @@ function BarnCard({
                       onSaveDay,
                     }),
                   ),
+                }),
+                /* @__PURE__ */ react_shim_default.createElement(Section, {
+                  title: "المنحنى",
+                  fold: { index: index, id: "chart", peek: foldPeek.chart },
+                  rows: react_shim_default.createElement(BarnTrend, { barn }),
                 }),
                 /* @__PURE__ */ react_shim_default.createElement(Section, {
                   title: `\u062D\u0633\u0627\u0628 \u062F\u0648\u0631\u0629 ${name}`,
