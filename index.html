@@ -1425,6 +1425,14 @@ html[data-farm-page="rate"] .farm-page > section:nth-of-type(6) { display: none 
 .farm-rate-thanks { margin: 0; font-size: var(--farm-fs); font-weight: 700; color: var(--ds-ink); }
 .farm-rate .farm-actions { margin-top: 6px; }
 
+/* v126: the about page opens with a plain description of the app */
+.farm-about-intro { display: none; }
+html[data-farm-page="about"] .farm-about-intro { display: flex; flex-direction: column; gap: 10px; }
+.farm-about-title { margin: 0; font-size: calc(var(--farm-fs) + 3px); font-weight: 700; color: var(--ds-ink); }
+.farm-about-intro p { margin: 0; }
+.farm-about-list { margin: 0; padding-inline-start: 22px; list-style: disc outside; }
+.farm-about-intro li { font-size: var(--farm-fs); line-height: 1.6; margin: 0 0 4px; }
+.farm-about-intro li:last-child { margin-bottom: 0; }
 /* credit: full credit on the about page, only the thin copyright line elsewhere */
 .farm-credit-brand, .farm-credit-name { display: none; }
 html[data-farm-page="about"] .farm-credit-brand,
@@ -2204,7 +2212,7 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v125';
+  var APP_VERSION = 'qatee3-v126';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -18802,7 +18810,18 @@ function App() {
       if (nextSettings.theme === "night" || nextSettings.theme === "light") setTheme(nextSettings.theme);
     }
   };
-  return /* @__PURE__ */ react_shim_default.createElement(FileCard, { lang: "ar", dir: "rtl" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-page" }, /* @__PURE__ */ react_shim_default.createElement(
+  return /* @__PURE__ */ react_shim_default.createElement(FileCard, { lang: "ar", dir: "rtl" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-page" }, react_shim_default.createElement("div", { className: "farm-about-intro", dir: "rtl" },
+    react_shim_default.createElement("h2", { className: "farm-about-title" }, "برنامج قطيع"),
+    react_shim_default.createElement("p", null, "هو برنامج يعمل على متابعة عنابر التسمين يوم بيوم."),
+    react_shim_default.createElement("p", null, "بتسجّل كل يوم في العنبر: العلف المستهلك، النافق، وزن الطيور، والدوا المضاف. والبرنامج بيحسب لك لوحده:"),
+    react_shim_default.createElement("ul", { className: "farm-about-list" },
+      react_shim_default.createElement("li", null, "إجمالي النافق ونسبته من الكتاكيت الحية"),
+      react_shim_default.createElement("li", null, "معامل التحويل"),
+      react_shim_default.createElement("li", null, "العلف المتبقي في العنبر بالكيلو والشكاير"),
+      react_shim_default.createElement("li", null, "حساب الدورة لكل عنبر وللمزرعة كلها")),
+    react_shim_default.createElement("p", null, "كل عنبر لوحده، وتقدر تضيف عنابر أو تحذفها وتغيّر أسمائها، والمراجعة والمجموع بيتحسبوا على العنابر الموجودة بس."),
+    react_shim_default.createElement("p", null, "بياناتك محفوظة على تليفونك، وتقدر تعمل نسخة احتياطية وتستعيدها في أي وقت."),
+    react_shim_default.createElement("p", null, "وتقدر ترجع لأي يوم قديم وتعدّله أو تحذفه.")), /* @__PURE__ */ react_shim_default.createElement(
     Header,
     {
       title: "\u0642\u0637\u064A\u0639",
