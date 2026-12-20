@@ -2555,7 +2555,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v145';
+  var APP_VERSION = 'qatee3-v146';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -20975,7 +20975,7 @@ function WeightSample({ barn, disabled, onSaveDay }) {
 }
 
 /* v140: كل العنابر جنب بعض في جدول واحد */
-function CompareHouses({ barns, onFarmReport }) {
+function CompareHouses({ barns, onFarmReport, onYesterdayReport }) {
   const orderOf = (name) => {
     const match = /(\d+)\s*$/.exec(name);
     return match ? Number(match[1]) : null;
@@ -21025,15 +21025,24 @@ function CompareHouses({ barns, onFarmReport }) {
       { className: "farm-compare-note" },
       "أرقام كل العنابر جنب بعض. اسم العنبر ثابت على اليمين، والجدول بيتزحلق جوه إطاره لو الشاشة ضيقة.",
     ),
-    onFarmReport
+    onFarmReport || onYesterdayReport
       ? react_shim_default.createElement(
           "div",
           { className: "farm-actions farm-report-row" },
-          react_shim_default.createElement(
-            FileButton,
-            { variant: "secondary", compact: true, onClick: onFarmReport },
-            "تقرير المزرعة للواتساب",
-          ),
+          onFarmReport
+            ? react_shim_default.createElement(
+                FileButton,
+                { variant: "secondary", compact: true, onClick: onFarmReport },
+                "تقرير المزرعة للواتساب",
+              )
+            : null,
+          onYesterdayReport
+            ? react_shim_default.createElement(
+                FileButton,
+                { variant: "primary", compact: true, onClick: onYesterdayReport },
+                "ملخص أمس للواتساب",
+              )
+            : null,
         )
       : null,
     react_shim_default.createElement(
@@ -21427,6 +21436,140 @@ function ReportDialog({ report, onClose }) {
     ),
   );
 }
+/* v146: العلف يكفي كام يوم، ملخص أمس، وتصدير السجل */
+function feedCover(barn, row) {
+  const list = (barn.days || [])
+    .slice()
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const recent = list.slice(-3);
+  const sacksAvg =
+    recent.length > 0
+      ? recent.reduce((sum, entry) => sum + entry.sacks, 0) / recent.length
+      : 0;
+  const perDay = sacksAvg * sackKg();
+  if (row.remainingKg === null)
+    return { days: null, note: "محتاج شحنة الأول", formula: void 0 };
+  if (row.remainingKg <= 0)
+    return {
+      days: 0,
+      done: true,
+      note: "العلف خلص",
+      formula: `= ${fmtInt(row.remainingKg)} كيلو`,
+    };
+  if (perDay <= 0)
+    return { days: null, note: "مفيش علف مسجل في آخر 3 أيام", formula: void 0 };
+  return {
+    days: row.remainingKg / perDay,
+    note: `آخر 3 أيام: ${fmtInt(perDay)} كيلو في اليوم`,
+    formula: `= ${fmtInt(row.remainingKg)} كيلو \xF7 ${fmtInt(perDay)} كيلو`,
+  };
+}
+function yesterdayIso() {
+  const today = todayIso();
+  if (!ISO_DAY.test(String(today || ""))) return "";
+  const at = new Date(dayMs(today) - 86400000);
+  const pad = (value) => String(value).padStart(2, "0");
+  return (
+    at.getUTCFullYear() +
+    "-" +
+    pad(at.getUTCMonth() + 1) +
+    "-" +
+    pad(at.getUTCDate())
+  );
+}
+function buildYesterdayReport(barns) {
+  const date = yesterdayIso();
+  const farm = calcFarm(barns);
+  const lines = [`ملخص أمس — ${fmtDate(date)}`];
+  const parts = [];
+  let sacks = 0;
+  let deaths = 0;
+  let logged = 0;
+  let lastLogged = "";
+  barns.forEach((barn, index) => {
+    const name = barn.name.trim() || `عنبر ${index + 1}`;
+    (barn.days || []).forEach((entry) => {
+      if (!lastLogged || entry.date > lastLogged) lastLogged = entry.date;
+    });
+    const day = (barn.days || []).find((entry) => entry.date === date);
+    if (!day) return;
+    logged += 1;
+    sacks += day.sacks;
+    deaths += day.deaths;
+    const bits = [];
+    if (day.sacks > 0) bits.push(`علف ${fmtSacks(day.sacks)} شيكارة`);
+    if (day.deaths > 0) bits.push(`نافق ${fmtInt(day.deaths)}`);
+    if (day.followW > 0) bits.push(`وزن ${fmtWeightG(day.followW)} جم`);
+    if (day.meds) bits.push(`دوا: ${day.meds}`);
+    parts.push(
+      `${name}: ${bits.length > 0 ? bits.join(" \xB7 ") : "مسجل من غير أرقام"}`,
+    );
+  });
+  lines.push(`الكتاكيت الحية دلوقتي: ${fmtInt(farm.alive)}`);
+  if (logged === 0) {
+    lines.push("مفيش أي عنبر اتسجل فيه يوم أمس.");
+    if (lastLogged) lines.push(`آخر يوم مسجل: ${fmtDate(lastLogged)}`);
+    return lines.join("\n");
+  }
+  lines.push(
+    `علف أمس: ${fmtSacks(sacks)} شيكارة \xB7 ${fmtInt(sacks * sackKg())} كيلو`,
+  );
+  lines.push(
+    `نافق أمس: ${fmtInt(deaths)}` +
+      (farm.placed > 0
+        ? ` \xB7 ${fmtTwo((deaths / farm.placed) * 100)}٪ من الكتاكيت`
+        : ""),
+  );
+  const meds = medsOnDate(barns, date);
+  if (meds.length > 0)
+    lines.push(
+      "دوا أمس: " + meds.map((entry) => `${entry.barn}: ${entry.text}`).join(" \xB7 "),
+    );
+  lines.push("");
+  parts.forEach((part) => lines.push(part));
+  return lines.join("\n");
+}
+function csvCell(value) {
+  const text = value === null || value === void 0 ? "" : String(value);
+  return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+}
+function buildBarnCsv(barn) {
+  const rows = [
+    ["التاريخ", "العمر (يوم)", "الشكاير", "العلف (كيلو)", "النافق", "وزن المتابعة (جم)", "الدوا أو التحصين"],
+  ];
+  (barn.days || [])
+    .slice()
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+    .forEach((day) => {
+      rows.push([
+        day.date,
+        day.age > 0 ? day.age : "",
+        day.sacks > 0 ? day.sacks : "",
+        day.sacks > 0 ? Math.round(day.sacks * sackKg() * 100) / 100 : "",
+        day.deaths > 0 ? day.deaths : "",
+        day.followW > 0 ? day.followW : "",
+        day.meds || "",
+      ]);
+    });
+  return "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}
+function downloadTextFile(fileName, text, type) {
+  try {
+    const blob = new Blob([text], { type: type || "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    link.rel = "noopener";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5e3);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
 /* v142: تنبيهات المزرعة */
 function readAlertsOff() {
   try {
@@ -21596,6 +21739,7 @@ function BarnCard({
   disabled,
 }) {
   const row = calcBarn(barn);
+  const feedCoverInfo = feedCover(barn, row);
   const ledger = saleLedger(barn);
   const hasCycle =
     (barn.days || []).length > 0 ||
@@ -21671,7 +21815,19 @@ function BarnCard({
               fmtInt(log.kg),
               " \u0643\u064A\u0644\u0648",
             ),
-          ],
+          ].concat(
+            feedCoverInfo.days === null || feedCoverInfo.days <= 0
+              ? []
+              : [
+                  foldItem(
+                    "\u064A\u0643\u0641\u064A ",
+                    feedCoverInfo.days < 1
+                      ? "\u0623\u0642\u0644 \u0645\u0646 \u064A\u0648\u0645"
+                      : fmtOne(feedCoverInfo.days),
+                    feedCoverInfo.days < 1 ? "" : " \u064A\u0648\u0645",
+                  ),
+                ],
+          ),
     dead:
       row.mortalityPct === null
         ? [foldItem("", fmtInt(row.dead), " \u0643\u062A\u0643\u0648\u062A")]
@@ -21984,6 +22140,26 @@ function BarnCard({
                           ? void 0
                           : `= ${feedVal(row.receivedKg)} \u2212 ${feedVal(log.kg)}`,
                     }),
+                    /* @__PURE__ */ react_shim_default.createElement(Row, {
+                      tone: "left",
+                      label: "العلف يكفي",
+                      value:
+                        feedCoverInfo.days === null
+                          ? "\u2014"
+                          : feedCoverInfo.done
+                            ? "خلص"
+                            : feedCoverInfo.days < 1
+                              ? "أقل من يوم"
+                              : fmtOne(feedCoverInfo.days),
+                      unit:
+                        feedCoverInfo.days === null ||
+                        feedCoverInfo.done ||
+                        feedCoverInfo.days < 1
+                          ? void 0
+                          : "يوم",
+                      note: feedCoverInfo.note,
+                      formula: feedCoverInfo.formula,
+                    }),
                     log.feedUpSacks !== null
                       ? /* @__PURE__ */ react_shim_default.createElement(Row, {
                           tone: "up",
@@ -22237,6 +22413,21 @@ function BarnCard({
                           disabled,
                         },
                         "تقرير للواتساب",
+                      ),
+                      react_shim_default.createElement(
+                        FileButton,
+                        {
+                          variant: "secondary",
+                          compact: true,
+                          disabled,
+                          onClick: () =>
+                            downloadTextFile(
+                              `qatee3-barn-${index + 1}-${todayIso()}.csv`,
+                              buildBarnCsv(barn),
+                              "text/csv;charset=utf-8",
+                            ),
+                        },
+                        "نزّل السجل إكسل",
                       ),
                     ),
                   ),
@@ -26039,6 +26230,11 @@ function App() {
             title: "تقرير المزرعة",
             text: buildFarmReport(barns),
           }),
+        onYesterdayReport: () =>
+          setReport({
+            title: "ملخص أمس",
+            text: buildYesterdayReport(barns),
+          }),
       }),
       report
         ? react_shim_default.createElement(ReportDialog, {
@@ -27079,7 +27275,17 @@ function calcDayList(barns) {
   function item(key, value, unit, pre) {
     return '<div class="farm-sum-item"><span class="k">' + key + '</span><span class="v">' + (pre ? '<span class="u">' + pre + "</span> " : "") + '<bdi dir="ltr">' + value + "</bdi>" + (unit ? ' <span class="u">' + unit + "</span>" : "") + "</span></div>";
   }
-  function pct(value) { return value === null || value === undefined ? "—" : value.toFixed(2) + "٪"; }
+  function feedCoverDays(barn, row) {
+  var list = (barn.days || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  var recent = list.slice(-3);
+  var sacksAvg = recent.length ? recent.reduce(function (sum, entry) { return sum + entry.sacks; }, 0) / recent.length : 0;
+  var perDay = sacksAvg * sackKg();
+  if (row.remainingKg === null) return null;
+  if (row.remainingKg <= 0) return 0;
+  if (perDay <= 0) return null;
+  return row.remainingKg / perDay;
+}
+function pct(value) { return value === null || value === undefined ? "—" : value.toFixed(2) + "٪"; }
   function n2(value) { return value === null || value === undefined ? "—" : (Math.round(value * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
 
   function renderSummary() {
@@ -27107,6 +27313,7 @@ function calcDayList(barns) {
       out += item("وزن الفراخ في العنبر", n2(row.birdsKg), "كجم");
       out += item("معامل التحويل", n2(row.fcr), "");
       if (row.receivedKg > 0) out += item("المتبقي من العلف", n2(row.remainingKg), "كجم", (Math.abs(row.remainingKg) / sackKg()).toLocaleString("en-US", { maximumFractionDigits: 1 }) + " شيكارة");
+      if (row.remainingKg !== null) { var coverDays = feedCoverDays(barn, row); out += item("العلف يكفي", coverDays === null ? "—" : (coverDays <= 0 ? "خلص" : (coverDays < 1 ? "أقل من يوم" : coverDays.toFixed(1))), coverDays === null || coverDays <= 0 || coverDays < 1 ? "" : "يوم"); }
       out += item("إعاشة", pct(row.livabilityPct), "");
       out += "</div></article>";
     });
