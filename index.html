@@ -1724,6 +1724,47 @@ html, body { overflow-x: clip; }
   html body .farm-fold.is-open .farm-collapse-body { margin-top: 6px !important; }
 }
 </style>
+
+<style>
+/* v109: المفتاح البعيد */
+html[data-farm-stopped] #root,
+html[data-farm-stopped] .farm-nav,
+html[data-farm-stopped] .farm-drawer,
+html[data-farm-stopped] .farm-scrim,
+html[data-farm-stopped] .farm-sum-page { display: none !important; }
+.farm-gate { display: none; }
+html[data-farm-stopped] .farm-gate {
+  display: flex; position: fixed; inset: 0; z-index: 9998; overflow: auto;
+  align-items: center; justify-content: center; padding: 24px 18px;
+  background: var(--ds-page);
+}
+.farm-gate-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.farm-gate-kicker { margin: 0; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); letter-spacing: .04em; }
+.farm-gate-title { margin: 0; font-size: calc(var(--farm-fs) + 9px); font-weight: 700; color: var(--ds-ink); line-height: 1.25; }
+.farm-gate-text { margin: 0; font-size: var(--farm-fs); line-height: 1.7; color: var(--ds-ink-2); }
+.farm-gate-contact { margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--farm-rule); display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.farm-gate-lead { margin: 0; font-size: var(--farm-fs-sm); line-height: 1.7; color: var(--ds-ink-2); }
+.farm-gate-owner { margin-top: 12px; }
+.farm-owner { display: none; }
+html[data-farm-owner-open] .farm-owner {
+  display: block; position: fixed; inset: 0; z-index: 10000; overflow: auto;
+  background: var(--ds-page); padding: 16px 14px 44px;
+}
+.farm-owner-inner { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.farm-owner-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 2px solid var(--farm-rule); }
+.farm-owner-title { margin: 0; font-size: calc(var(--farm-fs) + 3px); font-weight: 700; color: var(--ds-ink); }
+.farm-owner-sub { margin: 14px 0 0; padding: 6px 0 5px; border-top: 2px solid var(--farm-rule); border-bottom: 2px solid var(--farm-rule); font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
+.farm-owner-state { margin: 0; font-size: var(--farm-fs); color: var(--ds-ink); }
+.farm-owner-note { margin: 0; font-size: var(--farm-fs-xs); line-height: 1.7; color: var(--ds-ink-2); }
+.farm-owner-input { width: 100%; box-sizing: border-box; min-height: var(--farm-input-h); border: 1px solid var(--farm-field-line); border-radius: 6px; background: var(--farm-field); color: var(--ds-ink); font: inherit; padding: 4px 8px; }
+.farm-owner .farm-actions { margin-top: 0; }
+.farm-owner-dialog { z-index: 10002; }
+.farm-owner-dialog[hidden] { display: none !important; }
+</style>
+<script>
+/* v109: قبل ما الصفحة ترسم، لو الجهاز شاف التطبيق متوقف يخفي التطبيق من أول لحظة */
+try { if (localStorage.getItem('farm.stop') === '1') { document.documentElement.setAttribute('data-farm-stopped', '1'); } } catch (e) {}
+</script>
 </head>
 <body>
 <div id="root"></div>
@@ -1755,6 +1796,333 @@ html, body { overflow-x: clip; }
   <div id="farmSummaryCards"></div>
 </div>
 
+
+<div class="farm-gate" id="farmStopGate">
+  <div class="farm-gate-card">
+    <p class="farm-gate-kicker" data-owner-hold="1">قطيع</p>
+    <h1 class="farm-gate-title">التطبيق متوقف</h1>
+    <p class="farm-gate-text">التطبيق متوقف دلوقتي ومش هينفع تستخدمه. بياناتك اللي سجلتها محفوظة على تليفونك زي ما هي.</p>
+    <div class="farm-gate-contact">
+      <p class="farm-gate-lead">للتواصل وأي استفسارات يرجى التواصل مع مطور البرنامج واتساب على هذا الرقم:</p>
+      <div class="farm-contact-row">
+        <a class="farm-contact-num" href="https://wa.me/201112561033" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">0111 256 1033</bdi><span class="farm-contact-wa">واتساب</span></a>
+        <button class="farm-contact-copy" type="button" data-copy="01112561033">انسخ الرقم</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="farm-owner" id="farmOwnerPanel" role="dialog" aria-modal="true" aria-labelledby="farmOwnerTitle">
+  <div class="farm-owner-inner">
+    <div class="farm-owner-head">
+      <h1 class="farm-owner-title" id="farmOwnerTitle">التحكم في التطبيق</h1>
+      <button class="file-button is-compact" id="farmOwnerClose" type="button">إغلاق</button>
+    </div>
+    <p class="farm-owner-state">الحالة على الموقع: <b id="farmOwnerState">…</b></p>
+    <p class="farm-owner-note" id="farmOwnerNote"></p>
+    <div class="farm-actions">
+      <button class="file-button is-compact farm-tone-delete-soft" id="farmOwnerToggle" type="button" data-want="1">إيقاف التطبيق عند الكل</button>
+      <button class="file-button is-compact" id="farmOwnerRefresh" type="button">تحديث الحالة</button>
+    </div>
+    <h2 class="farm-owner-sub">مفتاح جيت هاب</h2>
+    <p class="farm-owner-note" id="farmOwnerTokenNote">المفتاح بيتحفظ على التليفون ده بس، ومش موجود في الكود ولا على أي سيرفر.</p>
+    <div id="farmOwnerTokenSaved" hidden>
+      <p class="farm-owner-state" id="farmOwnerTokenSavedLine">المفتاح محفوظ على التليفون ده.</p>
+      <div class="farm-actions">
+        <button class="file-button is-compact" id="farmOwnerForget" type="button">امسح المفتاح</button>
+      </div>
+    </div>
+    <div id="farmOwnerTokenForm">
+      <input class="farm-owner-input" id="farmOwnerToken" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_..." aria-label="مفتاح جيت هاب">
+      <div class="farm-actions">
+        <button class="file-button is-compact" id="farmOwnerSaveToken" type="button">احفظ المفتاح</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="farm-dialog-scrim farm-owner-dialog" id="farmOwnerConfirm" hidden>
+  <div class="farm-dialog" role="dialog" aria-modal="true" aria-labelledby="farmOwnerConfirmTitle">
+    <p class="farm-dialog-title" id="farmOwnerConfirmTitle"></p>
+    <p class="farm-dialog-text" id="farmOwnerConfirmText"></p>
+    <div class="farm-dialog-actions">
+      <button class="file-button is-compact farm-tone-delete" id="farmOwnerConfirmYes" type="button">نعم</button>
+      <button class="file-button is-compact" id="farmOwnerConfirmNo" type="button">لا</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* v109: المفتاح البعيد — قراءة الحالة، الشاشة المانعة، ولوحة التحكم على تليفون المالك بس */
+(function () {
+  var REPO = 'qatee3/qatee3.github.io';
+  var BRANCH = 'main';
+  var STATUS_PATH = './status.json';
+  var API = 'https://api.github.com/repos/' + REPO + '/contents/status.json';
+  var K_STOP = 'farm.stop';
+  var K_TOKEN = 'farm.owner.token';
+  var K_OWNER = 'farm.owner';
+  var root = document.documentElement;
+
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function el(id) { return document.getElementById(id); }
+  function authHeaders(token, json) {
+    var h = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' };
+    if (json) h['Content-Type'] = 'application/json';
+    return h;
+  }
+  function b64(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function stamp(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  /* ---------- الشاشة المانعة ---------- */
+  function isStopped() { return get(K_STOP) === '1'; }
+  function paintGate() {
+    if (isStopped()) root.setAttribute('data-farm-stopped', '1');
+    else root.removeAttribute('data-farm-stopped');
+  }
+  function setStopped(stopped) { set(K_STOP, stopped ? '1' : '0'); paintGate(); }
+
+  function readStatus() {
+    return fetch(STATUS_PATH + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (d) { return { ok: true, stopped: !!(d && d.stopped === true), at: (d && d.at) || null }; })
+      .catch(function () { return { ok: false, stopped: null, at: null }; });
+  }
+  var busy = false;
+  function checkStatus() {
+    if (busy) return Promise.resolve(null);
+    busy = true;
+    return readStatus().then(function (s) {
+      busy = false;
+      if (s.ok) setStopped(s.stopped);
+      return s;
+    });
+  }
+
+  /* ---------- لوحة التحكم ---------- */
+  var panelState = el('farmOwnerState');
+  var panelNote = el('farmOwnerNote');
+  var toggleBtn = el('farmOwnerToggle');
+
+  function note(text) { if (panelNote) panelNote.textContent = text || ''; }
+
+  function openPanel() {
+    root.setAttribute('data-farm-owner-open', '1');
+    var input = el('farmOwnerToken');
+    if (input) input.value = '';
+    refreshPanel(false);
+  }
+  function closePanel() { root.removeAttribute('data-farm-owner-open'); }
+
+  function syncTokenBlock() {
+    var saved = get(K_TOKEN) ? true : false;
+    var box = el('farmOwnerTokenSaved');
+    var form = el('farmOwnerTokenForm');
+    var tokenNote = el('farmOwnerTokenNote');
+    if (box) box.hidden = !saved;
+    if (form) form.hidden = saved;
+    if (tokenNote) tokenNote.textContent = saved
+      ? 'المفتاح محفوظ على التليفون ده بس. مفيش طريقة تعرضه تاني، ولو عايز تشيله اضغط «امسح المفتاح».'
+      : 'المفتاح بيتحفظ على التليفون ده بس، ومش موجود في الكود ولا على أي سيرفر.';
+  }
+
+  function refreshPanel(keepNote) {
+    if (!panelState || !toggleBtn) return;
+    if (!keepNote) { panelState.textContent = '…'; note(''); }
+    syncTokenBlock();
+    readStatus().then(function (s) {
+      if (!s.ok) {
+        panelState.textContent = 'مش قادر أقرا الحالة';
+        if (!keepNote) note('اتأكد إن النت شغال، وبعدها اضغط «تحديث الحالة».');
+        return;
+      }
+      panelState.textContent = s.stopped ? 'التطبيق متوقف' : 'التطبيق شغال';
+      if (!keepNote) note(s.at ? 'آخر تغيير: ' + stamp(s.at) : '');
+      toggleBtn.textContent = s.stopped ? 'تشغيل التطبيق من تاني' : 'إيقاف التطبيق عند الكل';
+      toggleBtn.className = 'file-button is-compact' + (s.stopped ? '' : ' farm-tone-delete-soft');
+      toggleBtn.setAttribute('data-want', s.stopped ? '0' : '1');
+    });
+  }
+
+  /* ---------- بوب أب نعم / لا ---------- */
+  var confirmBox = el('farmOwnerConfirm');
+  var confirmYes = el('farmOwnerConfirmYes');
+  var confirmNo = el('farmOwnerConfirmNo');
+  var pending = null;
+  function ask(title, text, danger, onYes) {
+    if (!confirmBox) return;
+    el('farmOwnerConfirmTitle').textContent = title;
+    el('farmOwnerConfirmText').textContent = text;
+    confirmYes.className = 'file-button is-compact' + (danger ? ' farm-tone-delete' : '');
+    pending = onYes;
+    confirmBox.hidden = false;
+    try { confirmYes.focus(); } catch (e) {}
+  }
+  function closeAsk() { if (confirmBox) confirmBox.hidden = true; pending = null; }
+  if (confirmNo) confirmNo.addEventListener('click', closeAsk);
+  if (confirmYes) confirmYes.addEventListener('click', function () {
+    var fn = pending;
+    closeAsk();
+    if (fn) fn();
+  });
+  if (confirmBox) confirmBox.addEventListener('click', function (e) { if (e.target === confirmBox) closeAsk(); });
+
+  /* ---------- قلب الملف ---------- */
+  function waitForLive(stopped, writtenAt, tries) {
+    tries = tries || 0;
+    return readStatus().then(function (s) {
+      if (s.ok && s.stopped === stopped && s.at === writtenAt) {
+        note(stopped
+          ? 'اتقفل عند الكل، والملف على الموقع اتغير. كل تليفون هيتقفل أول ما يفتح التطبيق.'
+          : 'اتشغّل تاني، والملف على الموقع اتغير. كل تليفون هيرجع يشتغل أول ما يفتح التطبيق.');
+        return true;
+      }
+      if (tries >= 20) {
+        note('التغيير اتحفظ على جيت هاب، لكن الموقع لسه بيحدّث. استنى دقيقة واضغط «تحديث الحالة».');
+        return false;
+      }
+      return new Promise(function (res) { setTimeout(res, 5000); })
+        .then(function () { return waitForLive(stopped, writtenAt, tries + 1); });
+    });
+  }
+
+  function doFlip(stopped) {
+    var token = get(K_TOKEN);
+    if (!token) { note('مفيش توكن على الجهاز. الزق التوكن تحت الأول.'); return; }
+    if (toggleBtn) toggleBtn.disabled = true;
+    note(stopped ? 'بوقف التطبيق…' : 'بشغّل التطبيق…');
+    var writtenAt = new Date().toISOString();
+    fetch(API + '?ref=' + BRANCH + '&t=' + Date.now(), { headers: authHeaders(token), cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401 || r.status === 403) throw new Error('التوكن مرفوض. اتأكد إنه لسه شغال وعنده إذن Contents.');
+        if (r.status === 404) throw new Error('ملف الحالة مش موجود على الريبو، أو التوكن مش شايفه.');
+        if (!r.ok) throw new Error('جيت هاب رد بـ ' + r.status + ' وقت قراءة الملف.');
+        return r.json();
+      })
+      .then(function (file) {
+        var body = JSON.stringify({ stopped: !!stopped, at: writtenAt }, null, 2) + '\n';
+        return fetch(API, {
+          method: 'PUT',
+          headers: authHeaders(token, true),
+          body: JSON.stringify({
+            message: stopped ? 'status: stop the app for everyone' : 'status: switch the app back on',
+            content: b64(body),
+            sha: file.sha,
+            branch: BRANCH
+          })
+        });
+      })
+      .then(function (r) {
+        if (!r.ok) throw new Error('جيت هاب رفض الحفظ (' + r.status + '). جرّب تاني.');
+        setStopped(stopped);
+        note(stopped ? 'اتقفل عند الكل. بستنى الموقع يحدّث…' : 'اتشغّل تاني. بستنى الموقع يحدّث…');
+        return waitForLive(stopped, writtenAt, 0);
+      })
+      .catch(function (e) { note(String(e && e.message ? e.message : e)); })
+      .then(function () {
+        if (toggleBtn) toggleBtn.disabled = false;
+        refreshPanel(true);
+      });
+  }
+
+  if (toggleBtn) toggleBtn.addEventListener('click', function () {
+    var wantStop = toggleBtn.getAttribute('data-want') === '1';
+    if (wantStop) {
+      ask('انت عايز تقفل التطبيق عند الكل؟',
+          'التطبيق هيتقفل على كل التليفونات اللي فيه، ومش هيرجع يشتغل غير لما تشغله من هنا تاني.',
+          true, function () { doFlip(true); });
+    } else {
+      ask('انت عايز تشغّل التطبيق تاني؟',
+          'التطبيق هيرجع يشتغل على كل التليفونات اللي فيه.',
+          false, function () { doFlip(false); });
+    }
+  });
+
+  /* ---------- التوكن ---------- */
+  var saveBtn = el('farmOwnerSaveToken');
+  if (saveBtn) saveBtn.addEventListener('click', function () {
+    var input = el('farmOwnerToken');
+    var token = (input && input.value ? input.value : '').trim();
+    if (!token) { note('الزق التوكن الأول.'); return; }
+    note('بتأكد التوكن مع جيت هاب…');
+    fetch('https://api.github.com/repos/' + REPO, { headers: authHeaders(token), cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) throw new Error('التوكن غلط أو انتهت صلاحيته.');
+        if (r.status === 403) throw new Error('جيت هاب رفض التوكن.');
+        if (r.status === 404) throw new Error('التوكن مش شايف الريبو ده. لازم يكون على ' + REPO + ' بس.');
+        if (!r.ok) throw new Error('جيت هاب رد بـ ' + r.status + '.');
+        return r.json();
+      })
+      .then(function (d) {
+        var can = !!(d && d.permissions && d.permissions.push);
+        if (!can) throw new Error('التوكن مش عنده إذن كتابة على الريبو. لازم Contents: Read and write.');
+        set(K_TOKEN, token);
+        set(K_OWNER, '1');
+        if (input) input.value = '';
+        note('المفتاح اتأكد واتحفظ على التليفون ده بس.');
+        refreshPanel(true);
+      })
+      .catch(function (e) { note(String(e && e.message ? e.message : e)); });
+  });
+
+  var forgetBtn = el('farmOwnerForget');
+  if (forgetBtn) forgetBtn.addEventListener('click', function () {
+    del(K_TOKEN);
+    del(K_OWNER);
+    note('المفتاح اتمسح من التليفون. لو عايز تتحكم تاني، الزق مفتاح جديد.');
+    refreshPanel(true);
+  });
+
+  /* ---------- باب المالك المخفي: ضغطة طويلة على سطر الحقوق ---------- */
+  var holdTimer = null, holdX = 0, holdY = 0;
+  function clearHold() { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } }
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('.farm-credit, [data-owner-hold]') : null;
+    if (!t) return;
+    holdX = e.clientX; holdY = e.clientY;
+    clearHold();
+    holdTimer = setTimeout(function () { holdTimer = null; openPanel(); }, 800);
+  }, true);
+  document.addEventListener('pointerup', clearHold, true);
+  document.addEventListener('pointercancel', clearHold, true);
+  document.addEventListener('pointermove', function (e) {
+    if (!holdTimer) return;
+    if (Math.abs(e.clientX - holdX) > 12 || Math.abs(e.clientY - holdY) > 12) clearHold();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (confirmBox && !confirmBox.hidden) { closeAsk(); return; }
+    if (root.getAttribute('data-farm-owner-open')) closePanel();
+  });
+
+  var closeBtn = el('farmOwnerClose');
+  if (closeBtn) closeBtn.addEventListener('click', closePanel);
+  var refreshBtn = el('farmOwnerRefresh');
+  if (refreshBtn) refreshBtn.addEventListener('click', function () { refreshPanel(false); });
+  /* ---------- التشغيل ---------- */
+  paintGate();
+  syncTokenBlock();
+  checkStatus();
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') checkStatus();
+  });
+  window.addEventListener('pageshow', function () { checkStatus(); });
+  setInterval(function () {
+    if (document.visibilityState === 'visible') checkStatus();
+  }, 300000);
+})();
+</script>
 <script type="module">
 // ../../skills/platform/files/render/page-kit/kit.js
 var H3 = Object.create;
