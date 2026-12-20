@@ -2516,7 +2516,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v138';
+  var APP_VERSION = 'qatee3-v139';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -17451,16 +17451,20 @@ function barnArrivalIso(barn) {
     pad(date.getUTCDate())
   );
 }
-function calcDays(entries, today = todayIso()) {
+function calcDays(entries, today = todayIso(), medsLog) {
   let sacks = 0;
   let deaths = 0;
   let medsDays = 0;
   let todaySacks = 0;
   let todayDeaths = 0;
+  const medsDates = /* @__PURE__ */ new Set();
+  (Array.isArray(medsLog) ? medsLog : []).forEach((entry) => {
+    if (entry && ISO_DAY.test(entry.date || "")) medsDates.add(entry.date);
+  });
+  medsDays = medsDates.size;
   for (const row of entries) {
     sacks += row.sacks;
     deaths += row.deaths;
-    if (row.meds !== "") medsDays += 1;
     if (row.date === today) {
       todaySacks += row.sacks;
       todayDeaths += row.deaths;
@@ -17601,7 +17605,7 @@ function saleLedger(barn) {
 }
 function calcBarn(barn) {
   const placed = num(barn.placed);
-  const log = calcDays(barn.days);
+  const log = calcDays(barn.days, void 0, barn.meds);
   const carry = barn.carry && typeof barn.carry === "object" ? barn.carry : {};
   const followW = log.followW > 0 ? log.followW : num(carry.followW);
   const startW = log.startW > 0 ? log.startW : num(carry.startW);
@@ -17788,6 +17792,52 @@ function calcFarm(barns) {
     loggedDays: dates.size,
   };
 }
+function medsOnDate(barns, date) {
+  const out = [];
+  barns.forEach((barn, index) => {
+    const name = barn.name.trim() || `\u0639\u0646\u0628\u0631 ${index + 1}`;
+    (Array.isArray(barn.meds) ? barn.meds : []).forEach((entry) => {
+      if (entry.date !== date) return;
+      out.push({
+        barn: name,
+        text: entry.dose ? entry.name + " \xB7 " + entry.dose : entry.name,
+      });
+    });
+  });
+  return out;
+}
+// v139: الدوا بقى في خانة «الدوا والتحصين»، فبننقل أي دوا قديم مكتوب في السجل اليومي مرة واحدة.
+function migrateDayMeds(barns) {
+  let moved = 0;
+  const details = [];
+  const next = barns.map((barn) => {
+    const log = Array.isArray(barn.meds) ? barn.meds.slice() : [];
+    const seen = new Set(
+      log.map((entry) => entry.date + "|" + String(entry.name).trim().toLowerCase()),
+    );
+    let changed = false;
+    const days = barn.days.map((day) => {
+      const text = typeof day.meds === "string" ? day.meds.trim() : "";
+      if (text === "") return day;
+      changed = true;
+      const key = day.date + "|" + text.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        log.push({ date: day.date, name: text, dose: "", days: 0 });
+        moved += 1;
+        details.push({ barn: barn.name, date: day.date, name: text });
+      }
+      return { ...day, meds: "" };
+    });
+    if (!changed) return barn;
+    return {
+      ...barn,
+      days,
+      meds: log.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)),
+    };
+  });
+  return { barns: next, moved, details };
+}
 function farmDays(barns) {
   const byDate = /* @__PURE__ */ new Map();
   barns.forEach((barn, index) => {
@@ -17798,7 +17848,6 @@ function farmDays(barns) {
         sacks: day.sacks,
         kg: day.sacks * sackKg(),
         deaths: day.deaths,
-        meds: day.meds,
       };
       const list = byDate.get(day.date);
       if (list) list.push(line);
@@ -17818,9 +17867,7 @@ function calcDay(barns, date) {
   const prevLines = prevDate ? (byDate.get(prevDate) ?? []) : [];
   const sacks = lines.reduce((sum, line) => sum + line.sacks, 0);
   const deaths = lines.reduce((sum, line) => sum + line.deaths, 0);
-  const meds = lines
-    .filter((line) => line.meds !== "")
-    .map((line) => ({ barn: line.name, text: line.meds }));
+  const meds = medsOnDate(barns, date);
   const shipments = [];
   barns.forEach((barn, index) => {
     const name = barn.name.trim() || `\u0639\u0646\u0628\u0631 ${index + 1}`;
@@ -17868,9 +17915,7 @@ function calcDayList(barns) {
       kg: sacks * sackKg(),
       deaths: lines.reduce((sum, line) => sum + line.deaths, 0),
       barns: lines.length,
-      meds: lines
-        .filter((line) => line.meds !== "")
-        .map((line) => ({ barn: line.name, text: line.meds })),
+      meds: medsOnDate(barns, date),
       deltaSacks: prevSacks === null ? null : sacks - prevSacks,
       deltaKg: prevSacks === null ? null : (sacks - prevSacks) * sackKg(),
     };
@@ -18628,7 +18673,6 @@ function DayEditor({
   const [deaths, setDeaths] = react_shim_default.useState(
     entry.deaths > 0 ? String(entry.deaths) : "",
   );
-  const [meds, setMeds] = react_shim_default.useState(entry.meds);
   const [age, setAge] = react_shim_default.useState(
     entry.age > 0 ? String(entry.age) : "",
   );
@@ -18662,7 +18706,6 @@ function DayEditor({
     }
     const sacksValue = sacks === "" ? 0 : Number(sacks);
     const deathsValue = deaths === "" ? 0 : Number(deaths);
-    const medsValue = meds.trim();
     const ageValue = age === "" ? 0 : Number(age);
     const startWValue =
       startW === "" ? (entry.startW > 0 ? entry.startW : 0) : Number(startW);
@@ -18682,7 +18725,6 @@ function DayEditor({
       sacksValue <= 0 &&
       totalSacks <= 0 &&
       deathsValue <= 0 &&
-      medsValue === "" &&
       ageValue <= 0 &&
       startWValue <= 0 &&
       followWValue <= 0
@@ -18704,7 +18746,7 @@ function DayEditor({
       date,
       sacks: totalSacks,
       deaths: deathsValue,
-      meds: medsValue,
+      meds: "",
       age: ageValue,
       startW: startWValue,
       followW: followWValue,
@@ -18806,25 +18848,13 @@ function DayEditor({
           showType2 ? "شيل النوع التاني" : "+ نوع تاني",
         ),
       ),
-      react_shim_default.createElement(
-        "div",
-        { className: "farm-pair" },
-        react_shim_default.createElement(Field, {
-          label: "الوزن الحالي (جرام)",
-          value: followW,
-          placeholder: "0",
-          onChange: setFollowW,
-          disabled,
-        }),
-        react_shim_default.createElement(Field, {
-          label: "الدواء المضاف",
-          kind: "text",
-          value: meds,
-          placeholder: "اسم الدوا",
-          onChange: setMeds,
-          disabled,
-        }),
-      ),
+      react_shim_default.createElement(Field, {
+        label: "الوزن الحالي (جرام)",
+        value: followW,
+        placeholder: "0",
+        onChange: setFollowW,
+        disabled,
+      }),
       /* @__PURE__ */ react_shim_default.createElement(
         "div",
         { className: "farm-feed-inline is-compact" },
@@ -18982,18 +19012,6 @@ function DayRowView({ index, entry, disabled, onEdit, onRemove }) {
               " جم",
             )
           : null,
-        entry.meds
-          ? react_shim_default.createElement(
-              "span",
-              { className: "farm-day-fact farm-feed-meds" },
-              react_shim_default.createElement(
-                "span",
-                { className: "farm-feed-meds-icon" },
-                GLYPH.pill,
-              ),
-              entry.meds,
-            )
-          : null,
       ),
       Array.isArray(entry.sample) && entry.sample.length
         ? react_shim_default.createElement(
@@ -19135,7 +19153,6 @@ function DailyLog({
   const [showType2, setShowType2] = react_shim_default.useState(false);
   const lastBarnType = feedTypeTotals(barn).lastType || "";
   const [deaths, setDeaths] = react_shim_default.useState("");
-  const [meds, setMeds] = react_shim_default.useState("");
   const age = sharedAge === void 0 ? "" : sharedAge;
   const setAge = onAge || function () {};
   const [startW, setStartW] = react_shim_default.useState("");
@@ -19167,7 +19184,7 @@ function DailyLog({
             setEditing(null);
             setNote(
               next.date === entry.date
-                ? `\u0627\u062A\u0639\u062F\u0644 \u064A\u0648\u0645 ${fmtDate(next.date)}: ${fmtSacks(next.sacks)} \u0634\u064A\u0643\u0627\u0631\u0629\u060C \u0646\u0627\u0641\u0642 ${fmtInt(next.deaths)}${next.meds ? `\u060C \u062F\u0648\u0627: ${next.meds}` : ""}.`
+                ? `\u0627\u062A\u0639\u062F\u0644 \u064A\u0648\u0645 ${fmtDate(next.date)}: ${fmtSacks(next.sacks)} \u0634\u064A\u0643\u0627\u0631\u0629\u060C \u0646\u0627\u0641\u0642 ${fmtInt(next.deaths)}.`
                 : `\u0627\u062A\u0646\u0642\u0644 \u0627\u0644\u064A\u0648\u0645 \u0645\u0646 ${fmtDate(entry.date)} \u0644\u0640 ${fmtDate(next.date)}: ${fmtSacks(next.sacks)} \u0634\u064A\u0643\u0627\u0631\u0629\u060C \u0646\u0627\u0641\u0642 ${fmtInt(next.deaths)}.`,
             );
           },
@@ -19205,8 +19222,6 @@ function DailyLog({
       sacks === "" ? (existing ? existing.sacks : 0) : Number(sacks);
     const deathsValue =
       deaths === "" ? (existing ? existing.deaths : 0) : Number(deaths);
-    const medsValue =
-      meds.trim() === "" ? (existing ? existing.meds : "") : meds.trim();
     const ageValue =
       age === "" ? (existing && existing.age ? existing.age : 0) : Number(age);
     const startWValue =
@@ -19236,7 +19251,6 @@ function DailyLog({
       sacksValue <= 0 &&
       totalSacks <= 0 &&
       deathsValue <= 0 &&
-      medsValue === "" &&
       ageValue <= 0 &&
       startWValue <= 0 &&
       followWValue <= 0
@@ -19258,7 +19272,7 @@ function DailyLog({
       date,
       sacks: totalSacks,
       deaths: deathsValue,
-      meds: medsValue,
+      meds: "",
       age: ageValue,
       startW: startWValue,
       followW: followWValue,
@@ -19266,13 +19280,12 @@ function DailyLog({
     });
     setSacks("");
     setDeaths("");
-    setMeds("");
     setAge("");
     setStartW("");
     setFollowW("");
     const arrival = barnArrivalIso(barn);
     setNote(
-      `اتسجل يوم ${fmtDate(date)}: ${[sacksValue > 0 ? `${fmtSacks(sacksValue)} شيكارة` : "", deathsValue > 0 ? `نافق ${fmtInt(deathsValue)}` : "", ageValue > 0 ? `عمر ${fmtInt(ageValue)} يوم` : "", followWValue > 0 ? `وزن ${fmtInt(followWValue)} جم` : "", startWValue > 0 ? `بداية ${fmtInt(startWValue)} جم` : "", medsValue ? `دوا: ${medsValue}` : ""].filter(Boolean).join("، ")}.` +
+      `اتسجل يوم ${fmtDate(date)}: ${[sacksValue > 0 ? `${fmtSacks(sacksValue)} شيكارة` : "", deathsValue > 0 ? `نافق ${fmtInt(deathsValue)}` : "", ageValue > 0 ? `عمر ${fmtInt(ageValue)} يوم` : "", followWValue > 0 ? `وزن ${fmtInt(followWValue)} جم` : "", startWValue > 0 ? `بداية ${fmtInt(startWValue)} جم` : ""].filter(Boolean).join("، ")}.` +
         (arrival && date < arrival
           ? ` ملاحظة: اليوم ده قبل يوم استلام الكتاكيت (${fmtDate(arrival)}).`
           : ""),
@@ -19359,25 +19372,13 @@ function DailyLog({
           showType2 ? "شيل النوع التاني" : "+ نوع تاني",
         ),
       ),
-      react_shim_default.createElement(
-        "div",
-        { className: "farm-pair" },
-        react_shim_default.createElement(Field, {
-          label: "الوزن الحالي (جرام)",
-          value: followW,
-          placeholder: "0",
-          onChange: setFollowW,
-          disabled,
-        }),
-        react_shim_default.createElement(Field, {
-          label: "الدواء المضاف",
-          kind: "text",
-          value: meds,
-          placeholder: "اسم الدوا",
-          onChange: setMeds,
-          disabled,
-        }),
-      ),
+      react_shim_default.createElement(Field, {
+        label: "الوزن الحالي (جرام)",
+        value: followW,
+        placeholder: "0",
+        onChange: setFollowW,
+        disabled,
+      }),
       showStartW || baselineW <= 0
         ? null
         : /* @__PURE__ */ react_shim_default.createElement(
@@ -21816,7 +21817,7 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
                       barn.days.length > 0
                         ? barn.days[barn.days.length - 1].date
                         : null,
-                    baselineW: calcDays(barn.days).startW,
+                    baselineW: calcDays(barn.days, void 0, barn.meds).startW,
                     takenDates: barn.days.map((row) => row.date),
                     prevSacks: prev ? prev.sacks : null,
                     disabled: false,
@@ -23970,7 +23971,8 @@ function App() {
     storeWiped.current = true;
     const savedList = stored && Array.isArray(stored.barns) ? stored.barns : [];
     if (savedList.length === 0) return;
-    const next = { barns: compactBarns(barns) };
+    const migrated = migrateDayMeds(barns);
+    const next = { barns: compactBarns(migrated.barns) };
     if (JSON.stringify(next) !== JSON.stringify(stored)) setStored(next);
   }, []);
   const farm = calcFarm(barns);
@@ -25657,16 +25659,20 @@ function barnAgeOn(barn, date) {
   var value = anchor.age + elapsed;
   return value > 0 ? value : 0;
 }
-function calcDays(entries, today = todayIso()) {
+function calcDays(entries, today = todayIso(), medsLog) {
   let sacks = 0;
   let deaths = 0;
   let medsDays = 0;
   let todaySacks = 0;
   let todayDeaths = 0;
+  const medsDates = /* @__PURE__ */ new Set();
+  (Array.isArray(medsLog) ? medsLog : []).forEach((entry) => {
+    if (entry && ISO_DAY.test(entry.date || "")) medsDates.add(entry.date);
+  });
+  medsDays = medsDates.size;
   for (const row of entries) {
     sacks += row.sacks;
     deaths += row.deaths;
-    if (row.meds !== "") medsDays += 1;
     if (row.date === today) {
       todaySacks += row.sacks;
       todayDeaths += row.deaths;
@@ -25786,7 +25792,7 @@ function saleLedger(barn) {
 }
 function calcBarn(barn) {
   const placed = num(barn.placed);
-  const log = calcDays(barn.days);
+  const log = calcDays(barn.days, void 0, barn.meds);
   const carry = barn.carry && typeof barn.carry === "object" ? barn.carry : {};
   const followW = log.followW > 0 ? log.followW : num(carry.followW);
   const startW = log.startW > 0 ? log.startW : num(carry.startW);
@@ -25937,8 +25943,7 @@ function farmDays(barns) {
         name: barn.name.trim() || `\u0639\u0646\u0628\u0631 ${index + 1}`,
         sacks: day.sacks,
         kg: day.sacks * sackKg(),
-        deaths: day.deaths,
-        meds: day.meds
+        deaths: day.deaths
       };
       const list = byDate.get(day.date);
       if (list) list.push(line);
