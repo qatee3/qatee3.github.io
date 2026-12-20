@@ -2115,6 +2115,19 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-qall-total { margin: 0; font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
 .farm-qall-note { margin: 0; font-size: var(--farm-fs-sm); color: var(--ds-ink-2); }
 
+/* v135: سجل الدوا والتحصين */
+.farm-med-list { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.farm-med-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 5px 0; border-top: 1px solid var(--ds-hairline);
+}
+.farm-med-row:first-child { border-top: 0; }
+.farm-med-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.farm-med-name { font-size: var(--farm-fs); font-weight: 700; color: var(--ds-ink); }
+.farm-med-sub { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
+.farm-med-with { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
+.farm-med-with.is-running { font-weight: 700; color: var(--ds-ink); }
+
 </style>
 </head>
 <body>
@@ -2479,7 +2492,7 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v134';
+  var APP_VERSION = 'qatee3-v135';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -17081,6 +17094,7 @@ function emptyBarn(index) {
     days: [],
     received: [],
     sales: [],
+    meds: [],
   };
 }
 function num(value) {
@@ -17243,7 +17257,7 @@ function migrateBarn(barn, saved) {
   delete next.followW;
   delete next.water;
   delete next.cost;
-  delete next.meds;
+  if (!Array.isArray(next.meds)) delete next.meds;
   delete next.carry;
   if (!has) return next;
   if (next.days.length === 0) {
@@ -17278,6 +17292,7 @@ function readBarns(stored) {
       days: readDays(saved.days),
       received: readReceived(saved.received),
       sales: readSales(saved.sales),
+      meds: readMeds(saved.meds),
     };
     return migrateBarn(base, saved);
   });
@@ -17347,6 +17362,7 @@ function compactBarns(barns) {
         : [shipment.date, shipment.kg],
     ),
     sales: (barn.sales || []).map((sale) => [sale.date, sale.count, sale.kg]),
+    meds: (barn.meds || []).map((entry) => [entry.date, entry.name, entry.dose, entry.days]),
   }));
 }
 function dayMs(iso) {
@@ -19373,6 +19389,155 @@ function DailyLog({
       : null,
   );
 }
+/* v135: سجل الدوا والتحصين — اسم الدوا، الجرعة، التاريخ، وفترة السحب */
+function MedLog({ barn, disabled, onAdd, onRemove }) {
+  const today = todayIso();
+  const start = splitIso(today);
+  const [day, setDay] = react_shim_default.useState(start.day);
+  const [month, setMonth] = react_shim_default.useState(start.month);
+  const [year, setYear] = react_shim_default.useState(start.year);
+  const [name, setName] = react_shim_default.useState("");
+  const [dose, setDose] = react_shim_default.useState("");
+  const [days, setDays] = react_shim_default.useState("");
+  const [note, setNote] = react_shim_default.useState("");
+  const list = Array.isArray(barn.meds) ? barn.meds : [];
+  const save = () => {
+    if (disabled) return;
+    const date = isoDate(day, month, year);
+    if (name.trim() === "") {
+      setNote("اكتب اسم الدوا أو التحصين الأول.");
+      return;
+    }
+    if (!date) {
+      setNote("التاريخ مش مظبوط. راجع اليوم والشهر والسنة.");
+      return;
+    }
+    if (date > today) {
+      setNote(`التاريخ ${fmtDate(date)} لسه في المستقبل. اكتب تاريخ النهاردة (${fmtDate(today)}) أو أي يوم قبله.`);
+      return;
+    }
+    const wait = Math.max(Math.round(Number(days) || 0), 0);
+    onAdd({ date, name: name.trim(), dose: dose.trim(), days: wait });
+    const end = wait > 0 ? addDaysIso(date, wait) : "";
+    setName("");
+    setDose("");
+    setDays("");
+    setNote(
+      `اتسجل ${name.trim()} يوم ${fmtDate(date)}` +
+        (wait > 0 ? `، وفترة السحب ${fmtInt(wait)} يوم بتنتهي ${fmtDate(end)}.` : "، ومفيش فترة سحب."),
+    );
+  };
+  return react_shim_default.createElement(
+    "div",
+    { className: "farm-sec" },
+    react_shim_default.createElement(
+      "div",
+      { className: "farm-feed-form" },
+      react_shim_default.createElement(DateFields, {
+        label: "التاريخ (يوم / شهر / سنة)",
+        day,
+        month,
+        year,
+        onDay: setDay,
+        onMonth: setMonth,
+        onYear: setYear,
+        disabled,
+      }),
+      react_shim_default.createElement(
+        "div",
+        { className: "farm-pair" },
+        react_shim_default.createElement(Field, {
+          label: "اسم الدوا أو التحصين",
+          kind: "text",
+          value: name,
+          placeholder: "مثال: تايلوزين",
+          onChange: setName,
+          disabled,
+        }),
+        react_shim_default.createElement(Field, {
+          label: "الجرعة",
+          kind: "text",
+          value: dose,
+          placeholder: "مثال: 1 مل / لتر",
+          onChange: setDose,
+          disabled,
+        }),
+      ),
+      react_shim_default.createElement(
+        "div",
+        { className: "farm-pair" },
+        react_shim_default.createElement(Field, {
+          label: "فترة السحب (أيام)",
+          value: days,
+          placeholder: "0",
+          onChange: setDays,
+          disabled,
+        }),
+        react_shim_default.createElement(
+          "div",
+          { className: "farm-feed-save" },
+          react_shim_default.createElement(
+            FileButton,
+            { variant: "primary", compact: true, onClick: save, disabled },
+            "أضف الدوا",
+          ),
+        ),
+      ),
+      react_shim_default.createElement(
+        "p",
+        { className: "farm-feed-note" },
+        "لو الدوا مالوش فترة سحب، سيبها 0.",
+      ),
+      note ? react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null,
+    ),
+    list.length === 0
+      ? react_shim_default.createElement(
+          "p",
+          { className: "farm-feed-note" },
+          "لسه مفيش دوا أو تحصين مسجل في العنبر ده.",
+        )
+      : react_shim_default.createElement(
+          "div",
+          { className: "farm-feed-list farm-med-list" },
+          list.map((entry, position) => {
+            const end = medWithdrawalEnd(entry);
+            const running = end !== "" && entry.date <= today && end >= today;
+            return react_shim_default.createElement(
+              "div",
+              { className: "farm-med-row", key: entry.date + "|" + entry.name + "|" + position },
+              react_shim_default.createElement(
+                "div",
+                { className: "farm-med-main" },
+                react_shim_default.createElement("span", { className: "farm-med-name" }, entry.name),
+                react_shim_default.createElement(
+                  "span",
+                  { className: "farm-med-sub" },
+                  `${fmtDate(entry.date)}${entry.dose ? " · " + entry.dose : ""}`,
+                ),
+                react_shim_default.createElement(
+                  "span",
+                  { className: "farm-med-with" + (running ? " is-running" : "") },
+                  entry.days > 0
+                    ? `سحب ${fmtInt(entry.days)} يوم · ينتهي ${fmtDate(end)}${running ? " · لسه شغال" : ""}`
+                    : "مفيش فترة سحب",
+                ),
+              ),
+              react_shim_default.createElement(
+                FileButton,
+                {
+                  variant: "secondary",
+                  compact: true,
+                  className: "farm-tone-neutral",
+                  disabled,
+                  onClick: () => onRemove(position),
+                },
+                "حذف",
+              ),
+            );
+          }),
+        ),
+  );
+}
 function SaleLog({ barn, disabled, onAdd, onRemove, onEdit }) {
   const today = todayIso();
   const start = splitIso(today);
@@ -20231,6 +20396,8 @@ function BarnCard({
   onAddSale,
   onRemoveSale,
   onEditSale,
+  onAddMed,
+  onRemoveMed,
   onClear,
   onRemove,
   canRemove,
@@ -20345,6 +20512,13 @@ function BarnCard({
               "لسه مفيش بيع",
             ),
           ],
+    meds: (() => {
+      const list = Array.isArray(barn.meds) ? barn.meds : [];
+      if (list.length === 0) return [foldItem("", "مفيش دوا مسجل", "")];
+      const running = runningWithdrawal(barn);
+      if (running) return [foldItem("سحب شغال · ", running.entry.name, " · لحد " + fmtDate(running.end))];
+      return [foldItem("آخر دوا · ", list[0].name, " · " + fmtDate(list[0].date))];
+    })(),
     cycle:
       row.fcr === null && row.epef === null
         ? [
@@ -20458,6 +20632,21 @@ function BarnCard({
             BarnFold,
             {
               index: index,
+              id: "meds",
+              title: "الدوا والتحصين",
+              peek: foldPeek.meds,
+            },
+            /* @__PURE__ */ react_shim_default.createElement(MedLog, {
+              barn,
+              disabled,
+              onAdd: (entry) => onAddMed(entry),
+              onRemove: (position) => onRemoveMed(position),
+            }),
+          ),
+          /* @__PURE__ */ react_shim_default.createElement(
+            BarnFold,
+            {
+              index: index,
               id: "feedin",
               title: "العلف الوارد",
               peek: foldPeek.feedin,
@@ -20492,6 +20681,16 @@ function BarnCard({
                       `. البيع لسه موجود وتقدر تحذفه، وممكن يكون فيه نافق لسه ما اتسجلش.`,
                   )
                 : null,
+              (() => {
+                const running = runningWithdrawal(barn);
+                if (!running) return null;
+                const entry = running.entry;
+                return react_shim_default.createElement(
+                  Callout,
+                  { title: "فترة سحب شغالة", tone: "warning" },
+                  `آخر دوا في العنبر ده: ${entry.name}${entry.dose ? " (" + entry.dose + ")" : ""} يوم ${fmtDate(entry.date)}. فترة السحب ${fmtInt(entry.days)} يوم وبتنتهي ${fmtDate(running.end)}. متبيعش فراخ من العنبر ده قبل ${fmtDate(addDaysIso(running.end, 1))}.`,
+                );
+              })(),
               react_shim_default.createElement(SaleLog, {
                 barn,
                 disabled,
@@ -23032,6 +23231,57 @@ function quickDefaultAge(barn) {
   const row = calcBarn(barn);
   return row.ageToday > 0 ? row.ageToday : row.age > 0 ? row.age : 0;
 }
+/* v135: الدوا والتحصين — كل حقنة/دوا بتاريخه وفترة سحبه */
+function addDaysIso(iso, days) {
+  if (!ISO_DAY.test(String(iso || ""))) return "";
+  const count = Math.round(Number(days));
+  if (!Number.isFinite(count) || count <= 0) return "";
+  const ms = dayMs(iso) + count * 86400000;
+  const date = new Date(ms);
+  const pad = (value) => String(value).padStart(2, "0");
+  return date.getUTCFullYear() + "-" + pad(date.getUTCMonth() + 1) + "-" + pad(date.getUTCDate());
+}
+function readMeds(value) {
+  if (!Array.isArray(value)) return [];
+  const rows = [];
+  for (const item of value) {
+    let date = "";
+    let name = "";
+    let dose = "";
+    let days = 0;
+    if (Array.isArray(item)) {
+      date = typeof item[0] === "string" ? item[0] : "";
+      name = typeof item[1] === "string" ? item[1].trim() : "";
+      dose = typeof item[2] === "string" ? item[2].trim() : "";
+      days = Math.max(Math.round(Number(item[3]) || 0), 0);
+    } else if (item && typeof item === "object") {
+      date = typeof item.date === "string" ? item.date : "";
+      name = typeof item.name === "string" ? item.name.trim() : "";
+      dose = typeof item.dose === "string" ? item.dose.trim() : "";
+      days = Math.max(Math.round(Number(item.days) || 0), 0);
+    } else {
+      continue;
+    }
+    if (!ISO_DAY.test(date) || name === "") continue;
+    rows.push({ date, name, dose, days });
+  }
+  return rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+function medWithdrawalEnd(entry) {
+  return entry && entry.days > 0 ? addDaysIso(entry.date, entry.days) : "";
+}
+/* السحب شغال لحد آخر يوم في الفترة نفسه، والبيع يبدأ اليوم اللي بعده */
+function runningWithdrawal(barn, today) {
+  const day = today || todayIso();
+  let best = null;
+  (barn && Array.isArray(barn.meds) ? barn.meds : []).forEach((entry) => {
+    const end = medWithdrawalEnd(entry);
+    if (!end || entry.date > day) return;
+    if (end < day) return;
+    if (!best || end > best.end) best = { entry, end };
+  });
+  return best;
+}
 function QuickEntry({ barns, onSaveDays, disabled }) {
   const today = todayIso();
   const start = splitIso(today);
@@ -23384,6 +23634,25 @@ function App() {
       ),
     );
   };
+  const addMed = (index, entry) => {
+    write(
+      barns.map((barn, position) => {
+        if (position !== index) return barn;
+        const kept = (barn.meds || []).concat([entry]);
+        const meds = kept.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+        return { ...barn, meds };
+      }),
+    );
+  };
+  const removeMed = (index, medPosition) => {
+    write(
+      barns.map((barn, position) =>
+        position === index
+          ? { ...barn, meds: (barn.meds || []).filter((_, kept) => kept !== medPosition) }
+          : barn,
+      ),
+    );
+  };
   const addSale = (index, sale) => {
     write(
       barns.map((barn, position) => {
@@ -23650,6 +23919,8 @@ function App() {
             onAddFeed: (kg, date, type) => addFeed(index, kg, date, type),
             onRemoveFeed: (position) => removeFeed(index, position),
             onFeedType: (position, type) => setFeedType(index, position, type),
+            onAddMed: (entry) => addMed(index, entry),
+            onRemoveMed: (position) => removeMed(index, position),
             onAddSale: (sale) => addSale(index, sale),
             onRemoveSale: (position) => removeSale(index, position),
             onEditSale: (position, sale) => editSale(index, position, sale),
@@ -24702,7 +24973,7 @@ function migrateBarn(barn, saved) {
   delete next.followW;
   delete next.water;
   delete next.cost;
-  delete next.meds;
+  if (!Array.isArray(next.meds)) delete next.meds;
   delete next.carry;
   if (!has) return next;
   if (next.days.length === 0) {
@@ -24723,7 +24994,7 @@ function readBarns(stored) {
   const count = list.length === 0 ? DEFAULT_BARN_COUNT : list.length;
   return Array.from({ length: count }, (_, index) => {
     const saved = list[index] && typeof list[index] === "object" ? list[index] : {};
-    const base = { ...emptyBarn(index), ...saved, days: readDays(saved.days), received: readReceived(saved.received), sales: readSales(saved.sales) };
+    const base = { ...emptyBarn(index), ...saved, days: readDays(saved.days), received: readReceived(saved.received), sales: readSales(saved.sales), meds: Array.isArray(saved.meds) ? saved.meds : [] };
     return migrateBarn(base, saved);
   });
 }
