@@ -2160,6 +2160,11 @@ html[data-farm-locked] .farm-stop { display: none !important; }
 .farm-chart-area { fill: var(--farm-panel); opacity: .45; }
 .farm-chart-line { fill: none; stroke: var(--ds-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .farm-chart-dot { fill: var(--ds-ink); }
+.farm-chart-bench { fill: none; stroke: var(--ds-ink-2); stroke-width: 1.6; stroke-dasharray: 4 3; stroke-linejoin: round; opacity: .85; }
+.farm-chart-legend { display: flex; gap: 12px; margin: 4px 0 6px; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
+.farm-chart-key { display: inline-flex; align-items: center; gap: 5px; }
+.farm-chart-key::before { content: ""; display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--ds-ink); }
+.farm-chart-key.is-dashed::before { border-top: 2px dashed var(--ds-ink-2); }
 .farm-chart-text { fill: var(--ds-ink-2); font-size: 9px; font-weight: 700; }
 .farm-chart-empty { margin: 4px 0 2px; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
 .farm-chart-note { margin: 2px 0 6px; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
@@ -2588,7 +2593,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v148';
+  var APP_VERSION = 'qatee3-v149';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -21562,14 +21567,104 @@ function buildYesterdayReport(barns) {
   parts.forEach((part) => lines.push(part));
   return lines.join("\n");
 }
-function csvCell(value) {
-  const text = value === null || value === void 0 ? "" : String(value);
-  return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+function xmlEscape(value) {
+  return String(value === null || value === void 0 ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
-function buildBarnCsv(barn) {
-  const rows = [
-    ["التاريخ", "العمر (يوم)", "الشكاير", "العلف (كيلو)", "النافق", "وزن المتابعة (جم)", "الدوا أو التحصين"],
+var CRC_TABLE = null;
+function crc32(bytes) {
+  if (!CRC_TABLE) {
+    CRC_TABLE = new Uint32Array(256);
+    for (let n = 0; n < 256; n += 1) {
+      let c = n;
+      for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      CRC_TABLE[n] = c >>> 0;
+    }
+  }
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i += 1)
+    crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+function zipStore(files) {
+  const enc = new TextEncoder();
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  files.forEach((file) => {
+    const nameBytes = enc.encode(file.name);
+    const data =
+      typeof file.data === "string" ? enc.encode(file.data) : file.data;
+    const crc = crc32(data);
+    const local = new Uint8Array(30 + nameBytes.length);
+    const dv = new DataView(local.buffer);
+    dv.setUint32(0, 0x04034b50, true);
+    dv.setUint16(4, 20, true);
+    dv.setUint16(6, 0x0800, true);
+    dv.setUint16(8, 0, true);
+    dv.setUint32(14, crc, true);
+    dv.setUint32(18, data.length, true);
+    dv.setUint32(22, data.length, true);
+    dv.setUint16(26, nameBytes.length, true);
+    local.set(nameBytes, 30);
+    parts.push(local, data);
+    const cd = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true);
+    cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    cd.set(nameBytes, 46);
+    central.push(cd);
+    offset += local.length + data.length;
+  });
+  const centralSize = central.reduce((sum, part) => sum + part.length, 0);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  const all = parts.concat(central, [end]);
+  const total = all.reduce((sum, part) => sum + part.length, 0);
+  const out = new Uint8Array(total);
+  let at = 0;
+  all.forEach((part) => {
+    out.set(part, at);
+    at += part.length;
+  });
+  return out;
+}
+function xlsxColumn(index) {
+  let name = "";
+  let value = index;
+  while (value > 0) {
+    const rem = (value - 1) % 26;
+    name = String.fromCharCode(65 + rem) + name;
+    value = Math.floor((value - 1) / 26);
+  }
+  return name;
+}
+function buildBarnXlsx(barn) {
+  const head = [
+    "التاريخ",
+    "العمر (يوم)",
+    "الشكاير",
+    "العلف (كيلو)",
+    "النافق",
+    "وزن المتابعة (جم)",
+    "الدوا أو التحصين",
   ];
+  const rows = [head];
   (barn.days || [])
     .slice()
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
@@ -21584,7 +21679,97 @@ function buildBarnCsv(barn) {
         day.meds || "",
       ]);
     });
-  return "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  const body = rows
+    .map((row, rowIndex) => {
+      const cells = row
+        .map((value, colIndex) => {
+          const ref = xlsxColumn(colIndex + 1) + (rowIndex + 1);
+          const style = rowIndex === 0 ? ' s="1"' : "";
+          if (rowIndex > 0 && typeof value === "number")
+            return `<c r="${ref}"${style}><v>${value}</v></c>`;
+          return `<c r="${ref}" t="inlineStr"${style}><is><t xml:space="preserve">${xmlEscape(value)}</t></is></c>`;
+        })
+        .join("");
+      return `<row r="${rowIndex + 1}">${cells}</row>`;
+    })
+    .join("");
+  const widths = [12, 12, 9, 12, 9, 18, 26]
+    .map(
+      (width, position) =>
+        `<col min="${position + 1}" max="${position + 1}" width="${width}" customWidth="1"/>`,
+    )
+    .join("");
+  const sheet =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+    `<dimension ref="A1:G${rows.length}"/>` +
+    `<sheetViews><sheetView rightToLeft="1" workbookViewId="0">` +
+    `<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>` +
+    `</sheetView></sheetViews>` +
+    `<cols>${widths}</cols>` +
+    `<sheetData>${body}</sheetData>` +
+    `</worksheet>`;
+  const contentTypes =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+    `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+    `<Default Extension="xml" ContentType="application/xml"/>` +
+    `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+    `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+    `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+    `</Types>`;
+  const rels =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+    `</Relationships>`;
+  const workbook =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+    `<sheets><sheet name="سجل العنبر" sheetId="1" r:id="rId1"/></sheets>` +
+    `</workbook>`;
+  const workbookRels =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>` +
+    `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+    `</Relationships>`;
+  const styles =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+    `<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>` +
+    `<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>` +
+    `<borders count="1"><border/></borders>` +
+    `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+    `<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>` +
+    `</styleSheet>`;
+  return zipStore([
+    { name: "[Content_Types].xml", data: contentTypes },
+    { name: "_rels/.rels", data: rels },
+    { name: "xl/workbook.xml", data: workbook },
+    { name: "xl/_rels/workbook.xml.rels", data: workbookRels },
+    { name: "xl/styles.xml", data: styles },
+    { name: "xl/worksheets/sheet1.xml", data: sheet },
+  ]);
+}
+function downloadBytes(fileName, bytes, type) {
+  try {
+    const blob = new Blob([bytes], {
+      type: type || "application/octet-stream",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    link.rel = "noopener";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5e3);
+    return true;
+  } catch (err) {
+    return false;
+  }
 }
 function downloadTextFile(fileName, text, type) {
   try {
@@ -21747,7 +21932,76 @@ function AlertStrip({ alerts, onDismiss, onClearAll }) {
 }
 
 /* v147: منحنى الوزن والنافق لكل عنبر */
-function trendChartSvg(points, maxValue, ariaLabel) {
+/* v149: الوزن القياسي لكل عمر — الجدول بتاعه، اليوم 1 = 40 جم */
+var BENCH_WEIGHT = [
+  40, 55, 66, 82, 104, 130, 155, 176, 193, 214, 241, 280, 333, 395, 462, 531,
+  599, 660, 717, 780, 856, 944, 1030, 1110, 1190, 1280, 1379, 1487, 1600,
+  1717, 1833, 1948, 2053, 2136, 2198, 2250, 2300, 2351, 2404, 2462, 2516,
+  2570,
+];
+function benchFor(age) {
+  const day = Math.round(Number(age) || 0);
+  if (day < 1) return null;
+  const last = BENCH_WEIGHT.length;
+  if (day > last)
+    return { day: last, grams: BENCH_WEIGHT[last - 1], capped: true };
+  return { day: day, grams: BENCH_WEIGHT[day - 1], capped: false };
+}
+function benchCompare(weight, age) {
+  const bench = benchFor(age);
+  if (!bench || !(weight > 0)) return null;
+  const diff = weight - bench.grams;
+  let nearest = bench.day;
+  let bestGap = Infinity;
+  BENCH_WEIGHT.forEach((grams, position) => {
+    const gap = Math.abs(grams - weight);
+    if (gap < bestGap) {
+      bestGap = gap;
+      nearest = position + 1;
+    }
+  });
+  return {
+    age: Math.round(Number(age) || 0),
+    day: bench.day,
+    capped: bench.capped,
+    standard: bench.grams,
+    diff: diff,
+    pct: (diff / bench.grams) * 100,
+    dayShift: nearest - bench.day,
+    nearestDay: nearest,
+  };
+}
+function latestWeightOf(barn) {
+  const days = (barn.days || [])
+    .slice()
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  for (let position = days.length - 1; position >= 0; position -= 1) {
+    if (days[position].followW > 0)
+      return { date: days[position].date, weight: days[position].followW };
+  }
+  return null;
+}
+function barnAgeAt(barn, date) {
+  const anchor = barnAgeAnchor(barn);
+  if (!anchor) return 0;
+  if (!anchor.date) return anchor.age;
+  if (!ISO_DAY.test(String(date || ""))) return anchor.age;
+  const elapsed = Math.round((dayMs(date) - dayMs(anchor.date)) / 86400000);
+  const value = anchor.age + elapsed;
+  return value > 0 ? value : 0;
+}
+function benchForBarn(barn) {
+  const latest = latestWeightOf(barn);
+  if (!latest) return null;
+  const age = barnAgeAt(barn, latest.date);
+  if (!(age > 0))
+    return { weight: latest.weight, date: latest.date, missingAge: true };
+  const result = benchCompare(latest.weight, age);
+  if (!result)
+    return { weight: latest.weight, date: latest.date, missingAge: true };
+  return Object.assign({ weight: latest.weight, date: latest.date }, result);
+}
+function trendChartSvg(points, maxValue, ariaLabel, extra) {
   const width = 300;
   const height = 96;
   const padX = 30;
@@ -21755,7 +22009,12 @@ function trendChartSvg(points, maxValue, ariaLabel) {
   const padBottom = 18;
   const innerW = width - padX * 2;
   const innerH = height - padTop - padBottom;
-  const max = Math.max(Number(maxValue) || 0, 1);
+  const extraList = Array.isArray(extra) ? extra : [];
+  const extraMax = extraList.reduce(
+    (top, point) => (point && point.value !== null && point.value !== void 0 ? Math.max(top, point.value) : top),
+    0,
+  );
+  const max = Math.max(Number(maxValue) || 0, extraMax, 1);
   const step = points.length > 1 ? innerW / (points.length - 1) : 0;
   const coords = points.map((point, position) => ({
     x: padX + (points.length > 1 ? position * step : innerW / 2),
@@ -21798,6 +22057,30 @@ function trendChartSvg(points, maxValue, ariaLabel) {
         className: "farm-chart-line",
       }),
     );
+  }
+  if (extraList.length === coords.length) {
+    const extraCoords = [];
+    extraList.forEach((point, position) => {
+      if (!point || point.value === null || point.value === void 0) return;
+      extraCoords.push({
+        x: padX + (coords.length > 1 ? position * step : innerW / 2),
+        y: padTop + innerH - (Math.max(point.value, 0) / max) * innerH,
+      });
+    });
+    if (extraCoords.length > 1) {
+      parts.push(
+        react_shim_default.createElement("path", {
+          key: "bench",
+          d: extraCoords
+            .map(
+              (spot, position) =>
+                `${position === 0 ? "M" : "L"} ${spot.x.toFixed(1)} ${spot.y.toFixed(1)}`,
+            )
+            .join(" "),
+          className: "farm-chart-bench",
+        }),
+      );
+    }
   }
   coords.forEach((spot, position) => {
     parts.push(
@@ -21867,6 +22150,11 @@ function BarnTrend({ barn }) {
     if (row.placed > 0)
       mortality.push({ date: day.date, value: (dead / row.placed) * 100 });
   });
+  const standards = weights.map((point) => {
+    const age = barnAgeAt(barn, point.date);
+    const bench = age > 0 ? benchFor(age) : null;
+    return bench ? { date: point.date, value: bench.grams } : null;
+  });
   const weightMax = weights.reduce((top, point) => Math.max(top, point.value), 0);
   const mortMax = Math.max(
     2,
@@ -21881,7 +22169,7 @@ function BarnTrend({ barn }) {
       "الوزن (جم)",
     ),
     weights.length > 0
-      ? trendChartSvg(weights, weightMax, "منحنى الوزن")
+      ? trendChartSvg(weights, weightMax, "منحنى الوزن", standards)
       : react_shim_default.createElement(
           "p",
           { className: "farm-chart-empty" },
@@ -21892,6 +22180,22 @@ function BarnTrend({ barn }) {
           "p",
           { className: "farm-chart-note" },
           `آخر وزن ${fmtWeightG(weights[weights.length - 1].value)} جم يوم ${fmtDate(weights[weights.length - 1].date)}`,
+        )
+      : null,
+    weights.length > 0 && standards.some((point) => point !== null)
+      ? react_shim_default.createElement(
+          "p",
+          { className: "farm-chart-legend" },
+          react_shim_default.createElement(
+            "span",
+            { className: "farm-chart-key" },
+            "وزنك",
+          ),
+          react_shim_default.createElement(
+            "span",
+            { className: "farm-chart-key is-dashed" },
+            "القياسي",
+          ),
         )
       : null,
     react_shim_default.createElement(
@@ -21941,6 +22245,7 @@ function BarnCard({
   disabled,
 }) {
   const row = calcBarn(barn);
+  const benchInfo = benchForBarn(barn);
   const feedCoverInfo = feedCover(barn, row);
   const ledger = saleLedger(barn);
   const hasCycle =
@@ -22468,7 +22773,23 @@ function BarnCard({
                   rows: /* @__PURE__ */ react_shim_default.createElement(
                     react_shim_default.Fragment,
                     null,
-                    /* @__PURE__ */ react_shim_default.createElement(Row, {
+                    /* @__PURE__ */                     /* @__PURE__ */ react_shim_default.createElement(Row, {
+                      tone: "weight",
+                      label: "الوزن القياسي",
+                      value:
+                        !benchInfo || benchInfo.missingAge ? "—" : fmtInt(benchInfo.standard),
+                      unit: !benchInfo || benchInfo.missingAge ? void 0 : "جم",
+                      note: !benchInfo
+                        ? "سجل وزن عشان المقارنة تتحسب"
+                        : benchInfo.missingAge
+                          ? "سجل عمر العنبر في السجل اليومي عشان المقارنة تتحسب"
+                          : `للعمر ${fmtInt(benchInfo.age)} يوم${benchInfo.capped ? " · الجدول بينتهي عند 42 يوم" : ""} · وزنك ${fmtWeightG(benchInfo.weight)} جم`,
+                      formula:
+                        !benchInfo || benchInfo.missingAge
+                          ? void 0
+                          : `= ${fmtWeightG(benchInfo.weight)} − ${fmtInt(benchInfo.standard)} = ${benchInfo.diff >= 0 ? "+" : ""}${fmtInt(benchInfo.diff)} جم · ${benchInfo.pct >= 0 ? "+" : ""}${fmtOne(benchInfo.pct)}٪ · ${benchInfo.dayShift === 0 ? "زي القياسي" : benchInfo.dayShift > 0 ? `حوالي ${fmtInt(benchInfo.dayShift)} يوم قدام` : `حوالي ${fmtInt(-benchInfo.dayShift)} يوم ورا`}`,
+                    }),
+react_shim_default.createElement(Row, {
                       tone: "weight",
                       label: "وزن البداية",
                       value: startW > 0 ? fmtInt(startW) : "—",
@@ -22634,10 +22955,10 @@ function BarnCard({
                           compact: true,
                           disabled,
                           onClick: () =>
-                            downloadTextFile(
-                              `qatee3-barn-${index + 1}-${todayIso()}.csv`,
-                              buildBarnCsv(barn),
-                              "text/csv;charset=utf-8",
+                            downloadBytes(
+                              `qatee3-barn-${index + 1}-${todayIso()}.xlsx`,
+                              buildBarnXlsx(barn),
+                              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                             ),
                         },
                         "نزّل السجل إكسل",
