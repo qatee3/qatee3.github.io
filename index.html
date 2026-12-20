@@ -1753,7 +1753,7 @@ html[data-farm-owner-open] .farm-owner {
 </style>
 <script>
 /* v109: قبل ما الصفحة ترسم، لو الجهاز شاف التطبيق متوقف يخفي التطبيق من أول لحظة */
-try { if (localStorage.getItem('farm.stop') === '1') { document.documentElement.setAttribute('data-farm-stopped', '1'); } } catch (e) {}
+try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('farm.owner') !== '1') { document.documentElement.setAttribute('data-farm-stopped', '1'); } } catch (e) {}
 </script>
 </head>
 <body>
@@ -1915,8 +1915,9 @@ try { if (localStorage.getItem('farm.stop') === '1') { document.documentElement.
 
   /* ---------- الشاشة المانعة ---------- */
   function isStopped() { return get(K_STOP) === '1'; }
+  function ownerOn() { return get(K_OWNER) === '1'; }
   function paintGate() {
-    if (isStopped()) root.setAttribute('data-farm-stopped', '1');
+    if (isStopped() && !ownerOn()) root.setAttribute('data-farm-stopped', '1');
     else root.removeAttribute('data-farm-stopped');
   }
   function setStopped(stopped) { set(K_STOP, stopped ? '1' : '0'); paintGate(); }
@@ -2098,6 +2099,7 @@ try { if (localStorage.getItem('farm.stop') === '1') { document.documentElement.
         if (!can) throw new Error('التوكن مش عنده إذن كتابة على الريبو. لازم Contents: Read and write.');
         set(K_TOKEN, token);
         set(K_OWNER, '1');
+        paintGate();
         if (input) input.value = '';
         note('المفتاح اتأكد واتحفظ على التليفون ده بس.');
         refreshPanel(true);
@@ -2109,6 +2111,7 @@ try { if (localStorage.getItem('farm.stop') === '1') { document.documentElement.
   if (forgetBtn) forgetBtn.addEventListener('click', function () {
     del(K_TOKEN);
     del(K_OWNER);
+    paintGate();
     note('المفتاح اتمسح من التليفون. لو عايز تتحكم تاني، الزق مفتاح جديد.');
     refreshPanel(true);
   });
@@ -2143,6 +2146,7 @@ try { if (localStorage.getItem('farm.stop') === '1') { document.documentElement.
         false, function () {
           del(K_TOKEN);
           del(K_OWNER);
+          paintGate();
           note('');
           closePanel();
         });
