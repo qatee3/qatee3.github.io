@@ -1979,7 +1979,15 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
 
   /* ---------- v120: usage numbers on the control page ---------- */
   var STATS_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSPTy4NNfU9nKbaSnyweP5P5s-UkMvZvcMJrqehAIXXgzf7G_71m3sq8RelbhZlZcuRCpT_8rJbXyev/pub?gid=777000111&single=true&output=csv';
-  var STATS_LABELS = ['عدد الأجهزة', 'عدد الأجهزة المثبّتة', 'مرات الفتح اليوم', 'مرات الفتح آخر 7 أيام', 'أجهزة رجعت تستخدمه', 'متوسط التقييم', 'عدد التقييمات'];
+  var STATS_ROWS = [
+    { label: 'عدد الأجهزة المثبت عليها تطبيق قطيع', keys: ['عدد الأجهزة المثبت عليها تطبيق قطيع', 'عدد الأجهزة المثبّتة'] },
+    { label: 'عدد التقييمات', keys: ['عدد التقييمات'] },
+    { label: 'متوسط التقييم', keys: ['متوسط التقييم'] },
+    { label: 'عدد الأجهزة', keys: ['عدد الأجهزة'] },
+    { label: 'مرات الفتح اليوم', keys: ['مرات الفتح اليوم'] },
+    { label: 'مرات الفتح آخر 7 أيام', keys: ['مرات الفتح آخر 7 أيام'] },
+    { label: 'أجهزة رجعت تستخدمه', keys: ['أجهزة رجعت تستخدمه'] }
+  ];
   var statsRows = el('farmStatsRows');
   var statsWhen = el('farmStatsWhen');
   var statsRetry = el('farmStatsRetry');
@@ -2006,8 +2014,14 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
       var value = (rows[i][1] || '').trim();
       if (label) map[label] = value;
     }
-    for (i = 0; i < STATS_LABELS.length; i += 1) {
-      if (Object.prototype.hasOwnProperty.call(map, STATS_LABELS[i])) items.push({ label: STATS_LABELS[i], value: map[STATS_LABELS[i]] });
+    for (i = 0; i < STATS_ROWS.length; i += 1) {
+      for (var k = 0; k < STATS_ROWS[i].keys.length; k += 1) {
+        var key = STATS_ROWS[i].keys[k];
+        if (Object.prototype.hasOwnProperty.call(map, key)) {
+          items.push({ label: STATS_ROWS[i].label, value: map[key] });
+          break;
+        }
+      }
     }
     var when = map['وقت آخر حساب'] || map['وقت الحساب'] || '';
     return { items: items, when: when };
@@ -2170,7 +2184,7 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v120';
+  var APP_VERSION = 'qatee3-v121';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
