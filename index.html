@@ -2438,7 +2438,7 @@ html[data-farm-page="settings"] .farm-page .file-group-head { margin-bottom: 4px
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v132';
+  var APP_VERSION = 'qatee3-v133';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -22578,6 +22578,10 @@ function LookRow(props) {
 }
 function SettingsPage(props) {
   var look = props.look;
+  var hasDays = !!props.hasDays;
+  var sackAskPair = react_shim_default.useState(null);
+  var sackAsk = sackAskPair[0];
+  var setSackAsk = sackAskPair[1];
   var on = props.onChange;
   var theme = props.theme;
   var setTheme = props.setTheme;
@@ -22600,6 +22604,22 @@ function SettingsPage(props) {
   return react_shim_default.createElement(
     react_shim_default.Fragment,
     null,
+    sackAsk
+      ? react_shim_default.createElement(ConfirmDialog, {
+          title: "تغيير حجم الشيكارة؟",
+          text: "الأيام المسجلة هتتحسب كلها على " + (sackAsk === "30" ? "٣٠" : sackAsk === "10" ? "١٠" : "٥٠") + " كيلو للشيكارة من دلوقتي. الشحنات اللي سجلتها بتفضل بالكيلو زي ما هي، ومفيش أي حاجة بتتمسح، وتقدر ترجع للحجم القديم في أي وقت.",
+          yesLabel: "نعم، غيّرها",
+          noLabel: "لا، سيبها",
+          yesTone: "farm-tone-neutral",
+          onYes: function () {
+            on("sack", sackAsk);
+            setSackAsk(null);
+          },
+          onNo: function () {
+            setSackAsk(null);
+          },
+        })
+      : null,
     react_shim_default.createElement(
       Group,
       {
@@ -22781,6 +22801,11 @@ function SettingsPage(props) {
               { v: "10", t: "١٠ كيلو" },
             ],
             onChange: function (value) {
+              if (String(value) === String(look.sack)) return;
+              if (hasDays) {
+                setSackAsk(value);
+                return;
+              }
               on("sack", value);
             },
           }),
@@ -23985,6 +24010,7 @@ function App() {
         onChange: changeLook,
         theme,
         setTheme,
+        hasDays: barns.some(function (b) { return Array.isArray(b.days) && b.days.length > 0; }),
       }),
       /* @__PURE__ */ react_shim_default.createElement(
         "section",
