@@ -1864,6 +1864,8 @@ html[data-farm-owner-open] .farm-owner {
 <script>
 /* v109: قبل ما الصفحة ترسم، لو الجهاز شاف التطبيق متوقف يخفي التطبيق من أول لحظة */
 try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('farm.owner') !== '1') { document.documentElement.setAttribute('data-farm-stopped', '1'); } } catch (e) {}
+/* v148: التطبيق المقفول ما يبانش ولا لحظة قبل شاشة القفل */
+try { var __lockRaw = localStorage.getItem('farm.lock'); if (__lockRaw) { var __lockCfg = JSON.parse(__lockRaw); if (__lockCfg && __lockCfg.on === true) document.documentElement.setAttribute('data-farm-locked', '1'); } } catch (e) {}
 </script>
 <script>
 /* v130: الشكل والقراءة قبل أول رسم، عشان الصفحة ما ترمش بحجم قديم */
@@ -2130,6 +2132,24 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-med-sub { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
 .farm-med-with { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
 .farm-med-with.is-running { font-weight: 700; color: var(--ds-ink); }
+
+/* v148: قفل التطبيق */
+html[data-farm-locked] .farm-nav,
+html[data-farm-locked] .farm-drawer,
+html[data-farm-locked] .farm-scrim,
+html[data-farm-locked] .farm-sum-page,
+html[data-farm-locked] .farm-stop { display: none !important; }
+.farm-lock { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--ds-page); }
+.farm-lock-card { width: 100%; max-width: 320px; padding: 18px 16px 14px; border: 2px solid var(--ds-ink); border-radius: 14px; background: var(--farm-card); display: flex; flex-direction: column; gap: 8px; }
+.farm-lock-app { margin: 0; text-align: center; font-size: var(--farm-fs); font-weight: 700; color: var(--ds-ink-2); }
+.farm-lock-title { margin: 0; text-align: center; font-size: 20px; font-weight: 700; color: var(--ds-ink); }
+.farm-lock-sub { margin: 0 0 4px; text-align: center; font-size: var(--farm-fs-sm); line-height: 1.6; color: var(--ds-ink-2); }
+.farm-lock-input { text-align: center; letter-spacing: 6px; font-size: 20px !important; height: 44px !important; }
+.farm-lock-note { margin: 0; font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink); }
+.farm-lock-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+.farm-lock-actions .file-button { width: 100%; justify-content: center; }
+.farm-lock-forgot { margin: 6px auto 0; padding: 4px 6px; border: 0; background: transparent; color: var(--ds-ink-2); font: inherit; font-size: var(--farm-fs-xs); text-decoration: underline; cursor: pointer; }
+.farm-set-lock-msg { margin: 4px 0 0; font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink); }
 
 /* v147: منحنى الوزن والنافق */
 .farm-chart-wrap { padding: 2px 0 4px; }
@@ -2568,7 +2588,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v147';
+  var APP_VERSION = 'qatee3-v148';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -21997,19 +22017,7 @@ function BarnCard({
               fmtInt(log.kg),
               " \u0643\u064A\u0644\u0648",
             ),
-          ].concat(
-            feedCoverInfo.days === null || feedCoverInfo.days <= 0
-              ? []
-              : [
-                  foldItem(
-                    "\u064A\u0643\u0641\u064A ",
-                    feedCoverInfo.days < 1
-                      ? "\u0623\u0642\u0644 \u0645\u0646 \u064A\u0648\u0645"
-                      : fmtOne(feedCoverInfo.days),
-                    feedCoverInfo.days < 1 ? "" : " \u064A\u0648\u0645",
-                  ),
-                ],
-          ),
+          ],
     chart:
       row.followW > 0
         ? [
@@ -24855,6 +24863,10 @@ function SettingsPage(props) {
         "النسخة التلقائية بتتحفظ جوه التطبيق، فبتحميك من مسح عنبر بالغلط. عشان يبقى عندك ملف بره التطبيق، نزّلها من صفحة «النسخ الاحتياطي».",
       ),
     ),
+    react_shim_default.createElement(LockSetting, {
+      lock: props.lock,
+      onChanged: props.onLockChange,
+    }),
   );
 }
 function AutoBackupBlock(props) {
@@ -25278,6 +25290,518 @@ function QuickEntry({ barns, onSaveDays, disabled }) {
       : null,
   );
 }
+/* v148: قفل التطبيق بكلمة مرور أو المقاييس الحيوية */
+var LOCK_KEY = "farm.lock";
+var LOCK_ITER = 150000;
+function lockRead() {
+  try {
+    const raw = localStorage.getItem(LOCK_KEY);
+    if (!raw) return null;
+    const cfg = JSON.parse(raw);
+    if (!cfg || cfg.on !== true) return null;
+    if (typeof cfg.salt !== "string" || typeof cfg.hash !== "string") return null;
+    return cfg;
+  } catch (err) {
+    return null;
+  }
+}
+function lockWrite(cfg) {
+  try {
+    if (!cfg) localStorage.removeItem(LOCK_KEY);
+    else localStorage.setItem(LOCK_KEY, JSON.stringify(cfg));
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+function lockB64(bytes) {
+  const view = new Uint8Array(bytes);
+  let text = "";
+  for (let i = 0; i < view.length; i += 1) text += String.fromCharCode(view[i]);
+  return btoa(text);
+}
+function lockBytes(text) {
+  const bin = atob(text);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function lockReady() {
+  return (
+    typeof crypto !== "undefined" &&
+    crypto.subtle &&
+    typeof crypto.subtle.deriveBits === "function"
+  );
+}
+async function lockHash(code, saltB64, iterations) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(code),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      salt: lockBytes(saltB64),
+      iterations: iterations || LOCK_ITER,
+      hash: "SHA-256",
+    },
+    key,
+    256,
+  );
+  return lockB64(bits);
+}
+async function lockCreate(code) {
+  const salt = lockB64(crypto.getRandomValues(new Uint8Array(16)));
+  const hash = await lockHash(code, salt, LOCK_ITER);
+  return {
+    v: 1,
+    on: true,
+    salt: salt,
+    iterations: LOCK_ITER,
+    hash: hash,
+    bio: null,
+    at: todayIso(),
+  };
+}
+async function lockCheck(cfg, code) {
+  if (!cfg) return false;
+  const hash = await lockHash(code, cfg.salt, cfg.iterations || LOCK_ITER);
+  return hash === cfg.hash;
+}
+async function lockBioSupported() {
+  try {
+    if (!window.PublicKeyCredential) return false;
+    if (
+      typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable !==
+      "function"
+    )
+      return false;
+    return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+  } catch (err) {
+    return false;
+  }
+}
+async function lockBioEnroll() {
+  const created = await navigator.credentials.create({
+    publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rp: { name: "قطيع", id: location.hostname },
+      user: {
+        id: crypto.getRandomValues(new Uint8Array(16)),
+        name: "qatee3",
+        displayName: "قطيع",
+      },
+      pubKeyCredParams: [
+        { type: "public-key", alg: -7 },
+        { type: "public-key", alg: -257 },
+      ],
+      authenticatorSelection: {
+        authenticatorAttachment: "platform",
+        userVerification: "required",
+        residentKey: "preferred",
+      },
+      timeout: 60000,
+      attestation: "none",
+    },
+  });
+  return created ? lockB64(created.rawId) : null;
+}
+async function lockBioCheck(rawId) {
+  if (!rawId) return false;
+  const got = await navigator.credentials.get({
+    publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rpId: location.hostname,
+      allowCredentials: [{ type: "public-key", id: lockBytes(rawId) }],
+      userVerification: "required",
+      timeout: 60000,
+    },
+  });
+  return Boolean(got);
+}
+function LockScreen({ lock, onUnlock }) {
+  const [code, setCode] = react_shim_default.useState("");
+  const [note, setNote] = react_shim_default.useState("");
+  const [busy, setBusy] = react_shim_default.useState(false);
+  const [ask, setAsk] = react_shim_default.useState(false);
+  const [triedBio, setTriedBio] = react_shim_default.useState(false);
+  const submit = async () => {
+    if (busy) return;
+    if (code.length < 4) {
+      setNote("كلمة المرور 4 أرقام على الأقل.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const ok = await lockCheck(lock, code);
+      if (ok) {
+        onUnlock();
+        return;
+      }
+      setNote("كلمة المرور مش صح. جرب تاني.");
+      setCode("");
+    } catch (err) {
+      setNote("مش قادر أتأكد من كلمة المرور على الجهاز ده.");
+    }
+    setBusy(false);
+  };
+  const bio = async () => {
+    if (busy || !lock.bio) return;
+    setBusy(true);
+    try {
+      const ok = await lockBioCheck(lock.bio);
+      if (ok) {
+        onUnlock();
+        return;
+      }
+      setNote("البصمة ما اتقبلتش. اكتب كلمة المرور.");
+    } catch (err) {
+      setNote("البصمة ما اشتغلتش على الجهاز ده. اكتب كلمة المرور.");
+    }
+    setBusy(false);
+  };
+  react_shim_default.useEffect(() => {
+    if (triedBio || !lock.bio || !lockReady()) return;
+    setTriedBio(true);
+    bio();
+  }, []);
+  return react_shim_default.createElement(
+    "div",
+    { className: "farm-lock", dir: "rtl" },
+    react_shim_default.createElement(
+      "div",
+      { className: "farm-lock-card" },
+      react_shim_default.createElement(
+        "p",
+        { className: "farm-lock-app" },
+        "قطيع",
+      ),
+      react_shim_default.createElement(
+        "p",
+        { className: "farm-lock-title" },
+        "التطبيق مقفول",
+      ),
+      react_shim_default.createElement(
+        "p",
+        { className: "farm-lock-sub" },
+        "اكتب كلمة المرور عشان تفتح بياناتك.",
+      ),
+      react_shim_default.createElement("input", {
+        className: "farm-input farm-lock-input",
+        type: "password",
+        inputMode: "numeric",
+        autoComplete: "off",
+        "aria-label": "كلمة المرور",
+        value: code,
+        onChange: (event) =>
+          setCode(event.target.value.replace(/[^0-9]/g, "").slice(0, 8)),
+        onKeyDown: (event) => {
+          if (event.key === "Enter") submit();
+        },
+      }),
+      note
+        ? react_shim_default.createElement(
+            "p",
+            { className: "farm-lock-note" },
+            note,
+          )
+        : null,
+      react_shim_default.createElement(
+        "div",
+        { className: "farm-lock-actions" },
+        react_shim_default.createElement(
+          FileButton,
+          {
+            variant: "primary",
+            onClick: submit,
+            disabled: busy || code.length < 4,
+          },
+          "افتح",
+        ),
+        lock.bio
+          ? react_shim_default.createElement(
+              FileButton,
+              { variant: "secondary", onClick: bio, disabled: busy },
+              "افتح بالبصمة",
+            )
+          : null,
+      ),
+      react_shim_default.createElement(
+        "button",
+        {
+          type: "button",
+          className: "farm-lock-forgot",
+          onClick: () => setAsk(true),
+        },
+        "نسيت كلمة المرور؟",
+      ),
+    ),
+    ask
+      ? react_shim_default.createElement(ConfirmDialog, {
+          title: "تفتح التطبيق من غير كلمة المرور؟",
+          text: "ده بيشيل القفل بس. بيانات العنابر والأيام والشحنات والنسخ مش هتتمسح، وهتفتح التطبيق عادي وتقدر تعمل قفل جديد. عشان كده القفل بيمنع الفتح بالغلط، ومش بيخفي البيانات عن حد عارف يتعامل مع التليفون نفسه.",
+          yesLabel: "شيل القفل وافتح",
+          noLabel: "لا، هرجع أكتبها",
+          onYes: () => {
+            lockWrite(null);
+            onUnlock();
+          },
+          onNo: () => setAsk(false),
+        })
+      : null,
+  );
+}
+function PasscodeDialog({ mode, lock, onCancel, onDone }) {
+  const [code, setCode] = react_shim_default.useState("");
+  const [again, setAgain] = react_shim_default.useState("");
+  const [note, setNote] = react_shim_default.useState("");
+  const [busy, setBusy] = react_shim_default.useState(false);
+  const setup = mode === "setup";
+  const save = async () => {
+    if (busy) return;
+    if (!lockReady()) {
+      setNote("المتصفح ده مش بيدعم تشفير كلمة المرور.");
+      return;
+    }
+    if (!/^\d{4,8}$/.test(code)) {
+      setNote("كلمة المرور من 4 لـ 8 أرقام.");
+      return;
+    }
+    if (setup && code !== again) {
+      setNote("الكلمتين مش زي بعض.");
+      return;
+    }
+    setBusy(true);
+    try {
+      if (setup) {
+        const cfg = await lockCreate(code);
+        if (!lockWrite(cfg)) {
+          setNote("مش قادر أحفظ القفل على التليفون.");
+          setBusy(false);
+          return;
+        }
+        onDone();
+        return;
+      }
+      const ok = await lockCheck(lock, code);
+      if (!ok) {
+        setNote("كلمة المرور مش صح.");
+        setCode("");
+        setBusy(false);
+        return;
+      }
+      onDone();
+      return;
+    } catch (err) {
+      setNote("حصلت مشكلة وأنا بجهز كلمة المرور.");
+    }
+    setBusy(false);
+  };
+  const field = (value, setValue, label) =>
+    react_shim_default.createElement(
+      "label",
+      { className: "farm-field" },
+      react_shim_default.createElement(
+        "span",
+        { className: "farm-field-label" },
+        label,
+      ),
+      react_shim_default.createElement("input", {
+        className: "farm-input",
+        type: "password",
+        inputMode: "numeric",
+        autoComplete: "off",
+        value: value,
+        onChange: (event) =>
+          setValue(event.target.value.replace(/[^0-9]/g, "").slice(0, 8)),
+      }),
+    );
+  return react_shim_default.createElement(
+    "div",
+    { className: "farm-dialog-scrim" },
+    react_shim_default.createElement(
+      "div",
+      {
+        className: "farm-dialog",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": setup ? "قفل التطبيق" : "كلمة المرور",
+      },
+      react_shim_default.createElement(
+        "p",
+        { className: "farm-dialog-title" },
+        setup ? "اعمل كلمة مرور للتطبيق" : "اكتب كلمة المرور",
+      ),
+      react_shim_default.createElement(
+        "p",
+        { className: "farm-dialog-text" },
+        setup
+          ? "من 4 لـ 8 أرقام. التطبيق هيسألك عنها كل مرة تفتحه."
+          : "اكتب كلمة المرور عشان تشيل القفل.",
+      ),
+      field(code, setCode, "كلمة المرور"),
+      setup ? field(again, setAgain, "أكّد كلمة المرور") : null,
+      note
+        ? react_shim_default.createElement(
+            "p",
+            { className: "farm-dialog-text" },
+            note,
+          )
+        : null,
+      react_shim_default.createElement(
+        "div",
+        { className: "farm-dialog-actions" },
+        react_shim_default.createElement(
+          FileButton,
+          {
+            variant: "secondary",
+            className: "farm-tone-neutral",
+            onClick: save,
+            disabled: busy,
+          },
+          setup ? "حفظ القفل" : "شيل القفل",
+        ),
+        react_shim_default.createElement(
+          FileButton,
+          { variant: "secondary", onClick: onCancel },
+          "إلغاء",
+        ),
+      ),
+    ),
+  );
+}
+function LockSetting({ lock, onChanged }) {
+  const [dialog, setDialog] = react_shim_default.useState(null);
+  const [msg, setMsg] = react_shim_default.useState("");
+  const [bioOk, setBioOk] = react_shim_default.useState(false);
+  react_shim_default.useEffect(() => {
+    let alive = true;
+    lockBioSupported().then((ok) => {
+      if (alive) setBioOk(ok);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const on = Boolean(lock && lock.on);
+  const enroll = async () => {
+    setMsg("");
+    try {
+      const id = await lockBioEnroll();
+      if (!id) {
+        setMsg("ما قدرتش أسجل البصمة. جرّب تاني أو استخدم كلمة المرور.");
+        return;
+      }
+      const next = Object.assign({}, lock, { bio: id });
+      lockWrite(next);
+      onChanged(lockRead());
+      setMsg("البصمة اتسجلت على التليفون ده.");
+    } catch (err) {
+      setMsg("البصمة ما اتسجلتش على التليفون ده.");
+    }
+  };
+  const dropBio = () => {
+    const next = Object.assign({}, lock, { bio: null });
+    lockWrite(next);
+    onChanged(lockRead());
+    setMsg("البصمة اتشالت. هتفتح بكلمة المرور بس.");
+  };
+  return react_shim_default.createElement(
+    Group,
+    {
+      label: "قفل التطبيق",
+      heading: "قفل التطبيق",
+      headClass: "farm-page-sub-head",
+      sectionClass: "farm-page-sub-group farm-settings-sec",
+    },
+    react_shim_default.createElement(
+      "div",
+      { className: "farm-set" },
+      react_shim_default.createElement(LookRow, {
+        label: "قفل التطبيق بكلمة مرور أو استخدام المقاييس الحيوية",
+        sub: on
+          ? "شغال · بيسألك كل مرة تفتح التطبيق"
+          : "مقفول · التطبيق بيفتح على طول",
+        ctl: react_shim_default.createElement(LookSeg, {
+          label: "قفل التطبيق",
+          value: on ? "on" : "off",
+          options: [
+            { v: "off", t: "من غير قفل" },
+            { v: "on", t: "بقفل" },
+          ],
+          onChange: (value) => {
+            setMsg("");
+            if (value === "on") {
+              if (!on) setDialog("setup");
+              return;
+            }
+            if (on) setDialog("verify");
+          },
+        }),
+      }),
+      on && bioOk
+        ? react_shim_default.createElement(LookRow, {
+            label: "فتح بالبصمة",
+            sub: lock.bio
+              ? "مسجلة على التليفون ده"
+              : "بصمة أو وش، لو التليفون بيدعمها",
+            ctl: react_shim_default.createElement(LookSeg, {
+              label: "فتح بالبصمة",
+              value: lock.bio ? "on" : "off",
+              options: [
+                { v: "off", t: "مقفولة" },
+                { v: "on", t: "مفتوحة" },
+              ],
+              onChange: (value) => {
+                if (value === "on" && !lock.bio) enroll();
+                else if (value === "off" && lock.bio) dropBio();
+              },
+            }),
+          })
+        : null,
+      msg
+        ? react_shim_default.createElement(
+            "p",
+            { className: "farm-set-lock-msg" },
+            msg,
+          )
+        : null,
+    ),
+    react_shim_default.createElement(
+      "p",
+      { className: "farm-set-note" },
+      "القفل ده شاشة فوق البيانات، مش تشفير. بيمنع أي حد يفتح التطبيق بالغلط أو يلعب في أرقامك، لكن البيانات نفسها بتفضل محفوظة على التليفون زي ما هي، فلو حد عارف يتعامل مع التليفون نفسه يقدر يوصلها. كلمة المرور بتتحفظ مشفرة، ومش بتتحفظ زي ما هي. لو نسيتها، فيه زرار «نسيت كلمة المرور» بيشيل القفل بس وما بيمسحش أي بيانات.",
+    ),
+    dialog === "setup"
+      ? react_shim_default.createElement(PasscodeDialog, {
+          mode: "setup",
+          onCancel: () => setDialog(null),
+          onDone: () => {
+            setDialog(null);
+            onChanged(lockRead());
+            setMsg("القفل شغال. من أول مرة تفتح التطبيق بعد كده هيسألك عن كلمة المرور.");
+          },
+        })
+      : null,
+    dialog === "verify"
+      ? react_shim_default.createElement(PasscodeDialog, {
+          mode: "verify",
+          lock: lock,
+          onCancel: () => setDialog(null),
+          onDone: () => {
+            setDialog(null);
+            lockWrite(null);
+            onChanged(null);
+            setMsg("القفل اتشال. التطبيق بيفتح على طول تاني.");
+          },
+        })
+      : null,
+  );
+}
 function App() {
   const [stored, setStored, saved] = useLocalState("farm.v1", initialData);
   const barns = readBarns(stored);
@@ -25310,6 +25834,10 @@ function App() {
   const [archDeleteAsk, setArchDeleteAsk] = react_shim_default.useState(null);
   const [report, setReport] = react_shim_default.useState(null);
   const [alertsOff, setAlertsOff] = react_shim_default.useState(readAlertsOff);
+  const [lock, setLock] = react_shim_default.useState(lockRead);
+  const [locked, setLocked] = react_shim_default.useState(function () {
+    return Boolean(lockRead());
+  });
   const changeLook = (key, value) => {
     const next = Object.assign({}, look, { [key]: value });
     applyLookAttrs(next);
@@ -25601,6 +26129,18 @@ function App() {
       applyLookFromBackup(nextSettings);
     }
   };
+  if (locked && lock) {
+    return react_shim_default.createElement(LockScreen, {
+      lock: lock,
+      onUnlock: function () {
+        try {
+          document.documentElement.removeAttribute("data-farm-locked");
+        } catch (err) {}
+        setLocked(false);
+        setLock(lockRead());
+      },
+    });
+  }
   return /* @__PURE__ */ react_shim_default.createElement(
     FileCard,
     { lang: "ar", dir: "rtl" },
@@ -26422,6 +26962,11 @@ function App() {
         theme,
         setTheme,
         hasDays: barns.some(function (b) { return Array.isArray(b.days) && b.days.length > 0; }),
+        lock,
+        onLockChange: function (next) {
+          setLock(next);
+          if (!next) setLocked(false);
+        },
       }),
       /* @__PURE__ */ react_shim_default.createElement(QuickEntry, {
         barns,
@@ -27480,17 +28025,7 @@ function calcDayList(barns) {
   function item(key, value, unit, pre) {
     return '<div class="farm-sum-item"><span class="k">' + key + '</span><span class="v">' + (pre ? '<span class="u">' + pre + "</span> " : "") + '<bdi dir="ltr">' + value + "</bdi>" + (unit ? ' <span class="u">' + unit + "</span>" : "") + "</span></div>";
   }
-  function feedCoverDays(barn, row) {
-  var list = (barn.days || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
-  var recent = list.slice(-3);
-  var sacksAvg = recent.length ? recent.reduce(function (sum, entry) { return sum + entry.sacks; }, 0) / recent.length : 0;
-  var perDay = sacksAvg * sackKg();
-  if (row.remainingKg === null) return null;
-  if (row.remainingKg <= 0) return 0;
-  if (perDay <= 0) return null;
-  return row.remainingKg / perDay;
-}
-function pct(value) { return value === null || value === undefined ? "—" : value.toFixed(2) + "٪"; }
+  function pct(value) { return value === null || value === undefined ? "—" : value.toFixed(2) + "٪"; }
   function n2(value) { return value === null || value === undefined ? "—" : (Math.round(value * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
 
   function renderSummary() {
@@ -27518,7 +28053,6 @@ function pct(value) { return value === null || value === undefined ? "—" : val
       out += item("وزن الفراخ في العنبر", n2(row.birdsKg), "كجم");
       out += item("معامل التحويل", n2(row.fcr), "");
       if (row.receivedKg > 0) out += item("المتبقي من العلف", n2(row.remainingKg), "كجم", (Math.abs(row.remainingKg) / sackKg()).toLocaleString("en-US", { maximumFractionDigits: 1 }) + " شيكارة");
-      if (row.remainingKg !== null) { var coverDays = feedCoverDays(barn, row); out += item("العلف يكفي", coverDays === null ? "—" : (coverDays <= 0 ? "خلص" : (coverDays < 1 ? "أقل من يوم" : coverDays.toFixed(1))), coverDays === null || coverDays <= 0 || coverDays < 1 ? "" : "يوم"); }
       out += item("إعاشة", pct(row.livabilityPct), "");
       out += "</div></article>";
     });
