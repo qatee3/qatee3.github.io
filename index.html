@@ -17178,7 +17178,7 @@ function SaleLog({ barn, disabled, onAdd, onRemove, onEdit }) {
       : react_shim_default.createElement("p", { className: "farm-feed-note" }, "لسه مفيش بيع مسجل."));
 }
 function FeedSackRows({ totals }) {
-  var order = [FEED_TYPES[1], FEED_TYPES[0], FEED_TYPES[2]];
+  var order = [FEED_TYPES[0], FEED_TYPES[1], FEED_TYPES[2]];
   var any = FEED_TYPES.concat([""]).some(function (t) { return (totals.inKg[t] || 0) > 0 || (totals.usedKg[t] || 0) > 0; });
   if (!any) return null;
   var rows = order.map(function (t) {
@@ -17198,10 +17198,13 @@ function FeedStock({ barn, name, disabled, onAdd, onRemove, onType }) {
   const [day, setDay] = react_shim_default.useState(start.day);
   const [month, setMonth] = react_shim_default.useState(start.month);
   const [year, setYear] = react_shim_default.useState(start.year);
-  const [sacks, setSacks] = react_shim_default.useState("");   const typeTotals = feedTypeTotals(barn);   const [feedType, setFeedType] = react_shim_default.useState("");
+  const [sacks, setSacks] = react_shim_default.useState("");   const typeTotals = feedTypeTotals(barn);
+     const [feedType, setFeedType] = react_shim_default.useState("");
   const [note, setNote] = react_shim_default.useState("");
   const row = calcBarn(barn);
   const received = barn.received;
+  const typeRank = function (t) { var i = FEED_TYPES.indexOf(t); return i < 0 ? FEED_TYPES.length : i; };
+  const receivedView = received.map(function (shipment, position) { return { shipment: shipment, position: position }; }).sort(function (a, b) { var ra = typeRank(a.shipment.type), rb = typeRank(b.shipment.type); return ra !== rb ? ra - rb : a.position - b.position; });
   const remaining = row.remainingKg;
   const add = (value) => {
     if (disabled) return;
@@ -17235,7 +17238,7 @@ function FeedStock({ barn, name, disabled, onAdd, onRemove, onType }) {
       disabled
     }
   ), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-inline is-add" }, react_shim_default.createElement(Field, { label: "شحنة علف جديدة (شيكارة)", value: sacks, placeholder: "مثال: 20", onChange: setSacks, disabled }), react_shim_default.createElement("button", { type: "button", className: "farm-quick", onClick: function () { setSacks("10"); }, disabled }, "10"),
-  react_shim_default.createElement("button", { type: "button", className: "farm-quick", onClick: function () { setSacks("20"); }, disabled }, "20"), react_shim_default.createElement(FeedTypeSelect, { label: "\u0646\u0648\u0639 \u0627\u0644\u0639\u0644\u0641", value: feedType || typeTotals.lastType || "", onChange: setFeedType, disabled }), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: save }, "\u0623\u0636\u0641 \u0627\u0644\u0634\u062D\u0646\u0629"))), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null, received.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-list" }, received.map((shipment, position) => /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-row", key: `${position}-${shipment.date}-${shipment.kg}` }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-top" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-head" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-feed-date" }, shipment.date ? fmtDate(shipment.date) : "شحنة من غير تاريخ"), /* @__PURE__ */ react_shim_default.createElement(FeedTypeSelect, { label: "\u0646\u0648\u0639 \u0627\u0644\u0634\u062D\u0646\u0629", value: shipment.type || "", onChange: function (value) { onType(position, value); }, disabled: disabled })), /* @__PURE__ */ react_shim_default.createElement(ConfirmButton, { label: "حذف", confirmLabel: "متأكد؟ الشحنة هتتمسح", onConfirm: () => onRemove(position), disabled, tone: "farm-tone-delete", wrapClass: "farm-confirm-inline" })), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-amount" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtSacks(shipment.kg / SACK_KG)), " شيكارة · ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(shipment.kg)), " \u0643\u064A\u0644\u0648")))) : null, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-types" }, [FEED_TYPES[1], FEED_TYPES[0], FEED_TYPES[2]].concat([""]).map(function (t) {
+  react_shim_default.createElement("button", { type: "button", className: "farm-quick", onClick: function () { setSacks("20"); }, disabled }, "20"), react_shim_default.createElement(FeedTypeSelect, { label: "\u0646\u0648\u0639 \u0627\u0644\u0639\u0644\u0641", value: feedType || typeTotals.lastType || "", onChange: setFeedType, disabled }), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: save }, "\u0623\u0636\u0641 \u0627\u0644\u0634\u062D\u0646\u0629"))), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null, received.length > 0 ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-list" }, receivedView.map(({ shipment, position }) => /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-row", key: `${position}-${shipment.date}-${shipment.kg}` }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-top" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-head" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-feed-date" }, shipment.date ? fmtDate(shipment.date) : "شحنة من غير تاريخ"), /* @__PURE__ */ react_shim_default.createElement(FeedTypeSelect, { label: "\u0646\u0648\u0639 \u0627\u0644\u0634\u062D\u0646\u0629", value: shipment.type || "", onChange: function (value) { onType(position, value); }, disabled: disabled })), /* @__PURE__ */ react_shim_default.createElement(ConfirmButton, { label: "حذف", confirmLabel: "متأكد؟ الشحنة هتتمسح", onConfirm: () => onRemove(position), disabled, tone: "farm-tone-delete", wrapClass: "farm-confirm-inline" })), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-amount" }, /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtSacks(shipment.kg / SACK_KG)), " شيكارة · ", /* @__PURE__ */ react_shim_default.createElement("bdi", { dir: "ltr" }, fmtInt(shipment.kg)), " \u0643\u064A\u0644\u0648")))) : null, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-feed-types" }, FEED_TYPES.concat([""]).map(function (t) {
       var inKg = typeTotals.inKg[t] || 0;
       var usedKg = typeTotals.usedKg[t] || 0;
       if (inKg <= 0 && usedKg <= 0) return null;
@@ -17343,8 +17346,7 @@ function BarnCard({ index, barn, open, onToggle, onChange, onSaveDay, onRemoveDa
       note: row.remainingKg === null ? "\u0645\u062D\u062A\u0627\u062C \u0634\u062D\u0646\u0629" : `${fmtTons(row.remainingKg)} \u0637\u0646`,
       formula: row.remainingKg === null ? void 0 : `= ${fmtInt(row.receivedKg)} \u2212 ${fmtInt(log.kg)}`
     }
-  ),
-  react_shim_default.createElement(FeedSackRows, { totals: feedTypeTotals(barn) }), log.feedUpSacks !== null ? /* @__PURE__ */ react_shim_default.createElement(
+  ), log.feedUpSacks !== null ? /* @__PURE__ */ react_shim_default.createElement(
     Row,
     {
       tone: "up",
