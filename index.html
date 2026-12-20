@@ -2128,6 +2128,17 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-med-with { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
 .farm-med-with.is-running { font-weight: 700; color: var(--ds-ink); }
 
+/* v142: تنبيهات المزرعة */
+.farm-alerts { display: none; margin: 10px 0 2px; }
+html[data-farm-page="daily"] .farm-alerts { display: block; }
+.farm-alerts-empty { margin: 0; font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink-2); }
+.farm-alerts-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.farm-alerts-title { font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
+.farm-alert { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 7px 9px; border: 1px solid var(--ds-hairline); border-radius: 9px; background: var(--farm-panel); }
+.farm-alert-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.farm-alert-barn { font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
+.farm-alert-text { font-size: var(--farm-fs-xs); line-height: 1.5; color: var(--ds-ink-2); }
+
 /* v141: تقرير للواتساب */
 .farm-report-row { margin: 8px 0 10px !important; }
 .farm-report-dialog { max-width: 100%; }
@@ -2539,7 +2550,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v141';
+  var APP_VERSION = 'qatee3-v142';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -21130,6 +21141,144 @@ function ReportDialog({ report, onClose }) {
     ),
   );
 }
+/* v142: تنبيهات المزرعة */
+function readAlertsOff() {
+  try {
+    const raw = window.localStorage.getItem("farm.alerts.off");
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list)
+      ? list.filter((item) => typeof item === "string")
+      : [];
+  } catch (err) {
+    return [];
+  }
+}
+function buildAlerts(barns) {
+  const out = [];
+  barns.forEach((barn, index) => {
+    const name = barn.name.trim() || `عنبر ${index + 1}`;
+    const days = (barn.days || [])
+      .slice()
+      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    if (days.length === 0) return;
+    const row = calcBarn(barn);
+    if (!row.hasData) return;
+    const lastLogged = days[days.length - 1].date;
+    const weighted = days.filter((entry) => entry.followW > 0);
+    if (weighted.length === 0) {
+      const span =
+        Math.round((dayMs(lastLogged) - dayMs(days[0].date)) / 86400000) + 1;
+      if (span >= 2)
+        out.push({
+          key: `${index}|weight|${lastLogged}|0`,
+          barn: name,
+          text: `مفيش وزن مسجل بقاله ${fmtInt(span)} يوم`,
+        });
+    } else {
+      const lastW = weighted[weighted.length - 1].date;
+      const gap = Math.round((dayMs(lastLogged) - dayMs(lastW)) / 86400000);
+      if (gap >= 2)
+        out.push({
+          key: `${index}|weight|${lastLogged}|${lastW}`,
+          barn: name,
+          text: `آخر وزن ليه ${fmtInt(gap)} يوم`,
+        });
+    }
+    if (row.remainingKg !== null) {
+      const recent = days.slice(-3);
+      const sacksAvg =
+        recent.reduce((sum, entry) => sum + entry.sacks, 0) / recent.length;
+      const perDay = sacksAvg * sackKg();
+      if (perDay > 0) {
+        const left = row.remainingKg / perDay;
+        if (left <= 3)
+          out.push({
+            key: `${index}|feed|${lastLogged}|${Math.round(row.remainingKg)}`,
+            barn: name,
+            text:
+              row.remainingKg <= 0
+                ? `العلف خلص، المتبقي ${fmtInt(row.remainingKg)} كيلو`
+                : `فاضل علف ${fmtOne(Math.max(left, 0))} يوم`,
+          });
+      }
+    }
+    if (days.length >= 3) {
+      const last3 = days.slice(-3);
+      if (
+        last3[0].deaths < last3[1].deaths &&
+        last3[1].deaths < last3[2].deaths &&
+        last3[2].deaths > 0
+      )
+        out.push({
+          key: `${index}|mort|${last3[2].date}|${last3[2].deaths}`,
+          barn: name,
+          text: `النافق بيزيد 3 أيام ورا بعض: \u2066${last3
+            .map((entry) => fmtInt(entry.deaths))
+            .join(" \u2192 ")}\u2069`,
+        });
+    }
+  });
+  return out;
+}
+function AlertStrip({ alerts, onDismiss, onClearAll }) {
+  return react_shim_default.createElement(
+    "div",
+    { className: "farm-alerts", dir: "rtl" },
+    alerts.length === 0
+      ? react_shim_default.createElement(
+          "p",
+          { className: "farm-alerts-empty" },
+          "مفيش حاجة محتاجة انتباهك دلوقتي.",
+        )
+      : react_shim_default.createElement(
+          react_shim_default.Fragment,
+          null,
+          react_shim_default.createElement(
+            "div",
+            { className: "farm-alerts-head" },
+            react_shim_default.createElement(
+              "span",
+              { className: "farm-alerts-title" },
+              "محتاج انتباهك",
+            ),
+            react_shim_default.createElement(
+              FileButton,
+              { variant: "ghost", compact: true, onClick: onClearAll },
+              "مسح الكل",
+            ),
+          ),
+          alerts.map((alert) =>
+            react_shim_default.createElement(
+              "div",
+              { className: "farm-alert", key: alert.key },
+              react_shim_default.createElement(
+                "div",
+                { className: "farm-alert-body" },
+                react_shim_default.createElement(
+                  "span",
+                  { className: "farm-alert-barn" },
+                  alert.barn,
+                ),
+                react_shim_default.createElement(
+                  "span",
+                  { className: "farm-alert-text" },
+                  alert.text,
+                ),
+              ),
+              react_shim_default.createElement(
+                FileButton,
+                {
+                  variant: "ghost",
+                  compact: true,
+                  onClick: () => onDismiss(alert.key),
+                },
+                "تم",
+              ),
+            ),
+          ),
+        ),
+  );
+}
 function BarnCard({
   index,
   barn,
@@ -24415,6 +24564,7 @@ function App() {
   const [archive, setArchive] = react_shim_default.useState(readArchive);
   const [archDeleteAsk, setArchDeleteAsk] = react_shim_default.useState(null);
   const [report, setReport] = react_shim_default.useState(null);
+  const [alertsOff, setAlertsOff] = react_shim_default.useState(readAlertsOff);
   const changeLook = (key, value) => {
     const next = Object.assign({}, look, { [key]: value });
     applyLookAttrs(next);
@@ -24756,6 +24906,29 @@ function App() {
           { value: theme, onChange: setTheme },
         ),
       ),
+      /* @__PURE__ */ react_shim_default.createElement(AlertStrip, {
+        alerts: buildAlerts(barns).filter(
+          (alert) => alertsOff.indexOf(alert.key) === -1,
+        ),
+        onDismiss: (key) => {
+          const next = Array.from(new Set(alertsOff.concat([key]))).slice(-60);
+          setAlertsOff(next);
+          try {
+            window.localStorage.setItem("farm.alerts.off", JSON.stringify(next));
+          } catch (err) {}
+        },
+        onClearAll: () => {
+          const next = Array.from(
+            new Set(
+              alertsOff.concat(buildAlerts(barns).map((alert) => alert.key)),
+            ),
+          ).slice(-60);
+          setAlertsOff(next);
+          try {
+            window.localStorage.setItem("farm.alerts.off", JSON.stringify(next));
+          } catch (err) {}
+        },
+      }),
       onboard
         ? /* @__PURE__ */ react_shim_default.createElement(
             "div",
