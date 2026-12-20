@@ -38,16 +38,6 @@ html {
   --farm-card-pad: 10px;
   --farm-gap: 6px;
 }
-html[data-farm-density=comfy] {
-  --farm-fs: 14px;
-  --farm-fs-sm: 12px;
-  --farm-fs-xs: 11px;
-  --farm-row-pad: 5px;
-  --farm-sec-gap: 12px;
-  --farm-input-h: 36px;
-  --farm-card-pad: 13px;
-  --farm-gap: 9px;
-}
 .farm-page {
   display: flex;
   flex-direction: column;
@@ -1312,7 +1302,7 @@ html body .farm-sum-grid { min-width: 0; }
 html[data-farm-theme=night] { --ds-background-2: #14170f; }
 
 /* one comfortable, larger scale for the whole app */
-html, html[data-farm-density=comfy], html[data-farm-density=dense] {
+html {
   --farm-fs: 16px;
   --farm-fs-sm: 14px;
   --farm-fs-xs: 12px;
@@ -1592,7 +1582,7 @@ html, body { overflow-x: clip; }
 .farm-barn, .farm-barn-head, .farm-barn-title, .farm-fold, .farm-collapse-text, .farm-collapse-title, .farm-barn-id { min-width: 0; }
 .farm-barn-title, .farm-collapse-title { overflow-wrap: anywhere; }
 @media (max-width: 480px) {
-  html, html[data-farm-density=comfy], html[data-farm-density=dense] {
+  html {
     --farm-fs: 13.5px; --farm-fs-sm: 11.5px; --farm-fs-xs: 10.5px;
     --farm-row-pad: 4px; --farm-sec-gap: 12px; --farm-input-h: 40px; --farm-card-pad: 12px; --farm-gap: 8px;
   }
@@ -1605,11 +1595,10 @@ html, body { overflow-x: clip; }
   .farm-actions-barn > button, .file-button { min-height: 42px; font-size: 14px; padding: 8px 12px; }
 }
 
-/* ---- v58: phones get a genuinely tighter scale; the density setting now changes it ---- */
+/* ---- v58: phones get a genuinely tighter scale ---- */
 @media (max-width: 480px) {
   html { --farm-fs: 12.5px; --farm-fs-sm: 10.5px; --farm-fs-xs: 9.5px; --farm-row-pad: 3px; --farm-sec-gap: 10px; --farm-input-h: 34px; --farm-card-pad: 10px; --farm-gap: 6px; }
-  html[data-farm-density=dense] { --farm-fs: 12px; --farm-fs-sm: 10px; --farm-fs-xs: 9px; --farm-row-pad: 2px; --farm-sec-gap: 8px; --farm-input-h: 32px; --farm-card-pad: 9px; --farm-gap: 5px; }
-  html[data-farm-density=comfy] { --farm-fs: 13px; --farm-fs-sm: 10.5px; --farm-fs-xs: 9.5px; --farm-row-pad: 3px; --farm-sec-gap: 10px; --farm-input-h: 34px; --farm-card-pad: 10px; --farm-gap: 6px; }
+  html { --farm-fs: 13px; --farm-fs-sm: 10.5px; --farm-fs-xs: 9.5px; --farm-row-pad: 3px; --farm-sec-gap: 10px; --farm-input-h: 34px; --farm-card-pad: 10px; --farm-gap: 6px; }
   html body .farm-page .file-title { font-size: 18px !important; }
   html body .farm-page .file-group-heading { font-size: 13px !important; }
   html body .file-card { padding: 12px 10px !important; gap: 14px !important; }
@@ -1699,8 +1688,7 @@ html, body { overflow-x: clip; }
 /* ---- v67: one more notch tighter on phones, so more of the data fits without scrolling ---- */
 @media (max-width: 480px) {
   html { --farm-fs: 12px; --farm-fs-sm: 10.5px; --farm-fs-xs: 9.5px; --farm-row-pad: 2px; --farm-sec-gap: 7px; --farm-input-h: 27px; --farm-card-pad: 8px; --farm-gap: 5px; }
-  html[data-farm-density=dense] { --farm-fs: 11.5px; --farm-fs-sm: 10px; --farm-fs-xs: 9px; --farm-row-pad: 1px; --farm-sec-gap: 6px; --farm-input-h: 25px; --farm-card-pad: 7px; --farm-gap: 4px; }
-  html[data-farm-density=comfy] { --farm-fs: 12.5px; --farm-fs-sm: 10.5px; --farm-fs-xs: 9.5px; --farm-row-pad: 2px; --farm-sec-gap: 8px; --farm-input-h: 29px; --farm-card-pad: 9px; --farm-gap: 5px; }
+  html { --farm-fs: 12.5px; --farm-fs-sm: 10.5px; --farm-fs-xs: 9.5px; --farm-row-pad: 2px; --farm-sec-gap: 8px; --farm-input-h: 29px; --farm-card-pad: 9px; --farm-gap: 5px; }
   html body .farm-page .file-title { font-size: 17px !important; }
   html body .file-card { padding: 9px 10px !important; gap: 10px !important; }
   html body .farm-barn { padding: 7px 8px !important; }
@@ -18028,14 +18016,12 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
 }
 
 // ../../downloads/farm-app/src/backup.tsx
-// الإعدادات اللي بتتحفط على التليفون: الوضع والعرض بس. مفيش وضع مالك ولا مفتاح في النسخة.
+// الإعداد اللي بيتحفط على التليفون: الوضع بس. مفيش وضع مالك ولا مفتاح في النسخة.
 function readFarmSettings() {
   const out = {};
   try {
     const theme = localStorage.getItem("farm.theme");
     if (theme === "night" || theme === "light") out.theme = theme;
-    const density = localStorage.getItem("farm.density");
-    if (density === "comfy" || density === "dense") out.density = density;
   } catch {
   }
   return out;
@@ -18044,13 +18030,11 @@ function cleanFarmSettings(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const out = {};
   if (raw.theme === "night" || raw.theme === "light") out.theme = raw.theme;
-  if (raw.density === "comfy" || raw.density === "dense") out.density = raw.density;
   return Object.keys(out).length > 0 ? out : null;
 }
 function farmSettingsLabel(settings) {
   const parts = [];
   if (settings.theme) parts.push(settings.theme === "night" ? "ليلي" : "نهاري");
-  if (settings.density) parts.push(settings.density === "comfy" ? "مريح" : "مضغوط");
   return parts.join(" \xB7 ");
 }
 function farmBackupText(barns) {
@@ -18172,11 +18156,11 @@ function Backup({ barns, disabled, savedReady, savedMessage, onRestore, onReset 
   const apply = () => {
     if (!pending) return;
     onRestore(pending.barns, pending.settings);
-    setRestoreNote(`\u0631\u062C\u0639\u062A \u0627\u0644\u0646\u0633\u062E\u0629: ${fmtInt(pending.summary.days)} \u064A\u0648\u0645 \u0641\u064A ${fmtInt(pending.summary.barnsWithData)} \u0639\u0646\u0628\u0631. \u0643\u0644 \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u0645\u0644\u0641 \u0628\u0642\u062A \u0639\u0644\u0649 \u0627\u0644\u0635\u0641\u062D\u0629.` + (pending.settings ? ` \u0648\u0631\u062C\u0639 \u0643\u0645\u0627\u0646 \u0627\u0644\u0648\u0636\u0639 \u0648\u0627\u0644\u0639\u0631\u0636 \u0645\u0646 \u0627\u0644\u0646\u0633\u062E\u0629: ${farmSettingsLabel(pending.settings)}.` : ""));
+    setRestoreNote(`\u0631\u062C\u0639\u062A \u0627\u0644\u0646\u0633\u062E\u0629: ${fmtInt(pending.summary.days)} \u064A\u0648\u0645 \u0641\u064A ${fmtInt(pending.summary.barnsWithData)} \u0639\u0646\u0628\u0631. \u0643\u0644 \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u0645\u0644\u0641 \u0628\u0642\u062A \u0639\u0644\u0649 \u0627\u0644\u0635\u0641\u062D\u0629.` + (pending.settings ? ` \u0648\u0631\u062C\u0639 \u0643\u0645\u0627\u0646 \u0627\u0644\u0648\u0636\u0639 \u0645\u0646 \u0627\u0644\u0646\u0633\u062E\u0629: ${farmSettingsLabel(pending.settings)}.` : ""));
     setPending(null);
     setPaste("");
   };
-  return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-block" }, savedReady ? null : /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, "\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u062A\u0623\u0643\u062F \u0625\u0646 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0628\u064A\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u0641\u0627\u0644\u0646\u0633\u062E\u0629 \u0647\u062A\u0627\u062E\u062F \u0627\u0644\u0644\u064A \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0632\u064A \u0645\u0627 \u0647\u0648."), /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0627\u0644\u0646\u0633\u062E\u0629 \u0641\u064A\u0647\u0627 \u0643\u0644 \u0639\u0646\u0628\u0631 \u0628\u0628\u064A\u0627\u0646\u0627\u062A\u0647\u060C \u0648\u0643\u0644 \u064A\u0648\u0645 \u0645\u0633\u062C\u0644\u060C \u0648\u0643\u0644 \u0634\u062D\u0646\u0629 \u0639\u0644\u0641\u060C \u0648\u0643\u0645\u0627\u0646 \u0627\u0644\u0648\u0636\u0639 \u0648\u0627\u0644\u0639\u0631\u0636 \u0627\u0644\u0644\u064A \u0627\u0646\u062A \u0638\u0627\u0628\u0637\u0647\u0645. \u0628\u062A\u0646\u0632\u0644 \u0645\u0644\u0641 \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u064A\u0641\u0648\u0646\u060C \u0648\u062A\u0642\u062F\u0631 \u062A\u062D\u062A\u0641\u0638 \u0628\u064A\u0647 \u0623\u0648 \u062A\u0628\u0639\u062A\u0647 \u0644\u0646\u0641\u0633\u0643."), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: download, disabled: !farm.hasData }, "\u0646\u0632\u0651\u0644 \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629"), /* @__PURE__ */ react_shim_default.createElement(CopyButton, { text, label: "\u0627\u0646\u0633\u062E \u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629", variant: "secondary", compact: true }), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: () => setShowText(!showText) }, showText ? "\u0627\u062E\u0641\u064A \u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629" : "\u0627\u0639\u0631\u0636 \u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629", react_shim_default.createElement("svg", { viewBox: "0 0 24 24", width: "16", height: "16", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, react_shim_default.createElement("path", { d: showText ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6" })))), /* @__PURE__ */ react_shim_default.createElement(Caption, null, "\u0644\u0648 \u0627\u0644\u0645\u0644\u0641 \u0645\u0634 \u0646\u0627\u0632\u0644 \u0639\u0644\u0649 \u062A\u0644\u064A\u0641\u0648\u0646\u0643\u060C \u0627\u0636\u063A\u0637 \xAB\u0627\u0646\u0633\u062E \u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629\xBB \u0648\u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0631\u0633\u0627\u0644\u0629 \u0644\u0646\u0641\u0633\u0643. \u0627\u0644\u0631\u062C\u0648\u0639 \u0645\u0646 \u0627\u0644\u0646\u0635 \u0628\u064A\u0634\u062A\u063A\u0644 \u0632\u064A \u0627\u0644\u0645\u0644\u0641 \u0628\u0627\u0644\u0638\u0628\u0637."), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null, showText ? /* @__PURE__ */ react_shim_default.createElement("textarea", { className: "farm-backup-text", readOnly: true, rows: 5, value: text, dir: "ltr", "aria-label": "\u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629" }) : null, /* @__PURE__ */ react_shim_default.createElement("h4", { className: "farm-sub" }, "\u0631\u062C\u0651\u0639 \u0646\u0633\u062E\u0629"), /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0627\u062E\u062A\u0627\u0631 \u0645\u0644\u0641 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0644\u064A \u062D\u0641\u0638\u062A\u0647\u060C \u0648\u0627\u0644\u0635\u0641\u062D\u0629 \u0647\u062A\u0642\u0631\u0627\u0647 \u0648\u062A\u0642\u0648\u0644\u0643 \u0641\u064A\u0647 \u0625\u064A\u0647 \u0642\u0628\u0644 \u0645\u0627 \u062A\u063A\u064A\u0631 \u0623\u064A \u062D\u0627\u062C\u0629. \u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0628\u062A\u062A\u0633\u062A\u0628\u062F\u0644 \u063A\u064A\u0631 \u0644\u0645\u0627 \u062A\u0648\u0627\u0641\u0642."), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: () => fileInput.current?.click(), disabled }, "\u0627\u062E\u062A\u0627\u0631 \u0645\u0644\u0641 \u0627\u0644\u0646\u0633\u062E\u0629"), /* @__PURE__ */ react_shim_default.createElement(
+  return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-block" }, savedReady ? null : /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, "\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u062A\u0623\u0643\u062F \u0625\u0646 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0628\u064A\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u0641\u0627\u0644\u0646\u0633\u062E\u0629 \u0647\u062A\u0627\u062E\u062F \u0627\u0644\u0644\u064A \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0632\u064A \u0645\u0627 \u0647\u0648."), /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0627\u0644\u0646\u0633\u062E\u0629 \u0641\u064A\u0647\u0627 \u0643\u0644 \u0639\u0646\u0628\u0631 \u0628\u0628\u064A\u0627\u0646\u0627\u062A\u0647\u060C \u0648\u0643\u0644 \u064A\u0648\u0645 \u0645\u0633\u062C\u0644\u060C \u0648\u0643\u0644 \u0634\u062D\u0646\u0629 \u0639\u0644\u0641\u060C \u0648\u0643\u0645\u0627\u0646 \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064A \u0627\u0646\u062A \u0638\u0627\u0628\u0637\u0647. \u0628\u062A\u0646\u0632\u0644 \u0645\u0644\u0641 \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u064A\u0641\u0648\u0646\u060C \u0648\u062A\u0642\u062F\u0631 \u062A\u062D\u062A\u0641\u0638 \u0628\u064A\u0647 \u0623\u0648 \u062A\u0628\u0639\u062A\u0647 \u0644\u0646\u0641\u0633\u0643."), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "primary", compact: true, onClick: download, disabled: !farm.hasData }, "\u0646\u0632\u0651\u0644 \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629"), /* @__PURE__ */ react_shim_default.createElement(CopyButton, { text, label: "\u0627\u0646\u0633\u062E \u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629", variant: "secondary", compact: true }), /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: () => setShowText(!showText) }, showText ? "\u0627\u062E\u0641\u064A \u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629" : "\u0627\u0639\u0631\u0636 \u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629", react_shim_default.createElement("svg", { viewBox: "0 0 24 24", width: "16", height: "16", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, react_shim_default.createElement("path", { d: showText ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6" })))), /* @__PURE__ */ react_shim_default.createElement(Caption, null, "\u0644\u0648 \u0627\u0644\u0645\u0644\u0641 \u0645\u0634 \u0646\u0627\u0632\u0644 \u0639\u0644\u0649 \u062A\u0644\u064A\u0641\u0648\u0646\u0643\u060C \u0627\u0636\u063A\u0637 \xAB\u0627\u0646\u0633\u062E \u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629\xBB \u0648\u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0631\u0633\u0627\u0644\u0629 \u0644\u0646\u0641\u0633\u0643. \u0627\u0644\u0631\u062C\u0648\u0639 \u0645\u0646 \u0627\u0644\u0646\u0635 \u0628\u064A\u0634\u062A\u063A\u0644 \u0632\u064A \u0627\u0644\u0645\u0644\u0641 \u0628\u0627\u0644\u0638\u0628\u0637."), note ? /* @__PURE__ */ react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null, showText ? /* @__PURE__ */ react_shim_default.createElement("textarea", { className: "farm-backup-text", readOnly: true, rows: 5, value: text, dir: "ltr", "aria-label": "\u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629" }) : null, /* @__PURE__ */ react_shim_default.createElement("h4", { className: "farm-sub" }, "\u0631\u062C\u0651\u0639 \u0646\u0633\u062E\u0629"), /* @__PURE__ */ react_shim_default.createElement(Paragraph, null, "\u0627\u062E\u062A\u0627\u0631 \u0645\u0644\u0641 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0644\u064A \u062D\u0641\u0638\u062A\u0647\u060C \u0648\u0627\u0644\u0635\u0641\u062D\u0629 \u0647\u062A\u0642\u0631\u0627\u0647 \u0648\u062A\u0642\u0648\u0644\u0643 \u0641\u064A\u0647 \u0625\u064A\u0647 \u0642\u0628\u0644 \u0645\u0627 \u062A\u063A\u064A\u0631 \u0623\u064A \u062D\u0627\u062C\u0629. \u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0628\u062A\u062A\u0633\u062A\u0628\u062F\u0644 \u063A\u064A\u0631 \u0644\u0645\u0627 \u062A\u0648\u0627\u0641\u0642."), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-actions" }, /* @__PURE__ */ react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: () => fileInput.current?.click(), disabled }, "\u0627\u062E\u062A\u0627\u0631 \u0645\u0644\u0641 \u0627\u0644\u0646\u0633\u062E\u0629"), /* @__PURE__ */ react_shim_default.createElement(
     "input",
     {
       ref: fileInput,
@@ -18252,9 +18236,6 @@ var initialData = { barns: Array.from({ length: DEFAULT_BARN_COUNT }, (_, index)
 function Formula({ name, math }) {
   return /* @__PURE__ */ react_shim_default.createElement("li", { className: "farm-formula" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-formula-name" }, name), /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-formula-math" }, " ", /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-formula-eq" }, "="), " ", math));
 }
-function DensitySwitch({ value, onChange }) {
-  return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-density", role: "group", "aria-label": "\u0643\u062B\u0627\u0641\u0629 \u0627\u0644\u0639\u0631\u0636" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-density-label" }, "\u0627\u0644\u0639\u0631\u0636"), /* @__PURE__ */ react_shim_default.createElement("button", { type: "button", className: `farm-seg${value === "dense" ? " farm-seg-on" : ""}`, "aria-pressed": value === "dense", onClick: () => onChange("dense") }, "\u0645\u0636\u063A\u0648\u0637"), /* @__PURE__ */ react_shim_default.createElement("button", { type: "button", className: `farm-seg${value === "comfy" ? " farm-seg-on" : ""}`, "aria-pressed": value === "comfy", onClick: () => onChange("comfy") }, "\u0645\u0631\u064A\u062D"));
-}
 function ThemeSwitch({ value, onChange }) {
   return /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-density", role: "group", "aria-label": "\u0627\u0644\u0648\u0636\u0639" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "farm-density-label" }, "\u0627\u0644\u0648\u0636\u0639"), /* @__PURE__ */ react_shim_default.createElement("button", { type: "button", className: `farm-seg${value === "light" ? " farm-seg-on" : ""}`, "aria-pressed": value === "light", onClick: () => onChange("light") }, "\u0646\u0647\u0627\u0631\u064A"), /* @__PURE__ */ react_shim_default.createElement("button", { type: "button", className: `farm-seg${value === "night" ? " farm-seg-on" : ""}`, "aria-pressed": value === "night", onClick: () => onChange("night") }, "\u0644\u064A\u0644\u064A"));
 }
@@ -18277,13 +18258,6 @@ function App() {
   const before = dayList[1] ?? null;
   const farmFeedUp = newest && before ? newest.sacks - before.sacks : null;
   const [open, setOpen] = react_shim_default.useState({ 0: true });
-  const [density, setDensity] = react_shim_default.useState(() => {
-    try {
-      return localStorage.getItem("farm.density") === "dense" ? "dense" : "comfy";
-    } catch {
-      return "comfy";
-    }
-  });
   const [theme, setTheme] = react_shim_default.useState(() => {
     try {
       return localStorage.getItem("farm.theme") === "night" ? "night" : "light";
@@ -18299,13 +18273,6 @@ function App() {
     } catch {
     }
   }, [theme]);
-  react_shim_default.useEffect(() => {
-    document.documentElement.dataset.farmDensity = density;
-    try {
-      localStorage.setItem("farm.density", density);
-    } catch {
-    }
-  }, [density]);
   const write = (next) => {
     if (!saved.ready) return;
     setStored({ barns: compactBarns(next) });
@@ -18387,7 +18354,6 @@ function App() {
     setOpen({ 0: true });
     if (nextSettings) {
       if (nextSettings.theme === "night" || nextSettings.theme === "light") setTheme(nextSettings.theme);
-      if (nextSettings.density === "comfy" || nextSettings.density === "dense") setDensity(nextSettings.density);
     }
   };
   return /* @__PURE__ */ react_shim_default.createElement(FileCard, { lang: "ar", dir: "rtl" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-page" }, /* @__PURE__ */ react_shim_default.createElement(
@@ -18396,7 +18362,7 @@ function App() {
       title: "\u0642\u0637\u064A\u0639",
       fact: `\u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062C\u0644\u0629: ${fmtInt(farm.placed)} \xB7 \u0623\u064A\u0627\u0645 \u0645\u0633\u062C\u0644\u0629: ${fmtInt(farm.loggedDays)}`,
     }
-  ), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-switches" }, /* @__PURE__ */ react_shim_default.createElement(DensitySwitch, { value: density, onChange: setDensity }), /* @__PURE__ */ react_shim_default.createElement(ThemeSwitch, { value: theme, onChange: setTheme })), saved.message ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0645\u0634\u0643\u0644\u0629 \u0641\u064A \u0627\u0644\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632", tone: "danger" }, saved.message) : null, /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644", collapsible: true, heading: `\u0627\u0644\u0639\u0646\u0627\u0628\u0631 (${fmtInt(barns.length)})` }, barns.map((barn, index) => /* @__PURE__ */ react_shim_default.createElement(
+  ), /* @__PURE__ */ react_shim_default.createElement("div", { className: "farm-switches" }, /* @__PURE__ */ /* @__PURE__ */ react_shim_default.createElement(ThemeSwitch, { value: theme, onChange: setTheme })), saved.message ? /* @__PURE__ */ react_shim_default.createElement(Callout, { title: "\u0645\u0634\u0643\u0644\u0629 \u0641\u064A \u0627\u0644\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632", tone: "danger" }, saved.message) : null, /* @__PURE__ */ react_shim_default.createElement(Group, { label: "\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644", collapsible: true, heading: `\u0627\u0644\u0639\u0646\u0627\u0628\u0631 (${fmtInt(barns.length)})` }, barns.map((barn, index) => /* @__PURE__ */ react_shim_default.createElement(
     BarnCard,
     {
       key: index,
