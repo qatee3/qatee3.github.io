@@ -22348,36 +22348,7 @@ function App() {
     }
   });
   const [showFormulas, setShowFormulas] = react_shim_default.useState(false);
-  const [onboard, setOnboard] = react_shim_default.useState(function () {
-    try {
-      const raw = window.localStorage.getItem("farm.v1");
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.barns) && parsed.barns.length > 0) {
-          return false;
-        }
-      }
-      return window.localStorage.getItem("farm.onboard") !== "1";
-    } catch (err) {
-      return false;
-    }
-  });
   const [houseCount, setHouseCount] = react_shim_default.useState("8");
-  const applyHouseCount = function () {
-    if (!saved.ready) return;
-    const wanted = Math.round(Number(houseCount));
-    if (!Number.isFinite(wanted) || wanted < 1) return;
-    const limit = Math.min(wanted, MAX_BARN_COUNT);
-    const next = [];
-    for (let i = 0; i < limit; i += 1) {
-      next.push(barns[i] ? barns[i] : emptyBarn(i));
-    }
-    write(next);
-    setOnboard(false);
-    try {
-      window.localStorage.setItem("farm.onboard", "1");
-    } catch (err) {}
-  };
   react_shim_default.useEffect(() => {
     document.documentElement.dataset.farmTheme = theme;
     try {
@@ -22612,48 +22583,6 @@ function App() {
           { value: theme, onChange: setTheme },
         ),
       ),
-      onboard
-        ? /* @__PURE__ */ react_shim_default.createElement(
-            "div",
-            { className: "farm-onboard-card" },
-            /* @__PURE__ */ react_shim_default.createElement(
-              "p",
-              { className: "farm-onboard-title" },
-              "ابدأ من هنا",
-            ),
-            /* @__PURE__ */ react_shim_default.createElement(
-              "p",
-              { className: "farm-onboard-lead" },
-              "اكتب عدد العنابر اللي عندك، والتطبيق هيظبط العنابر على العدد ده. بعد كده افتح أول عنبر: اكتب نوع الكتكوت وعدد الكتاكيت المستلمة، وبعدها سجّل يومك الأول من «السجل اليومي».",
-            ),
-            react_shim_default.createElement(Field, {
-              label: "عدد العنابر عندك",
-              value: houseCount,
-              placeholder: "8",
-              onChange: setHouseCount,
-              disabled: !saved.ready,
-            }),
-            /* @__PURE__ */ react_shim_default.createElement(
-              "div",
-              { className: "farm-actions farm-onboard-actions" },
-              /* @__PURE__ */ react_shim_default.createElement(
-                FileButton,
-                {
-                  variant: "primary",
-                  compact: true,
-                  onClick: applyHouseCount,
-                  disabled: !saved.ready,
-                },
-                "ظبط العنابر",
-              ),
-            ),
-            /* @__PURE__ */ react_shim_default.createElement(
-              "p",
-              { className: "farm-feed-note" },
-              "تقدر تزود عنابر أو تحذفها في أي وقت من تحت.",
-            ),
-          )
-        : null,
       saved.message
         ? /* @__PURE__ */ react_shim_default.createElement(
             Callout,
