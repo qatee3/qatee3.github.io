@@ -2600,7 +2600,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v150';
+  var APP_VERSION = 'qatee3-v151';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -21661,6 +21661,32 @@ function xlsxColumn(index) {
   }
   return name;
 }
+function xlsxTextWidth(value) {
+  const text = String(value === null || value === void 0 ? "" : value);
+  let width = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if (code === 0x200e || code === 0x200f) continue;
+    width += code >= 0x0600 && code <= 0x06ff ? 1.25 : 1;
+  }
+  return width;
+}
+function xlsxLtr(text) {
+  return "\u200E" + String(text) + "\u200E";
+}
+function xlsxGroup(value) {
+  const text = String(value);
+  const dot = text.indexOf(".");
+  const whole = dot > -1 ? text.slice(0, dot) : text;
+  const rest = dot > -1 ? text.slice(dot) : "";
+  let out = "";
+  for (let i = 0; i < whole.length; i += 1) {
+    out += whole.charAt(i);
+    const fromEnd = whole.length - i - 1;
+    if (fromEnd > 0 && fromEnd % 3 === 0) out += ",";
+  }
+  return out + rest;
+}
 function buildBarnXlsx(barn) {
   const head = [
     "التاريخ",
@@ -21671,36 +21697,81 @@ function buildBarnXlsx(barn) {
     "وزن المتابعة (جم)",
     "الدوا أو التحصين",
   ];
-  const rows = [head];
-  (barn.days || [])
+  const days = (barn.days || [])
     .slice()
-    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
-    .forEach((day) => {
-      rows.push([
-        day.date,
-        day.age > 0 ? day.age : "",
-        day.sacks > 0 ? day.sacks : "",
-        day.sacks > 0 ? Math.round(day.sacks * sackKg() * 100) / 100 : "",
-        day.deaths > 0 ? day.deaths : "",
-        day.followW > 0 ? day.followW : "",
-        day.meds || "",
-      ]);
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const medsFor = (date) =>
+    (Array.isArray(barn.meds) ? barn.meds : [])
+      .filter((entry) => entry && entry.date === date)
+      .map((entry) => (entry.dose ? entry.name + " \xB7 " + entry.dose : entry.name))
+      .join(" \xB7 ");
+  const rows = days.map((day) => [
+    day.date ? xlsxLtr(day.date) : "",
+    day.age > 0 ? day.age : "",
+    day.sacks > 0 ? day.sacks : "",
+    day.sacks > 0 ? Math.round(day.sacks * sackKg() * 100) / 100 : "",
+    day.deaths > 0 ? day.deaths : "",
+    day.followW > 0 ? day.followW : "",
+    medsFor(day.date) || day.meds || "",
+  ]);
+  const widths = head.map((title, col) => {
+    let widest = 0;
+    rows.forEach((row) => {
+      const value = row[col];
+      const text = typeof value === "number" ? xlsxGroup(value) : value;
+      widest = Math.max(widest, xlsxTextWidth(text));
     });
-  const body = rows
-    .map((row, rowIndex) => {
-      const cells = row
-        .map((value, colIndex) => {
-          const ref = xlsxColumn(colIndex + 1) + (rowIndex + 1);
-          const style = rowIndex === 0 ? ' s="1"' : "";
-          if (rowIndex > 0 && typeof value === "number")
-            return `<c r="${ref}"${style}><v>${value}</v></c>`;
-          return `<c r="${ref}" t="inlineStr"${style}><is><t xml:space="preserve">${xmlEscape(value)}</t></is></c>`;
-        })
-        .join("");
-      return `<row r="${rowIndex + 1}">${cells}</row>`;
+    const headWord = String(title)
+      .split(/\s+/)
+      .reduce((best, word) => Math.max(best, xlsxTextWidth(word)), 0);
+    const need = Math.max(widest, headWord);
+    const cap = col === 6 ? 30 : 20;
+    return Math.min(cap, Math.max(9, Math.round((need + 2.2) * 10) / 10));
+  });
+  const styleOf = (col, alt) => {
+    if (col === 6) return alt ? 10 : 9;
+    if (col === 0) return alt ? 4 : 3;
+    if (col === 3) return alt ? 8 : 7;
+    return alt ? 6 : 5;
+  };
+  const cellXml = (value, col, rowNumber, alt) => {
+    const ref = xlsxColumn(col + 1) + rowNumber;
+    const style = styleOf(col, alt);
+    if (value === "" || value === null || value === void 0)
+      return `<c r="${ref}" s="${style}"/>`;
+    if (typeof value === "number")
+      return `<c r="${ref}" s="${style}"><v>${value}</v></c>`;
+    return `<c r="${ref}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(value)}</t></is></c>`;
+  };
+  const title = `${barn.name || "عنبر"} \xB7 تصدير ${xlsxLtr(todayIso())}`;
+  const titleCells =
+    `<c r="A1" s="1" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(title)}</t></is></c>` +
+    [1, 2, 3, 4, 5, 6].map((col) => `<c r="${xlsxColumn(col + 1)}1" s="1"/>`).join("");
+  const headCells = head
+    .map(
+      (text, col) =>
+        `<c r="${xlsxColumn(col + 1)}3" s="2" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(text)}</t></is></c>`,
+    )
+    .join("");
+  const dataXml = rows
+    .map((row, index) => {
+      const rowNumber = index + 4;
+      const alt = index % 2 === 1;
+      const cells = row.map((value, col) => cellXml(value, col, rowNumber, alt)).join("");
+      const medsText = row[6];
+      const medsLines =
+        medsText === ""
+          ? 1
+          : Math.max(1, Math.ceil(xlsxTextWidth(medsText) / (widths[6] - 1.5)));
+      const height =
+        medsLines > 1
+          ? ` ht="${Math.round(medsLines * 15 + 4)}" customHeight="1"`
+          : "";
+      return `<row r="${rowNumber}"${height}>${cells}</row>`;
     })
     .join("");
-  const widths = [12, 12, 9, 12, 9, 18, 26]
+  const lastRow = rows.length + 3;
+  const colsXml = widths
     .map(
       (width, position) =>
         `<col min="${position + 1}" max="${position + 1}" width="${width}" customWidth="1"/>`,
@@ -21709,12 +21780,23 @@ function buildBarnXlsx(barn) {
   const sheet =
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
     `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
-    `<dimension ref="A1:G${rows.length}"/>` +
-    `<sheetViews><sheetView rightToLeft="1" workbookViewId="0">` +
-    `<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>` +
+    `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
+    `<dimension ref="A1:G${lastRow}"/>` +
+    `<sheetViews><sheetView rightToLeft="1" tabSelected="1" workbookViewId="0">` +
+    `<pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/>` +
+    `<selection pane="bottomLeft" activeCell="A4" sqref="A4"/>` +
     `</sheetView></sheetViews>` +
-    `<cols>${widths}</cols>` +
-    `<sheetData>${body}</sheetData>` +
+    `<sheetFormatPr defaultRowHeight="18"/>` +
+    `<cols>${colsXml}</cols>` +
+    `<sheetData>` +
+    `<row r="1" ht="26" customHeight="1">${titleCells}</row>` +
+    `<row r="2" ht="8" customHeight="1"/>` +
+    `<row r="3" ht="48" customHeight="1">${headCells}</row>` +
+    `${dataXml}` +
+    `</sheetData>` +
+    `<mergeCells count="1"><mergeCell ref="A1:G1"/></mergeCells>` +
+    `<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>` +
+    `<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>` +
     `</worksheet>`;
   const contentTypes =
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
@@ -21741,14 +21823,41 @@ function buildBarnXlsx(barn) {
     `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>` +
     `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
     `</Relationships>`;
+  const styleRight = 'horizontal="right" vertical="center"';
   const styles =
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
     `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
-    `<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>` +
-    `<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>` +
-    `<borders count="1"><border/></borders>` +
+    `<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.##"/></numFmts>` +
+    `<fonts count="3">` +
+    `<font><sz val="11"/><color rgb="FF4D3533"/><name val="Calibri"/></font>` +
+    `<font><b/><sz val="11"/><color rgb="FF3E2B29"/><name val="Calibri"/></font>` +
+    `<font><b/><sz val="14"/><color rgb="FF4D3533"/><name val="Calibri"/></font>` +
+    `</fonts>` +
+    `<fills count="4">` +
+    `<fill><patternFill patternType="none"/></fill>` +
+    `<fill><patternFill patternType="gray125"/></fill>` +
+    `<fill><patternFill patternType="solid"><fgColor rgb="FFE9EEE2"/><bgColor indexed="64"/></patternFill></fill>` +
+    `<fill><patternFill patternType="solid"><fgColor rgb="FFF6F7F1"/><bgColor indexed="64"/></patternFill></fill>` +
+    `</fills>` +
+    `<borders count="2">` +
+    `<border><left/><right/><top/><bottom/><diagonal/></border>` +
+    `<border><left/><right/><top/><bottom style="thin"><color rgb="FFD9D4C7"/></bottom><diagonal/></border>` +
+    `</borders>` +
     `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
-    `<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>` +
+    `<cellXfs count="11">` +
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
+    `<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="3" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="164" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment ${styleRight} wrapText="1"/></xf>` +
+    `<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight} wrapText="1"/></xf>` +
+    `</cellXfs>` +
+    `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>` +
     `</styleSheet>`;
   return zipStore([
     { name: "[Content_Types].xml", data: contentTypes },
