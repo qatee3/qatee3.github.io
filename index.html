@@ -2138,6 +2138,19 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
 .farm-arch-row b { font-weight: 700; color: var(--ds-ink); }
 .farm-close-row { margin-top: 6px !important; }
 .farm-close-hint { font-size: var(--farm-fs-xs); line-height: 1.5; color: var(--ds-ink-2); align-self: center; }
+.farm-sample { margin-top: 10px; padding: 9px 10px; border: 1px solid var(--ds-hairline); border-radius: 10px; background: var(--farm-panel); }
+.farm-sample-title { margin: 0 0 3px; font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
+.farm-sample-note { margin: 0 0 8px; font-size: var(--farm-fs-xs); line-height: 1.5; color: var(--ds-ink-2); }
+.farm-sample-add { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.farm-sample-actions { display: flex; gap: 8px; margin-top: 8px; }
+.farm-sample-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.farm-sample-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid var(--ds-hairline); border-radius: 999px; background: var(--farm-card); color: var(--ds-ink); font: inherit; font-size: var(--farm-fs-xs); cursor: pointer; }
+.farm-sample-chip:disabled { cursor: default; opacity: .6; }
+.farm-sample-stats { margin: 8px 0; font-size: var(--farm-fs-sm); line-height: 1.6; color: var(--ds-ink-2); }
+.farm-sample-stats.is-empty { color: var(--ds-ink-2); }
+.farm-sample-stats b { color: var(--ds-ink); }
+.farm-day-sample { order: 3; flex: 1 0 100%; margin: 4px 0 0; font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink-2); }
+.farm-day-fold-inner { flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -2503,7 +2516,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v136';
+  var APP_VERSION = 'qatee3-v137';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -17132,13 +17145,14 @@ function readDays(value) {
     let startW = 0;
     let followW = 0;
     let split = null;
+    let sample = null;
     if (Array.isArray(item)) {
       if (typeof item[0] !== "string") continue;
       date = item[0];
       sacks = positive(item[1]);
       deaths = positive(item[2]);
       meds = typeof item[3] === "string" ? item[3].trim() : "";
-      if (item.length >= 9) {
+      if (item.length >= 9 && !Array.isArray(item[8])) {
         age = positive(item[5]);
         startW = positive(item[6]);
         followW = positive(item[7]);
@@ -17149,6 +17163,11 @@ function readDays(value) {
       }
       if (item.length >= 8 && item[7] && typeof item[7] === "object")
         split = item[7];
+      if (item.length >= 9 && Array.isArray(item[8]))
+        sample = item[8]
+          .map(positive)
+          .filter((value) => value > 0)
+          .slice(0, 10);
     } else if (item && typeof item === "object") {
       const saved = item;
       if (typeof saved.date !== "string") continue;
@@ -17161,6 +17180,12 @@ function readDays(value) {
       followW = positive(saved.followW);
       split =
         saved.split && typeof saved.split === "object" ? saved.split : null;
+      sample = Array.isArray(saved.sample)
+        ? saved.sample
+            .map(positive)
+            .filter((value) => value > 0)
+            .slice(0, 10)
+        : null;
     } else {
       continue;
     }
@@ -17174,7 +17199,7 @@ function readDays(value) {
       followW === 0
     )
       continue;
-    rows.push({ date, sacks, deaths, meds, age, startW, followW, split });
+    rows.push({ date, sacks, deaths, meds, age, startW, followW, split, sample });
   }
   const byDate = /* @__PURE__ */ new Map();
   for (const row of rows) byDate.set(row.date, row);
@@ -17360,6 +17385,10 @@ function compactDay(row) {
   if (splitKeys.length) {
     while (out.length < 7) out.push(out.length === 3 ? "" : 0);
     out[7] = row.split;
+  }
+  if (Array.isArray(row.sample) && row.sample.length) {
+    while (out.length < 8) out.push(0);
+    out[8] = row.sample.slice(0, 10);
   }
   return out;
 }
@@ -17868,6 +17897,35 @@ function fmtTwo(value) {
 }
 function fmtSacks(value) {
   return sacksFormat.format(value);
+}
+// وزن بالجرام: صحيح زي ما التطبيق بيعرض دايمًا، وعشري واحد لو الوزن طالع من عينة مش رقم صحيح.
+function fmtWeightG(value) {
+  const grams = Number(value);
+  if (!Number.isFinite(grams)) return "\u2014";
+  return Number.isInteger(grams) ? fmtInt(grams) : fmtOne(grams);
+}
+var SAMPLE_MAX = 10;
+function roundOne(value) {
+  return Math.round(Number(value) * 10) / 10;
+}
+function sampleStats(list) {
+  const values = Array.isArray(list) ? list : [];
+  if (!values.length) return null;
+  let sum = 0;
+  let min = values[0];
+  let max = values[0];
+  values.forEach(function (value) {
+    sum += value;
+    if (value < min) min = value;
+    if (value > max) max = value;
+  });
+  return {
+    count: values.length,
+    avg: sum / values.length,
+    rounded: roundOne(sum / values.length),
+    min: min,
+    max: max,
+  };
 }
 
 // عدد الشكاير المتبقية: نفس sackKg() (50 كيلو للشيكارة) ونفس fmtSacks المستخدمين في باقي التطبيق.
@@ -18651,6 +18709,10 @@ function DayEditor({
       startW: startWValue,
       followW: followWValue,
       split,
+      sample:
+        followWValue === entry.followW && Array.isArray(entry.sample)
+          ? entry.sample
+          : null,
     });
   };
   return /* @__PURE__ */ react_shim_default.createElement(
@@ -18915,7 +18977,7 @@ function DayRowView({ index, entry, disabled, onEdit, onRemove }) {
               react_shim_default.createElement(
                 "bdi",
                 { dir: "ltr" },
-                fmtInt(entry.followW),
+                fmtWeightG(entry.followW),
               ),
               " جم",
             )
@@ -18933,6 +18995,24 @@ function DayRowView({ index, entry, disabled, onEdit, onRemove }) {
             )
           : null,
       ),
+      Array.isArray(entry.sample) && entry.sample.length
+        ? react_shim_default.createElement(
+            "p",
+            { className: "farm-day-sample" },
+            "العينة (",
+            react_shim_default.createElement(
+              "bdi",
+              { dir: "ltr" },
+              fmtInt(entry.sample.length),
+            ),
+            " فرخ): ",
+            react_shim_default.createElement(
+              "bdi",
+              { dir: "ltr" },
+              entry.sample.map((value) => fmtWeightG(value)).join(" \xB7 "),
+            ),
+          )
+        : null,
       react_shim_default.createElement(
         "div",
         { className: "farm-day-fold-actions" },
@@ -20393,6 +20473,255 @@ function DangerFold({ index, id, title, rename, children }) {
     open ? children : null,
   );
 }
+/* v137: وزن العينة — أوزان فراخ واحدة واحدة، والمتوسط هو وزن اليوم */
+function WeightSample({ barn, disabled, onSaveDay }) {
+  const today = todayIso();
+  const start = splitIso(today);
+  const [day, setDay] = react_shim_default.useState(start.day);
+  const [month, setMonth] = react_shim_default.useState(start.month);
+  const [year, setYear] = react_shim_default.useState(start.year);
+  const [draft, setDraft] = react_shim_default.useState("");
+  const [list, setList] = react_shim_default.useState([]);
+  const [note, setNote] = react_shim_default.useState("");
+  const date = isoDate(day, month, year);
+  const stats = sampleStats(list);
+  const savedDay = date
+    ? (barn.days || []).find((entry) => entry.date === date)
+    : null;
+  const add = () => {
+    if (disabled) return;
+    const parts = String(draft)
+      .split(/[^0-9.]+/)
+      .filter((part) => part !== "");
+    if (parts.length === 0) {
+      setNote("اكتب وزن الفرخ بالجرام الأول.");
+      return;
+    }
+    const values = [];
+    for (const part of parts) {
+      const value = Number(part);
+      if (!Number.isFinite(value) || value <= 0) {
+        setNote("في وزن صفر أو أقل. أوزان العينة كلها لازم تكون أكبر من صفر.");
+        return;
+      }
+      values.push(roundOne(value));
+    }
+    if (list.length + values.length > SAMPLE_MAX) {
+      setNote(
+        `العينة بتاخد ${fmtInt(SAMPLE_MAX)} فراخ كحد أقصى. شيل وزن أو ابدأ عينة جديدة.`,
+      );
+      return;
+    }
+    setList(list.concat(values));
+    setDraft("");
+    setNote("");
+  };
+  const remove = (position) => {
+    if (disabled) return;
+    setList(list.filter((_, kept) => kept !== position));
+    setNote("");
+  };
+  const save = () => {
+    if (disabled) return;
+    if (!list.length) {
+      setNote("مفيش أوزان في العينة. أضف وزن فرخ واحد على الأقل قبل الحفظ.");
+      return;
+    }
+    if (!date) {
+      setNote("التاريخ مش مظبوط. راجع اليوم والشهر والسنة.");
+      return;
+    }
+    if (date > today) {
+      setNote(`التاريخ ${fmtDate(date)} لسه في المستقبل.`);
+      return;
+    }
+    const average = roundOne(stats.avg);
+    const existing = (barn.days || []).find((entry) => entry.date === date);
+    const row = existing
+      ? { ...existing, followW: average, sample: list.slice() }
+      : {
+          date,
+          sacks: 0,
+          deaths: 0,
+          meds: "",
+          age: 0,
+          startW: 0,
+          followW: average,
+          split: null,
+          sample: list.slice(),
+        };
+    onSaveDay(row);
+    setNote(
+      `اتحفظ وزن يوم ${fmtDate(date)} من عينة ${fmtInt(list.length)} فرخ: المتوسط ${fmtWeightG(average)} جم.`,
+    );
+    setList([]);
+    setDraft("");
+  };
+  return react_shim_default.createElement(
+    "div",
+    { className: "farm-sample" },
+    react_shim_default.createElement(
+      "p",
+      { className: "farm-sample-title" },
+      "وزن العينة",
+    ),
+    react_shim_default.createElement(
+      "p",
+      { className: "farm-sample-note" },
+      "وزّن فراخ من العنبر واحدة واحدة. تقدر كمان تلزق كذا وزن ورا بعض في الخانة، والتطبيق يحسب المتوسط ويحطه وزن لليوم اللي تختاره.",
+    ),
+    react_shim_default.createElement(DateFields, {
+      label: "تاريخ الوزن",
+      day,
+      month,
+      year,
+      onDay: setDay,
+      onMonth: setMonth,
+      onYear: setYear,
+      disabled,
+    }),
+    react_shim_default.createElement(
+      "div",
+      { className: "farm-sample-add" },
+      react_shim_default.createElement(
+        "label",
+        { className: "farm-field" },
+        react_shim_default.createElement(
+          "span",
+          { className: "farm-field-label" },
+          "وزن الفرخ (جرام)",
+        ),
+        react_shim_default.createElement("input", {
+          className: "farm-input",
+          type: "text",
+          dir: "ltr",
+          inputMode: "decimal",
+          value: draft,
+          placeholder: "1180",
+          disabled,
+          onChange: (event) => setDraft(event.target.value),
+        }),
+      ),
+      react_shim_default.createElement(
+        FileButton,
+        { variant: "secondary", compact: true, onClick: add, disabled },
+        "أضف للعينة",
+      ),
+    ),
+    list.length
+      ? react_shim_default.createElement(
+          "div",
+          { className: "farm-sample-chips" },
+          list.map((value, position) =>
+            react_shim_default.createElement(
+              "button",
+              {
+                type: "button",
+                key: position + "-" + value,
+                className: "farm-sample-chip",
+                dir: "ltr",
+                onClick: () => remove(position),
+                disabled,
+                "aria-label": `امسح وزن ${fmtWeightG(value)}`,
+              },
+              react_shim_default.createElement(
+                "bdi",
+                { dir: "ltr" },
+                fmtWeightG(value),
+              ),
+              " \u00d7",
+            ),
+          ),
+        )
+      : null,
+    stats
+      ? react_shim_default.createElement(
+          "p",
+          { className: "farm-sample-stats" },
+          "العينة: ",
+          react_shim_default.createElement(
+            "bdi",
+            { dir: "ltr" },
+            fmtInt(stats.count),
+          ),
+          " فرخ \xB7 المتوسط ",
+          react_shim_default.createElement(
+            "b",
+            null,
+            react_shim_default.createElement(
+              "bdi",
+              { dir: "ltr" },
+              fmtWeightG(stats.rounded),
+            ),
+          ),
+          " جم \xB7 الأخف ",
+          react_shim_default.createElement(
+            "bdi",
+            { dir: "ltr" },
+            fmtWeightG(stats.min),
+          ),
+          " \xB7 الأثقل ",
+          react_shim_default.createElement(
+            "bdi",
+            { dir: "ltr" },
+            fmtWeightG(stats.max),
+          ),
+        )
+      : react_shim_default.createElement(
+          "p",
+          { className: "farm-sample-stats is-empty" },
+          "العينة فاضية. أضف وزن فرخ واحد على الأقل.",
+        ),
+    savedDay && savedDay.followW > 0
+      ? react_shim_default.createElement(
+          "p",
+          { className: "farm-sample-note" },
+          "مسجل ليوم ",
+          fmtDate(date),
+          ": ",
+          react_shim_default.createElement(
+            "bdi",
+            { dir: "ltr" },
+            fmtWeightG(savedDay.followW),
+          ),
+          " جم",
+          Array.isArray(savedDay.sample) && savedDay.sample.length
+            ? ` (من عينة ${fmtInt(savedDay.sample.length)} فرخ)`
+            : "",
+        )
+      : null,
+    react_shim_default.createElement(
+      "div",
+      { className: "farm-sample-actions" },
+      react_shim_default.createElement(
+        FileButton,
+        { variant: "primary", compact: true, onClick: save, disabled },
+        "احفظ وزن العينة",
+      ),
+      react_shim_default.createElement(
+        FileButton,
+        {
+          variant: "ghost",
+          compact: true,
+          onClick: () => {
+            setList([]);
+            setDraft("");
+            setNote("");
+          },
+          disabled: disabled || !list.length,
+        },
+        "امسح العينة",
+      ),
+    ),
+    note
+      ? react_shim_default.createElement(
+          "p",
+          { className: "farm-feed-note" },
+          note,
+        )
+      : null,
+  );
+}
 function BarnCard({
   index,
   barn,
@@ -20936,7 +21265,7 @@ function BarnCard({
                       formula:
                         row.birdsKg === null || row.remainingBirds === 0
                           ? void 0
-                          : `= ${fmtInt(row.remainingBirds)} × ${fmtInt(row.currentAvgG)} ÷ 1000`,
+                          : `= ${fmtInt(row.remainingBirds)} × ${fmtWeightG(row.currentAvgG)} ÷ 1000`,
                     }),
                     /* @__PURE__ */ react_shim_default.createElement(Row, {
                       tone: "weight",
@@ -20953,7 +21282,7 @@ function BarnCard({
                           ? void 0
                           : row.soldCount > 0
                             ? `= (${fmtInt(row.soldKg)} \u2212 ${fmtInt(row.soldCount)} \xD7 ${(startW / 1e3).toFixed(2)}) + ${fmtInt(row.remainingBirds)} \xD7 ${((row.currentAvgG - startW) / 1e3).toFixed(2)}`
-                            : `= ${fmtInt(row.alive)} \xD7 (${fmtInt(followW)} \u2212 ${fmtInt(startW)}) \xF7 1000`,
+                            : `= ${fmtInt(row.alive)} \xD7 (${fmtWeightG(followW)} \u2212 ${fmtWeightG(startW)}) \xF7 1000`,
                     }),
                     /* @__PURE__ */ react_shim_default.createElement(Row, {
                       tone: "weight",
@@ -20970,7 +21299,12 @@ function BarnCard({
                       formula:
                         row.dailyGain === null
                           ? void 0
-                          : `= (${fmtInt(followW)} \u2212 ${fmtInt(startW)}) \xF7 ${fmtInt(row.age)} \u064A\u0648\u0645`,
+                          : `= (${fmtWeightG(followW)} \u2212 ${fmtWeightG(startW)}) \xF7 ${fmtInt(row.age)} \u064A\u0648\u0645`,
+                    }),
+                    react_shim_default.createElement(WeightSample, {
+                      barn,
+                      disabled,
+                      onSaveDay,
                     }),
                   ),
                 }),
@@ -20988,7 +21322,7 @@ function BarnCard({
                       note:
                         row.fcr === null || row.soldCount <= 0
                           ? void 0
-                          : `${fmtInt(row.soldKg)} \u0643\u064A\u0644\u0648 \u0627\u062A\u0628\u0627\u0639 + ${fmtInt(row.remainingBirds)} \u0641\u0631\u062E \xD7 ${fmtInt(row.currentAvgG)} \u062C\u0645`,
+                          : `${fmtInt(row.soldKg)} \u0643\u064A\u0644\u0648 \u0627\u062A\u0628\u0627\u0639 + ${fmtInt(row.remainingBirds)} \u0641\u0631\u062E \xD7 ${fmtWeightG(row.currentAvgG)} \u062C\u0645`,
                       formula:
                         row.fcr === null || row.producedKg === null
                           ? void 0
@@ -22852,7 +23186,7 @@ function feedUnitText() {
   return feedUnitKind() === "sack" ? "شيكارة" : "كيلو";
 }
 function weightVal(grams) {
-  return weightUnitKind() === "kg" ? fmtTwo(grams / 1000) : fmtInt(grams);
+  return weightUnitKind() === "kg" ? fmtTwo(grams / 1000) : fmtWeightG(grams);
 }
 function weightUnitText() {
   return weightUnitKind() === "kg" ? "كيلو" : "جرام";
@@ -24763,7 +25097,7 @@ function App() {
                     row("إجمالي النافق", fmtInt(entry.dead)),
                     row("نسبة النافق", mortText),
                     row("علف مستهلك", fmtInt(entry.feedKg) + " كيلو · " + fmtSacks(entry.feedSacks) + " شيكارة"),
-                    row("وزن آخر يوم", fmtInt(entry.finalWeightG) + " جم"),
+                    row("وزن آخر يوم", fmtWeightG(entry.finalWeightG) + " جم"),
                     row("معامل التحويل", fcrText),
                     row("مبيعات", fmtInt(entry.soldCount) + " فرخ · " + fmtInt(entry.soldKg) + " كيلو"),
                   ),
@@ -25066,13 +25400,14 @@ function readDays(value) {
     let startW = 0;
     let followW = 0;
     let split = null;
+    let sample = null;
     if (Array.isArray(item)) {
       if (typeof item[0] !== "string") continue;
       date = item[0];
       sacks = positive(item[1]);
       deaths = positive(item[2]);
       meds = typeof item[3] === "string" ? item[3].trim() : "";
-      if (item.length >= 9) {
+      if (item.length >= 9 && !Array.isArray(item[8])) {
         age = positive(item[5]);
         startW = positive(item[6]);
         followW = positive(item[7]);
@@ -25082,6 +25417,7 @@ function readDays(value) {
         followW = positive(item[6]);
       }
       if (item.length >= 8 && item[7] && typeof item[7] === "object") split = item[7];
+      if (item.length >= 9 && Array.isArray(item[8])) sample = item[8].map(positive).filter((value) => value > 0).slice(0, 10);
     } else if (item && typeof item === "object") {
       const saved = item;
       if (typeof saved.date !== "string") continue;
@@ -25093,12 +25429,13 @@ function readDays(value) {
       startW = positive(saved.startW);
       followW = positive(saved.followW);
       split = saved.split && typeof saved.split === "object" ? saved.split : null;
+      sample = Array.isArray(saved.sample) ? saved.sample.map(positive).filter((value) => value > 0).slice(0, 10) : null;
     } else {
       continue;
     }
     if (!ISO_DAY.test(date)) continue;
     if (sacks === 0 && deaths === 0 && meds === "" && age === 0 && startW === 0 && followW === 0) continue;
-    rows.push({ date, sacks, deaths, meds, age, startW, followW, split });
+    rows.push({ date, sacks, deaths, meds, age, startW, followW, split, sample });
   }
   const byDate = /* @__PURE__ */ new Map();
   for (const row of rows) byDate.set(row.date, row);
@@ -25228,6 +25565,10 @@ function compactDay(row) {
   if (splitKeys.length) {
     while (out.length < 7) out.push(out.length === 3 ? "" : 0);
     out[7] = row.split;
+  }
+  if (Array.isArray(row.sample) && row.sample.length) {
+    while (out.length < 8) out.push(0);
+    out[8] = row.sample.slice(0, 10);
   }
   return out;
 }
