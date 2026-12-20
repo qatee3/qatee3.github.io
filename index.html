@@ -1402,7 +1402,7 @@ html[data-farm-page="rate"] .farm-page > section:nth-of-type(2),
 html[data-farm-page="rate"] .farm-page > section:nth-of-type(3),
 html[data-farm-page="rate"] .farm-page > section:nth-of-type(4),
 html[data-farm-page="rate"] .farm-page > section:nth-of-type(5),
-html[data-farm-page="rate"] .farm-page > section:nth-of-type(6) { display: none !important; }
+html[data-farm-page="rate"] .farm-page > section:nth-of-type(6) { display: none !important; } /* v125: the rating page carries no contact block */ html[data-farm-page="rate"] .farm-contact { display: none !important; }
 
 /* ---------- v119: rate the app ---------- */
 .farm-rate { display: flex; flex-direction: column; gap: 10px; }
@@ -2204,7 +2204,7 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v124';
+  var APP_VERSION = 'qatee3-v125';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
