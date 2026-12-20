@@ -2550,7 +2550,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v142';
+  var APP_VERSION = 'qatee3-v143';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -21153,8 +21153,12 @@ function readAlertsOff() {
     return [];
   }
 }
-function buildAlerts(barns) {
+function buildAlerts(barns, look) {
   const out = [];
+  const weightDays =
+    look && look.weightAlert === "on"
+      ? Math.max(1, Math.min(30, Math.round(Number(look.weightDays) || 8)))
+      : 0;
   barns.forEach((barn, index) => {
     const name = barn.name.trim() || `عنبر ${index + 1}`;
     const days = (barn.days || [])
@@ -21165,19 +21169,19 @@ function buildAlerts(barns) {
     if (!row.hasData) return;
     const lastLogged = days[days.length - 1].date;
     const weighted = days.filter((entry) => entry.followW > 0);
-    if (weighted.length === 0) {
+    if (weightDays > 0 && weighted.length === 0) {
       const span =
         Math.round((dayMs(lastLogged) - dayMs(days[0].date)) / 86400000) + 1;
-      if (span >= 2)
+      if (span >= weightDays)
         out.push({
           key: `${index}|weight|${lastLogged}|0`,
           barn: name,
           text: `مفيش وزن مسجل بقاله ${fmtInt(span)} يوم`,
         });
-    } else {
+    } else if (weightDays > 0) {
       const lastW = weighted[weighted.length - 1].date;
       const gap = Math.round((dayMs(lastLogged) - dayMs(lastW)) / 86400000);
-      if (gap >= 2)
+      if (gap >= weightDays)
         out.push({
           key: `${index}|weight|${lastLogged}|${lastW}`,
           barn: name,
@@ -22630,6 +22634,8 @@ function cleanFarmSettings(raw) {
   if (typeof raw.remindAt === "string" && /^[0-2][0-9]:[0-5][0-9]$/.test(raw.remindAt)) out.remindAt = raw.remindAt;
   if (raw.alert === "on" || raw.alert === "off") out.alert = raw.alert;
   if (raw.alertPct !== undefined && Number(raw.alertPct) > 0) out.alertPct = String(raw.alertPct);
+  if (raw.weightAlert === "on" || raw.weightAlert === "off") out.weightAlert = raw.weightAlert;
+  if (raw.weightDays !== undefined && Number(raw.weightDays) >= 1 && Number(raw.weightDays) <= 30) out.weightDays = String(Math.round(Number(raw.weightDays)));
   if (["last", "daily", "summary"].indexOf(raw.start) >= 0) out.start = raw.start;
   if (["last", "closed", "open"].indexOf(raw.folds) >= 0) out.folds = raw.folds;
   if (raw.autoBak === "on" || raw.autoBak === "off") out.autoBak = raw.autoBak;
@@ -23708,6 +23714,8 @@ var LOOK_DEFAULTS = {
   remindAt: "07:00",
   alert: "off",
   alertPct: "1",
+  weightAlert: "on",
+  weightDays: "8",
   start: "last",
   folds: "last",
   autoBak: "on",
@@ -23729,6 +23737,7 @@ function readLook() {
   } catch (err) {}
   out.fs = Math.max(0, Math.min(4, Math.round(Number(out.fs) || 0)));
   out.fh = Math.max(0, Math.min(5, Math.round(Number(out.fh) || 0)));
+  out.weightDays = String(Math.max(1, Math.min(30, Math.round(Number(out.weightDays) || 8))));
   return out;
 }
 function applyLookAttrs(look) {
@@ -23961,6 +23970,30 @@ function SettingsPage(props) {
                     on("remindAt", event.target.value || "07:00");
                   },
                 })
+              : null,
+          ),
+        }),
+        react_shim_default.createElement(LookRow, {
+          label: "تنبيه الوزن",
+          sub: "ينبهك لو العنبر عدّى عدد الأيام اللي تكتبه من غير وزن مسجل. اقفله خالص لو بتوزن كل أسبوع ومش عايز تنبيه.",
+          ctl: react_shim_default.createElement(
+            react_shim_default.Fragment,
+            null,
+            yesNo("weightAlert"),
+            look.weightAlert === "on"
+              ? react_shim_default.createElement(react_shim_default.Fragment, null, react_shim_default.createElement("input", {
+                  className: "farm-input farm-set-pct",
+                  type: "number",
+                  inputMode: "numeric",
+                  min: "1",
+                  max: "30",
+                  step: "1",
+                  value: look.weightDays,
+                  "aria-label": "عدد أيام تنبيه الوزن",
+                  onChange: function (event) {
+                    on("weightDays", event.target.value);
+                  },
+                }), react_shim_default.createElement("span", { className: "farm-set-pct-sign" }, "يوم"))
               : null,
           ),
         }),
@@ -24907,7 +24940,7 @@ function App() {
         ),
       ),
       /* @__PURE__ */ react_shim_default.createElement(AlertStrip, {
-        alerts: buildAlerts(barns).filter(
+        alerts: buildAlerts(barns, look).filter(
           (alert) => alertsOff.indexOf(alert.key) === -1,
         ),
         onDismiss: (key) => {
@@ -24920,7 +24953,7 @@ function App() {
         onClearAll: () => {
           const next = Array.from(
             new Set(
-              alertsOff.concat(buildAlerts(barns).map((alert) => alert.key)),
+              alertsOff.concat(buildAlerts(barns, look).map((alert) => alert.key)),
             ),
           ).slice(-60);
           setAlertsOff(next);
@@ -26972,7 +27005,7 @@ function calcDayList(barns) {
       if (theme === "night" || theme === "light") out.theme = theme;
     } catch (e) {}
     var lk = look();
-    var keys = ["font", "fs", "fh", "accent", "feed", "weight", "sack", "remind", "remindAt", "alert", "alertPct", "start", "folds", "autoBak"];
+    var keys = ["font", "fs", "fh", "accent", "feed", "weight", "sack", "remind", "remindAt", "alert", "alertPct", "weightAlert", "weightDays", "start", "folds", "autoBak"];
     for (var i = 0; i < keys.length; i += 1) if (lk[keys[i]] !== undefined) out[keys[i]] = lk[keys[i]];
     return out;
   }
