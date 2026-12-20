@@ -1758,6 +1758,8 @@ html[data-farm-owner-open] .farm-owner {
 .farm-owner-note { margin: 0; font-size: var(--farm-fs-xs); line-height: 1.7; color: var(--ds-ink-2); }
 .farm-owner-input { width: 100%; box-sizing: border-box; min-height: var(--farm-input-h); border: 1px solid var(--farm-field-line); border-radius: 6px; background: var(--farm-field); color: var(--ds-ink); font: inherit; padding: 4px 8px; }
 .farm-owner .farm-actions { margin-top: 0; }
+.farm-owner #farmOwnerTokenSaved > .farm-actions { margin-top: 10px; }
+.farm-owner #farmOwnerTokenSaved > .farm-owner-note { margin-top: 8px; }
 .farm-owner-dialog { z-index: 10002; }
 .farm-owner-dialog[hidden] { display: none !important; }
 </style>
@@ -1940,9 +1942,10 @@ try { if (localStorage.getItem('farm.stop') === '1') { document.documentElement.
     var tokenNote = el('farmOwnerTokenNote');
     if (box) box.hidden = !saved;
     if (form) form.hidden = saved;
-    if (tokenNote) tokenNote.textContent = saved
-      ? 'المفتاح محفوظ على التليفون ده بس، ومفيش طريقة تعرضه تاني.'
-      : 'المفتاح بيخلي فيه زرار جوه التطبيق. بيتحفظ على التليفون ده بس، ومش موجود في الكود.';
+    if (tokenNote) {
+      tokenNote.hidden = saved;
+      tokenNote.textContent = 'المفتاح بيخلي فيه زرار جوه التطبيق. بيتحفظ على التليفون ده بس، ومش موجود في الكود.';
+    }
   }
 
   function refreshPanel(keepNote) {
