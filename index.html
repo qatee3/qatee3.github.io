@@ -1745,7 +1745,7 @@ html, body { overflow-x: clip; }
 /* ---- v67: one more notch tighter on phones, so more of the data fits without scrolling ---- */
 @media (max-width: 480px) {
   html { --farm-fs: 12px; --farm-fs-sm: 10.5px; --farm-fs-xs: 9.5px; --farm-row-pad: 2px; --farm-sec-gap: 7px; --farm-input-h: 27px; --farm-card-pad: 8px; --farm-gap: 5px; }
-  html { --farm-fs: 12.5px; --farm-fs-sm: 10.5px; --farm-fs-xs: 9.5px; --farm-row-pad: 2px; --farm-sec-gap: 8px; --farm-input-h: 29px; --farm-card-pad: 9px; --farm-gap: 5px; }
+  html { --farm-fs: 12.5px; --farm-fs-sm: 10.5px; --farm-fs-xs: 9.5px; --farm-row-pad: 2px; --farm-sec-gap: 8px; --farm-input-h: 27px; --farm-card-pad: 9px; --farm-gap: 5px; }
   html body .farm-page .file-title { font-size: 17px !important; }
   html body .file-card { padding: 9px 10px !important; gap: 10px !important; }
   html body .farm-barn { padding: 7px 8px !important; }
@@ -1771,7 +1771,6 @@ html, body { overflow-x: clip; }
 
 /* ---------- v128: أوضح في الشمس، والإجراءات الخطيرة لوحدها ---------- */
 @media (max-width: 480px) {
-  html { --farm-fs-sm: 12px !important; --farm-fs-xs: 12px !important; --farm-input-h: 40px !important; }
   html body .farm-input, html body .farm-page .farm-input, html body .farm-select {
     height: 40px !important; min-height: 40px !important; font-size: 13px !important; padding: 6px 8px !important;
   }
@@ -1859,8 +1858,6 @@ html[data-farm-owner-open] .farm-owner {
 .farm-owner-note { margin: 0; font-size: var(--farm-fs-xs); line-height: 1.7; color: var(--ds-ink-2); }
 .farm-owner-input { width: 100%; box-sizing: border-box; min-height: var(--farm-input-h); border: 1px solid var(--farm-field-line); border-radius: 6px; background: var(--farm-field); color: var(--ds-ink); font: inherit; padding: 4px 8px; }
 .farm-owner .farm-actions { margin-top: 0; }
-.farm-owner #farmOwnerTokenSaved > .farm-actions { margin-top: 10px; }
-.farm-owner #farmOwnerTokenSaved > .farm-owner-note { margin-top: 8px; }
 .farm-owner-dialog { z-index: 10002; }
 .farm-owner-dialog[hidden] { display: none !important; }
 </style>
@@ -1868,6 +1865,202 @@ html[data-farm-owner-open] .farm-owner {
 /* v109: قبل ما الصفحة ترسم، لو الجهاز شاف التطبيق متوقف يخفي التطبيق من أول لحظة */
 try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('farm.owner') !== '1') { document.documentElement.setAttribute('data-farm-stopped', '1'); } } catch (e) {}
 </script>
+<script>
+/* v130: الشكل والقراءة قبل أول رسم، عشان الصفحة ما ترمش بحجم قديم */
+(function () {
+  try {
+    var d = document.documentElement;
+    var s = window.localStorage;
+    var theme = s.getItem('farm.theme');
+    if (theme === 'night' || theme === 'light') d.setAttribute('data-farm-theme', theme);
+    var look = null;
+    try { look = JSON.parse(s.getItem('farm.look') || 'null'); } catch (e) { look = null; }
+    if (!look || typeof look !== 'object' || Array.isArray(look)) look = {};
+    window.__FARM_LOOK = look;
+    if (look.font === 'naskh' || look.font === 'kufi') d.setAttribute('data-farm-font', look.font);
+    var fs = Number(look.fs);
+    if (fs >= 1 && fs <= 4) d.setAttribute('data-farm-fs', String(fs));
+    var fh = Number(look.fh);
+    if (fh >= 1 && fh <= 5) d.setAttribute('data-farm-fh', String(fh));
+    if (look.accent === 'green') d.setAttribute('data-farm-accent', 'green');
+    window.__FARM_FOLDS = look.folds || 'last';
+  } catch (e) {}
+})();
+</script>
+<style>
+/* ================= v130: الإعدادات، والمقاسات بقت اختيار ================= */
+/* الافتراضي هو مقاس ما قبل v128 بالظبط، والمقاسات الكبيرة بقت خطوة في الإعدادات */
+
+html {
+  --farm-input-fs: 16px;
+  --farm-label-fs: 14px;
+  --farm-sub-fs: 12px;
+  --farm-sec-head-fs: 14px;
+  --farm-barn-fs: 14px;
+  --farm-nav-fs: 14px;
+  --farm-type-fs: 14px;
+  --farm-quick-fs: 14px;
+  --farm-quick-h: 50px;
+  --farm-btn-h: 34px;
+  --farm-btn-fs: 10px;
+  --farm-file-h: 46px;
+  --farm-rate-fs: 16px;
+}
+@media (max-width: 480px) {
+  html {
+    --farm-input-fs: 12px;
+    --farm-label-fs: 10px;
+    --farm-sub-fs: 10px;
+    --farm-sec-head-fs: 10.5px;
+    --farm-barn-fs: 11.5px;
+    --farm-nav-fs: 11px;
+    --farm-type-fs: 11px;
+    --farm-quick-fs: 10.5px;
+    --farm-quick-h: 29px;
+    --farm-btn-h: 32px;
+    --farm-btn-fs: 12px;
+    --farm-file-h: 32px;
+    --farm-rate-fs: 13px;
+  }
+}
+
+/* حجم الخط: ١ هو القديم، ٥ هو مقاس v128 */
+html[data-farm-fs="1"] {
+  --farm-fs-sm: 11px; --farm-fs-xs: 10px;
+  --farm-input-fs: 12px; --farm-label-fs: 10.5px; --farm-sub-fs: 10.5px; --farm-sec-head-fs: 11px;
+  --farm-barn-fs: 11.5px; --farm-nav-fs: 11px; --farm-type-fs: 11px; --farm-quick-fs: 11px;
+}
+html[data-farm-fs="2"] {
+  --farm-fs-sm: 11px; --farm-fs-xs: 10.5px;
+  --farm-input-fs: 12.5px; --farm-label-fs: 11px; --farm-sub-fs: 11px; --farm-sec-head-fs: 11px;
+  --farm-barn-fs: 12px; --farm-nav-fs: 11.5px; --farm-type-fs: 11.5px; --farm-quick-fs: 11px;
+}
+html[data-farm-fs="3"] {
+  --farm-fs-sm: 11.5px; --farm-fs-xs: 11.5px;
+  --farm-input-fs: 13px; --farm-label-fs: 11.5px; --farm-sub-fs: 11.5px; --farm-sec-head-fs: 11.5px;
+  --farm-barn-fs: 12.5px; --farm-nav-fs: 12px; --farm-type-fs: 12px; --farm-quick-fs: 11.5px;
+}
+html[data-farm-fs="4"] {
+  --farm-fs-sm: 12px; --farm-fs-xs: 12px;
+  --farm-input-fs: 13px; --farm-label-fs: 12px; --farm-sub-fs: 12px; --farm-sec-head-fs: 12px;
+  --farm-barn-fs: 12.5px; --farm-nav-fs: 12px; --farm-type-fs: 12px; --farm-quick-fs: 12px;
+}
+
+/* حجم الخانات: ١ = 27px زي الأول، ٥ = 40px زي v128، ٦ أكبر */
+html[data-farm-fh="1"] { --farm-input-h: 30px; --farm-quick-h: 32px; --farm-btn-h: 34px; --farm-file-h: 34px; }
+html[data-farm-fh="2"] { --farm-input-h: 33px; --farm-quick-h: 34px; --farm-btn-h: 36px; --farm-file-h: 36px; }
+html[data-farm-fh="3"] { --farm-input-h: 36px; --farm-quick-h: 37px; --farm-btn-h: 38px; --farm-file-h: 38px; }
+html[data-farm-fh="4"] { --farm-input-h: 40px; --farm-quick-h: 40px; --farm-btn-h: 40px; --farm-file-h: 40px; }
+html[data-farm-fh="5"] { --farm-input-h: 44px; --farm-quick-h: 44px; --farm-btn-h: 44px; --farm-file-h: 44px; }
+
+html body .farm-input,
+html body .farm-page .farm-input,
+html body .farm-select {
+  height: var(--farm-input-h) !important; min-height: var(--farm-input-h) !important;
+  font-size: var(--farm-input-fs) !important; padding: 2px 6px !important;
+}
+html body .farm-type-btn { height: var(--farm-input-h) !important; min-height: var(--farm-input-h) !important; font-size: var(--farm-type-fs) !important; }
+html body .farm-quick { height: var(--farm-quick-h) !important; min-height: var(--farm-quick-h) !important; font-size: var(--farm-quick-fs) !important; }
+html body .farm-field-label, html body .farm-page .farm-field-label { font-size: var(--farm-label-fs) !important; }
+html body .farm-row-sub, html body .farm-row-unit, html body .farm-field-block-title { font-size: var(--farm-sub-fs) !important; }
+html body .farm-sec > .farm-sub, html body .farm-sec > .farm-sec-head { font-size: var(--farm-sec-head-fs) !important; }
+html body .farm-barn-title { font-size: var(--farm-barn-fs) !important; }
+html body .farm-nav-title { font-size: var(--farm-nav-fs) !important; }
+html body .farm-actions-barn > button { font-size: var(--farm-btn-fs) !important; min-height: var(--farm-btn-h) !important; }
+html body .file-button { min-height: var(--farm-file-h) !important; }
+html body .farm-rate-text { font-size: var(--farm-rate-fs) !important; }
+html body .farm-type-caret { font-size: var(--farm-type-fs) !important; }
+
+/* أسلوب الخط: خطوط موجودة على التليفون نفسه، مفيش أي تحميل زيادة */
+html[data-farm-font="naskh"] body,
+html[data-farm-font="naskh"] body * {
+  font-family: "Noto Naskh Arabic", "Droid Arabic Naskh", "Traditional Arabic", "Times New Roman", serif !important;
+}
+html[data-farm-font="kufi"] body,
+html[data-farm-font="kufi"] body * {
+  font-family: "Noto Kufi Arabic", "Droid Arabic Kufi", "Noto Sans Arabic", sans-serif !important;
+}
+
+/* لون التمييز: أخضر ولا أزرق */
+html[data-farm-theme="light"] { --farm-card: #e9f1f7; }
+html[data-farm-theme="light"][data-farm-accent="green"] { --farm-card: #e9f0e0; }
+html[data-farm-theme="night"] { --farm-card: #1b2530; }
+html[data-farm-theme="night"][data-farm-accent="green"] { --farm-card: #1c241b; }
+
+/* ---------- الإجراءات الخطيرة: أصغر ومضغوطة ---------- */
+.farm-danger {
+  margin-top: 10px; padding: 7px 9px;
+  border: 1px solid var(--ds-hairline); border-top: 2px solid var(--ds-ink-2);
+  border-radius: 9px; background: var(--farm-panel);
+}
+.farm-danger-title { margin: 0 0 2px; font-size: 11.5px; font-weight: 700; line-height: 1.35; color: var(--ds-ink); }
+.farm-danger-note { margin: 0 0 6px; font-size: 10.5px; line-height: 1.45; color: var(--ds-ink-2); }
+.farm-danger-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin: 0; }
+.farm-danger-actions > * { width: 100%; min-width: 0; }
+html body .farm-page .farm-danger-actions > button {
+  min-height: 30px !important; height: auto !important;
+  font-size: 11px !important; line-height: 1.2 !important;
+  padding: 3px 6px !important; white-space: normal !important;
+}
+html body .farm-page .farm-danger .farm-actions-note { margin: 5px 0 0; font-size: 10px; }
+
+/* ---------- صفحة الإعدادات ---------- */
+html:not([data-farm-page="settings"]) .farm-page > section.farm-settings-sec { display: none !important; }
+html[data-farm-page="settings"] .farm-page > section:not(.farm-settings-sec) { display: none !important; }
+html[data-farm-page="settings"] .farm-page { gap: 8px; }
+html[data-farm-page="settings"] .farm-page .file-group { margin-top: 0; }
+html[data-farm-page="settings"] .farm-page .file-group-head { margin-bottom: 4px; }
+.farm-set { display: flex; flex-direction: column; }
+.farm-set-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 0; border-bottom: 1px solid var(--ds-hairline);
+}
+.farm-set-row:first-child { padding-top: 1px; }
+.farm-set-row:last-child { border-bottom: 0; padding-bottom: 1px; }
+.farm-set-text { min-width: 0; }
+.farm-set-label { display: block; font-size: var(--farm-fs); font-weight: 700; color: var(--ds-ink); line-height: 1.35; }
+.farm-set-sub { display: block; margin-top: 2px; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); line-height: 1.45; }
+.farm-set-ctl { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; }
+.farm-look-seg { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.farm-set-num { min-width: 27px; padding: 2px 5px; text-align: center; font-variant-numeric: tabular-nums; }
+.farm-set-time { width: 92px !important; text-align: center; }
+.farm-set-pct { width: 62px !important; text-align: center; }
+.farm-set-note { margin: 7px 0 0; font-size: var(--farm-fs-xs); line-height: 1.5; color: var(--ds-ink-2); }
+.farm-set-strong { font-weight: 700; color: var(--ds-ink); }
+.farm-auto {
+  margin-top: 8px; padding: 7px 9px; border: 1px solid var(--ds-hairline);
+  border-radius: 9px; background: var(--farm-panel);
+}
+.farm-auto-line { margin: 0 0 6px; font-size: var(--farm-fs-sm); line-height: 1.5; color: var(--ds-ink-2); }
+.farm-auto-line b { color: var(--ds-ink); }
+.farm-auto-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ---------- تنبيهات أسفل الشاشة (تذكير اليوم وتنبيه النافق) ---------- */
+.farm-notice {
+  position: fixed; inset-inline: 10px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 900; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+}
+.farm-notice:empty { display: none; }
+.farm-notice-card {
+  pointer-events: auto; display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border: 1px solid var(--ds-ink); border-radius: 11px;
+  background: var(--farm-surface); color: var(--ds-ink);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+}
+.farm-notice-card.is-warn { border-color: var(--farm-tone-clear-line); background: var(--farm-tone-clear-bg); color: var(--farm-tone-clear-ink); }
+.farm-notice-text { flex: 1 1 auto; font-size: var(--farm-fs-sm); line-height: 1.45; font-weight: 700; }
+.farm-notice-go {
+  flex: 0 0 auto; font: inherit; font-size: var(--farm-fs-xs); font-weight: 700;
+  padding: 5px 9px; border-radius: 8px; border: 1px solid currentColor;
+  background: transparent; color: inherit; cursor: pointer;
+}
+.farm-notice-x {
+  flex: 0 0 auto; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 7px;
+  background: transparent; color: inherit; font-size: 13px; line-height: 1; cursor: pointer;
+}
+.farm-notice-x:focus-visible, .farm-notice-go:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -1892,6 +2085,7 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
   <button class="farm-drawer-link" type="button" data-page="daily">اليومية</button>
   <button class="farm-drawer-link" type="button" data-page="summary">ملخص العنابر</button>
   <button class="farm-drawer-link" type="button" data-page="calc">طريقة الحساب</button>
+  <button class="farm-drawer-link" type="button" data-page="settings">الإعدادات</button>
   <button class="farm-drawer-link" type="button" data-page="backup">النسخ الاحتياطي</button>
   <button class="farm-drawer-link" type="button" data-page="about">عن التطبيق</button>
   <button class="farm-drawer-link" type="button" data-page="rate">قيّم التطبيق</button>
@@ -1935,26 +2129,11 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
       <button class="file-button is-compact" id="farmOwnerRefresh" type="button">تحديث الحالة</button>
     </div>
 
-    <h2 class="farm-owner-sub">أو بالمفتاح (اختياري)</h2>
-    <p class="farm-owner-note" id="farmOwnerTokenNote">المفتاح بيخلي فيه زرار جوه التطبيق. بيتحفظ على التليفون ده بس، ومش موجود في الكود.</p>
-    <div id="farmOwnerTokenSaved" hidden>
-      <p class="farm-owner-state">المفتاح محفوظ على التليفون ده.</p>
-      <div class="farm-actions">
-        <button class="file-button is-compact farm-tone-delete-soft" id="farmOwnerToggle" type="button" data-want="1">إيقاف التطبيق عند الكل</button>
-        <button class="file-button is-compact" id="farmOwnerForget" type="button">امسح المفتاح</button>
-      </div>
-      <p class="farm-owner-note">«امسح المفتاح» بيشيل المفتاح من التليفون ده بس. بيانات العنابر والسجلات والنسخ مش بتتغير.</p>
-    </div>
-    <div id="farmOwnerTokenForm">
-      <p class="farm-owner-note">لو اخترت المفتاح: اعمله على <b>30 يوم بالكتير</b>، وبإذن <bdi dir="ltr">Contents: Read and write</bdi> على الريبو ده بس، وامسحه من جيت هاب أول ما تخلص.</p>
-      <input class="farm-owner-input" id="farmOwnerToken" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="github_pat_..." aria-label="مفتاح جيت هاب">
-      <div class="farm-actions">
-        <button class="file-button is-compact" id="farmOwnerSaveToken" type="button">احفظ المفتاح</button>
-      </div>
-    </div>
+    <h2 class="farm-owner-sub">من غير أي مفتاح</h2>
+    <p class="farm-owner-note">التطبيق مش بيطلب من أي حد مفتاح جيت هاب ومش بيحفظه. الإيقاف والتشغيل بيتعملوا من ملف <bdi dir="ltr">status.json</bdi> على جيت هاب من الزرار اللي فوق، والتعديل ده على حساب المالك بس.</p>
 
     <h2 class="farm-owner-sub">وضع المالك</h2>
-    <p class="farm-owner-note">وضع المالك بيخص التليفون ده لوحده. قفله بيرجّع التطبيق عادي، وبيشيل المفتاح لو موجود. بيانات العنابر والسجلات والنسخ مش بتتغير.</p>
+    <p class="farm-owner-note">وضع المالك بيخص التليفون ده لوحده. قفله بيرجّع التطبيق عادي. بيانات العنابر والسجلات والنسخ مش بتتغير.</p>
     <div class="farm-actions">
       <button class="file-button is-compact" id="farmOwnerTurnOff" type="button">اقفل وضع المالك على التليفون ده</button>
     </div>
@@ -1983,31 +2162,18 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
 <script>
 /* v109: المفتاح البعيد — قراءة الحالة، الشاشة المانعة، ولوحة التحكم على تليفون المالك بس */
 (function () {
-  var REPO = 'qatee3/qatee3.github.io';
-  var BRANCH = 'main';
   var STATUS_PATH = './status.json';
-  var API = 'https://api.github.com/repos/' + REPO + '/contents/status.json';
   var OWNER_HASH = '5b058ebc7891fe089823ddc5428d3c6133b83080d92d411a62515332794ec0f6';
   var K_STOP = 'farm.stop';
-  var K_TOKEN = 'farm.owner.token';
   var K_OWNER = 'farm.owner';
+  /* v130: مفتاح جيت هاب اتشال من التطبيق خالص. لو كان متحفظ على التليفون، بنمسحه وبس. */
+  try { localStorage.removeItem('farm.owner.token'); } catch (e) {}
   var root = document.documentElement;
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
   function el(id) { return document.getElementById(id); }
-  function authHeaders(token, json) {
-    var h = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' };
-    if (json) h['Content-Type'] = 'application/json';
-    return h;
-  }
-  function b64(str) {
-    var bytes = new TextEncoder().encode(str);
-    var bin = '';
-    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin);
-  }
   function sha256(text) {
     if (!window.crypto || !window.crypto.subtle) return Promise.resolve('');
     var data = new TextEncoder().encode(text);
@@ -2257,7 +2423,7 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v129';
+  var APP_VERSION = 'qatee3-v130';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -2356,36 +2522,19 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
   /* ---------- لوحة التحكم ---------- */
   var panelState = el('farmOwnerState');
   var panelNote = el('farmOwnerNote');
-  var toggleBtn = el('farmOwnerToggle');
 
   function note(text) { if (panelNote) panelNote.textContent = text || ''; }
 
   function openPanel() {
     root.setAttribute('data-farm-owner-open', '1');
-    var input = el('farmOwnerToken');
-    if (input) input.value = '';
     refreshPanel(false);
     loadStats();
   }
   function closePanel() { root.removeAttribute('data-farm-owner-open'); }
 
-  function syncTokenBlock() {
-    var saved = get(K_TOKEN) ? true : false;
-    var box = el('farmOwnerTokenSaved');
-    var form = el('farmOwnerTokenForm');
-    var tokenNote = el('farmOwnerTokenNote');
-    if (box) box.hidden = !saved;
-    if (form) form.hidden = saved;
-    if (tokenNote) {
-      tokenNote.hidden = saved;
-      tokenNote.textContent = 'المفتاح بيخلي فيه زرار جوه التطبيق. بيتحفظ على التليفون ده بس، ومش موجود في الكود.';
-    }
-  }
-
   function refreshPanel(keepNote) {
-    if (!panelState || !toggleBtn) return;
+    if (!panelState) return;
     if (!keepNote) { panelState.textContent = '…'; note(''); }
-    syncTokenBlock();
     readStatus().then(function (s) {
       if (!s.ok) {
         panelState.textContent = 'مش قادر أقرا الحالة';
@@ -2394,9 +2543,6 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
       }
       panelState.textContent = s.stopped ? 'التطبيق متوقف' : 'التطبيق شغال';
       if (!keepNote) note(s.at ? 'آخر تغيير: ' + stamp(s.at) : '');
-      toggleBtn.textContent = s.stopped ? 'تشغيل التطبيق من تاني' : 'إيقاف التطبيق عند الكل';
-      toggleBtn.className = 'file-button is-compact' + (s.stopped ? '' : ' farm-tone-delete-soft');
-      toggleBtn.setAttribute('data-want', s.stopped ? '0' : '1');
     });
   }
 
@@ -2424,112 +2570,8 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
   if (confirmBox) confirmBox.addEventListener('click', function (e) { if (e.target === confirmBox) closeAsk(); });
 
   /* ---------- قلب الملف ---------- */
-  function waitForLive(stopped, writtenAt, tries) {
-    tries = tries || 0;
-    return readStatus().then(function (s) {
-      if (s.ok && s.stopped === stopped && s.at === writtenAt) {
-        note(stopped
-          ? 'اتقفل عند الكل، والملف على الموقع اتغير. كل تليفون هيتقفل أول ما يفتح التطبيق.'
-          : 'اتشغّل تاني، والملف على الموقع اتغير. كل تليفون هيرجع يشتغل أول ما يفتح التطبيق.');
-        return true;
-      }
-      if (tries >= 20) {
-        note('التغيير اتحفظ على جيت هاب، لكن الموقع لسه بيحدّث. استنى دقيقة واضغط «تحديث الحالة».');
-        return false;
-      }
-      return new Promise(function (res) { setTimeout(res, 5000); })
-        .then(function () { return waitForLive(stopped, writtenAt, tries + 1); });
-    });
-  }
 
-  function doFlip(stopped) {
-    var token = get(K_TOKEN);
-    if (!token) { note('مفيش توكن على الجهاز. الزق التوكن تحت الأول.'); return; }
-    if (toggleBtn) toggleBtn.disabled = true;
-    note(stopped ? 'بوقف التطبيق…' : 'بشغّل التطبيق…');
-    var writtenAt = new Date().toISOString();
-    fetch(API + '?ref=' + BRANCH + '&t=' + Date.now(), { headers: authHeaders(token), cache: 'no-store' })
-      .then(function (r) {
-        if (r.status === 401 || r.status === 403) throw new Error('التوكن مرفوض. اتأكد إنه لسه شغال وعنده إذن Contents.');
-        if (r.status === 404) throw new Error('ملف الحالة مش موجود على الريبو، أو التوكن مش شايفه.');
-        if (!r.ok) throw new Error('جيت هاب رد بـ ' + r.status + ' وقت قراءة الملف.');
-        return r.json();
-      })
-      .then(function (file) {
-        var body = JSON.stringify({ stopped: !!stopped, at: writtenAt }, null, 2) + '\n';
-        return fetch(API, {
-          method: 'PUT',
-          headers: authHeaders(token, true),
-          body: JSON.stringify({
-            message: stopped ? 'status: stop the app for everyone' : 'status: switch the app back on',
-            content: b64(body),
-            sha: file.sha,
-            branch: BRANCH
-          })
-        });
-      })
-      .then(function (r) {
-        if (!r.ok) throw new Error('جيت هاب رفض الحفظ (' + r.status + '). جرّب تاني.');
-        setStopped(stopped);
-        note(stopped ? 'اتقفل عند الكل. بستنى الموقع يحدّث…' : 'اتشغّل تاني. بستنى الموقع يحدّث…');
-        return waitForLive(stopped, writtenAt, 0);
-      })
-      .catch(function (e) { note(String(e && e.message ? e.message : e)); })
-      .then(function () {
-        if (toggleBtn) toggleBtn.disabled = false;
-        refreshPanel(true);
-      });
-  }
 
-  if (toggleBtn) toggleBtn.addEventListener('click', function () {
-    var wantStop = toggleBtn.getAttribute('data-want') === '1';
-    if (wantStop) {
-      ask('انت عايز تقفل التطبيق عند الكل؟',
-          'التطبيق هيتقفل على كل التليفونات اللي فيه، ومش هيرجع يشتغل غير لما تشغله من هنا تاني.',
-          true, function () { doFlip(true); });
-    } else {
-      ask('انت عايز تشغّل التطبيق تاني؟',
-          'التطبيق هيرجع يشتغل على كل التليفونات اللي فيه.',
-          false, function () { doFlip(false); });
-    }
-  });
-
-  /* ---------- التوكن ---------- */
-  var saveBtn = el('farmOwnerSaveToken');
-  if (saveBtn) saveBtn.addEventListener('click', function () {
-    var input = el('farmOwnerToken');
-    var token = (input && input.value ? input.value : '').trim();
-    if (!token) { note('الزق التوكن الأول.'); return; }
-    note('بتأكد التوكن مع جيت هاب…');
-    fetch('https://api.github.com/repos/' + REPO, { headers: authHeaders(token), cache: 'no-store' })
-      .then(function (r) {
-        if (r.status === 401) throw new Error('التوكن غلط أو انتهت صلاحيته.');
-        if (r.status === 403) throw new Error('جيت هاب رفض التوكن.');
-        if (r.status === 404) throw new Error('التوكن مش شايف الريبو ده. لازم يكون على ' + REPO + ' بس.');
-        if (!r.ok) throw new Error('جيت هاب رد بـ ' + r.status + '.');
-        return r.json();
-      })
-      .then(function (d) {
-        var can = !!(d && d.permissions && d.permissions.push);
-        if (!can) throw new Error('التوكن مش عنده إذن كتابة على الريبو. لازم Contents: Read and write.');
-        set(K_TOKEN, token);
-        set(K_OWNER, '1');
-        paintGate();
-        if (input) input.value = '';
-        note('المفتاح اتأكد واتحفظ على التليفون ده بس.');
-        refreshPanel(true);
-      })
-      .catch(function (e) { note(String(e && e.message ? e.message : e)); });
-  });
-
-  var forgetBtn = el('farmOwnerForget');
-  if (forgetBtn) forgetBtn.addEventListener('click', function () {
-    del(K_TOKEN);
-    del(K_OWNER);
-    paintGate();
-    note('المفتاح اتمسح من التليفون. لو عايز تتحكم تاني، الزق مفتاح جديد.');
-    refreshPanel(true);
-  });
 
   /* ---------- باب المالك المخفي: ضغطة طويلة على سطر الحقوق ---------- */
   var holdTimer = null, holdX = 0, holdY = 0;
@@ -2559,7 +2601,6 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
     ask('انت عايز تقفل وضع المالك على التليفون ده؟',
         'وضع المالك هيتقفل على التليفون ده بس، والتطبيق هيرجع عادي. المفتاح لو موجود هيتشال. بيانات العنابر والسجلات والنسخ مش بتتغير.',
         false, function () {
-          del(K_TOKEN);
           del(K_OWNER);
           paintGate();
           note('');
@@ -2577,7 +2618,6 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
   setTimeout(checkUpdate, 2000);
   setInterval(checkUpdate, 300000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
-  syncTokenBlock();
   checkStatus().then(function () { logOpen(); outboxFlush(); });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') checkStatus();
@@ -15700,6 +15740,10 @@ function R5({ label: e6, heading: t = false, children: r, collapsible: cl = fals
   let pair = wa.default.useState(function () {
     if (!cl) return true;
     try {
+      if (window.__FARM_FOLDS === "open") return true;
+      if (window.__FARM_FOLDS === "closed") return false;
+    } catch (err) {}
+    try {
       var stored = window.localStorage.getItem("farm.collapse." + e6);
       if (stored === "1") return true;
       if (stored === "0") return false;
@@ -17753,6 +17797,13 @@ function sacksChipText(kg) {
   return sacks < 0
     ? `\u0646\u0627\u0642\u0635 ${text} \u0634\u064A\u0643\u0627\u0631\u0629`
     : `${text} \u0634\u064A\u0643\u0627\u0631\u0629`;
+}
+function unitChipText(kg) {
+  if (feedUnitKind() === "sack") {
+    const text = fmtInt(Math.abs(kg));
+    return kg < 0 ? `\u0646\u0627\u0642\u0635 ${text} \u0643\u064A\u0644\u0648` : `${text} \u0643\u064A\u0644\u0648`;
+  }
+  return sacksChipText(kg);
 }
 function fmtTons(kg) {
   return twoFormat.format(kg / 1e3);
@@ -20171,7 +20222,7 @@ function BarnCard({
           ]
         : [
             foldItem("", fmtOne(row.birdsKg), " \u0643\u064A\u0644\u0648"),
-            foldItem("", fmtInt(row.currentAvgG), " \u062C\u0645"),
+            foldItem("", weightVal(row.currentAvgG), " " + (weightUnitKind() === "kg" ? "\u0643\u062C\u0645" : "\u062C\u0645")),
           ],
     sales:
       row.soldCount > 0
@@ -20361,10 +20412,10 @@ function BarnCard({
                       label:
                         "\u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0648\u0627\u0631\u062F",
                       value:
-                        row.receivedKg > 0 ? fmtInt(row.receivedKg) : "\u2014",
+                        row.receivedKg > 0 ? feedVal(row.receivedKg) : "\u2014",
                       unit:
                         row.receivedKg > 0
-                          ? "\u0643\u064A\u0644\u0648"
+                          ? feedUnitText()
                           : void 0,
                       note:
                         row.receivedKg > 0
@@ -20379,15 +20430,17 @@ function BarnCard({
                       tone: "eaten",
                       label:
                         "\u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643",
-                      value: log.kg > 0 ? fmtInt(log.kg) : "\u2014",
-                      unit: log.kg > 0 ? "\u0643\u064A\u0644\u0648" : void 0,
+                      value: log.kg > 0 ? feedVal(log.kg) : "\u2014",
+                      unit: log.kg > 0 ? feedUnitText() : void 0,
                       note:
                         log.kg > 0
                           ? `${fmtTons(log.kg)} \u0637\u0646`
                           : "\u0645\u0646 \u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645\u064A",
                       formula:
                         log.kg > 0
-                          ? `= ${fmtSacks(log.sacks)} \xD7 50`
+                          ? feedUnitKind() === "sack"
+                            ? `= ${fmtInt(log.kg)} \u0643\u064A\u0644\u0648 \xF7 50`
+                            : `= ${fmtSacks(log.sacks)} \xD7 50`
                           : void 0,
                     }),
                     /* @__PURE__ */ react_shim_default.createElement(Row, {
@@ -20395,11 +20448,13 @@ function BarnCard({
                       label:
                         "\u0645\u062A\u0648\u0633\u0637\u0020\u0627\u0644\u0639\u0644\u0641\u0020\u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643\u0020\u064A\u0648\u0645\u064A\u064B\u0627",
                       value:
-                        log.days > 0 ? fmtInt(log.kg / log.days) : "\u2014",
-                      unit: log.days > 0 ? "\u0643\u064A\u0644\u0648" : void 0,
+                        log.days > 0 ? feedVal(log.kg / log.days) : "\u2014",
+                      unit: log.days > 0 ? feedUnitText() : void 0,
                       formula:
                         log.days > 0
-                          ? `= ${fmtInt(log.kg)} \u0643\u064A\u0644\u0648 \xF7 ${log.days} \u064A\u0648\u0645`
+                          ? feedUnitKind() === "sack"
+                            ? `= ${feedVal(log.kg)} \u0634\u064A\u0643\u0627\u0631\u0629 \xF7 ${log.days} \u064A\u0648\u0645`
+                            : `= ${fmtInt(log.kg)} \u0643\u064A\u0644\u0648 \xF7 ${log.days} \u064A\u0648\u0645`
                           : void 0,
                     }),
                     /* @__PURE__ */ react_shim_default.createElement(Row, {
@@ -20409,15 +20464,15 @@ function BarnCard({
                       value:
                         row.remainingKg === null
                           ? "\u2014"
-                          : fmtInt(row.remainingKg),
+                          : feedVal(row.remainingKg),
                       unit:
                         row.remainingKg === null
                           ? void 0
-                          : "\u0643\u064A\u0644\u0648",
+                          : feedUnitText(),
                       extra:
                         row.remainingKg === null
                           ? void 0
-                          : sacksChipText(row.remainingKg),
+                          : unitChipText(row.remainingKg),
                       note:
                         row.remainingKg === null
                           ? "\u0645\u062D\u062A\u0627\u062C \u0634\u062D\u0646\u0629"
@@ -20425,7 +20480,7 @@ function BarnCard({
                       formula:
                         row.remainingKg === null
                           ? void 0
-                          : `= ${fmtInt(row.receivedKg)} \u2212 ${fmtInt(log.kg)}`,
+                          : `= ${feedVal(row.receivedKg)} \u2212 ${feedVal(log.kg)}`,
                     }),
                     log.feedUpSacks !== null
                       ? /* @__PURE__ */ react_shim_default.createElement(Row, {
@@ -20557,7 +20612,7 @@ function BarnCard({
                             : "العنبر فاضي"
                           : row.birdsKg === null
                             ? "سجل الوزن"
-                            : `${fmtInt(row.remainingBirds)} فرخ × ${fmtInt(row.currentAvgG)} جم`,
+                            : `${fmtInt(row.remainingBirds)} فرخ × ${weightVal(row.currentAvgG)} ${weightUnitKind() === "kg" ? "كجم" : "جم"}`,
                       formula:
                         row.birdsKg === null || row.remainingBirds === 0
                           ? void 0
@@ -21290,24 +21345,46 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
 }
 
 // ../../downloads/farm-app/src/backup.tsx
-// الإعداد اللي بيتحفط على التليفون: الوضع بس. مفيش وضع مالك ولا مفتاح في النسخة.
+// الإعداد اللي بيتحفط على التليفون: الوضع والشكل والتنبيهات. مفيش وضع مالك ولا مفتاح في النسخة.
 function readFarmSettings() {
   const out = {};
   try {
     const theme = localStorage.getItem("farm.theme");
     if (theme === "night" || theme === "light") out.theme = theme;
   } catch {}
+  const look = readLook();
+  for (const key of LOOK_KEYS) out[key] = look[key];
   return out;
 }
 function cleanFarmSettings(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const out = {};
   if (raw.theme === "night" || raw.theme === "light") out.theme = raw.theme;
+  if (["sans", "naskh", "kufi"].indexOf(raw.font) >= 0) out.font = raw.font;
+  if (raw.accent === "green" || raw.accent === "blue") out.accent = raw.accent;
+  if (raw.feed === "kg" || raw.feed === "sack") out.feed = raw.feed;
+  if (raw.weight === "g" || raw.weight === "kg") out.weight = raw.weight;
+  if (raw.remind === "on" || raw.remind === "off") out.remind = raw.remind;
+  if (typeof raw.remindAt === "string" && /^[0-2][0-9]:[0-5][0-9]$/.test(raw.remindAt)) out.remindAt = raw.remindAt;
+  if (raw.alert === "on" || raw.alert === "off") out.alert = raw.alert;
+  if (raw.alertPct !== undefined && Number(raw.alertPct) > 0) out.alertPct = String(raw.alertPct);
+  if (["last", "daily", "summary"].indexOf(raw.start) >= 0) out.start = raw.start;
+  if (["last", "closed", "open"].indexOf(raw.folds) >= 0) out.folds = raw.folds;
+  if (raw.autoBak === "on" || raw.autoBak === "off") out.autoBak = raw.autoBak;
+  const fs = Number(raw.fs);
+  if (Number.isFinite(fs) && fs >= 0 && fs <= 4) out.fs = Math.round(fs);
+  const fh = Number(raw.fh);
+  if (Number.isFinite(fh) && fh >= 0 && fh <= 5) out.fh = Math.round(fh);
   return Object.keys(out).length > 0 ? out : null;
 }
 function farmSettingsLabel(settings) {
   const parts = [];
   if (settings.theme) parts.push(settings.theme === "night" ? "ليلي" : "نهاري");
+  if (settings.font === "naskh") parts.push("خط نسخ");
+  if (settings.font === "kufi") parts.push("خط كوفي");
+  if (typeof settings.fs === "number" && settings.fs > 0) parts.push("خط " + (settings.fs + 1) + " من 5");
+  if (typeof settings.fh === "number" && settings.fh > 0) parts.push("خانات " + (settings.fh + 1) + " من 6");
+  if (settings.accent === "green") parts.push("لون أخضر");
   return parts.join(" \xB7 ");
 }
 function farmBackupText(barns) {
@@ -21577,6 +21654,9 @@ function Backup({
             "\u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629",
         })
       : null,
+    /* @__PURE__ */ react_shim_default.createElement(AutoBackupBlock, {
+      onRestore,
+    }),
     /* @__PURE__ */ react_shim_default.createElement(
       "h4",
       { className: "farm-sub" },
@@ -22322,6 +22402,476 @@ function RateApp() {
   );
 }
 var copyrightYear = /* @__PURE__ */ new Date().getFullYear();
+/* ---------- v130: الإعدادات (الشكل والقراءة والتنبيهات) ---------- */
+var LOOK_DEFAULTS = {
+  font: "sans",
+  fs: 0,
+  fh: 0,
+  accent: "blue",
+  feed: "kg",
+  weight: "g",
+  remind: "off",
+  remindAt: "07:00",
+  alert: "off",
+  alertPct: "1",
+  start: "last",
+  folds: "last",
+  autoBak: "on",
+};
+var LOOK_KEYS = Object.keys(LOOK_DEFAULTS);
+function readLook() {
+  var out = {};
+  for (var i = 0; i < LOOK_KEYS.length; i += 1)
+    out[LOOK_KEYS[i]] = LOOK_DEFAULTS[LOOK_KEYS[i]];
+  try {
+    var raw = localStorage.getItem("farm.look");
+    var parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      for (var j = 0; j < LOOK_KEYS.length; j += 1) {
+        var key = LOOK_KEYS[j];
+        if (parsed[key] !== undefined && parsed[key] !== null) out[key] = parsed[key];
+      }
+    }
+  } catch (err) {}
+  out.fs = Math.max(0, Math.min(4, Math.round(Number(out.fs) || 0)));
+  out.fh = Math.max(0, Math.min(5, Math.round(Number(out.fh) || 0)));
+  return out;
+}
+function applyLookAttrs(look) {
+  var d = document.documentElement;
+  if (look.font === "naskh" || look.font === "kufi") d.setAttribute("data-farm-font", look.font);
+  else d.removeAttribute("data-farm-font");
+  if (Number(look.fs) > 0) d.setAttribute("data-farm-fs", String(look.fs));
+  else d.removeAttribute("data-farm-fs");
+  if (Number(look.fh) > 0) d.setAttribute("data-farm-fh", String(look.fh));
+  else d.removeAttribute("data-farm-fh");
+  if (look.accent === "green") d.setAttribute("data-farm-accent", "green");
+  else d.removeAttribute("data-farm-accent");
+  window.__FARM_LOOK = look;
+}
+function feedUnitKind() {
+  return window.__FARM_LOOK && window.__FARM_LOOK.feed === "sack" ? "sack" : "kg";
+}
+function weightUnitKind() {
+  return window.__FARM_LOOK && window.__FARM_LOOK.weight === "kg" ? "kg" : "g";
+}
+function feedVal(kg) {
+  return feedUnitKind() === "sack" ? fmtTwo(kg / SACK_KG) : fmtInt(kg);
+}
+function feedUnitText() {
+  return feedUnitKind() === "sack" ? "شيكارة" : "كيلو";
+}
+function weightVal(grams) {
+  return weightUnitKind() === "kg" ? fmtTwo(grams / 1000) : fmtInt(grams);
+}
+function weightUnitText() {
+  return weightUnitKind() === "kg" ? "كيلو" : "جرام";
+}
+var AR_STEPS = ["١", "٢", "٣", "٤", "٥", "٦"];
+function stepOptions(count) {
+  var out = [];
+  for (var i = 0; i < count; i += 1) out.push({ v: i, t: AR_STEPS[i] });
+  return out;
+}
+function LookSeg(props) {
+  return react_shim_default.createElement(
+    "div",
+    { className: "farm-look-seg", role: "group", "aria-label": props.label },
+    props.options.map(function (option) {
+      var on = String(props.value) === String(option.v);
+      return react_shim_default.createElement(
+        "button",
+        {
+          key: String(option.v),
+          type: "button",
+          className: "farm-seg" + (on ? " farm-seg-on" : "") + (props.nums ? " farm-set-num" : ""),
+          "aria-pressed": on ? "true" : "false",
+          onClick: function () {
+            props.onChange(option.v);
+          },
+        },
+        option.t,
+      );
+    }),
+  );
+}
+function LookRow(props) {
+  return react_shim_default.createElement(
+    "div",
+    { className: "farm-set-row" },
+    react_shim_default.createElement(
+      "div",
+      { className: "farm-set-text" },
+      react_shim_default.createElement("span", { className: "farm-set-label" }, props.label),
+      props.sub
+        ? react_shim_default.createElement("span", { className: "farm-set-sub" }, props.sub)
+        : null,
+    ),
+    react_shim_default.createElement("div", { className: "farm-set-ctl" }, props.ctl),
+  );
+}
+function SettingsPage(props) {
+  var look = props.look;
+  var on = props.onChange;
+  var theme = props.theme;
+  var setTheme = props.setTheme;
+  var note = function (text) {
+    return react_shim_default.createElement("p", { className: "farm-set-note" }, text);
+  };
+  var yesNo = function (key, labels) {
+    return react_shim_default.createElement(LookSeg, {
+      label: key,
+      value: look[key],
+      options: [
+        { v: "off", t: labels ? labels[0] : "مقفول" },
+        { v: "on", t: labels ? labels[1] : "مفتوح" },
+      ],
+      onChange: function (value) {
+        on(key, value);
+      },
+    });
+  };
+  return react_shim_default.createElement(
+    react_shim_default.Fragment,
+    null,
+    react_shim_default.createElement(
+      Group,
+      {
+        label: "الشكل",
+        heading: "المقاسات والألوان",
+        headClass: "farm-page-sub-head",
+        sectionClass: "farm-page-sub-group farm-settings-sec",
+      },
+      react_shim_default.createElement(
+        "div",
+        { className: "farm-set" },
+        react_shim_default.createElement(LookRow, {
+          label: "الوضع",
+          ctl: react_shim_default.createElement(LookSeg, {
+            label: "الوضع",
+            value: theme,
+            options: [
+              { v: "light", t: "نهاري" },
+              { v: "night", t: "ليلي" },
+            ],
+            onChange: function (value) {
+              setTheme(value);
+            },
+          }),
+        }),
+        react_shim_default.createElement(LookRow, {
+          label: "أسلوب الخط",
+          ctl: react_shim_default.createElement(LookSeg, {
+            label: "أسلوب الخط",
+            value: look.font,
+            options: [
+              { v: "sans", t: "افتراضي" },
+              { v: "naskh", t: "نسخ" },
+              { v: "kufi", t: "كوفي" },
+            ],
+            onChange: function (value) {
+              on("font", value);
+            },
+          }),
+        }),
+        react_shim_default.createElement(LookRow, {
+          label: "حجم الخط",
+          sub: "١ هو الحجم القديم، ٥ هو الكبير",
+          ctl: react_shim_default.createElement(LookSeg, {
+            label: "حجم الخط",
+            nums: true,
+            value: look.fs,
+            options: stepOptions(5),
+            onChange: function (value) {
+              on("fs", value);
+            },
+          }),
+        }),
+        react_shim_default.createElement(LookRow, {
+          label: "حجم الخانات",
+          sub: "١ هو القديم (٢٧ بكسل)، ٦ أكبر من الكبير",
+          ctl: react_shim_default.createElement(LookSeg, {
+            label: "حجم الخانات",
+            nums: true,
+            value: look.fh,
+            options: stepOptions(6),
+            onChange: function (value) {
+              on("fh", value);
+            },
+          }),
+        }),
+        react_shim_default.createElement(LookRow, {
+          label: "لون التمييز",
+          ctl: react_shim_default.createElement(LookSeg, {
+            label: "لون التمييز",
+            value: look.accent,
+            options: [
+              { v: "green", t: "أخضر" },
+              { v: "blue", t: "أزرق" },
+            ],
+            onChange: function (value) {
+              on("accent", value);
+            },
+          }),
+        }),
+      ),
+      note("التغيير بيتطبق على طول، وبيتحفظ على تليفونك، وبييجي مع النسخة الاحتياطية."),
+    ),
+    react_shim_default.createElement(
+      Group,
+      {
+        label: "التنبيهات",
+        heading: "تنبيهات تفكرك",
+        headClass: "farm-page-sub-head",
+        sectionClass: "farm-page-sub-group farm-settings-sec",
+      },
+      react_shim_default.createElement(
+        "div",
+        { className: "farm-set" },
+        react_shim_default.createElement(LookRow, {
+          label: "تذكير يومي",
+          sub: "يفكرك لو اليوم لسه ما اتسجلش",
+          ctl: react_shim_default.createElement(
+            react_shim_default.Fragment,
+            null,
+            yesNo("remind"),
+            look.remind === "on"
+              ? react_shim_default.createElement("input", {
+                  className: "farm-input farm-set-time",
+                  type: "time",
+                  value: look.remindAt,
+                  "aria-label": "وقت التذكير",
+                  onChange: function (event) {
+                    on("remindAt", event.target.value || "07:00");
+                  },
+                })
+              : null,
+          ),
+        }),
+        react_shim_default.createElement(LookRow, {
+          label: "تنبيه النافق",
+          sub: "يفكرك لو النافق عدّى النسبة اللي تكتبها",
+          ctl: react_shim_default.createElement(
+            react_shim_default.Fragment,
+            null,
+            yesNo("alert"),
+            look.alert === "on"
+              ? react_shim_default.createElement("input", {
+                  className: "farm-input farm-set-pct",
+                  type: "number",
+                  inputMode: "decimal",
+                  min: "0.1",
+                  max: "100",
+                  step: "0.1",
+                  value: look.alertPct,
+                  "aria-label": "نسبة النافق",
+                  onChange: function (event) {
+                    on("alertPct", event.target.value);
+                  },
+                })
+              : null,
+          ),
+        }),
+      ),
+      note(
+        "التنبيه بيظهر وانت فاتح التطبيق أو سايبه في الخلفية، ولو وافقت على تنبيهات المتصفح بيوصلك إشعار. لو التطبيق مقفول خالص، المتصفح مش بيسمح بتنبيه من غير نت.",
+      ),
+    ),
+    react_shim_default.createElement(
+      Group,
+      {
+        label: "الوحدات",
+        heading: "وحدات العلف والوزن",
+        headClass: "farm-page-sub-head",
+        sectionClass: "farm-page-sub-group farm-settings-sec",
+      },
+      react_shim_default.createElement(
+        "div",
+        { className: "farm-set" },
+        react_shim_default.createElement(LookRow, {
+          label: "العلف",
+          sub: "إجمالي العلف المستهلك والوارد والمتبقي",
+          ctl: react_shim_default.createElement(LookSeg, {
+            label: "وحدة العلف",
+            value: look.feed,
+            options: [
+              { v: "kg", t: "كيلو" },
+              { v: "sack", t: "شيكارة" },
+            ],
+            onChange: function (value) {
+              on("feed", value);
+            },
+          }),
+        }),
+        react_shim_default.createElement(LookRow, {
+          label: "الوزن",
+          sub: "وزن الفراخ في العنبر ووزن المتابعة",
+          ctl: react_shim_default.createElement(LookSeg, {
+            label: "وحدة الوزن",
+            value: look.weight,
+            options: [
+              { v: "g", t: "جرام" },
+              { v: "kg", t: "كيلو" },
+            ],
+            onChange: function (value) {
+              on("weight", value);
+            },
+          }),
+        }),
+      ),
+      note("الوحدة بتغيّر طريقة عرض الأرقام بس. المحفوظ والحسابات ما بيتغيروش."),
+    ),
+    react_shim_default.createElement(
+      Group,
+      {
+        label: "البداية",
+        heading: "لما تفتح التطبيق",
+        headClass: "farm-page-sub-head",
+        sectionClass: "farm-page-sub-group farm-settings-sec",
+      },
+      react_shim_default.createElement(
+        "div",
+        { className: "farm-set" },
+        react_shim_default.createElement(LookRow, {
+          label: "يفتح على",
+          ctl: react_shim_default.createElement(LookSeg, {
+            label: "صفحة البداية",
+            value: look.start,
+            options: [
+              { v: "last", t: "آخر صفحة" },
+              { v: "daily", t: "اليومية" },
+              { v: "summary", t: "الملخص" },
+            ],
+            onChange: function (value) {
+              on("start", value);
+            },
+          }),
+        }),
+        react_shim_default.createElement(LookRow, {
+          label: "الأقسام",
+          sub: "المجموع والمراجعة والعنابر",
+          ctl: react_shim_default.createElement(LookSeg, {
+            label: "حالة الأقسام",
+            value: look.folds,
+            options: [
+              { v: "last", t: "زي ما سبتها" },
+              { v: "closed", t: "مقفولة" },
+              { v: "open", t: "مفتوحة" },
+            ],
+            onChange: function (value) {
+              on("folds", value);
+            },
+          }),
+        }),
+        react_shim_default.createElement(LookRow, {
+          label: "نسخة تلقائية",
+          sub: "كل أسبوع جوه التطبيق",
+          ctl: yesNo("autoBak"),
+        }),
+      ),
+      note(
+        "النسخة التلقائية بتتحفظ جوه التطبيق، فبتحميك من مسح عنبر بالغلط. عشان يبقى عندك ملف بره التطبيق، نزّلها من صفحة «النسخ الاحتياطي».",
+      ),
+    ),
+  );
+}
+function AutoBackupBlock(props) {
+  var pair = react_shim_default.useState(function () {
+    try {
+      var raw = localStorage.getItem("farm.autobak");
+      var parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === "object" && typeof parsed.text === "string" ? parsed : null;
+    } catch (err) {
+      return null;
+    }
+  });
+  var snap = pair[0];
+  var setSnap = pair[1];
+  var notePair = react_shim_default.useState("");
+  var note = notePair[0];
+  var setNote = notePair[1];
+  react_shim_default.useEffect(function () {
+    if (typeof window.__farmAutoBackup === "function") window.__farmAutoBackup();
+    try {
+      var raw = localStorage.getItem("farm.autobak");
+      var parsed = raw ? JSON.parse(raw) : null;
+      setSnap(parsed && typeof parsed === "object" && typeof parsed.text === "string" ? parsed : null);
+    } catch (err) {}
+  }, []);
+  var when = snap && snap.at ? new Date(snap.at) : null;
+  var label = when
+    ? when.toLocaleDateString("ar-EG", { day: "2-digit", month: "long", year: "numeric" })
+    : "";
+  var download = function () {
+    if (!snap) return;
+    var name = "farm-auto-" + todayIso() + ".json";
+    try {
+      var blob = new Blob([snap.text], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      link.rel = "noopener";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 5000);
+      setNote("جهزت الملف: " + name + "، دور عليه في التنزيلات.");
+    } catch (err) {
+      setNote("مقدرتش أنزّل الملف. جرّب تاني.");
+    }
+  };
+  var restore = function () {
+    if (!snap) return;
+    var result = readBackup(snap.text);
+    if (!result.ok) {
+      setNote(result.error);
+      return;
+    }
+    props.onRestore(result.barns, result.settings);
+    setNote("رجعت النسخة التلقائية: " + fmtInt(result.summary.days) + " يوم في " + fmtInt(result.summary.barnsWithData) + " عنبر.");
+  };
+  return react_shim_default.createElement(
+    "div",
+    { className: "farm-auto" },
+    react_shim_default.createElement(
+      "p",
+      { className: "farm-auto-line" },
+      snap
+        ? react_shim_default.createElement(
+            react_shim_default.Fragment,
+            null,
+            "نسخة تلقائية: ",
+            react_shim_default.createElement("b", null, label),
+            " · ",
+            sizeLabel(new TextEncoder().encode(snap.text).length),
+          )
+        : "لسه مفيش نسخة تلقائية. التطبيق بيعملها أول ما يبقى فيه بيانات، وكل أسبوع بعد كده.",
+    ),
+    snap
+      ? react_shim_default.createElement(
+          "div",
+          { className: "farm-auto-actions" },
+          react_shim_default.createElement(
+            FileButton,
+            { variant: "secondary", compact: true, onClick: download },
+            "نزّل النسخة التلقائية",
+          ),
+          react_shim_default.createElement(
+            FileButton,
+            { variant: "secondary", compact: true, onClick: restore },
+            "رجّعها",
+          ),
+        )
+      : null,
+    note
+      ? react_shim_default.createElement("p", { className: "farm-auto-line" }, note)
+      : null,
+  );
+}
+
 function App() {
   const [stored, setStored, saved] = useLocalState("farm.v1", initialData);
   const barns = readBarns(stored);
@@ -22348,6 +22898,23 @@ function App() {
     }
   });
   const [showFormulas, setShowFormulas] = react_shim_default.useState(false);
+  const [look, setLook] = react_shim_default.useState(readLook);
+  const changeLook = (key, value) => {
+    const next = Object.assign({}, look, { [key]: value });
+    applyLookAttrs(next);
+    try { localStorage.setItem("farm.look", JSON.stringify(next)); } catch (err) {}
+    setLook(next);
+    if (key === "remind" && value === "on" && typeof window.__farmAskNotify === "function") window.__farmAskNotify();
+    if (typeof window.__farmLookChanged === "function") window.__farmLookChanged(next);
+  };
+  const applyLookFromBackup = (settings) => {
+    const next = Object.assign({}, look);
+    LOOK_KEYS.forEach((key) => { if (settings[key] !== undefined) next[key] = settings[key]; });
+    applyLookAttrs(next);
+    try { localStorage.setItem("farm.look", JSON.stringify(next)); } catch (err) {}
+    setLook(next);
+    if (typeof window.__farmLookChanged === "function") window.__farmLookChanged(next);
+  };
   const [onboard, setOnboard] = react_shim_default.useState(function () {
     try {
       const raw = window.localStorage.getItem("farm.v1");
@@ -22538,6 +23105,7 @@ function App() {
     if (nextSettings) {
       if (nextSettings.theme === "night" || nextSettings.theme === "light")
         setTheme(nextSettings.theme);
+      applyLookFromBackup(nextSettings);
     }
   };
   return /* @__PURE__ */ react_shim_default.createElement(
@@ -22785,18 +23353,24 @@ function App() {
                   /* @__PURE__ */ react_shim_default.createElement(Row, {
                     tone: "in",
                     label: "إجمالي العلف الوارد",
-                    value: fmtInt(farm.receivedKg),
-                    unit: "\u0643\u064A\u0644\u0648",
+                    value: feedVal(farm.receivedKg),
+                    unit: feedUnitText(),
                     note: `${fmtTons(farm.receivedKg)} طن · ${fmtTwo(farm.receivedKg / (TRUCK_SACKS * SACK_KG))} عربية`,
-                    formula: `= ${fmtTons(farm.receivedKg)} \xD7 1000`,
+                    formula:
+                      feedUnitKind() === "sack"
+                        ? `= ${fmtInt(farm.receivedKg)} \u0643\u064A\u0644\u0648 \xF7 50`
+                        : `= ${fmtTons(farm.receivedKg)} \xD7 1000`,
                   }),
                   /* @__PURE__ */ react_shim_default.createElement(Row, {
                     tone: "eaten",
                     label: "إجمالي العلف المستهلك",
-                    value: fmtInt(farm.kg),
-                    unit: "\u0643\u064A\u0644\u0648",
+                    value: feedVal(farm.kg),
+                    unit: feedUnitText(),
                     note: `${fmtTons(farm.kg)} \u0637\u0646 \xB7 ${fmtSacks(farm.sacks)} \u0634\u064A\u0643\u0627\u0631\u0629 \u0645\u0633\u062A\u0647\u0644\u0643\u0629`,
-                    formula: `= ${fmtSacks(farm.sacks)} \xD7 50`,
+                    formula:
+                      feedUnitKind() === "sack"
+                        ? `= ${fmtInt(farm.kg)} \u0643\u064A\u0644\u0648 \xF7 50`
+                        : `= ${fmtSacks(farm.sacks)} \xD7 50`,
                   }),
                   /* @__PURE__ */ react_shim_default.createElement(Row, {
                     tone: "left",
@@ -22805,15 +23379,15 @@ function App() {
                     value:
                       farm.remainingKg === null
                         ? "\u2014"
-                        : fmtInt(farm.remainingKg),
+                        : feedVal(farm.remainingKg),
                     unit:
                       farm.remainingKg === null
                         ? void 0
-                        : "\u0643\u064A\u0644\u0648",
+                        : feedUnitText(),
                     extra:
                       farm.remainingKg === null
                         ? void 0
-                        : sacksChipText(farm.remainingKg),
+                        : unitChipText(farm.remainingKg),
                     note:
                       farm.remainingKg === null
                         ? "\u0645\u062D\u062A\u0627\u062C \u0634\u062D\u0646\u0629"
@@ -22821,7 +23395,7 @@ function App() {
                     formula:
                       farm.remainingKg === null
                         ? void 0
-                        : `= ${fmtInt(farm.receivedKg)} \u2212 ${fmtInt(farm.kg)}`,
+                        : `= ${feedVal(farm.receivedKg)} \u2212 ${feedVal(farm.kg)}`,
                   }),
                   farmFeedUp !== null
                     ? /* @__PURE__ */ react_shim_default.createElement(Row, {
@@ -23324,6 +23898,12 @@ function App() {
         },
         /* @__PURE__ */ react_shim_default.createElement(RateApp, null),
       ),
+      /* @__PURE__ */ react_shim_default.createElement(SettingsPage, {
+        look,
+        onChange: changeLook,
+        theme,
+        setTheme,
+      }),
       /* @__PURE__ */ react_shim_default.createElement(
         "section",
         { className: "farm-contact", dir: "rtl" },
@@ -23526,7 +24106,7 @@ document.addEventListener('click', function (event) {
 </script>
 <script>
 (function () {
-  var PAGES = { daily: "اليومية", summary: "ملخص العنابر", calc: "طريقة الحساب", backup: "النسخ الاحتياطي", about: "عن التطبيق", rate: "قيّم التطبيق" };
+  var PAGES = { daily: "اليومية", summary: "ملخص العنابر", calc: "طريقة الحساب", settings: "الإعدادات", backup: "النسخ الاحتياطي", about: "عن التطبيق", rate: "قيّم التطبيق" };
   var PAGE_KEY = "farm.page";
   var STORE_KEY = "farm.v1";
   var html = document.documentElement;
@@ -24303,7 +24883,10 @@ function calcDayList(barns) {
       tries += 1;
       if (tries < 60) setTimeout(settle, 100);
     })();
-    setPage(PAGES[saved] ? saved : "daily", { keepScroll: true });
+    var startPage = "last";
+    try { startPage = (window.__FARM_LOOK && window.__FARM_LOOK.start) || "last"; } catch (err) { startPage = "last"; }
+    if (startPage === "daily" || startPage === "summary") setPage(startPage, { keepScroll: true });
+    else setPage(PAGES[saved] ? saved : "daily", { keepScroll: true });
     syncThemeButtons();
     try {
       new MutationObserver(syncThemeButtons).observe(html, { attributes: true, attributeFilter: ["data-farm-theme"] });
@@ -24485,5 +25068,217 @@ function calcDayList(barns) {
   else boot();
 })();
 </script>
+<script>
+/* ---------- v130: تذكير اليوم، تنبيه النافق، والنسخة التلقائية ---------- */
+(function () {
+  var WEEK = 7 * 864e5;
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function todayIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+  function look() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem("farm.look") || "{}");
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (e) { return {}; }
+  }
+  function settingsForBackup() {
+    var out = {};
+    try {
+      var theme = localStorage.getItem("farm.theme");
+      if (theme === "night" || theme === "light") out.theme = theme;
+    } catch (e) {}
+    var lk = look();
+    var keys = ["font", "fs", "fh", "accent", "feed", "weight", "remind", "remindAt", "alert", "alertPct", "start", "folds", "autoBak"];
+    for (var i = 0; i < keys.length; i += 1) if (lk[keys[i]] !== undefined) out[keys[i]] = lk[keys[i]];
+    return out;
+  }
+  function storedBarns() {
+    try {
+      var raw = localStorage.getItem("farm.v1");
+      var st = raw ? JSON.parse(raw) : null;
+      return st && Array.isArray(st.barns) ? st.barns : [];
+    } catch (e) { return []; }
+  }
+  function dayDate(day) {
+    if (Array.isArray(day)) return typeof day[0] === "string" ? day[0] : "";
+    if (day && typeof day === "object" && typeof day.date === "string") return day.date;
+    return "";
+  }
+  function dayDeaths(day) {
+    if (Array.isArray(day)) return Number(day[2]) || 0;
+    if (day && typeof day === "object") return Number(day.deaths) || 0;
+    return 0;
+  }
+  function barnStats(barn) {
+    var placed = Number(barn && barn.placed) || 0;
+    var days = barn && Array.isArray(barn.days) ? barn.days : [];
+    var dead = 0;
+    var hasToday = false;
+    var today = todayIso();
+    for (var i = 0; i < days.length; i += 1) {
+      dead += dayDeaths(days[i]);
+      if (dayDate(days[i]) === today) hasToday = true;
+    }
+    return { placed: placed, dead: dead, pct: placed > 0 ? (dead / placed) * 100 : 0, hasToday: hasToday };
+  }
+  function dismissed(id) {
+    try { return localStorage.getItem("farm.notice." + id) === todayIso(); } catch (e) { return false; }
+  }
+  function markSeen(id) {
+    try { localStorage.setItem("farm.notice." + id, todayIso()); } catch (e) {}
+  }
+  var box = null;
+  function ensureBox() {
+    if (box && box.parentNode) return box;
+    box = document.getElementById("farmNotice");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "farmNotice";
+      box.className = "farm-notice";
+      box.setAttribute("role", "status");
+      box.setAttribute("aria-live", "polite");
+      document.body.appendChild(box);
+    }
+    return box;
+  }
+  function openPage(page) {
+    var link = document.querySelector('.farm-drawer-link[data-page="' + page + '"]');
+    if (link) link.click();
+  }
+  function buildNotices() {
+    var lk = look();
+    var items = [];
+    var barns = storedBarns();
+    if (lk.remind === "on") {
+      var at = /^[0-2][0-9]:[0-5][0-9]$/.test(String(lk.remindAt || "")) ? String(lk.remindAt) : "07:00";
+      var now = new Date();
+      var hhmm = pad2(now.getHours()) + ":" + pad2(now.getMinutes());
+      var anyToday = false;
+      for (var i = 0; i < barns.length; i += 1) if (barnStats(barns[i]).hasToday) anyToday = true;
+      if (hhmm >= at && !anyToday && !dismissed("remind")) {
+        items.push({ id: "remind", text: "لسه ما سجلتش يوم النهاردة. سجّل بيانات اليوم قبل ما تنسى.", go: "افتح اليومية", page: "daily" });
+      }
+    }
+    if (lk.alert === "on") {
+      var limit = Number(String(lk.alertPct || "1").replace(",", "."));
+      if (!(limit > 0)) limit = 1;
+      for (var b = 0; b < barns.length; b += 1) {
+        var stat = barnStats(barns[b]);
+        if (stat.placed > 0 && stat.pct > limit && !dismissed("alert" + b)) {
+          var name = barns[b] && barns[b].name ? String(barns[b].name) : "عنبر " + (b + 1);
+          items.push({
+            id: "alert" + b,
+            text: "النافق في " + name + " وصل " + (Math.round(stat.pct * 100) / 100) + "٪، أكتر من الحد اللي انت حاطه (" + limit + "٪).",
+            go: "شوف العنبر",
+            page: "daily",
+            warn: true,
+          });
+        }
+      }
+    }
+    return items;
+  }
+  function render() {
+    if (document.documentElement.hasAttribute("data-farm-stopped")) return;
+    var items = buildNotices();
+    var host = ensureBox();
+    while (host.firstChild) host.removeChild(host.firstChild);
+    items.forEach(function (item) {
+      var card = document.createElement("div");
+      card.className = "farm-notice-card" + (item.warn ? " is-warn" : "");
+      var text = document.createElement("span");
+      text.className = "farm-notice-text";
+      text.textContent = item.text;
+      var go = document.createElement("button");
+      go.type = "button";
+      go.className = "farm-notice-go";
+      go.textContent = item.go;
+      go.addEventListener("click", function () {
+        openPage(item.page);
+        markSeen(item.id);
+        render();
+      });
+      var close = document.createElement("button");
+      close.type = "button";
+      close.className = "farm-notice-x";
+      close.setAttribute("aria-label", "إغلاق");
+      close.textContent = "\u2715";
+      close.addEventListener("click", function () {
+        markSeen(item.id);
+        render();
+      });
+      card.appendChild(text);
+      card.appendChild(go);
+      card.appendChild(close);
+      host.appendChild(card);
+    });
+    var lk = look();
+    if (lk.remind === "on" && items.length && document.hidden && !dismissed("remindpush")) {
+      var hasRemind = false;
+      for (var i = 0; i < items.length; i += 1) if (items[i].id === "remind") hasRemind = true;
+      if (hasRemind && typeof Notification !== "undefined" && Notification.permission === "granted") {
+        try {
+          new Notification("قطيع", { body: "لسه ما سجلتش يوم النهاردة. افتح التطبيق وسجّل بيانات اليوم.", tag: "qatee3-remind" });
+          markSeen("remindpush");
+        } catch (e) {}
+      }
+    }
+  }
+  function autoBackup() {
+    var lk = look();
+    if (lk.autoBak === "off") return;
+    var raw = null;
+    try { raw = localStorage.getItem("farm.v1"); } catch (e) { return; }
+    if (!raw) return;
+    var stored = null;
+    try { stored = JSON.parse(raw); } catch (e) { return; }
+    if (!stored || !Array.isArray(stored.barns)) return;
+    var hasData = false;
+    for (var i = 0; i < stored.barns.length; i += 1) {
+      var barn = stored.barns[i] || {};
+      if (Number(barn.placed) > 0 || (Array.isArray(barn.days) && barn.days.length > 0) || (Array.isArray(barn.received) && barn.received.length > 0)) hasData = true;
+    }
+    if (!hasData) return;
+    var snap = null;
+    try { snap = JSON.parse(localStorage.getItem("farm.autobak") || "null"); } catch (e) { snap = null; }
+    var now = Date.now();
+    if (snap && snap.at && now - Number(snap.at) < WEEK) return;
+    var text = JSON.stringify({
+      app: "farm-log",
+      version: 2,
+      savedAt: new Date().toISOString(),
+      settings: settingsForBackup(),
+      barns: stored.barns,
+    });
+    try { localStorage.setItem("farm.autobak", JSON.stringify({ at: now, text: text })); } catch (e) {}
+  }
+  window.__farmLookChanged = function () {
+    render();
+    autoBackup();
+  };
+  window.__farmAutoBackup = autoBackup;
+  window.__farmAskNotify = function () {
+    try {
+      if (typeof Notification === "undefined") return;
+      if (Notification.permission === "default") Notification.requestPermission().catch(function () {});
+    } catch (e) {}
+  };
+  function start() {
+    render();
+    autoBackup();
+    setInterval(render, 60000);
+    setInterval(autoBackup, 6 * 3600 * 1000);
+    document.addEventListener("visibilitychange", render);
+    window.addEventListener("storage", function (event) {
+      if (!event.key || event.key === "farm.v1" || event.key.indexOf("farm.look") === 0 || event.key === "farm.theme") render();
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>
+
 </body>
 </html>
