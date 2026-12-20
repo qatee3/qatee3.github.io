@@ -2128,6 +2128,16 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-med-with { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
 .farm-med-with.is-running { font-weight: 700; color: var(--ds-ink); }
 
+/* v136: صفحة الأرشيف */
+.farm-archive-page { display: none; }
+html[data-farm-page="archive"] .farm-archive-page { display: block; }
+html[data-farm-page="archive"] .farm-page > section { display: none !important; }
+.farm-archive-title { margin: 0 0 8px; font-size: calc(var(--farm-fs) + 3px); font-weight: 700; color: var(--ds-ink); }
+.farm-arch-rows { display: flex; flex-direction: column; gap: 4px; }
+.farm-arch-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: var(--farm-fs); }
+.farm-arch-row b { font-weight: 700; color: var(--ds-ink); }
+.farm-close-row { margin-top: 6px !important; }
+.farm-close-hint { font-size: var(--farm-fs-xs); line-height: 1.5; color: var(--ds-ink-2); align-self: center; }
 </style>
 </head>
 <body>
@@ -2153,6 +2163,7 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
   <button class="farm-drawer-link" type="button" data-page="daily">اليومية</button>
   <button class="farm-drawer-link" type="button" data-page="quick">إدخال سريع</button>
   <button class="farm-drawer-link" type="button" data-page="summary">ملخص العنابر</button>
+  <button class="farm-drawer-link" type="button" data-page="archive">الأرشيف</button>
   <button class="farm-drawer-link" type="button" data-page="calc">طريقة الحساب</button>
   <button class="farm-drawer-link" type="button" data-page="settings">الإعدادات</button>
   <button class="farm-drawer-link" type="button" data-page="backup">النسخ الاحتياطي</button>
@@ -2492,7 +2503,7 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v135';
+  var APP_VERSION = 'qatee3-v136';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -20393,6 +20404,7 @@ function BarnCard({
   onAddFeed,
   onRemoveFeed,
   onFeedType,
+  onCloseCycle,
   onAddSale,
   onRemoveSale,
   onEditSale,
@@ -20405,6 +20417,10 @@ function BarnCard({
 }) {
   const row = calcBarn(barn);
   const ledger = saleLedger(barn);
+  const hasCycle =
+    (barn.days || []).length > 0 ||
+    num(barn.placed) > 0 ||
+    (barn.received || []).length > 0;
   const [dailyAge, setDailyAge] = react_shim_default.useState(() =>
     row.ageToday > 0
       ? String(row.ageToday)
@@ -20415,6 +20431,7 @@ function BarnCard({
   const log = row.log;
   const name = barn.name.trim() || `\u0639\u0646\u0628\u0631 ${index + 1}`;
   const [deleteAsk, setDeleteAsk] = react_shim_default.useState(false);
+  const [closeAsk, setCloseAsk] = react_shim_default.useState(false);
   const [clearAsk, setClearAsk] = react_shim_default.useState(false);
   const followW = row.followW;
   const startW = row.startW;
@@ -21063,6 +21080,42 @@ function BarnCard({
               )
             : null,
                     /* @__PURE__ */ react_shim_default.createElement(
+            "div",
+            { className: "farm-actions farm-actions-barn farm-close-row" },
+            react_shim_default.createElement(
+              FileButton,
+              {
+                variant: "secondary",
+                compact: true,
+                className: "farm-tone-neutral",
+                onClick: () => setCloseAsk(true),
+                disabled: disabled || !hasCycle,
+              },
+              "إقفال الدورة",
+            ),
+            hasCycle
+              ? null
+              : react_shim_default.createElement(
+                  "span",
+                  { className: "farm-close-hint" },
+                  "لسه مفيش دورة تتقفل. سجل أيام الدورة الأول.",
+                ),
+          ),
+          closeAsk
+            ? react_shim_default.createElement(ConfirmDialog, {
+                title: "إقفال الدورة؟",
+                text: `هنسجل نتيجة الدورة الحالية في الأرشيف: من أول يوم لآخر يوم، الكتاكيت، النافق ونسبته، العلف المستهلك، معامل التحويل، ووزن آخر يوم. وبعد كده ${name} يبقى فاضي وجاهز لدورة جديدة بنفس الاسم والإعدادات. مفيش حاجة بتتمسح، كلها بتتحفظ في الأرشيف.`,
+                yesLabel: "نعم، اقفلها",
+                noLabel: "لا، سيبها",
+                yesTone: "farm-tone-neutral",
+                onYes: () => {
+                  setCloseAsk(false);
+                  onCloseCycle();
+                },
+                onNo: () => setCloseAsk(false),
+              })
+            : null,
+          /* @__PURE__ */ react_shim_default.createElement(
             DangerFold,
             {
               index: index,
@@ -21697,6 +21750,7 @@ function farmBackupText(barns) {
     savedAt: /* @__PURE__ */ new Date().toISOString(),
     settings: readFarmSettings(),
     barns: compactBarns(barns),
+    archive: readArchive(),
   });
 }
 function readBackup(text) {
@@ -21726,6 +21780,7 @@ function readBackup(text) {
   }
   const barns = readBarns(parsed);
   const settings = cleanFarmSettings(parsed.settings);
+  const archive = Array.isArray(parsed.archive) ? parsed.archive : [];
   let days = 0;
   let shipments = 0;
   let barnsWithData = 0;
@@ -21749,7 +21804,7 @@ function readBackup(text) {
       if (!last || day.date > last) last = day.date;
     }
   }
-  if (barnsWithData === 0) {
+  if (barnsWithData === 0 && archive.length === 0) {
     return {
       ok: false,
       error:
@@ -21760,7 +21815,8 @@ function readBackup(text) {
     ok: true,
     barns,
     settings,
-    summary: { barnsWithData, days, shipments, first, last, sacks, deaths },
+    archive,
+    summary: { barnsWithData, days, shipments, first, last, sacks, deaths, archived: archive.length },
   };
 }
 function sizeLabel(bytes) {
@@ -21838,6 +21894,7 @@ function Backup({
     setPending({
       barns: result.barns,
       settings: result.settings,
+      archive: result.archive,
       summary: result.summary,
       name,
       bytes: size,
@@ -21860,9 +21917,12 @@ function Backup({
   };
   const apply = () => {
     if (!pending) return;
-    onRestore(pending.barns, pending.settings);
+    onRestore(pending.barns, pending.settings, pending.archive);
     setRestoreNote(
       `\u0631\u062C\u0639\u062A \u0627\u0644\u0646\u0633\u062E\u0629: ${fmtInt(pending.summary.days)} \u064A\u0648\u0645 \u0641\u064A ${fmtInt(pending.summary.barnsWithData)} \u0639\u0646\u0628\u0631. \u0643\u0644 \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u0645\u0644\u0641 \u0628\u0642\u062A \u0639\u0644\u0649 \u0627\u0644\u0635\u0641\u062D\u0629.` +
+      (pending.summary.archived
+        ? ` \u0648\u0645\u0639\u0627\u0647\u0627 ${fmtInt(pending.summary.archived)} \u062F\u0648\u0631\u0629 \u0641\u064A \u0627\u0644\u0623\u0631\u0634\u064A\u0641.`
+        : "") +
         (pending.settings
           ? ` \u0648\u0631\u062C\u0639 \u0643\u0645\u0627\u0646 \u0627\u0644\u0648\u0636\u0639 \u0645\u0646 \u0627\u0644\u0646\u0633\u062E\u0629: ${farmSettingsLabel(pending.settings)}.`
           : ""),
@@ -22083,6 +22143,30 @@ function Backup({
                 ),
               ),
             ),
+            pending.summary.archived
+              ? /* @__PURE__ */ react_shim_default.createElement(
+                  "div",
+                  { className: "farm-stat" },
+                  /* @__PURE__ */ react_shim_default.createElement(
+                    "div",
+                    { className: "farm-stat-line" },
+                    /* @__PURE__ */ react_shim_default.createElement(
+                      "span",
+                      { className: "farm-stat-label" },
+                      "\u062F\u0648\u0631\u0627\u062A \u0641\u064A \u0627\u0644\u0623\u0631\u0634\u064A\u0641",
+                    ),
+                    /* @__PURE__ */ react_shim_default.createElement(
+                      "span",
+                      { className: "farm-stat-value" },
+                      /* @__PURE__ */ react_shim_default.createElement(
+                        "bdi",
+                        { dir: "ltr" },
+                        fmtInt(pending.summary.archived),
+                      ),
+                    ),
+                  ),
+                )
+              : null,
             /* @__PURE__ */ react_shim_default.createElement(
               "div",
               { className: "farm-stat" },
@@ -23177,7 +23261,7 @@ function AutoBackupBlock(props) {
       setNote(result.error);
       return;
     }
-    props.onRestore(result.barns, result.settings);
+    props.onRestore(result.barns, result.settings, result.archive);
     setNote("رجعت النسخة التلقائية: " + fmtInt(result.summary.days) + " يوم في " + fmtInt(result.summary.barnsWithData) + " عنبر.");
   };
   return react_shim_default.createElement(
@@ -23281,6 +23365,45 @@ function runningWithdrawal(barn, today) {
     if (!best || end > best.end) best = { entry, end };
   });
   return best;
+}
+/* v136: إقفال الدورة وحفظ نتيجتها في الأرشيف */
+function readArchive() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("farm.archive") || "[]");
+    return Array.isArray(raw) ? raw.filter(function (row) { return row && typeof row === "object"; }) : [];
+  } catch (err) {
+    return [];
+  }
+}
+function writeArchive(list) {
+  try {
+    localStorage.setItem("farm.archive", JSON.stringify(list));
+  } catch (err) {}
+}
+function cycleRecord(barn, row) {
+  const dates = (barn.days || []).map(function (day) { return day.date; }).filter(Boolean).sort();
+  const start = dates.length ? dates[0] : "";
+  const end = dates.length ? dates[dates.length - 1] : "";
+  const lengthDays = start && end ? Math.round((dayMs(end) - dayMs(start)) / 86400000) + 1 : 0;
+  return {
+    at: new Date().toISOString(),
+    barn: barn.name,
+    start: start,
+    end: end,
+    lengthDays: lengthDays,
+    loggedDays: dates.length,
+    placed: row.placed,
+    dead: row.dead,
+    mortalityPct: row.mortalityPct,
+    feedKg: row.log.kg,
+    feedSacks: row.log.sacks,
+    finalWeightG: row.followW,
+    soldCount: row.soldCount,
+    soldKg: row.soldKg,
+    fcr: row.fcr,
+    epef: row.epef,
+    age: row.age,
+  };
 }
 function QuickEntry({ barns, onSaveDays, disabled }) {
   const today = todayIso();
@@ -23531,6 +23654,7 @@ function App() {
   });
   const [showFormulas, setShowFormulas] = react_shim_default.useState(false);
   const [look, setLook] = react_shim_default.useState(readLook);
+  const [archive, setArchive] = react_shim_default.useState(readArchive);
   const changeLook = (key, value) => {
     const next = Object.assign({}, look, { [key]: value });
     applyLookAttrs(next);
@@ -23653,6 +23777,19 @@ function App() {
       ),
     );
   };
+  const closeCycle = (index) => {
+    const barn = barns[index];
+    if (!barn) return;
+    const row = calcBarn(barn);
+    const nextArchive = [cycleRecord(barn, row)].concat(archive);
+    writeArchive(nextArchive);
+    setArchive(nextArchive);
+    write(
+      barns.map((item, position) =>
+        position === index ? { ...emptyBarn(index), name: barn.name } : item,
+      ),
+    );
+  };
   const addSale = (index, sale) => {
     write(
       barns.map((barn, position) => {
@@ -23764,9 +23901,13 @@ function App() {
     });
     setOpen({ 0: true });
   };
-  const restore = (next, nextSettings) => {
+  const restore = (next, nextSettings, nextArchive) => {
     if (!saved.ready) return;
     setStored({ barns: compactBarns(next) });
+    if (Array.isArray(nextArchive)) {
+      writeArchive(nextArchive);
+      setArchive(nextArchive);
+    }
     setOpen({ 0: true });
     if (nextSettings) {
       if (nextSettings.theme === "night" || nextSettings.theme === "light")
@@ -23921,6 +24062,7 @@ function App() {
             onFeedType: (position, type) => setFeedType(index, position, type),
             onAddMed: (entry) => addMed(index, entry),
             onRemoveMed: (position) => removeMed(index, position),
+            onCloseCycle: () => closeCycle(index),
             onAddSale: (sale) => addSale(index, sale),
             onRemoveSale: (position) => removeSale(index, position),
             onEditSale: (position, sale) => editSale(index, position, sale),
@@ -24579,6 +24721,57 @@ function App() {
         disabled: !saved.ready,
       }),
       /* @__PURE__ */ react_shim_default.createElement(
+        "div",
+        { className: "farm-archive-page", dir: "rtl" },
+        react_shim_default.createElement("h2", { className: "farm-archive-title" }, "الأرشيف"),
+        archive.length === 0
+          ? react_shim_default.createElement(
+              "p",
+              { className: "farm-set-note" },
+              "لسه مفيش دورة مقفولة. لما تقفل دورة في عنبر، نتيجتها بتتحفظ هنا وتفضل زي ما هي.",
+            )
+          : archive.map(function (entry, position) {
+              const fcrText = entry.fcr === null || entry.fcr === undefined ? "—" : Number(entry.fcr).toFixed(2);
+              const mortText = entry.mortalityPct === null || entry.mortalityPct === undefined ? "—" : fmtTwo(entry.mortalityPct) + "٪";
+              const row = function (label, value) {
+                return react_shim_default.createElement(
+                  "div",
+                  { className: "farm-arch-row", key: label },
+                  react_shim_default.createElement("span", null, label),
+                  react_shim_default.createElement("b", null, value),
+                );
+              };
+              return react_shim_default.createElement(
+                BarnFold,
+                {
+                  key: (entry.at || "") + position,
+                  index: position,
+                  id: "arch",
+                  title: `${entry.barn} · ${fmtDate(entry.start)} — ${fmtDate(entry.end)}`,
+                  peek: [foldItem("", fmtInt(entry.placed) + " كتكوت", ""), foldItem(" · نافق ", mortText, ""), foldItem(" · FCR ", fcrText, "")],
+                },
+                react_shim_default.createElement(
+                  "div",
+                  { className: "farm-sec" },
+                  react_shim_default.createElement(
+                    "div",
+                    { className: "farm-arch-rows" },
+                    row("مدة الدورة", fmtInt(entry.lengthDays) + " يوم"),
+                    row("من", fmtDate(entry.start)),
+                    row("لـ", fmtDate(entry.end)),
+                    row("كتاكيت بدأت", fmtInt(entry.placed)),
+                    row("إجمالي النافق", fmtInt(entry.dead)),
+                    row("نسبة النافق", mortText),
+                    row("علف مستهلك", fmtInt(entry.feedKg) + " كيلو · " + fmtSacks(entry.feedSacks) + " شيكارة"),
+                    row("وزن آخر يوم", fmtInt(entry.finalWeightG) + " جم"),
+                    row("معامل التحويل", fcrText),
+                    row("مبيعات", fmtInt(entry.soldCount) + " فرخ · " + fmtInt(entry.soldKg) + " كيلو"),
+                  ),
+                ),
+              );
+            }),
+      ),
+      /* @__PURE__ */ react_shim_default.createElement(
         "section",
         { className: "farm-contact", dir: "rtl" },
         react_shim_default.createElement(
@@ -24780,7 +24973,7 @@ document.addEventListener('click', function (event) {
 </script>
 <script>
 (function () {
-  var PAGES = { daily: "اليومية", quick: "إدخال سريع", summary: "ملخص العنابر", calc: "طريقة الحساب", settings: "الإعدادات", backup: "النسخ الاحتياطي", about: "عن التطبيق", rate: "قيّم التطبيق" };
+  var PAGES = { daily: "اليومية", quick: "إدخال سريع", summary: "ملخص العنابر", archive: "الأرشيف", calc: "طريقة الحساب", settings: "الإعدادات", backup: "النسخ الاحتياطي", about: "عن التطبيق", rate: "قيّم التطبيق" };
   var PAGE_KEY = "farm.page";
   var STORE_KEY = "farm.v1";
   var html = document.documentElement;
