@@ -2003,6 +2003,8 @@ html body .farm-page .farm-danger-actions > button {
   padding: 3px 6px !important; white-space: normal !important;
 }
 html body .farm-page .farm-danger .farm-actions-note { margin: 5px 0 0; font-size: 10px; }
+/* v131: the danger block is a fold like the rest */
+.farm-danger-in-fold { margin-top: 0; border-top-width: 1px; border-top-color: var(--ds-hairline); }
 
 /* ---------- صفحة الإعدادات ---------- */
 html:not([data-farm-page="settings"]) .farm-page > section.farm-settings-sec { display: none !important; }
@@ -2423,7 +2425,7 @@ html[data-farm-page="settings"] .farm-page .file-group-head { margin-bottom: 4px
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v130';
+  var APP_VERSION = 'qatee3-v131';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -20772,13 +20774,11 @@ function BarnCard({
             }),
           ),
           /* @__PURE__ */ react_shim_default.createElement(
-            "div",
-            { className: "farm-danger" },
+            BarnFold,
+            { index: index, id: "danger", title: "إجراءات خطيرة" },
             /* @__PURE__ */ react_shim_default.createElement(
-              "p",
-              { className: "farm-danger-title" },
-              "إجراءات خطيرة",
-            ),
+            "div",
+            { className: "farm-danger farm-danger-in-fold" },
             /* @__PURE__ */ react_shim_default.createElement(
               "p",
               { className: "farm-danger-note" },
@@ -20845,6 +20845,7 @@ function BarnCard({
                   onNo: () => setDeleteAsk(false),
                 })
               : null,
+          ),
           ),
         )
       : null,
