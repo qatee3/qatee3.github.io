@@ -2087,6 +2087,16 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
   /* ---------- v119: rating + one open row per app open ---------- */
   var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScM3UmsAyrcYALVJMJ40njDymqswJ07LhYIv1aPc4BkjV3ubA/formResponse';
   var DEVICE_KEY = 'farm.device';
+  /* v122: a test or preview must never write into the real form.
+     ?nopost=1 in the address, or window.__FARM_NO_SEND set before the app runs, turns sending off. */
+  function postBlocked() {
+    try {
+      if (window.__FARM_NO_SEND === true) return true;
+      if (window.__FARM_NO_SEND === false) return false;
+      var where = String(location.search || '') + '&' + String(location.hash || '');
+      return /(?:^|[?&#])nopost=1(?:[&#]|$)/.test(where);
+    } catch (e) { return false; }
+  }
   var OUTBOX_KEY = 'farm.outbox';
   function deviceId() {
     var id = null;
@@ -2129,7 +2139,7 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
   }
   var flushingOutbox = false;
   function outboxFlush() {
-    if (flushingOutbox) return;
+    if (flushingOutbox || postBlocked()) return;
     var list = outboxRead();
     if (!list.length || navigator.onLine === false) return;
     flushingOutbox = true;
@@ -2147,6 +2157,7 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
     });
   }
   function sendOrQueue(fields) {
+    if (postBlocked()) return Promise.resolve(false);
     if (navigator.onLine === false) {
       var list = outboxRead();
       list.push(fields);
@@ -2184,7 +2195,7 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v121';
+  var APP_VERSION = 'qatee3-v122';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
