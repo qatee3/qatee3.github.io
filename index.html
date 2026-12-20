@@ -1787,6 +1787,11 @@ html[data-farm-owner-open] .farm-owner {
 .farm-owner-inner { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
 .farm-owner-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 2px solid var(--farm-rule); }
 .farm-owner-title { margin: 0; font-size: calc(var(--farm-fs) + 3px); font-weight: 700; color: var(--ds-ink); }
+.farm-stats-rows { display: flex; flex-direction: column; margin-top: 6px; }
+.file-button[hidden] { display: none !important; }
+.farm-stats-rows .farm-stat-line { padding: 5px 0; border-top: 1px solid var(--ds-hairline); }
+.farm-stats-rows .farm-stat-line:first-child { border-top: 0; }
+.farm-stats-rows .farm-owner-note { padding: 4px 0 0; }
 .farm-owner-sub { margin: 14px 0 0; padding: 6px 0 5px; border-top: 2px solid var(--farm-rule); border-bottom: 2px solid var(--farm-rule); font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
 .farm-owner-state { margin: 0; font-size: var(--farm-fs); color: var(--ds-ink); }
 .farm-owner-note { margin: 0; font-size: var(--farm-fs-xs); line-height: 1.7; color: var(--ds-ink-2); }
@@ -1892,6 +1897,14 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
       <button class="file-button is-compact" id="farmOwnerTurnOff" type="button">اقفل وضع المالك على التليفون ده</button>
     </div>
   </div>
+
+  <h2 class="farm-owner-sub">إحصائيات الاستخدام</h2>
+  <div class="farm-stats-rows" id="farmStatsRows"></div>
+  <p class="farm-owner-note" id="farmStatsWhen"></p>
+  <div class="farm-actions">
+    <a class="file-button is-compact" id="farmStatsSheet" href="https://docs.google.com/spreadsheets/d/1ecGHyaZF_EItCCctPKt5ZUV2kjqVgbVP61T6RVmagZ4/edit" target="_blank" rel="noopener noreferrer">افتح الشيت</a>
+    <button class="file-button is-compact" id="farmStatsRetry" type="button" hidden>حاول تاني</button>
+  </div>
 </div>
 
 <div class="farm-dialog-scrim farm-owner-dialog" id="farmOwnerConfirm" hidden>
@@ -1963,6 +1976,99 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
     return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
+
+  /* ---------- v120: usage numbers on the control page ---------- */
+  var STATS_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSPTy4NNfU9nKbaSnyweP5P5s-UkMvZvcMJrqehAIXXgzf7G_71m3sq8RelbhZlZcuRCpT_8rJbXyev/pub?gid=777000111&single=true&output=csv';
+  var STATS_LABELS = ['عدد الأجهزة', 'عدد الأجهزة المثبّتة', 'مرات الفتح اليوم', 'مرات الفتح آخر 7 أيام', 'أجهزة رجعت تستخدمه', 'متوسط التقييم', 'عدد التقييمات'];
+  var statsRows = el('farmStatsRows');
+  var statsWhen = el('farmStatsWhen');
+  var statsRetry = el('farmStatsRetry');
+  function parseCsv(text) {
+    var rows = [], row = [], cell = '', quoted = false;
+    for (var i = 0; i < text.length; i += 1) {
+      var ch = text.charAt(i);
+      if (quoted) {
+        if (ch === '"') {
+          if (text.charAt(i + 1) === '"') { cell += '"'; i += 1; } else { quoted = false; }
+        } else { cell += ch; }
+      } else if (ch === '"') { quoted = true; }
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else if (ch !== '\r') { cell += ch; }
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  function readStats(text) {
+    var rows = parseCsv(text), map = {}, items = [], i;
+    for (i = 0; i < rows.length; i += 1) {
+      var label = (rows[i][0] || '').trim();
+      var value = (rows[i][1] || '').trim();
+      if (label) map[label] = value;
+    }
+    for (i = 0; i < STATS_LABELS.length; i += 1) {
+      if (Object.prototype.hasOwnProperty.call(map, STATS_LABELS[i])) items.push({ label: STATS_LABELS[i], value: map[STATS_LABELS[i]] });
+    }
+    var when = map['وقت آخر حساب'] || map['وقت الحساب'] || '';
+    return { items: items, when: when };
+  }
+  function statsLine(label, value) {
+    var line = document.createElement('div');
+    line.className = 'farm-stat-line';
+    var k = document.createElement('span');
+    k.className = 'farm-stat-label';
+    k.textContent = label;
+    var v = document.createElement('span');
+    v.className = 'farm-stat-value';
+    var bdi = document.createElement('bdi');
+    bdi.setAttribute('dir', 'ltr');
+    bdi.textContent = value;
+    v.appendChild(bdi);
+    line.appendChild(k);
+    line.appendChild(v);
+    return line;
+  }
+  function statsFail() {
+    if (!statsRows) return;
+    statsRows.textContent = '';
+    var p = document.createElement('p');
+    p.className = 'farm-owner-note';
+    p.textContent = 'مش عارف أجيب الأرقام دلوقتي';
+    statsRows.appendChild(p);
+    if (statsWhen) statsWhen.textContent = '';
+    if (statsRetry) statsRetry.hidden = false;
+  }
+  function loadStats() {
+    if (!statsRows) return;
+    if (statsRetry) statsRetry.hidden = true;
+    statsRows.textContent = 'بجيب الأرقام…';
+    if (statsWhen) statsWhen.textContent = '';
+    return fetch(STATS_URL + '&t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
+      .then(function (body) {
+        var got = readStats(body);
+        if (!got.items.length) throw new Error('no labels');
+        statsRows.textContent = '';
+        for (var i = 0; i < got.items.length; i += 1) statsRows.appendChild(statsLine(got.items[i].label, got.items[i].value));
+        if (statsWhen) {
+          statsWhen.textContent = '';
+          if (got.when) {
+            statsWhen.appendChild(document.createTextNode('آخر حساب: '));
+            var bits = String(got.when).split(/\s+/).filter(function (x) { return x !== ''; });
+            var chunks = bits.length === 3 ? [bits[2], bits[0] + ' ' + bits[1]] : [String(got.when)];
+            for (var c = 0; c < chunks.length; c += 1) {
+              if (c) statsWhen.appendChild(document.createTextNode(' \xB7 '));
+              var stamp = document.createElement('bdi');
+              if (c === 0) stamp.setAttribute('dir', 'ltr');
+              stamp.textContent = chunks[c];
+              statsWhen.appendChild(stamp);
+            }
+          }
+        }
+      })
+      .catch(function () { statsFail(); });
+  }
+  if (statsRetry) statsRetry.addEventListener('click', function () { loadStats(); });
 
   /* ---------- v119: rating + one open row per app open ---------- */
   var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScM3UmsAyrcYALVJMJ40njDymqswJ07LhYIv1aPc4BkjV3ubA/formResponse';
@@ -2064,7 +2170,7 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v119';
+  var APP_VERSION = 'qatee3-v120';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -2172,6 +2278,7 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
     var input = el('farmOwnerToken');
     if (input) input.value = '';
     refreshPanel(false);
+    loadStats();
   }
   function closePanel() { root.removeAttribute('data-farm-owner-open'); }
 
