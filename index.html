@@ -2516,7 +2516,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v137';
+  var APP_VERSION = 'qatee3-v138';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -23989,6 +23989,7 @@ function App() {
   const [showFormulas, setShowFormulas] = react_shim_default.useState(false);
   const [look, setLook] = react_shim_default.useState(readLook);
   const [archive, setArchive] = react_shim_default.useState(readArchive);
+  const [archDeleteAsk, setArchDeleteAsk] = react_shim_default.useState(null);
   const changeLook = (key, value) => {
     const next = Object.assign({}, look, { [key]: value });
     applyLookAttrs(next);
@@ -24110,6 +24111,15 @@ function App() {
           : barn,
       ),
     );
+  };
+  const deleteCycle = (position) => {
+    const next = archive.filter((_, kept) => kept !== position);
+    writeArchive(next);
+    setArchive(next);
+    try {
+      for (let slot = 0; slot < archive.length + 2; slot += 1)
+        window.localStorage.removeItem("farm.fold." + slot + ".archdanger");
+    } catch (err) {}
   };
   const closeCycle = (index) => {
     const barn = barns[index];
@@ -25102,7 +25112,47 @@ function App() {
                     row("مبيعات", fmtInt(entry.soldCount) + " فرخ · " + fmtInt(entry.soldKg) + " كيلو"),
                   ),
                 ),
+                react_shim_default.createElement(
+                  DangerFold,
+                  {
+                    index: position,
+                    id: "archdanger",
+                    title: "إجراءات خطيرة",
+                    rename: null,
+                  },
+                  react_shim_default.createElement(
+                    "div",
+                    { className: "farm-actions farm-actions-barn" },
+                    react_shim_default.createElement(
+                      FileButton,
+                      {
+                        variant: "secondary",
+                        compact: true,
+                        className: "farm-tone-delete",
+                        onClick: () => setArchDeleteAsk(position),
+                        disabled: !saved.ready,
+                      },
+                      "امسح الدورة من الأرشيف",
+                    ),
+                  ),
+                ),
               );
+            }),
+        archDeleteAsk === null || !archive[archDeleteAsk]
+          ? null
+          : react_shim_default.createElement(ConfirmDialog, {
+              title: "امسح الدورة من الأرشيف؟",
+              text: `أرقام دورة ${archive[archDeleteAsk].barn} (${fmtDate(archive[archDeleteAsk].start)} — ${fmtDate(archive[archDeleteAsk].end)}) هتتشال من الأرشيف خلاص: الكتاكيت، النافق، العلف، الوزن، ومعامل التحويل مش هيبقوا موجودين فيه، والنسخة الاحتياطية مش هتشيلها. الخطوة دي مش هينفع ترجع فيها. العنابر الحالية مش هيتغير فيها أي حاجة.`,
+              typeName: archive[archDeleteAsk].barn,
+              yesLabel: "نعم، امسحها",
+              noLabel: "لا، سيبها",
+              yesTone: "farm-tone-delete",
+              onYes: () => {
+                const position = archDeleteAsk;
+                setArchDeleteAsk(null);
+                deleteCycle(position);
+              },
+              onNo: () => setArchDeleteAsk(null),
             }),
       ),
       /* @__PURE__ */ react_shim_default.createElement(
