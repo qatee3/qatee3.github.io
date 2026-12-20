@@ -1846,6 +1846,12 @@ try { if (localStorage.getItem('farm.stop') === '1') { document.documentElement.
         <button class="file-button is-compact" id="farmOwnerSaveToken" type="button">احفظ المفتاح</button>
       </div>
     </div>
+
+    <h2 class="farm-owner-sub">وضع المالك</h2>
+    <p class="farm-owner-note">وضع المالك بيخص التليفون ده لوحده. قفله بيرجّع التطبيق عادي، وبيشيل المفتاح لو موجود. بيانات العنابر والسجلات والنسخ مش بتتغير.</p>
+    <div class="farm-actions">
+      <button class="file-button is-compact" id="farmOwnerTurnOff" type="button">اقفل وضع المالك على التليفون ده</button>
+    </div>
   </div>
 </div>
 
@@ -1867,6 +1873,7 @@ try { if (localStorage.getItem('farm.stop') === '1') { document.documentElement.
   var BRANCH = 'main';
   var STATUS_PATH = './status.json';
   var API = 'https://api.github.com/repos/' + REPO + '/contents/status.json';
+  var OWNER_HASH = '5b058ebc7891fe089823ddc5428d3c6133b83080d92d411a62515332794ec0f6';
   var K_STOP = 'farm.stop';
   var K_TOKEN = 'farm.owner.token';
   var K_OWNER = 'farm.owner';
@@ -1887,6 +1894,29 @@ try { if (localStorage.getItem('farm.stop') === '1') { document.documentElement.
     for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin);
   }
+  function sha256(text) {
+    if (!window.crypto || !window.crypto.subtle) return Promise.resolve('');
+    var data = new TextEncoder().encode(text);
+    return window.crypto.subtle.digest('SHA-256', data).then(function (buf) {
+      var bytes = new Uint8Array(buf), hex = '';
+      for (var i = 0; i < bytes.length; i++) hex += ('0' + bytes[i].toString(16)).slice(-2);
+      return hex;
+    }).catch(function () { return ''; });
+  }
+
+  /* لينك التفعيل: ?owner=CODE — بيتشال من العنوان في الحالتين، ولو الكود مش مطابق مفيش أي حاجة بتحصل */
+  function checkOwnerLink() {
+    var params = null;
+    try { params = new URLSearchParams(location.search); } catch (e) { params = null; }
+    if (!params) return;
+    var code = params.get('owner');
+    if (!code) return;
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    sha256(code).then(function (hex) {
+      if (hex && hex === OWNER_HASH) set(K_OWNER, '1');
+    });
+  }
+
   function stamp(iso) {
     if (!iso) return '';
     var d = new Date(iso);
@@ -2099,6 +2129,7 @@ try { if (localStorage.getItem('farm.stop') === '1') { document.documentElement.
   var holdTimer = null, holdX = 0, holdY = 0;
   function clearHold() { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } }
   document.addEventListener('pointerdown', function (e) {
+    if (get(K_OWNER) !== '1') return;
     var t = e.target && e.target.closest ? e.target.closest('.farm-credit, [data-owner-hold]') : null;
     if (!t) return;
     holdX = e.clientX; holdY = e.clientY;
@@ -2117,11 +2148,24 @@ try { if (localStorage.getItem('farm.stop') === '1') { document.documentElement.
     if (root.getAttribute('data-farm-owner-open')) closePanel();
   });
 
+  var turnOff = el('farmOwnerTurnOff');
+  if (turnOff) turnOff.addEventListener('click', function () {
+    ask('انت عايز تقفل وضع المالك على التليفون ده؟',
+        'وضع المالك هيتقفل على التليفون ده بس، والتطبيق هيرجع عادي. المفتاح لو موجود هيتشال. بيانات العنابر والسجلات والنسخ مش بتتغير.',
+        false, function () {
+          del(K_TOKEN);
+          del(K_OWNER);
+          note('');
+          closePanel();
+        });
+  });
+
   var closeBtn = el('farmOwnerClose');
   if (closeBtn) closeBtn.addEventListener('click', closePanel);
   var refreshBtn = el('farmOwnerRefresh');
   if (refreshBtn) refreshBtn.addEventListener('click', function () { refreshPanel(false); });
   /* ---------- التشغيل ---------- */
+  checkOwnerLink();
   paintGate();
   syncTokenBlock();
   checkStatus();
