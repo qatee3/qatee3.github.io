@@ -1259,6 +1259,24 @@ body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-botto
 }
 .farm-nav-btn:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 2px; }
 .farm-nav-title { font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
+/* ---------- v118: update bar ---------- */
+:root { --farm-update-h: 46px; }
+.farm-update { display: none; }
+html.farm-update-on .farm-update {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 61;
+  height: calc(var(--farm-update-h) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 12px 0;
+  background: var(--farm-card); color: var(--ds-ink);
+  border-bottom: 1px solid var(--ds-hairline);
+}
+html.farm-update-on .farm-nav { top: calc(var(--farm-update-h) + env(safe-area-inset-top, 0px)); }
+html.farm-update-on #root { padding-top: calc(var(--farm-update-h) + var(--farm-nav-h) + env(safe-area-inset-top, 0px)); }
+.farm-update-text { font-size: var(--farm-fs-sm); font-weight: 700; line-height: 1.4; }
+.farm-update-go { flex: 0 0 auto; background: var(--ds-ink); color: var(--ds-page); border-color: var(--ds-ink); font-weight: 700; }
+html[data-farm-stopped] .farm-update { display: none !important; }
+html[data-farm-stopped].farm-update-on .farm-nav { top: 0; }
+html[data-farm-stopped].farm-update-on #root { padding-top: 0; }
 .farm-scrim {
   position: fixed; inset: 0; z-index: 70;
   background: rgba(20, 16, 12, .48);
@@ -1762,6 +1780,10 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
   <button class="farm-nav-btn" id="farmNavBtn" type="button" aria-label="القائمة" aria-controls="farmDrawer" aria-expanded="false"><span aria-hidden="true">&#9776;</span></button>
   <span class="farm-nav-title" id="farmNavTitle">اليومية</span>
 </div>
+<div class="farm-update" id="farmUpdate" role="status" aria-live="polite">
+  <span class="farm-update-text">في تحديث جديد للتطبيق</span>
+  <button class="file-button is-compact farm-update-go" id="farmUpdateGo" type="button">تحديث</button>
+</div>
 <div class="farm-scrim" id="farmScrim" hidden></div>
 <aside class="farm-drawer" id="farmDrawer" aria-label="صفحات التطبيق" aria-hidden="true">
   <div class="farm-drawer-head"><span class="farm-drawer-title">قطيع</span><button class="farm-drawer-close" id="farmDrawerClose" type="button" aria-label="إغلاق القائمة"><span aria-hidden="true">&#10005;</span></button></div>
@@ -1913,12 +1935,83 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
     return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
 
+  /* ---------- v118: update notice ---------- */
+  var APP_VERSION = 'qatee3-v118';
+  var updateBar = el('farmUpdate');
+  var updateGo = el('farmUpdateGo');
+  var typedFields = [];
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.tagName || !t.closest || !t.closest('#root')) return;
+    var tag = t.tagName.toLowerCase();
+    if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') return;
+    var at = typedFields.indexOf(t);
+    if (String(t.value).trim() === '') { if (at > -1) typedFields.splice(at, 1); return; }
+    if (at === -1) typedFields.push(t);
+  }, true);
+  try {
+    var farmSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      try { if (key === 'farm.v1') typedFields.length = 0; } catch (e) {}
+      return farmSetItem.apply(this, arguments);
+    };
+  } catch (e) {}
+  function hasTyped() {
+    for (var i = 0; i < typedFields.length; i += 1) {
+      var t = typedFields[i];
+      if (!t.isConnected || t.offsetParent === null) continue;
+      if (String(t.value).trim() !== '') return true;
+    }
+    return false;
+  }
+  function showUpdate() {
+    if (isStopped() && !ownerOn()) return;
+    document.documentElement.classList.add('farm-update-on');
+  }
+  function hideUpdate() { document.documentElement.classList.remove('farm-update-on'); }
+  function checkUpdate() {
+    return fetch('./sw.js?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
+      .then(function (body) {
+        var m = body.match(/CACHE\s*=\s*['"]([^'"]+)['"]/);
+        if (!m) return null;
+        if (m[1] !== APP_VERSION) showUpdate();
+        return m[1];
+      })
+      .catch(function () { return null; });
+  }
+  function takeUpdate() {
+    if (updateGo) updateGo.disabled = true;
+    var go = function () { location.reload(); };
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations()
+          .then(function (regs) { return Promise.all(regs.map(function (r) { return r.unregister(); })); })
+          .then(function () { return window.caches && caches.keys ? caches.keys() : []; })
+          .then(function (keys) { return Promise.all(keys.map(function (k) { return caches.delete(k); })); })
+          .then(go).catch(go);
+        return;
+      }
+    } catch (e) {}
+    go();
+  }
+  if (updateGo) updateGo.addEventListener('click', function () {
+    if (hasTyped()) {
+      ask('\u0641\u064a \u0628\u064a\u0627\u0646\u0627\u062a \u0644\u0633\u0647 \u0645\u0634 \u0645\u062d\u0641\u0648\u0638\u0629. \u062a\u062d\u0628 \u062a\u062d\u062f\u0651\u062b \u062f\u0644\u0648\u0642\u062a\u064a\u061f',
+          '\u0627\u0644\u062a\u062d\u062f\u064a\u062b \u0628\u064a\u0639\u064a\u062f \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0635\u0641\u062d\u0629\u060c \u0648\u0627\u0644\u0644\u064a \u0645\u0643\u062a\u0648\u0628 \u0641ي \u0627\u0644\u062e\u0627\u0646\u0627\u062a \u0648\u0645\u0634 \u0645\u062d\u0641\u0648\u0638 \u0647\u064a\u0636\u064a\u0639. \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0639\u0646\u0627\u0628\u0631 \u0648\u0627\u0644\u0633\u062c\u0644\u0627\u062a \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0629 \u0645\u0634 \u0628\u062a\u062a\u063a\u064a\u0631.',
+          false, takeUpdate);
+      return;
+    }
+    takeUpdate();
+  });
+
   /* ---------- الشاشة المانعة ---------- */
   function isStopped() { return get(K_STOP) === '1'; }
   function ownerOn() { return get(K_OWNER) === '1'; }
   function paintGate() {
     if (isStopped() && !ownerOn()) root.setAttribute('data-farm-stopped', '1');
     else root.removeAttribute('data-farm-stopped');
+    if (isStopped() && !ownerOn()) hideUpdate();
   }
   function setStopped(stopped) { set(K_STOP, stopped ? '1' : '0'); paintGate(); }
 
@@ -2159,6 +2252,9 @@ try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('far
   /* ---------- التشغيل ---------- */
   checkOwnerLink();
   paintGate();
+  setTimeout(checkUpdate, 2000);
+  setInterval(checkUpdate, 300000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
   syncTokenBlock();
   checkStatus();
   document.addEventListener('visibilitychange', function () {
