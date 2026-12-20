@@ -2128,6 +2128,13 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-med-with { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
 .farm-med-with.is-running { font-weight: 700; color: var(--ds-ink); }
 
+/* v141: تقرير للواتساب */
+.farm-report-row { margin: 8px 0 10px !important; }
+.farm-report-dialog { max-width: 100%; }
+.farm-report-text { margin: 8px 0 10px; padding: 10px 12px; max-height: 46vh; overflow-y: auto; border: 1px solid var(--ds-hairline); border-radius: 10px; background: var(--farm-panel); color: var(--ds-ink); font-size: var(--farm-fs-sm); line-height: 1.8; white-space: pre-wrap; word-break: break-word; }
+.farm-report-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.farm-report-note { margin: 8px 0 0; font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink-2); }
+
 /* v140: صفحة مقارنة العنابر */
 .farm-compare-page { display: none; }
 html[data-farm-page="compare"] .farm-compare-page { display: block; }
@@ -2532,7 +2539,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v140';
+  var APP_VERSION = 'qatee3-v141';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -20740,7 +20747,7 @@ function WeightSample({ barn, disabled, onSaveDay }) {
   );
 }
 /* v140: كل العنابر جنب بعض في جدول واحد */
-function CompareHouses({ barns }) {
+function CompareHouses({ barns, onFarmReport }) {
   const orderOf = (name) => {
     const match = /(\d+)\s*$/.exec(name);
     return match ? Number(match[1]) : null;
@@ -20789,6 +20796,17 @@ function CompareHouses({ barns }) {
       { className: "farm-compare-note" },
       "أرقام كل العنابر جنب بعض. اسم العنبر ثابت على اليمين، والجدول بيتزحلق جوه إطاره لو الشاشة ضيقة.",
     ),
+    onFarmReport
+      ? react_shim_default.createElement(
+          "div",
+          { className: "farm-actions farm-report-row" },
+          react_shim_default.createElement(
+            FileButton,
+            { variant: "secondary", compact: true, onClick: onFarmReport },
+            "تقرير المزرعة للواتساب",
+          ),
+        )
+      : null,
     react_shim_default.createElement(
       "div",
       { className: "farm-compare-scroll" },
@@ -20914,6 +20932,204 @@ function CompareHouses({ barns }) {
     ),
   );
 }
+/* v141: تقرير يتكتب ويتشارك على واتساب */
+function reportRange(barn) {
+  const dates = (barn.days || [])
+    .map((day) => day.date)
+    .filter(Boolean)
+    .sort();
+  const start = dates.length ? dates[0] : "";
+  const end = dates.length ? dates[dates.length - 1] : "";
+  const lengthDays =
+    start && end ? Math.round((dayMs(end) - dayMs(start)) / 86400000) + 1 : 0;
+  return { start, end, lengthDays };
+}
+function reportFigure(value) {
+  return value === null || value === undefined ? "\u2014" : value;
+}
+function buildHouseReport(barn, index) {
+  const row = calcBarn(barn);
+  const name = barn.name.trim() || `\u0639\u0646\u0628\u0631 ${index + 1}`;
+  const range = reportRange(barn);
+  const lines = [`\u062A\u0642\u0631\u064A\u0631 ${name}`];
+  if (range.start && range.end) {
+    lines.push(`\u0645\u0646: ${fmtDate(range.start)}`);
+    lines.push(`\u0644\u0640: ${fmtDate(range.end)}`);
+    lines.push(`\u0645\u062F\u0629 \u0627\u0644\u062F\u0648\u0631\u0629: ${fmtInt(range.lengthDays)} \u064A\u0648\u0645`);
+  } else {
+    lines.push("\u0645\u0641\u064A\u0634 \u0623\u064A\u0627\u0645 \u0645\u0633\u062C\u0644\u0629");
+  }
+  lines.push(
+    `\u0643\u062A\u0627\u0643\u064A\u062A \u0628\u062F\u0623\u062A: ${row.placed > 0 ? fmtInt(row.placed) : "\u2014"}`,
+  );
+  lines.push(
+    `\u0627\u0644\u0646\u0627\u0641\u0642: ${row.placed > 0 ? fmtInt(row.dead) + " \xB7 " + fmtTwo(row.mortalityPct) + "\u066A" : row.dead > 0 ? fmtInt(row.dead) : "\u2014"}`,
+  );
+  lines.push(
+    `\u0639\u0644\u0641 \u0645\u0633\u062A\u0647\u0644\u0643: ${row.log.kg > 0 ? fmtInt(row.log.kg) + " \u0643\u064A\u0644\u0648 \xB7 " + fmtSacks(row.log.sacks) + " \u0634\u064A\u0643\u0627\u0631\u0629" : "\u2014"}`,
+  );
+  lines.push(
+    `\u0645\u062A\u0628\u0642\u064A \u0627\u0644\u0639\u0644\u0641: ${row.remainingKg === null ? "\u2014" : fmtInt(row.remainingKg) + " \u0643\u064A\u0644\u0648"}`,
+  );
+  lines.push(
+    `\u0648\u0632\u0646 \u0622\u062E\u0631 \u064A\u0648\u0645: ${row.followW > 0 ? fmtWeightG(row.followW) + " \u062C\u0645" : "\u2014"}`,
+  );
+  lines.push(
+    `\u0645\u0639\u062F\u0644 \u0627\u0644\u0646\u0645\u0648: ${row.dailyGain === null ? "\u2014" : fmtInt(row.dailyGain) + " \u062C\u0645 \u0641\u064A \u0627\u0644\u064A\u0648\u0645"}`,
+  );
+  lines.push(
+    `\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644: ${row.fcr === null ? "\u2014" : fmtTwo(row.fcr)}`,
+  );
+  if (row.soldCount > 0)
+    lines.push(
+      `\u0645\u0628\u064A\u0639\u0627\u062A: ${fmtInt(row.soldCount)} \u0641\u0631\u062E \xB7 ${fmtInt(row.soldKg)} \u0643\u064A\u0644\u0648`,
+    );
+  return lines.join("\n");
+}
+function buildFarmReport(barns) {
+  const farm = calcFarm(barns);
+  const lines = ["\u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u0645\u0632\u0631\u0639\u0629"];
+  lines.push(
+    `\u0627\u0644\u0639\u0646\u0627\u0628\u0631: ${fmtInt(barns.length)} \xB7 \u0643\u062A\u0627\u0643\u064A\u062A ${farm.placed > 0 ? fmtInt(farm.placed) : "\u2014"} \xB7 \u062D\u064A\u0629 ${farm.placed > 0 ? fmtInt(farm.alive) : "\u2014"}`,
+  );
+  lines.push(
+    `\u0627\u0644\u0646\u0627\u0641\u0642: ${farm.placed > 0 ? fmtInt(farm.dead) + " \xB7 " + fmtTwo(farm.mortalityPct) + "\u066A" : farm.dead > 0 ? fmtInt(farm.dead) : "\u2014"}`,
+  );
+  lines.push(
+    `\u0639\u0644\u0641 \u0645\u0633\u062A\u0647\u0644\u0643: ${farm.kg > 0 ? fmtInt(farm.kg) + " \u0643\u064A\u0644\u0648 \xB7 " + fmtSacks(farm.sacks) + " \u0634\u064A\u0643\u0627\u0631\u0629" : "\u2014"}`,
+  );
+  lines.push(
+    `\u0645\u062A\u0628\u0642\u064A \u0627\u0644\u0639\u0644\u0641: ${farm.remainingKg === null ? "\u2014" : fmtInt(farm.remainingKg) + " \u0643\u064A\u0644\u0648"}`,
+  );
+  lines.push(
+    `\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644: ${farm.fcr === null ? "\u2014" : fmtTwo(farm.fcr)}`,
+  );
+  if (farm.soldCount > 0)
+    lines.push(
+      `\u0645\u0628\u064A\u0639\u0627\u062A: ${fmtInt(farm.soldCount)} \u0641\u0631\u062E \xB7 ${fmtInt(farm.soldKg)} \u0643\u064A\u0644\u0648`,
+    );
+  barns.forEach((barn, index) => {
+    const row = calcBarn(barn);
+    const name = barn.name.trim() || `\u0639\u0646\u0628\u0631 ${index + 1}`;
+    const range = reportRange(barn);
+    const parts = [];
+    parts.push(range.lengthDays > 0 ? fmtInt(range.lengthDays) + " \u064A\u0648\u0645" : "\u0645\u0641\u064A\u0634 \u0623\u064A\u0627\u0645");
+    parts.push(row.placed > 0 ? fmtInt(row.alive) + " \u0643\u062A\u0643\u0648\u062A \u062D\u064A\u0629" : "\u0645\u0641\u064A\u0634 \u0623\u0631\u0642\u0627\u0645");
+    if (row.placed > 0) parts.push("\u0646\u0627\u0641\u0642 " + fmtTwo(row.mortalityPct) + "\u066A");
+    if (row.log.kg > 0) parts.push("\u0639\u0644\u0641 " + fmtInt(row.log.kg) + " \u0643\u064A\u0644\u0648");
+    if (row.followW > 0) parts.push("\u0648\u0632\u0646 " + fmtWeightG(row.followW) + " \u062C\u0645");
+    if (row.fcr !== null) parts.push("\u062A\u062D\u0648\u064A\u0644 " + fmtTwo(row.fcr));
+    lines.push(`${name}: ${parts.join(" \xB7 ")}`);
+  });
+  return lines.join("\n");
+}
+function copyReportText(text) {
+  return new Promise((resolve) => {
+    const fallback = () => {
+      try {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.top = "-1000px";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand("copy");
+        area.remove();
+        resolve(Boolean(ok));
+      } catch (err) {
+        resolve(false);
+      }
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => resolve(true), fallback);
+        return;
+      }
+    } catch (err) {}
+    fallback();
+  });
+}
+function ReportDialog({ report, onClose }) {
+  const [note, setNote] = react_shim_default.useState("");
+  const canShare = Boolean(navigator.share);
+  const share = () => {
+    try {
+      navigator
+        .share({ text: report.text })
+        .then(() => setNote("اتفتح اختيار المشاركة. اختار واتساب."))
+        .catch(() => setNote("المشاركة ما اشتغلتش. استخدم «انسخ النص»."));
+    } catch (err) {
+      setNote("المشاركة ما اشتغلتش. استخدم «انسخ النص».");
+    }
+  };
+  const copy = () => {
+    copyReportText(report.text).then((ok) =>
+      setNote(ok ? "اتنسخ. الصقه في واتساب أو أي مكان." : "النسخ ما اشتغلش. علّم على النص وانسخه بإيدك."),
+    );
+  };
+  react_shim_default.useEffect(() => {
+    document.documentElement.setAttribute("data-farm-dialog", "1");
+    return () => document.documentElement.removeAttribute("data-farm-dialog");
+  }, []);
+  return react_shim_default.createElement(
+    "div",
+    {
+      className: "farm-dialog-scrim",
+      onClick: function (event) {
+        if (event.target === event.currentTarget) onClose();
+      },
+    },
+    react_shim_default.createElement(
+      "div",
+      {
+        className: "farm-dialog farm-report-dialog",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": report.title,
+      },
+      react_shim_default.createElement(
+        "p",
+        { className: "farm-dialog-title" },
+        report.title,
+      ),
+      react_shim_default.createElement(
+        "div",
+        { className: "farm-report-text", dir: "rtl" },
+        report.text,
+      ),
+      react_shim_default.createElement(
+        "div",
+        { className: "farm-report-actions" },
+        canShare
+          ? react_shim_default.createElement(
+              FileButton,
+              { variant: "primary", onClick: share },
+              "شارك",
+            )
+          : null,
+        react_shim_default.createElement(
+          FileButton,
+          { variant: canShare ? "secondary" : "primary", onClick: copy },
+          "انسخ النص",
+        ),
+        react_shim_default.createElement(
+          FileButton,
+          { variant: "ghost", onClick: onClose },
+          "إغلاق",
+        ),
+      ),
+      note
+        ? react_shim_default.createElement(
+            "p",
+            { className: "farm-report-note" },
+            note,
+          )
+        : null,
+    ),
+  );
+}
 function BarnCard({
   index,
   barn,
@@ -20926,6 +21142,7 @@ function BarnCard({
   onRemoveFeed,
   onFeedType,
   onCloseCycle,
+  onReport,
   onAddSale,
   onRemoveSale,
   onEditSale,
@@ -21564,6 +21781,20 @@ function BarnCard({
                           ? void 0
                           : `= ${fmtSacks(log.lastSacks)} \xD7 50 \xD7 1000 \xF7 ${fmtInt(row.alive)}`,
                     }),
+                    react_shim_default.createElement(
+                      "div",
+                      { className: "farm-actions farm-report-row" },
+                      react_shim_default.createElement(
+                        FileButton,
+                        {
+                          variant: "secondary",
+                          compact: true,
+                          onClick: onReport,
+                          disabled,
+                        },
+                        "تقرير للواتساب",
+                      ),
+                    ),
                   ),
                 }),
               )
@@ -24183,6 +24414,7 @@ function App() {
   const [look, setLook] = react_shim_default.useState(readLook);
   const [archive, setArchive] = react_shim_default.useState(readArchive);
   const [archDeleteAsk, setArchDeleteAsk] = react_shim_default.useState(null);
+  const [report, setReport] = react_shim_default.useState(null);
   const changeLook = (key, value) => {
     const next = Object.assign({}, look, { [key]: value });
     applyLookAttrs(next);
@@ -24600,6 +24832,11 @@ function App() {
             onAddMed: (entry) => addMed(index, entry),
             onRemoveMed: (position) => removeMed(index, position),
             onCloseCycle: () => closeCycle(index),
+            onReport: () =>
+              setReport({
+                title: `تقرير ${barn.name.trim() || `عنبر ${index + 1}`}`,
+                text: buildHouseReport(barn, index),
+              }),
             onAddSale: (sale) => addSale(index, sale),
             onRemoveSale: (position) => removeSale(index, position),
             onEditSale: (position, sale) => editSale(index, position, sale),
@@ -25259,7 +25496,18 @@ function App() {
       }),
       /* @__PURE__ */ react_shim_default.createElement(CompareHouses, {
         barns,
+        onFarmReport: () =>
+          setReport({
+            title: "تقرير المزرعة",
+            text: buildFarmReport(barns),
+          }),
       }),
+      report
+        ? react_shim_default.createElement(ReportDialog, {
+            report,
+            onClose: () => setReport(null),
+          })
+        : null,
       /* @__PURE__ */ react_shim_default.createElement(
         "div",
         { className: "farm-archive-page", dir: "rtl" },
