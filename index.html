@@ -18279,9 +18279,9 @@ function App() {
   const [open, setOpen] = react_shim_default.useState({ 0: true });
   const [density, setDensity] = react_shim_default.useState(() => {
     try {
-      return localStorage.getItem("farm.density") === "comfy" ? "comfy" : "dense";
+      return localStorage.getItem("farm.density") === "dense" ? "dense" : "comfy";
     } catch {
-      return "dense";
+      return "comfy";
     }
   });
   const [theme, setTheme] = react_shim_default.useState(() => {
@@ -19360,13 +19360,6 @@ function calcDayList(barns) {
     if (btn) btn.click();
     syncThemeButtons();
   }
-  function settleDensity() {
-    var comfy = appSegButton("مريح");
-    if (!comfy) return false;
-    if (comfy.getAttribute("aria-pressed") !== "true") comfy.click();
-    return true;
-  }
-
   function placeSummary() {
     var page = document.querySelector(".farm-page");
     if (!page || !sumPage) return;
@@ -19452,12 +19445,6 @@ function calcDayList(barns) {
       if (tries < 60) setTimeout(settle, 100);
     })();
     setPage(PAGES[saved] ? saved : "daily", { keepScroll: true });
-    var densityTries = 0;
-    (function settleDensityLoop() {
-      if (settleDensity()) return;
-      densityTries += 1;
-      if (densityTries < 60) setTimeout(settleDensityLoop, 100);
-    })();
     syncThemeButtons();
     try {
       new MutationObserver(syncThemeButtons).observe(html, { attributes: true, attributeFilter: ["data-farm-theme"] });
