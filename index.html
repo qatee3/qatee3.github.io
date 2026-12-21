@@ -1398,6 +1398,15 @@ html[data-farm-page="compare"] .farm-merge-page { display: block; }
 .farm-merge-page > .farm-look-seg { justify-content: flex-start; margin: 4px 0 10px; }
 .farm-about-rate { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--ds-hairline); }
 .farm-export-title { margin: 10px 0 0; font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink-2); }
+/* v175: صف تحت الكارت — تغيير الاسم / إجراءات خطيرة / تصدير في مستطيلات متساوية */
+.farm-export-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-family: inherit; font-weight: 700; color: var(--ds-ink); background: var(--farm-field); border: 1.5px solid var(--ds-ink-2); border-radius: 10px; cursor: pointer; }
+.farm-export-toggle svg { flex: none; transition: transform .18s ease; }
+.farm-export-toggle.is-open svg { transform: rotate(180deg); }
+.farm-export-panel { margin-top: 6px; }
+html body .farm-barn-row > .file-button.is-compact { border: 1.5px solid var(--ds-ink-2) !important; border-radius: 10px !important; font-weight: 700 !important; }
+html body .farm-barn-row > .file-button.is-compact,
+html body .farm-barn-row > .farm-danger-toggle,
+html body .farm-barn-row > .farm-export-toggle { min-height: 44px !important; height: 44px !important; font-size: 12px !important; }
 /* v174: تقارير الأيام + تقرير الدورة كاملة إكسل */
 .farm-day-reports { margin-top: 14px; }
 .farm-day-reports > .farm-fold { margin-top: 0; }
@@ -1881,6 +1890,485 @@ var FARM_LANG_KEY = "farm.lang";
 var FARM_STRINGS = { ar: {}, en: {} };
 /*EN_START*/
 FARM_STRINGS.en = {
+"التطبيق متوقف": "The app is stopped",
+"التطبيق متوقف دلوقتي ومش هينفع تستخدمه. بياناتك اللي سجلتها محفوظة على تليفونك زي ما هي.": "The app is stopped right now and cannot be used. The data you logged is saved on your phone as it is.",
+"للتواصل وأي استفسارات يرجى التواصل مع مطور البرنامج واتساب على هذا الرقم:": "For contact and any questions, message the developer on WhatsApp at this number:",
+"التحكم في التطبيق": "App control",
+"الحالة على الموقع:": "State on the site:",
+"تغيير الحالة من غير مفتاح": "Change the state without a key",
+"من غير أي مفتاح": "With no key at all",
+"وضع المالك": "Owner mode",
+"إحصائيات الاستخدام": "Usage stats",
+"افتح صفحة التعديل في جيت هاب": "Open the edit page on GitHub",
+"تحديث الحالة": "Refresh the state",
+"اقفل وضع المالك على التليفون ده": "Turn owner mode off on this phone",
+"افتح الشيت": "Open the sheet",
+"حاول تاني": "Try again",
+"التطبيق شغال": "The app is running",
+" · دوا": " · meds",
+"= {0} − {1} = {2} جم · {3}٪ · {4}": "= {0} − {1} = {2} g · {3}% · {4}",
+"زي القياسي": "on par with the standard",
+"حوالي {0} يوم قدام": "about {0} days ahead",
+"حوالي {0} يوم ورا": "about {0} days behind",
+"٪)": "%)",
+"({0} كتكوت) ({1}٪)": "({0} chicks) ({1}%)",
+"({0} كيلو) ({1} شيكارة)": "({0} kg) ({1} sacks)",
+"متبقي العلف: {0} كيلو": "Feed left: {0} kg",
+"وزن آخر يوم: {0} جم": "Last weight: {0} g",
+"معدل النمو: {0} جم في اليوم": "Growth rate: {0} g a day",
+" · الجدول بينتهي عند 42 يوم": " · the table stops at 42 days",
+"الأيام المسجلة": "Logged days",
+" (بيع يوم {0})": " (sale on {0})",
+" · الأثقل: ": " · heaviest: ",
+" · لحد ": " · until ",
+" · نافق ": " · deaths ",
+" جم · ": " g · ",
+" جم · الأخف وزنة: ": " g · lightest: ",
+" جم عن الوزنة اللي قبلها": " g from the previous sample",
+" جم)": " g)",
+" شحنة علف. مفيش رجوع إلا من نسخة احتياطية.": " feed shipments. There is no undo except from a backup.",
+" طن": " tons",
+" عنبر.": " houses.",
+" فرخ · مجموع الأوزان: ": " birds · total weight: ",
+" كتكوت حية)": " live chicks)",
+" كيلو أو ": " kg or ",
+" كيلو للشيكارة من دلوقتي. الشحنات اللي سجلتها بتفضل بالكيلو زي ما هي، ومفيش أي حاجة بتتمسح، وتقدر ترجع للحجم القديم في أي وقت.": " kg per sack from now on. The shipments you already logged stay in kg as they are, nothing is deleted, and you can go back to the old size any time.",
+" لـ ": " to ",
+" ملاحظة: اليوم ده قبل يوم استلام الكتاكيت ({0}).": " Note: this day is before the chicks arrived ({0}).",
+" من 4": "of 4",
+" و{0} أخرى": " and {0} more",
+" ورجع كمان الوضع من النسخة: {0}.": " and the state from the backup came back too: {0}.",
+" وزنات": " samples",
+" وصل ": " reached ",
+" ومعاها {0} دورة في الأرشيف.": " with {0} cycles in the archive.",
+" يوم في ": " days in ",
+" يوم في السجل اليومي، و": " days in the daily log, and",
+" يوم)": " days)",
+"(تحويل ": "(FCR ",
+"(علف ": "(feed ",
+"(نافق ": "(deaths ",
+"(وزن ": "(weight ",
+". البيع لسه موجود وتقدر تحذفه، وممكن يكون فيه نافق لسه ما اتسجلش.": ". The sale is still there and you can delete it, and there may be deaths you have not logged yet.",
+". هتتحط على التليفون ده مع البيانات.": ". It will be saved on this phone with the data.",
+"160 شيكارة، يعني ": "160 sacks, that is ",
+"= {0} شيكارة ÷ {1} يوم": "= {0} sacks ÷ {1} days",
+"= {0} كيلو": "= {0} kg",
+"= {0} كيلو ÷ 50": "= {0} kg ÷ 50",
+"{0} · تصدير {1}": "{0} · export {1}",
+"{0} شيكارة عن اللي قبله": "{0} sacks vs the day before",
+"{0} شيكارة متبقية": "{0} sacks left",
+"{0} طن في {1} شحنة": "{0} tons in {1} shipments",
+"{0} عنابر": "{0} houses",
+"{0} في {1}": "{0} of {1}",
+"{0} كيلو": "{0} kg",
+"{0} كيلو · {1} طن": "{0} kg · {1} tons",
+"{0} كيلوبايت": "{0} KB",
+"{0} متوفر": "{0} available",
+"{0} مقابل {1}": "{0} vs {1}",
+"{0} من {1}": "{0} of {1}",
+"{0}، ملء الشاشة": "{0}, full screen",
+"{0}، وزنه {1} كيلو.": "{0}, weighing {1} kg.",
+"{0}، وهو أكبر من الفاضل بـ {1} فرخ.": "{0}, which is {1} birds more than what is left.",
+"، بدلًا من ": ", instead of ",
+"، دور عليه في التنزيلات.": ", look for it in Downloads.",
+"، وفترة السحب {0} يوم بتنتهي {1}.": ", withdrawal is {0} days and ends {1}.",
+"، ومجموع الشحنات كلها": ", and the total of all shipments",
+"، ومفيش فترة سحب.": ", and there is no withdrawal period.",
+"آخر دوا في العنبر ده: {0}{1} يوم {2}. فترة السحب {3} يوم وبتنتهي {4}. متبيعش فراخ من العنبر ده قبل {5}.": "Last medicine in this house: {0}{1} day {2}. Withdrawal is {3} days and ends {4}. Do not sell birds from this house before {5}.",
+"آخر وزن ليه {0} يوم": "Last weight was {0} days ago",
+"آخر يوم مسجل: {0}": "Last logged day: {0}",
+"أرقام دورة {0} ({1} — {2}) هتتشال من الأرشيف خلاص: الكتاكيت، النافق، العلف، الوزن، ومعامل التحويل مش هيبقوا موجودين فيه، والنسخة الاحتياطية مش هتشيلها. الخطوة دي مش هينفع ترجع فيها. العنابر الحالية مش هيتغير فيها أي حاجة.": "The figures of the {0} cycle ({1} — {2}) will be removed from the archive for good: chicks, deaths, feed, weight and conversion will no longer be there, and the backup will not bring them back. This cannot be undone. The current houses are not affected.",
+"أقل من يوم": "less than a day",
+"أكبر من الفاضل بـ ": "more than what is left by ",
+"أكّد كلمة المرور": "Confirm the password",
+"ألغيت الاسترجاع. مفيش أي حاجة اتغيرت.": "Restore cancelled. Nothing changed.",
+"أُرسل": "Sent",
+"أُرسل إلى Instinct": "Sent to Instinct",
+"أُرسل إلى وكيلك": "Sent to your agent",
+"أُلغي هذا الطلب. يمكنك إرسال طلب جديد.": "This request was cancelled. You can send a new one.",
+"إجابة السؤال": "Answer",
+"إجابة سؤال الأمان": "Security answer",
+"إجراءات أخرى": "Other actions",
+"إجراءات الوكيل غير متاحة هنا.": "Agent actions are not available here.",
+"إجمالي النافق أكبر من عدد الكتاكيت المستلمة، فالكتاكيت الحية بتطلع صفر. راجع النافق المسجل في السجل اليومي.": "Total deaths are more than the chicks received, so live chicks come out as zero. Check the deaths in the daily log.",
+"إضافة تفصيل": "Add a detail",
+"إضافة عنصر": "Add an item",
+"إضافة ملاحظة": "Add a note",
+"إعادة المحاولة": "Try again",
+"إقفال الدورة؟": "Close the cycle?",
+"إلغاء": "Cancel",
+"إلغاء التعديل": "Cancel the edit",
+"ابدأ من هنا": "Start here",
+"اتحفظ وزن يوم {0}: ({1} وزنة) ({2} فرخ) (المتوسط {3} جم).": "Weight saved for {0}: ({1} samples) ({2} birds) (average {3} g).",
+"اتسجل {0} يوم {1}": "{0} logged for {1}",
+"اتسجل بيع {0} فرخ يوم {1}": "Sale of {0} birds logged on {1}",
+"اتصفّرت كل العنابر. لو كنت نزّلت نسخة، تقدر ترجعها من فوق.": "All houses were cleared. If you downloaded a backup, you can restore it above.",
+"اتضافت شحنة {0} شيكارة يوم {1}، يعني {2} كيلو.": "Shipment of {0} sacks added on {1}, that is {2} kg.",
+"اتعدل {0} يوم {1}": "{0} edited for {1}",
+"اتعدل البيع لـ {0} فرخ يوم {1}": "Sale changed to {0} birds on {1}",
+"اتعدل يوم {0}: {1} شيكارة، نافق {2}.": "Day {0} edited: {1} sacks, {2} deaths.",
+"اتعدلت الشحنة: {0} شيكارة يوم {1}، يعني {2} كيلو.": "Shipment updated: {0} sacks on {1}, that is {2} kg.",
+"اتفتح اختيار المشاركة. اختار واتساب.": "The share sheet opened. Pick WhatsApp.",
+"اتلغى البيع.": "Sale cancelled.",
+"اتلغى التصفير. مفيش أي حاجة اتغيرت.": "Clearing cancelled. Nothing changed.",
+"اتمسحت بيانات {0} من الجهاز. لو نزّلت نسخة قبل التصفير، ترجّعها من «النسخة الاحتياطية».": "The data of {0} was deleted from this phone. If you downloaded a backup before clearing, restore it from Backup.",
+"اتنسخ. الصقه في أي مكان تحبه.": "Copied. Paste it wherever you like.",
+"اتنسخ. الصقه في واتساب أو أي مكان.": "Copied. Paste it in WhatsApp or anywhere.",
+"اتنقل اليوم من {0} لـ {1}: {2} شيكارة، نافق {3}.": "Day moved from {0} to {1}: {2} sacks, {3} deaths.",
+"احفظ التعديل": "Save the edit",
+"اختر {0}": "Pick {0}",
+"اختر {0} للتحقق من التوفر": "Pick {0} to check availability",
+"اختياري": "Optional",
+"اخفي طريقة الحساب": "Hide the calculation",
+"اخفي نص النسخة": "Hide the backup text",
+"ارجع": "Back",
+"استبدل بياناتي بالنسخة دي": "Replace my data with this backup",
+"استنى {0} ثانية قبل ما تجرب تاني.": "Wait {0} seconds before trying again.",
+"اسحب عشان تحدّث": "Pull to refresh",
+"اعرض أقل": "Show less",
+"اعرض الكل ({0})": "Show all ({0})",
+"اعمل كلمة مرور جديدة": "Set a new password",
+"اعمل كلمة مرور للتطبيق": "Set an app password",
+"اغلق اليوم": "Close the day",
+"افتح": "Open",
+"افتح المتابعة اليومية": "Open the daily follow-up",
+"افتح بالبصمة": "Open with fingerprint",
+"افحص النص": "Check the text",
+"اكتب «{0}» هنا عشان تتأكد": "Type \"{0}\" here to confirm",
+"اكتب إجابة السؤال.": "Type the answer.",
+"اكتب إجابة سؤال الأمان.": "Type the security answer.",
+"اكتب اسم الدوا أو التحصين الأول.": "Type the medicine or vaccine first.",
+"اكتب النافق أو شكاير العلف في عنبر واحد على الأقل.": "Log deaths or feed sacks in at least one house.",
+"اكتب سؤال الأمان.": "Type the security question.",
+"اكتب سؤالك": "Type your question",
+"اكتب عدد الشكاير الأول، مثال 20.": "Type the number of sacks first, for example 20.",
+"اكتب عدد الشيكارة أو النافق أو الدوا أو الوزن الأول.": "Type the sacks, deaths, medicine or weight first.",
+"اكتب عدد العنابر اللي عندك، والتطبيق هيظبط العنابر على العدد ده. بعد كده افتح أول عنبر: اكتب نوع الكتكوت وعدد الكتاكيت المستلمة، وبعدها سجّل يومك الأول من «السجل اليومي».": "Type how many houses you have and the app sets them up. Then open the first house: type the chick type and the chicks received, then log your first day from the daily log.",
+"اكتب عدد الفراخ اللي اتباعت الأول.": "Type how many birds were sold first.",
+"اكتب كلمة المرور": "Type the password",
+"اكتب كلمة المرور الأول": "Type the password first",
+"اكتب كلمة المرور عشان تشيل القفل": "Type the password to remove the lock",
+"اكتب كلمة المرور عشان تفتح بياناتك.": "Type the password to open your data.",
+"اكتب كلمة المرور عشان تكمل.": "Type the password to continue.",
+"اكتب وزن البيع بالكيلو.": "Type the sale weight in kg.",
+"اكتب وزن الوزنة كلها بالجرام. لازم يكون أكبر من صفر.": "Type the whole sample weight in grams. It must be more than zero.",
+"الأسبوع {0}": "Week {0}",
+"الأيام المسجلة هتتحسب كلها على ": "All logged days are counted on ",
+"الإجابة": "Answer",
+"الإجابة مش صح. ": "Wrong answer. ",
+"الإعدادات اللي في النسخة: ": "Settings in the backup: ",
+"الاستبدال بيشيل اللي على الصفحة دلوقتي": "Replacing removes what is on the page now",
+"الاسم الجديد": "New name",
+"البصمة اتسجلت على التليفون ده.": "The fingerprint was saved on this phone.",
+"البصمة اتشالت. هتفتح بكلمة المرور بس.": "The fingerprint was removed. You will open with the password only.",
+"البصمة ما اتسجلتش على التليفون ده.": "The fingerprint was not saved on this phone.",
+"البصمة ما اتقبلتش. اكتب كلمة المرور.": "The fingerprint was not accepted. Type the password.",
+"البصمة ما اشتغلتش على الجهاز ده. اكتب كلمة المرور.": "The fingerprint does not work on this device. Type the password.",
+"البيانات": "Data",
+"البيع أكبر من الفاضل": "The sale is more than what is left",
+"البيع المسجل أكبر من عدد الفراخ اللي كانت موجودة بـ {0} فرخ": "The logged sale is {0} birds more than the birds that were there",
+"التاريخ {0} لسه في المستقبل.": "The date {0} is in the future.",
+"التاريخ {0} لسه في المستقبل. اكتب تاريخ النهاردة ({1}) أو أي يوم قبله.": "The date {0} is in the future. Type today ({1}) or an earlier day.",
+"التاريخ مش مظبوط. راجع اليوم والشهر والسنة.": "The date is not right. Check the day, month and year.",
+"التطبيق مقفول": "The app is locked",
+"الخاصية": "Feature",
+"الدوا في اليوم ده": "Medicine that day",
+"الزيادة ÷ الكتاكيت الحية": "gain ÷ live chicks",
+"الزيادة بالكيلو ": "gain in kg ",
+"الزيادة عن اليوم اللي قبله": "Gain over the day before",
+"الزيادة للكتكوت": "Gain per chick",
+"السؤال ده هو اللي هيفتحلك التطبيق لو نسيت كلمة المرور.": "This question opens the app for you if you forget the password.",
+"السعر": "Price",
+"الصورة التالية": "Next photo",
+"الصورة السابقة": "Previous photo",
+"الطن ": "Tons ",
+"العدد الكلي: ": "Total: ",
+"العربية": "Arabic",
+"العلف اللي اتاكل": "Feed eaten",
+"العلف الوارد بالكيلو": "Feed received in kg",
+"العلف الوارد − العلف المستهلك من السجل اليومي": "Feed received − feed used from the daily log",
+"العلف بالكيلو": "Feed in kg",
+"العلف خلص": "Feed is finished",
+"العلف خلص، المتبقي {0} كيلو": "Feed is finished, {0} kg left",
+"العنابر اتصفرت": "Houses cleared",
+"العنابر في اليوم ده": "Houses that day",
+"العنابر: ({0} عنبر) (كتاكيت {1}) (حية {2})": "Houses: ({0}) (chicks {1}) (alive {2})",
+"العنبر فاضي": "The house is empty",
+"الفاضل قبل البيع ": "Left before the sale ",
+"الفرق ": "Difference ",
+"الفرق عن ": "Difference from ",
+"القفل اتشال. التطبيق بيفتح على طول تاني.": "The lock was removed. The app opens straight away again.",
+"القفل ده مش عليه سؤال أمان. اكتب كلمة المرور.": "This lock has no security question. Type the password.",
+"القفل شغال. من أول مرة تفتح التطبيق بعد كده هيسألك عن كلمة المرور.": "The lock is on. From the next time you open the app it asks for the password.",
+"القياس {0}": "Measure {0}",
+"القيمة": "Value",
+"الكتاكيت الحية دلوقتي: {0}": "Live chicks now: {0}",
+"الكلمتين مش زي بعض.": "The two passwords do not match.",
+"المتصفح ده مش بيدعم تشفير كلمة المرور.": "This browser does not support password encryption.",
+"المتصفح ده مش بيسمح بالنسخ لوحده. علّم على الكلام اللي فوق وانسخه بإيدك.": "This browser does not allow copying by itself. Select the text above and copy it by hand.",
+"المتصفح مش بيسمح بالحفظ على الجهاز، فالتعديلات هتضيع لما تقفل الصفحة. نزّل نسخة احتياطية قبل ما تقفل.": "This browser does not allow saving on the device, so the edits are lost when you close the page. Download a backup before you close.",
+"المستهلك أكتر من الوارد": "Used is more than received",
+"المستهلك في السجل اليومي أكبر من العلف الوارد المسجل، فالمتبقي طالع بالسالب. راجع الشحنات الواردة أو السجل اليومي.": "Feed used in the daily log is more than the feed received, so what is left comes out negative. Check the shipments or the daily log.",
+"المشاركة ما اشتغلتش. استخدم «انسخ النص».": "Sharing did not work. Use \"Copy the text\".",
+"المشاركة مش شغالة هنا، فنسخنا اللينك. الصقه في أي مكان.": "Sharing does not work here, so we copied the link. Paste it anywhere.",
+"المشاركة مش شغالة هنا، والنسخ كمان مش مسموح. علّم على الكلام اللي فوق وانسخه بإيدك.": "Sharing does not work here and copying is not allowed either. Select the text above and copy it by hand.",
+"المشاركة مش متاحة على المتصفح ده، فنسخنا اللينك. الصقه في أي مكان.": "Sharing is not available in this browser, so we copied the link. Paste it anywhere.",
+"المشاركة مش متاحة، والنسخ كمان مش مسموح. علّم على الكلام اللي فوق وانسخه بإيدك.": "Sharing is not available and copying is not allowed either. Select the text above and copy it by hand.",
+"الملف ده مش نسخة احتياطية من التطبيق ده. مفيش أي حاجة اتغيرت.": "This file is not a backup of this app. Nothing changed.",
+"الملف مش مقروء. اختار الملف اللي نزلته من هنا زي ما هو، من غير ما تفتحه أو تعدل فيه.": "The file cannot be read. Pick the file you downloaded from here as it is, without opening or editing it.",
+"النافق بيزيد 3 أيام ورا بعض: ⁦{0}⁩": "Deaths rising 3 days in a row: ⁦{0}⁩",
+"النافق في ": "Deaths in ",
+"النافق: {0}": "Deaths: {0}",
+"النسخ ما اشتغلش. علّم على النص وانسخه بإيدك.": "Copying did not work. Select the text and copy it by hand.",
+"النسخة اللي اختارتها: ": "The backup you picked: ",
+"النسخة دي فيها العنابر من غير أي أرقام، فمش هستبدل بيها حاجة. مفيش أي حاجة اتغيرت.": "This backup has the houses with no numbers, so there is nothing to replace. Nothing changed.",
+"النسخة دي فيها بيانات من غير أيام مسجلة.": "This backup has data but no logged days.",
+"النسخة ناقصة، مفيش فيها عنابر. مفيش أي حاجة اتغيرت.": "The backup is incomplete, it has no houses. Nothing changed.",
+"الوزنة الواحدة {0} فرخ، وأقصى عدد وزنات {1}. شيل وزنة أو احفظ اللي عندك.": "Each sample is {0} birds and the most is {1} samples. Remove one or save what you have.",
+"اليوم اللي قبله": "The day before",
+"اليوم ده فاضي. لو عايز تشيله خالص، استخدم حذف.": "This day is empty. If you want it gone, use delete.",
+"اليوم ده مسجل قبل كده": "This day is already logged",
+"امسح الدورة من الأرشيف": "Remove the cycle from the archive",
+"امسح الدورة من الأرشيف؟": "Remove the cycle from the archive?",
+"امسح وزنة {0}": "Remove sample {0}",
+"املا عدد الكتاكيت والأوزان، والحسابات هتظهر هنا.": "Fill in the chicks and the weights, and the figures appear here.",
+"انتظر {0} ثانية، ثم أعد المحاولة.": "Wait {0} seconds, then try again.",
+"بصمة أو وش، لو التليفون بيدعمها": "Fingerprint or face, if the phone supports it",
+"بعتهالك من قائمة المشاركة باسم {0}. اختار \"حفظ في الملفات\" أو ابعته لنفسك.": "Sent to you from the share sheet as {0}. Pick \"Save to Files\" or send it to yourself.",
+"بقي {0} فقط في {1}": "only {0} left in {1}",
+"بنجهز بياناتك على الجهاز…": "Getting your data ready on the phone…",
+"بيع من غير تاريخ": "Sale with no date",
+"تأكيد البيع": "Confirm the sale",
+"تاريخ البيع مش مظبوط. راجع اليوم والشهر والسنة.": "The sale date is not right. Check the day, month and year.",
+"تاريخ الشحنة مش مظبوط. راجع اليوم والشهر والسنة.": "The shipment date is not right. Check the day, month and year.",
+"تحقق": "Check",
+"تصدير": "Export",
+"تصفير كل العنابر؟": "Clear all houses?",
+"تعديل {0}": "Edit {0}",
+"تعديل شحنة ": "Edit a shipment ",
+"تعديل يوم ": "Edit a day ",
+"تعذّر إرسال هذا الطلب.": "This request could not be sent.",
+"تعذّر النسخ": "Could not copy",
+"تغيير": "Change",
+"تفريغ بيانات {0}؟": "Clear the data of {0}?",
+"تقدر تزود عنابر أو تحذفها في أي وقت من تحت.": "You can add or delete houses any time from below.",
+"تقرير {0}": "Report {0}",
+"تقرير المزرعة": "Farm report",
+"تم النسخ": "Copied",
+"تمام": "OK",
+"جاري التحديث…": "Updating…",
+"جارٍ الإرسال…": "Sending…",
+"جارٍ الحفظ…": "Saving…",
+"جارٍ تحميل الحالة المحفوظة…": "Loading the saved state…",
+"جاوب سؤال الأمان عشان تشيل القفل وتعمل كلمة مرور جديدة.": "Answer the security question to remove the lock and set a new password.",
+"جدول": "Table",
+"جهزت الملف: ": "File ready: ",
+"جهزت ملف النسخة: {0}، حجمه {1}. دور عليه في التنزيلات بتاعة التليفون. لو مش لاقيه، اضغط \"انسخ نص النسخة\" واحفظه في رسالة لنفسك.": "Backup file ready: {0}, size {1}. Look for it in the phone downloads. If you cannot find it, tap \"Copy the backup text\" and save it in a message to yourself.",
+"حجم الملف": "File size",
+"حذف": "Delete",
+"حذف {0} نهائياً؟": "Delete {0} for good?",
+"حصلت مشكلة وأنا بجهز البيانات.": "Something went wrong while preparing the data.",
+"حفظ": "Save",
+"حفظ الاسم": "Save the name",
+"حفظ التعديل": "Save the edit",
+"حفظ السؤال": "Save the question",
+"حفظ القفل": "Save the lock",
+"خانات ": "Boxes ",
+"خد نسخة احتياطية الأول": "Download a backup first",
+"خط ": "Font ",
+"خط كوفي": "Kufi",
+"خط نسخ": "Naskh",
+"خلص": "Done",
+"دوا: {0}": "Medicine: {0}",
+"دورات في الأرشيف": "cycles in the archive",
+"دي آخر محاولة قبل الانتظار.": "This is the last try before the wait.",
+"راجع الأرقام": "Check the numbers",
+"راجع الأوزان": "Check the weights",
+"راجع الوحدات": "Check the units",
+"رجعت النسخة التلقائية: ": "The automatic backup came back: ",
+"رجعت النسخة: {0} يوم في {1} عنبر. كل الأرقام اللي في الملف بقت على الصفحة.": "Backup restored: {0} days in {1} houses. Every figure in the file is now on the page.",
+"رجوع لكلمة المرور": "Back to the password",
+"زيادة ": "Gain ",
+"زيادة الشكاير المستهلكة": "Increase in sacks used",
+"زيادة العلف اليومية": "Daily feed increase",
+"زيادة المستهلك للكتكوت": "Increase in feed per chick",
+"زيادة بيع {0} فرخ": "Sale of {0} birds added",
+"سؤال الأمان": "Security question",
+"سؤال الأمان اتغير.": "The security question was changed.",
+"سؤال من عندك": "Your own question",
+"سجل شحنة": "Log a shipment",
+"سجل عدد الكتاكيت": "Log the chicks",
+"سجل عدد الكتاكيت الأول عشان نسبة النافق تتحسب.": "Log the chicks first so the death rate can be worked out.",
+"سجل عدد الكتاكيت المستلمة": "Log the chicks received",
+"سجل عدد الكتاكيت المستلمة في بيانات العنبر، عشان نسبة النافق ووزن الفراخ اللي في العنبر يتحسبوا.": "Log the chicks received in the house details so the death rate and the weight in the house can be worked out.",
+"سجل عدد الكتاكيت والأوزان": "Log the chicks and the weights",
+"سجل عمر العنبر في السجل اليومي عشان المقارنة تتحسب": "Log the age in the daily log so the comparison can be worked out",
+"سجل وزن عشان المقارنة تتحسب": "Log a weight so the comparison can be worked out",
+"سجّل الدخول بصفتك مالك الـ File لإرسال هذا إلى وكيلك.": "Sign in as the File owner to send this to your agent.",
+"سحب {0} يوم · ينتهي {1}{2}": "Withdrawal {0} days · ends {1}{2}",
+"سحب شغال · ": "Withdrawal running · ",
+"سيب عشان تحدّث": "Release to refresh",
+"شحنات علف": "feed shipments",
+"شحنة من غير تاريخ": "Shipment with no date",
+"شراء": "Buy",
+"شغال · بيسألك كل مرة تفتح التطبيق": "On · asks you every time you open the app",
+"شكاير آخر يوم − شكاير اليوم اللي قبله": "sacks on the last day − sacks the day before",
+"شكاير النوع التاني": "sacks of the second type",
+"شكاير اليوم ": "sacks that day ",
+"شكاير مسجلة": "sacks logged",
+"شكرًا على تقييمك": "Thank you for rating",
+"شوف العنبر": "View the house",
+"شيل النوع التاني": "Remove the second type",
+"صور {0}": "Photos {0}",
+"طريقة العرض": "View",
+"ظبط العنابر": "Set up the houses",
+"عدد البيع ": "Sale count ",
+"عدد الشكاير ": "Sacks ",
+"عدد العنابر عندك": "How many houses you have",
+"عدد الكتاكيت المستلمة − إجمالي النافق": "chicks received − total deaths",
+"عدّله": "Edit it",
+"عرض {0}": "Show {0}",
+"عرض بيانات الرسم": "Show the chart data",
+"عرض لدى {0}": "Available at {0}",
+"علف الكتكوت في اليوم": "Feed per chick a day",
+"علف دخل النهارده": "Feed received today",
+"علف مستهلك": "Feed used",
+"علف مستهلك: {0}": "Feed used: {0}",
+"على الصفحة دلوقتي: ": "On the page now: ",
+"على الكتاكيت الحية": "over the live chicks",
+"عمر الكتكوت (يوم)": "Chick age (days)",
+"عنابر فيها بيانات": "houses with data",
+"عنبر ": "House ",
+"عنبرين": "two houses",
+"عنصر": "item",
+"غير محفوظ. تبقى التغييرات ما دام هذا الـ File مفتوحًا فقط.": "Not saved. The changes only stay while this File is open.",
+"غيّر سؤال الأمان": "Change the security question",
+"فاضل علف {0} يوم": "Feed left for {0} days",
+"فاضلك {0} محاولات قبل الانتظار.": "{0} tries left before the wait.",
+"فتح الرابط": "Open the link",
+"فتح بالبصمة": "Open with fingerprint",
+"فترة سحب شغالة": "Withdrawal running",
+"في {0} عنبر": "in {0} houses",
+"في رقم مش مقروء. راجع الأرقام.": "There is a number that cannot be read. Check the numbers.",
+"في عنبر إجمالي النافق فيه أكبر من عدد الكتاكيت. صلّحه عشان المجموع يبقى صح.": "In one house the total deaths are more than the chicks. Fix it so the total is right.",
+"قياس": "Measure",
+"كتاكيت بدأت": "Chicks started",
+"كتاكيت بدأت: {0}": "Chicks started: {0}",
+"كروت": "Cards",
+"كل أيام العنبر وشحناته ومبيعاته هتتمسح، ومش هينفع ترجعها.": "Every day, shipment and sale in this house will be deleted and cannot be brought back.",
+"كل الأيام ({0})": "All days ({0})",
+"كل الشحنات ({0})": "All shipments ({0})",
+"كل العنابر مسجلة في يوم {0}. افتح العنبر اللي عايز تعدّله.": "Every house is logged on {0}. Open the house you want to edit.",
+"كل بيانات {0} على الجهاز: عدد الكتاكيت، والأوزان، والدوا، و": "All the data of {0} on the phone: the chicks, the weights, the medicine, and ",
+"كل بيانات العنابر هتتمسح، ومفيش رجوع إلا من نسخة احتياطية.": "All the house data will be deleted, and there is no undo except from a backup.",
+"كل بيانات العنبر ده هتتمسح، ومش هينفع ترجعها.": "All the data of this house will be deleted and cannot be brought back.",
+"كلمة المرور": "Password",
+"كلمة المرور 4 أرقام على الأقل.": "The password is at least 4 digits.",
+"كلمة المرور مش صح.": "The password is wrong.",
+"كلمة المرور مش صح. ": "The password is wrong. ",
+"كلمة المرور من 4 لـ 8 أرقام.": "The password is 4 to 8 digits.",
+"لا توجد بيانات لعرضها.": "Nothing to show.",
+"لا توجد صورة": "No photo",
+"لا توجد نتائج.": "No results.",
+"لا يوجد قياس": "No measure",
+"لسه فاضي": "Empty so far",
+"لسه ما سجلتش يوم النهاردة. افتح التطبيق وسجّل بيانات اليوم.": "You have not logged today yet. Open the app and log today.",
+"لسه ما سجلتش يوم النهاردة. سجّل بيانات اليوم قبل ما تنسى.": "You have not logged today yet. Log today before you forget.",
+"لسه مفيش أرقام": "No numbers yet",
+"لسه مفيش أرقام في العنبر ده": "No numbers in this house yet",
+"لسه مفيش أرقام. املا بيانات أي عنبر، والمجموع هيظهر هنا.": "No numbers yet. Fill in any house and the total appears here.",
+"لسه مفيش أوزان مسجلة في العنبر ده.": "No weights logged in this house yet.",
+"لسه مفيش أيام مسجلة في أي عنبر. سجل يوم من سجل العنبر، وهتلاقيه هنا.": "No days logged in any house yet. Log a day from the house log and it appears here.",
+"لسه مفيش أيام مسجلة للعنبر ده. أول ما تسجل يوم، اليوم هيظهر هنا.": "No days logged for this house yet. Once you log a day it appears here.",
+"لسه مفيش دورة تتقفل. سجل أيام الدورة الأول.": "There is no cycle to close yet. Log the cycle days first.",
+"لسه مفيش عنابر.": "No houses yet.",
+"لسه مفيش نسخة تلقائية. التطبيق بيعملها أول ما يبقى فيه بيانات، وكل أسبوع بعد كده.": "No automatic backup yet. The app makes one once there is data, then every week.",
+"لسه مفيش وزنات مسجلة. أول ما تحفظ وزن، كل وزنة هتتسجل هنا بتاريخها وعمرها والنتيجة اللي طلعت منها.": "No weight samples yet. Once you save a weight, every sample is logged here with its date, age and result.",
+"لـ": "To",
+"لـ: {0}": "To: {0}",
+"لم يتأكد التسليم. أعد المحاولة للتحقق دون الإرسال مرتين.": "Delivery was not confirmed. Try again to check without sending twice.",
+"لما توافق، بيانات الصفحة الحالية بتتبدل ببيانات الملف. لو مش متأكد، اقفل دي ونزّل نسخة من الوضع الحالي الأول.": "When you agree, the page data is replaced with the file data. If you are not sure, close this and download a backup of the current state first.",
+"لنشترِ هذا": "Buy this",
+"لو ده صح، أكد البيع. لو فيه نافق لسه ما اتسجلش، اقفله وسجله الأول.": "If this is right, confirm the sale. If there are deaths not logged yet, close this and log them first.",
+"ما قدرتش أسجل البصمة. جرّب تاني أو استخدم كلمة المرور.": "Could not save the fingerprint. Try again or use the password.",
+"مبيعات: ({0} فرخ) ({1} كيلو)": "Sales: ({0} birds) ({1} kg)",
+"متأكد: امسح بيانات العنابر": "Sure: delete the house data",
+"متأكد؟ اضغط تاني لتصفير كل العنابر": "Sure? Tap again to clear all houses",
+"متوسط العلف للكتكوت": "Average feed per chick",
+"متوسط الفرخ في البيع ده ": "Average bird in this sale ",
+"متوسط الفرخة: ": "Average bird: ",
+"متوفر في {0}": "Available at {0}",
+"مجموع النافق المسجل في كل يوم": "total deaths logged every day",
+"محتاج شحنة": "Needs a shipment",
+"محتاج شحنة الأول": "Needs a shipment first",
+"محفوظ على هذا الجهاز": "Saved on this phone",
+"مدة الدورة": "Cycle length",
+"مدة الدورة: {0} يوم": "Cycle length: {0} days",
+"مسجل في ": "logged in ",
+"مسجلة على التليفون ده": "saved on this phone",
+"مش قادر أتأكد من كلمة المرور على الجهاز ده.": "I cannot check the password on this device.",
+"مش قادر أتحقق من الإجابة على الجهاز ده.": "I cannot check the answer on this device.",
+"مش قادر أحفظ القفل على التليفون.": "I cannot save the lock on the phone.",
+"مش قادر أحفظ سؤال الأمان.": "I cannot save the security question.",
+"مش مهم المسافات ولا الهمزات ولا الحروف الكبيرة والصغيرة، بنساويهم وقت التحقق.": "Spaces, hamzas and letter case do not matter, we even them out when checking.",
+"مشكلة في الحفظ على الجهاز": "Problem saving on the phone",
+"معامل التحويل طلع أكبر من أي رقم معقول. اتأكد إن العلف بالشيكارة (50 كيلو) والوزن بالجرام للكتكوت، مش بالكيلو.": "The conversion came out higher than any sensible number. Check that feed is in sacks (50 kg) and weight in grams per chick, not kg.",
+"معامل التحويل: {0}": "Feed conversion: {0}",
+"معدل النمو: {0}": "Growth rate: {0}",
+"مفيش أرقام": "No numbers",
+"مفيش أرقام جديدة. المسجل في يوم {0}: {1}.": "No new numbers. What is logged on {0}: {1}.",
+"مفيش أيام": "No days",
+"مفيش أيام مسجلة": "No days logged",
+"مفيش تسجيل ليوم {0}. راجع التاريخ، أو سجله من سجل العنبر.": "Nothing logged for {0}. Check the date, or log it from the house log.",
+"مفيش دوا مسجل في اليوم ده.": "No medicine logged that day.",
+"مفيش سؤال أمان على القفل ده": "This lock has no security question",
+"مفيش شحنة بالتاريح ده": "No shipment on this date",
+"مفيش علف مسجل في آخر 3 أيام": "No feed logged in the last 3 days",
+"مفيش كتاكيت حية": "No live chicks",
+"مفيش نافق": "No deaths",
+"مفيش وزن": "No weight",
+"مفيش وزن بداية مسجل": "No starting weight logged",
+"مفيش وزن مسجل بقاله {0} يوم": "No weight logged for {0} days",
+"مفيش وزنات في العينة. أضف وزنة واحدة على الأقل قبل الحفظ.": "No samples in the list. Add at least one before saving.",
+"مقدرتش أتأكد إن المتصفح بيحفظ على الجهاز دلوقتي، فالنسخة هتاخد اللي على الشاشة زي ما هو.": "I could not confirm the browser saves on the phone right now, so the backup takes what is on the screen as it is.",
+"مقدرتش أقرا الملف ده. جرب تختاره تاني.": "I could not read this file. Try picking it again.",
+"مقدرتش أنزّل الملف. جرّب تاني.": "I could not download the file. Try again.",
+"من": "From",
+"من ": "from ",
+"من 4 لـ 8 أرقام. التطبيق هيسألك عنها كل مرة تفتحه، وسؤال الأمان هو اللي بيرجعك لو نسيتها.": "4 to 8 digits. The app asks for it every time you open it, and the security question gets you back in if you forget it.",
+"من السجل اليومي": "from the daily log",
+"من غير تاريخ": "No date",
+"من: {0}": "From: {0}",
+"موصى به": "Recommended",
+"نافق مسجل": "deaths logged",
+"ناقص {0} شيكارة": "{0} sacks short",
+"ناقص {0} كيلو": "{0} kg short",
+"نزلت نسخة باسم {0}. هتلاقيها في التنزيلات.": "Backup downloaded as {0}. You will find it in Downloads.",
+"نسبة الإعاشة": "Livability",
+"نسبة النافق اليومية": "Daily death rate",
+"نسيت كلمة المرور؟": "Forgot the password?",
+"نص النسخة الاحتياطية": "Backup text",
+"نص النسخة الملصوق": "Pasted backup text",
+"نص ملصوق": "Pasted text",
+"نعم": "Yes",
+"نعم، اقفلها": "Yes, close it",
+"نعم، امسحها": "Yes, delete it",
+"نفد": "Out of stock",
+"نفد في {0}": "Out of stock at {0}",
+"نوع العلف التاني": "Second feed type",
+"نوع العلف في {0}": "Feed type on {0}",
+"هنسجل نتيجة الدورة الحالية في الأرشيف: من أول يوم لآخر يوم، الكتاكيت، النافق ونسبته، العلف المستهلك، معامل التحويل، ووزن آخر يوم. وبعد كده {0} يبقى فاضي وجاهز لدورة جديدة بنفس الاسم والإعدادات. مفيش حاجة بتتمسح، كلها بتتحفظ في الأرشيف.": "The result of the current cycle goes to the archive: first day to last, the chicks, the deaths and their rate, the feed used, the conversion and the last weight. Then {0} is empty and ready for a new cycle with the same name and settings. Nothing is deleted, it all goes to the archive.",
+"هيتمسح إيه بالظبط": "What exactly gets deleted",
+"وزن آخر يوم: {0}": "Last weight: {0}",
+"وزن البداية (جرام)": "Starting weight (g)",
+"وزن المتابعة لازم يكون أكبر من وزن البداية، عشان الزيادة الوزنية ومعدل النمو يتحسبوا.": "The check weight must be more than the starting weight, so the gain and growth rate can be worked out.",
+"وزنة {0}: ": "Sample {0}: ",
+"وصلنا رأيك، وبنقراه.": "We got your rating and we read it.",
+"يمكنك إعادة المحاولة الآن.": "You can try again now.",
+"يوم {0} مسجل بالفعل في العنبر ده. تحب تعدّله ولا ترجع؟": "{0} is already logged in this house. Edit it or go back?",
+"يوم {0} مسجل بالفعل. عدّله من سطره هو، أو اختار تاريخ تاني.": "{0} is already logged. Edit it from its own row, or pick another date.",
+"٪ من الكتاكيت، أكتر من الحد اللي انت حاطه (": "% of the chicks, more than the limit you set (",
+"مبيعات": "Sales",
 "تقارير الأيام": "Day reports",
 "{0} يوم": "Days: {0}",
 "إرسال تقرير اليوم واتساب": "Send this day's report on WhatsApp",
@@ -2095,7 +2583,6 @@ FARM_STRINGS.en = {
 "السجل اليومي": "Daily log",
 "حساب دورة": "Cycle calculation",
 "تقرير المزرعة للواتساب": "Farm report for WhatsApp",
-"ملخص أمس للواتساب": "Yesterday summary for WhatsApp",
 "ابعت": "Send",
 "شارك": "Share",
 "واتساب": "WhatsApp",
@@ -2360,7 +2847,6 @@ FARM_STRINGS.en = {
 "أيام مسجلة: ": "Days recorded: ",
 "علف أمس": "Yesterday's feed",
 "نافق أمس": "Yesterday's deaths",
-"ملخص أمس": "Yesterday's summary",
 "تقرير": "Report",
 "من:": "From:",
 "لـ:": "To:",
@@ -2663,9 +3149,9 @@ html body .farm-page .farm-danger .farm-actions-note { margin: 5px 0 0; font-siz
 /* v131: the danger block is a fold like the rest */
 .farm-danger-in-fold { margin-top: 0; border-top-width: 1px; border-top-color: var(--ds-hairline); }
 /* v132: الإجراءات الخطيرة جنب تغيير الاسم في سطر واحد */
-.farm-barn-row { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 6px !important; align-items: stretch !important; margin-top: 6px !important; }
+.farm-barn-row { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) !important; gap: 6px !important; align-items: stretch !important; margin-top: 6px !important; }
 .farm-barn-row > .farm-rename, .farm-barn-row > .farm-confirm-armed { grid-column: auto !important; }
-.farm-barn-row > button, .farm-barn-row > .farm-danger-toggle { width: 100% !important; min-width: 0 !important; white-space: normal !important; text-wrap: balance; }
+.farm-barn-row > button, .farm-barn-row > .farm-danger-toggle, .farm-barn-row > .farm-export-toggle { width: 100% !important; min-width: 0 !important; min-height: 40px !important; white-space: normal !important; text-wrap: balance; font-size: 12px !important; line-height: 1.25 !important; padding: 6px 4px !important; }
 .farm-danger-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-family: inherit; font-size: var(--farm-btn-fs, 12px) !important; font-weight: 700; color: var(--ds-ink); background: transparent; border: 1px solid var(--farm-field-line); border-radius: 8px; padding: 4px 6px !important; min-height: var(--farm-btn-h, 32px) !important; line-height: 1.2; }
 .farm-danger-toggle svg { flex: none; transition: transform .18s ease; }
 .farm-danger-toggle.is-open svg { transform: rotate(180deg); }
@@ -2996,6 +3482,57 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
 </div>
 
 <script>
+/* v175: نصوص الشاشة المانعة ولوحة المالك بالإنجليزي — عربي هو الأساس زي باقي التطبيق */
+(function () {
+  if (farmLang() !== "en") return;
+  function setText(sel, key) {
+    var el = document.querySelector(sel);
+    if (el) el.textContent = farmT(key);
+  }
+  function setHtml(sel, html) {
+    var el = document.querySelector(sel);
+    if (el) el.innerHTML = html;
+  }
+  setText(".farm-gate-kicker", "\u0642\u0637\u064A\u0639");
+  setText(".farm-gate-title", "\u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0645\u062A\u0648\u0642\u0641");
+  setText(".farm-gate-text", "\u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0645\u062A\u0648\u0642\u0641 \u062F\u0644\u0648\u0642\u062A\u064A \u0648\u0645\u0634 \u0647\u064A\u0646\u0641\u0639 \u062A\u0633\u062A\u062E\u062F\u0645\u0647. \u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0627\u0644\u0644\u064A \u0633\u062C\u0644\u062A\u0647\u0627 \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u062A\u0644\u064A\u0641\u0648\u0646\u0643 \u0632\u064A \u0645\u0627 \u0647\u064A.");
+  setText(".farm-gate-lead", "\u0644\u0644\u062A\u0648\u0627\u0635\u0644 \u0648\u0623\u064A \u0627\u0633\u062A\u0641\u0633\u0627\u0631\u0627\u062A \u064A\u0631\u062C\u0649 \u0627\u0644\u062A\u0648\u0627\u0635\u0644 \u0645\u0639 \u0645\u0637\u0648\u0631 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u0648\u0627\u062A\u0633\u0627\u0628 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u0631\u0642\u0645:");
+  Array.prototype.forEach.call(document.querySelectorAll(".farm-contact-wa"), function (el) {
+    el.textContent = farmT("\u0648\u0627\u062A\u0633\u0627\u0628");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".farm-contact-copy"), function (el) {
+    el.textContent = farmT("\u0627\u0646\u0633\u062E \u0627\u0644\u0631\u0642\u0645");
+  });
+  setText("#farmOwnerTitle", "\u0627\u0644\u062A\u062D\u0643\u0645 \u0641\u064A \u0627\u0644\u062A\u0637\u0628\u064A\u0642");
+  setText("#farmOwnerClose", "\u0625\u063A\u0644\u0627\u0642");
+  setHtml(".farm-owner-state", farmT("\u0627\u0644\u062D\u0627\u0644\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0642\u0639:") + ' <b id="farmOwnerState">\u2026</b>');
+  var subs = document.querySelectorAll("#farmOwnerPanel .farm-owner-sub");
+  var subKeys = [
+    "\u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u062D\u0627\u0644\u0629 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0641\u062A\u0627\u062D",
+    "\u0645\u0646 \u063A\u064A\u0631 \u0623\u064A \u0645\u0641\u062A\u0627\u062D",
+    "\u0648\u0636\u0639 \u0627\u0644\u0645\u0627\u0644\u0643",
+    "\u0625\u062D\u0635\u0627\u0626\u064A\u0627\u062A \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645",
+  ];
+  Array.prototype.forEach.call(subs, function (el, position) {
+    if (subKeys[position]) el.textContent = farmT(subKeys[position]);
+  });
+  var notes = document.querySelectorAll("#farmOwnerPanel > .farm-owner-inner > .farm-owner-note");
+  if (notes[1])
+    notes[1].innerHTML = farmTF('Open the state file on GitHub, change <bdi dir="ltr">false</bdi> to <bdi dir="ltr">true</bdi> and press "Commit changes" to stop the app for everyone. To turn it back on, change it to <bdi dir="ltr">false</bdi> again. No key is saved on the phone or in the code this way.', []);
+  if (notes[2])
+    notes[2].innerHTML = farmTF('The app never asks anyone for a GitHub key and never saves one. Stopping and starting is done from the <bdi dir="ltr">status.json</bdi> file on GitHub with the button above, and only the owner account can edit it.', []);
+  if (notes[3])
+    notes[3].innerHTML = farmTF('Owner mode belongs to this phone only. Turning it off brings the app back to normal. The house data, the logs and the backups do not change.', []);
+  setText("#farmOwnerGithubLink", "\u0627\u0641\u062A\u062D \u0635\u0641\u062D\u0629 \u0627\u0644\u062A\u0639\u062F\u064A\u0644 \u0641\u064A \u062C\u064A\u062A \u0647\u0627\u0628");
+  setText("#farmOwnerRefresh", "\u062A\u062D\u062F\u064A\u062B \u0627\u0644\u062D\u0627\u0644\u0629");
+  setText("#farmOwnerTurnOff", "\u0627\u0642\u0641\u0644 \u0648\u0636\u0639 \u0627\u0644\u0645\u0627\u0644\u0643 \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u064A\u0641\u0648\u0646 \u062F\u0647");
+  setText("#farmStatsSheet", "\u0627\u0641\u062A\u062D \u0627\u0644\u0634\u064A\u062A");
+  setText("#farmStatsRetry", "\u062D\u0627\u0648\u0644 \u062A\u0627\u0646\u064A");
+  setText("#farmOwnerConfirmYes", "\u0646\u0639\u0645");
+  setText("#farmOwnerConfirmNo", "\u0644\u0627");
+})();
+</script>
+<script>
 /* v109: المفتاح البعيد — قراءة الحالة، الشاشة المانعة، ولوحة التحكم على تليفون المالك بس */
 (function () {
   var STATUS_PATH = './status.json';
@@ -3266,7 +3803,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v174';
+  var APP_VERSION = 'qatee3-v175';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -17741,14 +18278,18 @@ function sackKg() {
   var v = Number(window.__FARM_SACK);
   return v === 30 || v === 10 || v === 50 ? v : 50;
 }
+/* v175: أسماء أنواع العلف بتتخزن عربي زي ما هي — الترجمة وقت العرض بس */
 var FEED_TYPES = [
-  farmT("\u0628\u0627\u062F\u0626"),
-  farmT("\u0646\u0627\u0645\u064A"),
-  farmT("\u0646\u0627\u0647\u064A"),
+  "\u0628\u0627\u062F\u0626",
+  "\u0646\u0627\u0645\u064A",
+  "\u0646\u0627\u0647\u064A",
 ];
-var FEED_TYPE_NONE = farmT("\u063A\u064A\u0631 \u0645\u062D\u062F\u062F");
+var FEED_TYPE_NONE = "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
 function feedTypeLabel(type) {
   return type && FEED_TYPES.indexOf(type) >= 0 ? type : FEED_TYPE_NONE;
+}
+function feedTypeText(type) {
+  return farmT(type && FEED_TYPES.indexOf(type) >= 0 ? type : FEED_TYPE_NONE);
 }
 function feedTypeTotals(barn) {
   var inKg = { "": 0 },
@@ -17819,7 +18360,7 @@ function FeedTypeSelect(props) {
           setOpen(!open);
         },
       },
-      value ? value : FEED_TYPE_NONE,
+      feedTypeText(value),
       react_shim_default.createElement(
         "span",
         { className: "farm-type-caret", "aria-hidden": "true" },
@@ -17844,7 +18385,7 @@ function FeedTypeSelect(props) {
                   setOpen(false);
                 },
               },
-              t ? t : FEED_TYPE_NONE,
+              feedTypeText(t),
             );
           }),
         )
@@ -20822,7 +21363,7 @@ function FeedSackRows({ totals }) {
     return react_shim_default.createElement(
       "div",
       { className: "farm-feed-sack-row", key: "sack-" + t },
-      react_shim_default.createElement("span", null, t),
+      react_shim_default.createElement("span", null, feedTypeText(t)),
       react_shim_default.createElement(
         "span",
         null,
@@ -20842,7 +21383,7 @@ function FeedSackRows({ totals }) {
       react_shim_default.createElement(
         "div",
         { className: "farm-feed-sack-row", key: "sack-none" },
-        react_shim_default.createElement("span", null, FEED_TYPE_NONE),
+        react_shim_default.createElement("span", null, farmT("\u063A\u064A\u0631 \u0645\u062D\u062F\u062F")),
         react_shim_default.createElement(
           "span",
           null,
@@ -21230,7 +21771,7 @@ function FeedStock({ barn, name, disabled, onAdd, onRemove, onType, onEdit }) {
           react_shim_default.createElement(
             "span",
             { className: "farm-feed-type-name" },
-            t || FEED_TYPE_NONE,
+            feedTypeText(t),
           ),
           react_shim_default.createElement(
             "span",
@@ -21386,7 +21927,7 @@ function BarnFold({ index, id, title, peek, children }) {
     ),
   );
 }
-function DangerFold({ index, id, title, rename, children }) {
+function DangerFold({ index, id, title, rename, extra, after, children }) {
   const storeKey = "farm.fold." + index + "." + id;
   const pair = react_shim_default.useState(function () {
     try {
@@ -21426,8 +21967,10 @@ function DangerFold({ index, id, title, rename, children }) {
           react_shim_default.createElement("path", { d: "M6 9l6 6 6-6" }),
         ),
       ),
+      extra ? extra : null,
     ),
     open ? children : null,
+    after ? after : null,
   );
 }
 /* v137: وزن العينة — أوزان فراخ واحدة واحدة، والمتوسط هو وزن اليوم */
@@ -22135,7 +22678,7 @@ function SummaryCards({ barns }) {
     }),
   );
 }
-function CompareHouses({ barns, onFarmReport, onYesterdayReport, onDayReport, onCycleFile }) {
+function CompareHouses({ barns, onFarmReport, onDayReport, onCycleFile }) {
   const [view, setView] = react_shim_default.useState(function () {
     try {
       const saved = localStorage.getItem("farm.sumview");
@@ -22177,19 +22720,6 @@ function CompareHouses({ barns, onFarmReport, onYesterdayReport, onDayReport, on
       onDay: onDayReport,
       onCycle: onCycleFile,
     }),
-    onFarmReport || onYesterdayReport
-      ? react_shim_default.createElement(
-          "div",
-          { className: "farm-actions farm-report-row" },
-          onYesterdayReport
-            ? react_shim_default.createElement(
-                FileButton,
-                { variant: "primary", compact: true, onClick: onYesterdayReport },
-                farmT("\u0645\u0644\u062E\u0635 \u0623\u0645\u0633 \u0644\u0644\u0648\u0627\u062A\u0633\u0627\u0628"),
-              )
-            : null,
-        )
-      : null,
   );
 }
 /* v141: تقرير يتكتب ويتشارك على واتساب */
@@ -22223,19 +22753,19 @@ function buildHouseReport(barn, index) {
     farmTF("كتاكيت بدأت: {0}", [row.placed > 0 ? fmtInt(row.placed) : "\u2014"]),
   );
   lines.push(
-    farmTF("النافق: {0}", [row.placed > 0 ? "(" + fmtInt(row.dead) + " \u0643\u062A\u0643\u0648\u062A) (" + fmtTwo(row.mortalityPct) + "\u066A)" : row.dead > 0 ? fmtInt(row.dead) : "\u2014"]),
+    farmTF("النافق: {0}", [row.placed > 0 ? farmTF("({0} كتكوت) ({1}٪)", [fmtInt(row.dead), fmtTwo(row.mortalityPct)]) : row.dead > 0 ? fmtInt(row.dead) : "\u2014"]),
   );
   lines.push(
-    farmTF("علف مستهلك: {0}", [row.log.kg > 0 ? "(" + fmtInt(row.log.kg) + " \u0643\u064A\u0644\u0648) (" + fmtSacks(row.log.sacks) + " \u0634\u064A\u0643\u0627\u0631\u0629)" : "\u2014"]),
+    farmTF("علف مستهلك: {0}", [row.log.kg > 0 ? farmTF("({0} كيلو) ({1} شيكارة)", [fmtInt(row.log.kg), fmtSacks(row.log.sacks)]) : "\u2014"]),
   );
   lines.push(
-    farmTF("متبقي العلف: {0}", [row.remainingKg === null ? "\u2014" : fmtInt(row.remainingKg) + " \u0643\u064A\u0644\u0648"]),
+    farmTF("متبقي العلف: {0} كيلو", [row.remainingKg === null ? "\u2014" : fmtInt(row.remainingKg)]),
   );
   lines.push(
-    farmTF("وزن آخر يوم: {0}", [row.followW > 0 ? fmtWeightG(row.followW) + " \u062C\u0645" : "\u2014"]),
+    farmTF("وزن آخر يوم: {0} جم", [row.followW > 0 ? fmtWeightG(row.followW) : "\u2014"]),
   );
   lines.push(
-    farmTF("معدل النمو: {0}", [row.dailyGain === null ? "\u2014" : fmtInt(row.dailyGain) + " \u062C\u0645 \u0641\u064A \u0627\u0644\u064A\u0648\u0645"]),
+    farmTF("معدل النمو: {0} جم في اليوم", [row.dailyGain === null ? "\u2014" : fmtInt(row.dailyGain)]),
   );
   lines.push(
     farmTF("معامل التحويل: {0}", [row.fcr === null ? "\u2014" : fmtTwo(row.fcr)]),
@@ -22253,13 +22783,13 @@ function buildFarmReport(barns) {
     farmTF("العنابر: ({0} عنبر) (كتاكيت {1}) (حية {2})", [fmtInt(barns.length), farm.placed > 0 ? fmtInt(farm.placed) : "\u2014", farm.placed > 0 ? fmtInt(farm.alive) : "\u2014"]),
   );
   lines.push(
-    farmTF("النافق: {0}", [farm.placed > 0 ? "(" + fmtInt(farm.dead) + " \u0643\u062A\u0643\u0648\u062A) (" + fmtTwo(farm.mortalityPct) + "\u066A)" : farm.dead > 0 ? fmtInt(farm.dead) : "\u2014"]),
+    farmTF("النافق: {0}", [farm.placed > 0 ? farmTF("({0} كتكوت) ({1}٪)", [fmtInt(farm.dead), fmtTwo(farm.mortalityPct)]) : farm.dead > 0 ? fmtInt(farm.dead) : "\u2014"]),
   );
   lines.push(
-    farmTF("علف مستهلك: {0}", [farm.kg > 0 ? "(" + fmtInt(farm.kg) + " \u0643\u064A\u0644\u0648) (" + fmtSacks(farm.sacks) + " \u0634\u064A\u0643\u0627\u0631\u0629)" : "\u2014"]),
+    farmTF("علف مستهلك: {0}", [farm.kg > 0 ? farmTF("({0} كيلو) ({1} شيكارة)", [fmtInt(farm.kg), fmtSacks(farm.sacks)]) : "\u2014"]),
   );
   lines.push(
-    farmTF("متبقي العلف: {0}", [farm.remainingKg === null ? "\u2014" : fmtInt(farm.remainingKg) + " \u0643\u064A\u0644\u0648"]),
+    farmTF("متبقي العلف: {0} كيلو", [farm.remainingKg === null ? "\u2014" : fmtInt(farm.remainingKg)]),
   );
   lines.push(
     farmTF("معامل التحويل: {0}", [farm.fcr === null ? "\u2014" : fmtTwo(farm.fcr)]),
@@ -22418,72 +22948,6 @@ function feedCover(barn, row) {
     formula: farmTF("= {0} كيلو ÷ {1} كيلو", [fmtInt(row.remainingKg), fmtInt(perDay)]),
   };
 }
-function yesterdayIso() {
-  const today = todayIso();
-  if (!ISO_DAY.test(String(today || ""))) return "";
-  const at = new Date(dayMs(today) - 86400000);
-  const pad = (value) => String(value).padStart(2, "0");
-  return (
-    at.getUTCFullYear() +
-    "-" +
-    pad(at.getUTCMonth() + 1) +
-    "-" +
-    pad(at.getUTCDate())
-  );
-}
-function buildYesterdayReport(barns) {
-  const date = yesterdayIso();
-  const farm = calcFarm(barns);
-  const lines = [farmTF("ملخص أمس — {0}", [fmtDate(date)])];
-  const parts = [];
-  let sacks = 0;
-  let deaths = 0;
-  let logged = 0;
-  let lastLogged = "";
-  barns.forEach((barn, index) => {
-    const name = barn.name.trim() || farmTF("عنبر {0}", [index + 1]);
-    (barn.days || []).forEach((entry) => {
-      if (!lastLogged || entry.date > lastLogged) lastLogged = entry.date;
-    });
-    const day = (barn.days || []).find((entry) => entry.date === date);
-    if (!day) return;
-    logged += 1;
-    sacks += day.sacks;
-    deaths += day.deaths;
-    const bits = [];
-    if (day.sacks > 0) bits.push(farmTF("علف {0} شيكارة", [fmtSacks(day.sacks)]));
-    if (day.deaths > 0) bits.push(farmTF("نافق {0}", [fmtInt(day.deaths)]));
-    if (day.followW > 0) bits.push(farmTF("وزن {0} جم", [fmtWeightG(day.followW)]));
-    if (day.meds) bits.push(farmTF("دوا: {0}", [day.meds]));
-    parts.push(
-      farmTF("{0}: {1}", [name, bits.length > 0 ? bits.join(" \xB7 ") : "مسجل من غير أرقام"]),
-    );
-  });
-  lines.push(farmTF("الكتاكيت الحية دلوقتي: {0}", [fmtInt(farm.alive)]));
-  if (logged === 0) {
-    lines.push(farmT("مفيش أي عنبر اتسجل فيه يوم أمس."));
-    if (lastLogged) lines.push(farmTF("آخر يوم مسجل: {0}", [fmtDate(lastLogged)]));
-    return lines.join("\n");
-  }
-  lines.push(
-    farmTF("علف أمس: {0} شيكارة · {1} كيلو", [fmtSacks(sacks), fmtInt(sacks * sackKg())]),
-  );
-  lines.push(
-    farmTF("نافق أمس: {0}", [fmtInt(deaths)]) +
-      (farm.placed > 0
-        ? farmTF(" · {0}٪ من الكتاكيت", [fmtTwo((deaths / farm.placed) * 100)])
-        : ""),
-  );
-  const meds = medsOnDate(barns, date);
-  if (meds.length > 0)
-    lines.push(
-      farmT("دوا أمس: ") + meds.map((entry) => `${entry.barn}: ${entry.text}`).join(" \xB7 "),
-    );
-  lines.push("");
-  parts.forEach((part) => lines.push(part));
-  return lines.join("\n");
-}
-/* v174: تقارير الأيام + تقرير الدورة كاملة إكسل */
 function barnAsOf(barn, date) {
   const rowsOk = (list) =>
     (Array.isArray(list) ? list : []).filter(function (row) {
@@ -22562,7 +23026,7 @@ function buildDayReport(barns, date) {
   lines.push(farmTF("علف اليوم: {0} شيكارة · {1} كيلو", [fmtSacks(sacks), fmtInt(sacks * sackKg())]));
   if (weight > 0) lines.push(farmTF("وزن المزرعة: {0} جم", [fmtWeightG(weight)]));
   if (farm.fcr !== null) lines.push(farmTF("معامل التحويل: {0}", [fmtTwo(farm.fcr)]));
-  if (farm.remainingKg !== null) lines.push(farmTF("متبقي العلف: {0}", [fmtInt(farm.remainingKg) + " كيلو"]));
+  if (farm.remainingKg !== null) lines.push(farmTF("متبقي العلف: {0} كيلو", [fmtInt(farm.remainingKg)]));
   if (farm.soldCount > 0)
     lines.push(farmTF("مبيعات لحد اليوم: ({0} فرخ) ({1} كيلو)", [fmtInt(farm.soldCount), fmtInt(farm.soldKg)]));
   const meds = medsOnDate(barns, date);
@@ -23717,6 +24181,20 @@ function BarnCard({
   const name = barn.name.trim() || farmTF("عنبر {0}", [index + 1]);
   const [deleteAsk, setDeleteAsk] = react_shim_default.useState(false);
   const [closeAsk, setCloseAsk] = react_shim_default.useState(false);
+  const [exportOpen, setExportOpen] = react_shim_default.useState(function () {
+    try {
+      return window.localStorage.getItem("farm.fold." + index + ".export") !== "0";
+    } catch (err) {
+      return true;
+    }
+  });
+  function toggleExport() {
+    const next = !exportOpen;
+    setExportOpen(next);
+    try {
+      window.localStorage.setItem("farm.fold." + index + ".export", next ? "1" : "0");
+    } catch (err) {}
+  }
   const [clearAsk, setClearAsk] = react_shim_default.useState(false);
   const followW = row.followW;
   const startW = row.startW;
@@ -24237,7 +24715,17 @@ function BarnCard({
                       formula:
                         !benchInfo || benchInfo.missingAge
                           ? void 0
-                          : `= ${fmtWeightG(benchInfo.weight)} − ${fmtInt(benchInfo.standard)} = ${benchInfo.diff >= 0 ? "+" : ""}${fmtInt(benchInfo.diff)} جم · ${benchInfo.pct >= 0 ? "+" : ""}${fmtOne(benchInfo.pct)}٪ · ${benchInfo.dayShift === 0 ? "زي القياسي" : benchInfo.dayShift > 0 ? `حوالي ${fmtInt(benchInfo.dayShift)} يوم قدام` : `حوالي ${fmtInt(-benchInfo.dayShift)} يوم ورا`}`,
+                          : farmTF("= {0} − {1} = {2} جم · {3}٪ · {4}", [
+                              fmtWeightG(benchInfo.weight),
+                              fmtInt(benchInfo.standard),
+                              (benchInfo.diff >= 0 ? "+" : "") + fmtInt(benchInfo.diff),
+                              (benchInfo.pct >= 0 ? "+" : "") + fmtOne(benchInfo.pct),
+                              benchInfo.dayShift === 0
+                                ? farmT("زي القياسي")
+                                : benchInfo.dayShift > 0
+                                  ? farmTF("حوالي {0} يوم قدام", [fmtInt(benchInfo.dayShift)])
+                                  : farmTF("حوالي {0} يوم ورا", [fmtInt(-benchInfo.dayShift)]),
+                            ]),
                     }),
 react_shim_default.createElement(Row, {
                       tone: "weight",
@@ -24269,7 +24757,7 @@ react_shim_default.createElement(Row, {
                             : farmT("العنبر فاضي")
                           : row.birdsKg === null
                             ? farmT("سجل الوزن")
-                            : farmTF("{0} فرخ × {1} {2}", [fmtInt(row.remainingBirds), weightVal(row.currentAvgG), weightUnitKind() === "kg" ? "كجم" : "جم"]),
+                            : farmTF("{0} فرخ × {1} {2}", [fmtInt(row.remainingBirds), weightVal(row.currentAvgG), weightUnitKind() === "kg" ? farmT("كجم") : farmT("جم")]),
                       formula:
                         row.birdsKg === null || row.remainingBirds === 0
                           ? void 0
@@ -24389,52 +24877,6 @@ react_shim_default.createElement(Row, {
                           ? void 0
                           : `= ${fmtSacks(log.lastSacks)} \xD7 50 \xD7 1000 \xF7 ${fmtInt(row.alive)}`,
                     }),
-                    react_shim_default.createElement(
-                      "p",
-                      { className: "farm-export-title" },
-                      farmT("تصدير"),
-                    ),
-                    react_shim_default.createElement(
-                      "div",
-                      { className: "farm-actions farm-report-row" },
-                      react_shim_default.createElement(
-                        FileButton,
-                        {
-                          variant: "primary",
-                          compact: true,
-                          onClick: onReport,
-                          disabled,
-                        },
-                        farmT("تقرير للواتساب"),
-                      ),
-                      react_shim_default.createElement(
-                        FileButton,
-                        {
-                          variant: "secondary",
-                          compact: true,
-                          disabled,
-                          onClick: () =>
-                            downloadBytes(
-                              `qatee3-barn-${index + 1}-${todayIso()}.xlsx`,
-                              buildBarnXlsx(barn),
-                              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                            ),
-                        },
-                        farmT("نزّل السجل إكسل"),
-                      ),
-                      onFarmReport
-                        ? react_shim_default.createElement(
-                            FileButton,
-                            {
-                              variant: "secondary",
-                              compact: true,
-                              onClick: onFarmReport,
-                              disabled,
-                            },
-                            farmT("تقرير المزرعة للواتساب"),
-                          )
-                        : null,
-                    ),
                   ),
                 }),
               )
@@ -24480,8 +24922,55 @@ react_shim_default.createElement(Row, {
             DangerFold,
             {
               index: index,
-              id: "danger",
               title: farmT("إجراءات خطيرة"),
+              extra: react_shim_default.createElement(
+                "button",
+                {
+                  type: "button",
+                  className: "farm-export-toggle" + (exportOpen ? " is-open" : ""),
+                  "aria-expanded": exportOpen ? "true" : "false",
+                  onClick: toggleExport,
+                },
+                react_shim_default.createElement("span", null, farmT("تصدير")),
+                react_shim_default.createElement(
+                  "svg",
+                  { viewBox: "0 0 24 24", width: "14", height: "14", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
+                  react_shim_default.createElement("path", { d: "M6 9l6 6 6-6" }),
+                ),
+              ),
+              after: exportOpen
+                ? react_shim_default.createElement(
+                    "div",
+                    { className: "farm-actions farm-report-row farm-export-panel" },
+                    react_shim_default.createElement(
+                      FileButton,
+                      { variant: "primary", compact: true, onClick: onReport, disabled: disabled },
+                      farmT("تقرير للواتساب"),
+                    ),
+                    react_shim_default.createElement(
+                      FileButton,
+                      {
+                        variant: "secondary",
+                        compact: true,
+                        disabled: disabled,
+                        onClick: () =>
+                          downloadBytes(
+                            `qatee3-barn-${index + 1}-${todayIso()}.xlsx`,
+                            buildBarnXlsx(barn),
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                          ),
+                      },
+                      farmT("نزّل السجل إكسل"),
+                    ),
+                    onFarmReport
+                      ? react_shim_default.createElement(
+                          FileButton,
+                          { variant: "secondary", compact: true, onClick: onFarmReport, disabled: disabled },
+                          farmT("تقرير المزرعة للواتساب"),
+                        )
+                      : null,
+                  )
+                : null,
               rename: react_shim_default.createElement(RenameBarn, {
                 name: name,
                 current: barn.name,
@@ -27135,9 +27624,9 @@ function QuickEntry({ barns, onSaveDays, disabled }) {
       const split = saved.split;
       if (split && typeof split === "object") {
         const keys = FEED_TYPES.filter((type) => split[type] > 0);
-        return keys.length ? keys.join(" + ") : FEED_TYPE_NONE;
+        return keys.length ? keys.map(farmT).join(" + ") : farmT(FEED_TYPE_NONE);
       }
-      return FEED_TYPE_NONE;
+      return farmT(FEED_TYPE_NONE);
     }
     const typed = (rows[index] || {}).type;
     if (typed !== undefined) return typed;
@@ -28830,7 +29319,7 @@ function App() {
             onCloseCycle: () => closeCycle(index),
             onReport: () =>
               setReport({
-                title: `تقرير ${barn.name.trim() || `عنبر ${index + 1}`}`,
+                title: farmTF("تقرير {0}", [barn.name.trim() || farmTF("عنبر {0}", [index + 1])]),
                 text: buildHouseReport(barn, index),
               }),
             onFarmReport: () =>
@@ -29502,11 +29991,6 @@ function App() {
             title: farmT("تقرير المزرعة"),
             text: buildFarmReport(barns),
           }),
-        onYesterdayReport: () =>
-          setReport({
-            title: farmT("ملخص أمس"),
-            text: buildYesterdayReport(barns),
-          }),
         onDayReport: (date) =>
           setReport({
             title: farmTF("تقرير يوم — {0}", [fmtDate(date)]),
@@ -29838,8 +30322,9 @@ function sackKg() {
   return v === 30 || v === 10 || v === 50 ? v : 50;
 }
 var FEED_TYPES = [farmT("\u0628\u0627\u062F\u0626"), farmT("\u0646\u0627\u0645\u064A"), farmT("\u0646\u0627\u0647\u064A")];
-var FEED_TYPE_NONE = farmT("\u063A\u064A\u0631 \u0645\u062D\u062F\u062F");
+var FEED_TYPE_NONE = "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F";
 function feedTypeLabel(type) { return type && FEED_TYPES.indexOf(type) >= 0 ? type : FEED_TYPE_NONE; }
+function feedTypeText(type) { return farmT(type && FEED_TYPES.indexOf(type) >= 0 ? type : FEED_TYPE_NONE); }
 function feedTypeTotals(barn) {
   var inKg = { "": 0 }, usedSacks = { "": 0 }, last = "";
   FEED_TYPES.forEach(function (t) { inKg[t] = 0; usedSacks[t] = 0; });
