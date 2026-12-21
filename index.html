@@ -2641,7 +2641,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v161';
+  var APP_VERSION = 'qatee3-v162';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -19145,7 +19145,8 @@ function DayRowView({ index, entry, disabled, onEdit, onRemove }) {
               return react_shim_default.createElement(
                 react_shim_default.Fragment,
                 { key: "s" + sampleIndex },
-                sampleIndex > 0 ? " \xB7 " : null,
+                sampleIndex > 0 ? " " : null,
+                "(",
                 react_shim_default.createElement(
                   "bdi",
                   { dir: "rtl", className: "farm-sample-bit" },
@@ -19154,6 +19155,7 @@ function DayRowView({ index, entry, disabled, onEdit, onRemove }) {
                   fmtInt(item.total),
                   " \u062C\u0645",
                 ),
+                ")",
               );
             }),
           )
@@ -20833,9 +20835,9 @@ function WeightLog({ barn, index }) {
       gain: prevAvg === null || !(avg > 0) ? null : roundOne(avg - prevAvg),
       numbers: entry.sample
         .map(function (item) {
-          return fmtInt(item.count) + " \xD7 " + fmtInt(item.total);
+          return "(" + fmtInt(item.count) + " \xD7 " + fmtInt(item.total) + ")";
         })
-        .join(" \xB7 "),
+        .join(" "),
     };
     if (avg > 0) prevAvg = avg;
   });
