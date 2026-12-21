@@ -1918,7 +1918,6 @@ FARM_STRINGS.en = {
 "لون التمييز": "Accent color",
 "أخضر": "Green",
 "أزرق": "Blue",
-"التغيير بيتطبق على طول، وبيتحفظ على تليفونك، وبييجي مع النسخة الاحتياطية.": "Changes apply right away, are saved on your phone, and come with the backup.",
 "التنبيهات": "Alerts",
 "تنبيهات تفكرك": "Reminders",
 "تذكير يومي": "Daily reminder",
@@ -3246,7 +3245,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v169';
+  var APP_VERSION = 'qatee3-v170';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -26098,7 +26097,6 @@ function SettingsPage(props) {
           }),
         ),
       ),
-      note(farmT("التغيير بيتطبق على طول، وبيتحفظ على تليفونك، وبييجي مع النسخة الاحتياطية.")),
     ),
     react_shim_default.createElement(
       Group,
@@ -26180,9 +26178,6 @@ function SettingsPage(props) {
           ),
         }),
       ),
-      note(
-        farmT("النسبة دي نسبة مئوية من كتاكيت العنبر، يعني ٥٪ مش ٥ فرخات. التنبيه بيظهر وانت فاتح التطبيق أو سايبه في الخلفية، ولو وافقت على تنبيهات المتصفح بيوصلك إشعار. لو التطبيق مقفول خالص، المتصفح مش بيسمح بتنبيه من غير نت."),
-      ),
     ),
     react_shim_default.createElement(
       Group,
@@ -26247,7 +26242,6 @@ function SettingsPage(props) {
           }),
         }),
       ),
-      note(farmT("وحدة العلف والوزن بتغيّر طريقة عرض الأرقام بس. أما حجم الشيكارة فمش عرض: بيغيّر حساب العلف نفسه، فاختاره قبل ما تسجل بياناتك. لو غيّرته بعد كده، الأيام المسجلة هتتحسب بالحجم الجديد.")),
     ),
     react_shim_default.createElement(
       Group,
@@ -27636,11 +27630,6 @@ function LockSetting({ lock, onChanged }) {
             msg,
           )
         : null,
-    ),
-    react_shim_default.createElement(
-      "p",
-      { className: "farm-set-note" },
-      farmT("القفل ده شاشة فوق البيانات، مش تشفير. بيمنع أي حد يفتح التطبيق بالغلط أو يلعب في أرقامك، لكن البيانات نفسها بتفضل محفوظة على التليفون زي ما هي، فلو حد عارف يتعامل مع التليفون نفسه يقدر يوصلها. كلمة المرور وإجابة سؤال الأمان بيتحفظوا مشفرين، ومش بيتحفظوا زي ما هم. لو نسيت كلمة المرور، بتجاوب سؤال الأمان وتعمل كلمة مرور جديدة، وبياناتك ما بتتمسحش."),
     ),
     dialog === "setup"
       ? react_shim_default.createElement(PasscodeDialog, {
