@@ -1150,6 +1150,8 @@ html:not([data-farm-theme=night]) {
 <style>
 
 html, body { margin: 0; padding: 0; background: var(--ds-page); }
+/* v154: سحب الصفحة لتحت ميعملش إعادة تحميل تقفل التطبيق */
+html, body { overscroll-behavior-y: contain; }
 /* شريط Netlify المجاني ثابت تحت في الركن، فنسيب مساحة تحته عشان مفيش حاجة تقعد وراه */
 body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 /* #root هو اللي بيسكرول فعلاً، فالمساحة بتتحط عليه مش على body */
@@ -1875,7 +1877,21 @@ html[data-farm-owner-open] .farm-owner {
 /* v109: قبل ما الصفحة ترسم، لو الجهاز شاف التطبيق متوقف يخفي التطبيق من أول لحظة */
 try { if (localStorage.getItem('farm.stop') === '1' && localStorage.getItem('farm.owner') !== '1') { document.documentElement.setAttribute('data-farm-stopped', '1'); } } catch (e) {}
 /* v148: التطبيق المقفول ما يبانش ولا لحظة قبل شاشة القفل */
-try { var __lockRaw = localStorage.getItem('farm.lock'); if (__lockRaw) { var __lockCfg = JSON.parse(__lockRaw); if (__lockCfg && __lockCfg.on === true) document.documentElement.setAttribute('data-farm-locked', '1'); } } catch (e) {}
+/* v154: ولو الجلسة دي مفتوحة بالفعل، ما نغطيهوش ولا لحظة */
+try {
+  var __lockRaw = localStorage.getItem('farm.lock');
+  if (__lockRaw) {
+    var __lockCfg = JSON.parse(__lockRaw);
+    var __open = false;
+    try {
+      if (sessionStorage.getItem('farm.unlocked') === '1') {
+        var __seen = Number(sessionStorage.getItem('farm.seen') || 0);
+        __open = !__seen || Date.now() - __seen < 1800000;
+      }
+    } catch (e2) {}
+    if (__lockCfg && __lockCfg.on === true && !__open) document.documentElement.setAttribute('data-farm-locked', '1');
+  }
+} catch (e) {}
 </script>
 <script>
 /* v130: الشكل والقراءة قبل أول رسم، عشان الصفحة ما ترمش بحجم قديم */
@@ -2617,7 +2633,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v153';
+  var APP_VERSION = 'qatee3-v154';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -26039,6 +26055,39 @@ var LOCK_QUESTIONS = [
   "اسم أول مزرعة اشتغلت فيها؟",
 ];
 var LOCK_OWN_QUESTION = "__own__";
+/* v154: القفل بيفتكر إنك فتحته. التحديث أو إعادة التحميل مش هيسأل تاني،
+   وبيسأل بس لو التطبيق اتقفل خالص، أو قعد في الخلفية أكتر من نص ساعة. */
+var LOCK_SESSION_KEY = "farm.unlocked";
+var LOCK_SEEN_KEY = "farm.seen";
+var LOCK_BG_LIMIT = 1800000;
+function lockSessionOpen() {
+  try {
+    if (sessionStorage.getItem(LOCK_SESSION_KEY) !== "1") return false;
+    const seen = Number(sessionStorage.getItem(LOCK_SEEN_KEY) || 0);
+    if (!seen) return true;
+    return Date.now() - seen < LOCK_BG_LIMIT;
+  } catch (err) {
+    return false;
+  }
+}
+function lockSessionMark() {
+  try {
+    sessionStorage.setItem(LOCK_SESSION_KEY, "1");
+    sessionStorage.setItem(LOCK_SEEN_KEY, String(Date.now()));
+  } catch (err) {}
+}
+function lockSessionTouch() {
+  try {
+    if (sessionStorage.getItem(LOCK_SESSION_KEY) === "1")
+      sessionStorage.setItem(LOCK_SEEN_KEY, String(Date.now()));
+  } catch (err) {}
+}
+function lockSessionClear() {
+  try {
+    sessionStorage.removeItem(LOCK_SESSION_KEY);
+    sessionStorage.removeItem(LOCK_SEEN_KEY);
+  } catch (err) {}
+}
 async function lockCheck(cfg, code) {
   if (!cfg) return false;
   const hash = await lockHash(code, cfg.salt, cfg.iterations || LOCK_ITER);
@@ -26839,8 +26888,36 @@ function App() {
   const [alertsOff, setAlertsOff] = react_shim_default.useState(readAlertsOff);
   const [lock, setLock] = react_shim_default.useState(lockRead);
   const [locked, setLocked] = react_shim_default.useState(function () {
-    return Boolean(lockRead());
+    if (!lockRead()) return false;
+    return !lockSessionOpen();
   });
+  react_shim_default.useEffect(function () {
+    let hiddenAt = 0;
+    const onVisible = function () {
+      if (document.visibilityState === "hidden") {
+        hiddenAt = Date.now();
+        lockSessionTouch();
+        return;
+      }
+      const away = hiddenAt ? Date.now() - hiddenAt : 0;
+      hiddenAt = 0;
+      if (away > LOCK_BG_LIMIT && lockRead()) {
+        lockSessionClear();
+        try {
+          document.documentElement.setAttribute("data-farm-locked", "1");
+        } catch (err) {}
+        setLocked(true);
+        return;
+      }
+      lockSessionTouch();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pagehide", lockSessionTouch);
+    return function () {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pagehide", lockSessionTouch);
+    };
+  }, []);
   const changeLook = (key, value) => {
     const next = Object.assign({}, look, { [key]: value });
     applyLookAttrs(next);
@@ -27139,6 +27216,7 @@ function App() {
         try {
           document.documentElement.removeAttribute("data-farm-locked");
         } catch (err) {}
+        lockSessionMark();
         setLocked(false);
         setLock(lockRead());
       },
@@ -27969,7 +28047,12 @@ function App() {
         lock,
         onLockChange: function (next) {
           setLock(next);
-          if (!next) setLocked(false);
+          if (!next) {
+            lockSessionClear();
+            setLocked(false);
+          } else {
+            lockSessionMark();
+          }
         },
       }),
       /* @__PURE__ */ react_shim_default.createElement(QuickEntry, {
