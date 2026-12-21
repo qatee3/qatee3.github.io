@@ -1926,6 +1926,9 @@ FARM_STRINGS.en = {
 "تنبيه الوزن": "Weight alert",
 "ينبهك لو العنبر عدّى عدد الأيام اللي بتكتبه من غير وزن مسجل. اقفله خالص لو بتوزن كل أسبوع ومش عايز تنبيه.": "Alerts you if a house goes past the number of days you set without a recorded weight. Turn it off if you weigh weekly and do not want it.",
 "عدد أيام تنبيه الوزن": "Weight alert days",
+"تنبيه العلف": "Feed alert",
+"ينبهك لو العلف المتبقي في العنبر فاضل له عدد الأيام اللي تكتبه أو أقل": "Alerts you when the feed left in a house is down to the number of days you set or less",
+"عدد أيام تنبيه العلف": "Feed alert days",
 "تنبيه النافق": "Mortality alert",
 "يفكرك لو النافق عدّى النسبة اللي بتكتبها (نسبة مئوية من كتاكيت العنبر)": "Reminds you if mortality passes the percentage you set (of the house chicks)",
 "النسبة دي نسبة مئوية من كتاكيت العنبر، يعني ٥٪ مش ٥ فرخات. التنبيه بيظهر وانت فاتح التطبيق أو سايبه في الخلفية، ولو وافقت على تنبيهات المتصفح بيوصلك إشعار. لو التطبيق مقفول خالص، المتصفح مش بيسمح بتنبيه من غير نت.": "This is a percentage of the house chicks, so 5% not 5 chicks. The alert shows while the app is open or in the background, and if you allow browser notifications you get a notification. If the app is fully closed, the browser will not allow an alert without internet.",
@@ -3245,7 +3248,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v170';
+  var APP_VERSION = 'qatee3-v171';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -22703,6 +22706,10 @@ function buildAlerts(barns, look) {
     look && look.weightAlert === "on"
       ? Math.max(1, Math.min(30, Math.round(Number(look.weightDays) || 8)))
       : 0;
+  const feedDays =
+    look && look.feedAlert !== "off"
+      ? Math.max(1, Math.min(30, Math.round(Number(look.feedDays) || 3)))
+      : 0;
   barns.forEach((barn, index) => {
     const name = barn.name.trim() || farmTF("عنبر {0}", [index + 1]);
     const days = (barn.days || [])
@@ -22732,14 +22739,14 @@ function buildAlerts(barns, look) {
           text: farmTF("آخر وزن ليه {0} يوم", [fmtInt(gap)]),
         });
     }
-    if (row.remainingKg !== null) {
+    if (feedDays > 0 && row.remainingKg !== null) {
       const recent = days.slice(-3);
       const sacksAvg =
         recent.reduce((sum, entry) => sum + entry.sacks, 0) / recent.length;
       const perDay = sacksAvg * sackKg();
       if (perDay > 0) {
         const left = row.remainingKg / perDay;
-        if (left <= 3)
+        if (left <= feedDays)
           out.push({
             key: `${index}|feed|${lastLogged}|${Math.round(row.remainingKg)}`,
             barn: name,
@@ -24578,6 +24585,8 @@ function cleanFarmSettings(raw) {
   if (raw.alertPct !== undefined && Number(raw.alertPct) > 0) out.alertPct = String(raw.alertPct);
   if (raw.weightAlert === "on" || raw.weightAlert === "off") out.weightAlert = raw.weightAlert;
   if (raw.weightDays !== undefined && Number(raw.weightDays) >= 1 && Number(raw.weightDays) <= 30) out.weightDays = String(Math.round(Number(raw.weightDays)));
+  if (raw.feedAlert === "on" || raw.feedAlert === "off") out.feedAlert = raw.feedAlert;
+  if (raw.feedDays !== undefined && Number(raw.feedDays) >= 1 && Number(raw.feedDays) <= 30) out.feedDays = String(Math.round(Number(raw.feedDays)));
   if (["last", "daily", "summary"].indexOf(raw.start) >= 0) out.start = raw.start;
   if (["last", "closed", "open"].indexOf(raw.folds) >= 0) out.folds = raw.folds;
   if (raw.autoBak === "on" || raw.autoBak === "off") out.autoBak = raw.autoBak;
@@ -25792,6 +25801,8 @@ var LOOK_DEFAULTS = {
   remindAt: "07:00",
   alert: "off",
   alertPct: "1",
+  feedAlert: "on",
+  feedDays: "3",
   weightAlert: "on",
   weightDays: "8",
   start: "last",
@@ -25824,6 +25835,7 @@ function readLook() {
   out.fs = Math.max(0, Math.min(3, Math.round(Number(out.fs) || 0)));
   out.fh = Math.max(0, Math.min(3, Math.round(Number(out.fh) || 0)));
   out.weightDays = String(Math.max(1, Math.min(30, Math.round(Number(out.weightDays) || 8))));
+  out.feedDays = String(Math.max(1, Math.min(30, Math.round(Number(out.feedDays) || 3))));
   return out;
 }
 function applyLookAttrs(look) {
@@ -26148,6 +26160,30 @@ function SettingsPage(props) {
                   "aria-label": farmT("عدد أيام تنبيه الوزن"),
                   onChange: function (event) {
                     on("weightDays", event.target.value);
+                  },
+                }), react_shim_default.createElement("span", { className: "farm-set-pct-sign" }, farmT("يوم")))
+              : null,
+          ),
+        }),
+        react_shim_default.createElement(LookRow, {
+          label: farmT("تنبيه العلف"),
+          sub: farmT("ينبهك لو العلف المتبقي في العنبر فاضل له عدد الأيام اللي تكتبه أو أقل"),
+          ctl: react_shim_default.createElement(
+            react_shim_default.Fragment,
+            null,
+            yesNo("feedAlert"),
+            look.feedAlert === "on"
+              ? react_shim_default.createElement(react_shim_default.Fragment, null, react_shim_default.createElement("input", {
+                  className: "farm-input farm-set-pct",
+                  type: "number",
+                  inputMode: "numeric",
+                  min: "1",
+                  max: "30",
+                  step: "1",
+                  value: look.feedDays,
+                  "aria-label": farmT("عدد أيام تنبيه العلف"),
+                  onChange: function (event) {
+                    on("feedDays", event.target.value);
                   },
                 }), react_shim_default.createElement("span", { className: "farm-set-pct-sign" }, farmT("يوم")))
               : null,
@@ -30256,7 +30292,7 @@ function calcDayList(barns) {
       if (theme === "night" || theme === "light") out.theme = theme;
     } catch (e) {}
     var lk = look();
-    var keys = ["font", "scale", "fs", "fh", "feed", "weight", "sack", "remind", "remindAt", "alert", "alertPct", "weightAlert", "weightDays", "start", "folds", "autoBak"];
+    var keys = ["font", "scale", "fs", "fh", "feed", "weight", "sack", "remind", "remindAt", "alert", "alertPct", "feedAlert", "feedDays", "weightAlert", "weightDays", "start", "folds", "autoBak"];
     for (var i = 0; i < keys.length; i += 1) if (lk[keys[i]] !== undefined) out[keys[i]] = lk[keys[i]];
     return out;
   }
