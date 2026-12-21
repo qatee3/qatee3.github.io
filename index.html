@@ -2641,7 +2641,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v164';
+  var APP_VERSION = 'qatee3-v165';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -20439,18 +20439,19 @@ function FeedStock({ barn, name, disabled, onAdd, onRemove, onType, onEdit }) {
       /* @__PURE__ */ react_shim_default.createElement(
         "div",
         { className: "farm-feed-amount" },
+        "(",
         /* @__PURE__ */ react_shim_default.createElement(
           "bdi",
           { dir: "ltr" },
           fmtSacks(shipment.kg / sackKg()),
         ),
-        " شيكارة · ",
+        " شيكارة) (",
         /* @__PURE__ */ react_shim_default.createElement(
           "bdi",
           { dir: "ltr" },
           fmtInt(shipment.kg),
         ),
-        " \u0643\u064A\u0644\u0648",
+        " \u0643\u064A\u0644\u0648)",
       ),
     );
   const remaining = row.remainingKg;
@@ -20991,7 +20992,7 @@ function WeightSample({ barn, disabled, onSaveDay }) {
         };
     onSaveDay(row);
     setNote(
-      `اتحفظ وزن يوم ${fmtDate(date)} من ${fmtInt(list.length)} وزنة: ${fmtInt(birds)} فرخ، المتوسط ${fmtWeightG(average)} جم للفرخ.`,
+      `اتحفظ وزن يوم ${fmtDate(date)}: (${fmtInt(list.length)} وزنة) (${fmtInt(birds)} فرخ) (المتوسط ${fmtWeightG(average)} جم).`,
     );
     setList([]);
     setGroupWeight("");
@@ -23872,18 +23873,19 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
                     /* @__PURE__ */ react_shim_default.createElement(
                       "span",
                       { className: "farm-day-line-values" },
+                      "(",
                       /* @__PURE__ */ react_shim_default.createElement(
                         "bdi",
                         { dir: "ltr" },
                         fmtSacks(shipment.kg / sackKg()),
                       ),
-                      " شيكارة · ",
+                      " شيكارة) (",
                       /* @__PURE__ */ react_shim_default.createElement(
                         "bdi",
                         { dir: "ltr" },
                         fmtInt(shipment.kg),
                       ),
-                      " \u0643\u064A\u0644\u0648",
+                      " \u0643\u064A\u0644\u0648)",
                     ),
                   ),
                 ),
@@ -25884,7 +25886,7 @@ function QuickEntry({ barns, onSaveDays, disabled }) {
     setRows({});
     setAsk(null);
     setNote(
-      `اتسجل يوم ${fmtDate(date)} في ${entries.length === 1 ? "عنبر واحد" : `${fmtInt(entries.length)} عنابر`}: ${fmtSacks(sacks)} شيكارة، نافق ${fmtInt(deaths)}.`,
+      `اتسجل يوم ${fmtDate(date)} في ${entries.length === 1 ? "عنبر واحد" : `(${fmtInt(entries.length)} عنابر)`}: (${fmtSacks(sacks)} شيكارة) (نافق ${fmtInt(deaths)}).`,
     );
   };
   const save = () => {
@@ -26006,7 +26008,7 @@ function QuickEntry({ barns, onSaveDays, disabled }) {
       ? react_shim_default.createElement(
           "p",
           { className: "farm-qall-total" },
-          `إجمالي اليوم: ${fmtSacks(totalSacks)} شيكارة · ${fmtInt(totalSacks * sackKg())} كجم · نافق ${fmtInt(totalDeaths)}`,
+          `إجمالي اليوم: (${fmtSacks(totalSacks)} شيكارة) (${fmtInt(totalSacks * sackKg())} كجم) (نافق ${fmtInt(totalDeaths)})`,
         )
       : null,
     react_shim_default.createElement(
