@@ -1971,6 +1971,11 @@ FARM_STRINGS.en = {
 "عدد الكتاكيت المسجلة": "Chicks recorded",
 "أيام مسجلة": "Days recorded",
 "مفيش حاجة محتاجة انتباهك دلوقتي.": "Nothing needs your attention right now.",
+ "فاضل علف {0} يوم": "{0} days of feed left",
+ "العلف خلص، المتبقي {0} كيلو": "Feed is finished, {0} kg left",
+ "مفيش وزن مسجل بقاله {0} يوم": "No weight recorded for {0} days",
+ "آخر وزن ليه {0} يوم": "Last weight was {0} days ago",
+ "النافق بيزيد 3 أيام ورا بعض: ⁦{0}⁩": "Mortality rising 3 days in a row: ⁦{0}⁩",
 "التفاصيل": "Details",
 "العنابر": "Houses",
 "المراجعة": "Review",
@@ -2044,7 +2049,7 @@ FARM_STRINGS.en = {
 "مفيش دوا مسجل": "No medication recorded",
 "لسه مفيش شحنات": "No shipments yet",
 "لسه مفيش بيع": "No sales yet",
-"محتاج انتباهك": "Needs your attention",
+"انتبه": "Heads up",
 "مسح الكل": "Clear all",
 "تم": "Done",
 "أضف عنبر": "Add house",
@@ -3248,7 +3253,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v171';
+  var APP_VERSION = 'qatee3-v172';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -22794,7 +22799,7 @@ function AlertStrip({ alerts, onDismiss, onClearAll }) {
             react_shim_default.createElement(
               "span",
               { className: "farm-alerts-title" },
-              farmT("محتاج انتباهك"),
+              farmT("انتبه"),
             ),
             react_shim_default.createElement(
               FileButton,
