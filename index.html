@@ -2633,7 +2633,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v154';
+  var APP_VERSION = 'qatee3-v155';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -29066,8 +29066,12 @@ function calcDayList(barns) {
       if (!fromHistory) { try { history.back(); } catch (err) {} }
     }
   }
-  window.addEventListener("popstate", function () {
-    if (isOpen()) { drawerHistory = false; closeDrawer(true); navBtn.focus(); }
+  window.addEventListener("popstate", function (event) {
+    if (isOpen()) { drawerHistory = false; closeDrawer(true); navBtn.focus(); return; }
+    var state = (event && event.state) || {};
+    if (state.qatee3Page && PAGES[state.qatee3Page]) {
+      setPage(state.qatee3Page, { silent: true, keepScroll: true });
+    }
   });
   function isOpen() { return html.classList.contains("farm-drawer-open"); }
 
@@ -29148,6 +29152,15 @@ function calcDayList(barns) {
 
   function setPage(page, opts) {
     if (!PAGES[page]) page = "daily";
+    /* v155: كل صفحة ليها خطوة في تاريخ المتصفح، فزرار الرجوع يمشي جوه التطبيق */
+    if (!(opts && opts.silent)) {
+      var cameFromDrawer = drawerHistory;
+      drawerHistory = false;
+      try {
+        if ((opts && opts.boot) || cameFromDrawer) history.replaceState({ qatee3Page: page }, "");
+        else history.pushState({ qatee3Page: page }, "");
+      } catch (err) {}
+    }
     html.setAttribute("data-farm-page", page);
     if (title) title.textContent = PAGES[page];
     var links = drawer.querySelectorAll(".farm-drawer-link");
@@ -29157,7 +29170,7 @@ function calcDayList(barns) {
     }
     try { localStorage.setItem(PAGE_KEY, page); } catch (err) {}
     if (page === "summary") { placeSummary(); renderSummary(); }
-    closeDrawer();
+    closeDrawer(true);
     if (!opts || !opts.keepScroll) { try { window.scrollTo(0, 0); } catch (err) {} }
   }
 
@@ -29186,8 +29199,8 @@ function calcDayList(barns) {
     })();
     var startPage = "last";
     try { startPage = (window.__FARM_LOOK && window.__FARM_LOOK.start) || "last"; } catch (err) { startPage = "last"; }
-    if (startPage === "daily" || startPage === "summary") setPage(startPage, { keepScroll: true });
-    else setPage(PAGES[saved] ? saved : "daily", { keepScroll: true });
+    if (startPage === "daily" || startPage === "summary") setPage(startPage, { keepScroll: true, boot: true });
+    else setPage(PAGES[saved] ? saved : "daily", { keepScroll: true, boot: true });
     syncThemeButtons();
     try {
       new MutationObserver(syncThemeButtons).observe(html, { attributes: true, attributeFilter: ["data-farm-theme"] });
