@@ -2532,6 +2532,13 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
     try { localStorage.setItem(DEVICE_KEY, made); } catch (e) {}
     return made;
   }
+  /* v153: في الشيت بندخل اسم جهاز قصير مقروء بدل الرقم الطويل */
+  function deviceLabel() {
+    const raw = String(deviceId())
+      .replace(/^q3-/, "")
+      .replace(/[^0-9a-zA-Z]/g, "");
+    return "\u062C\u0647\u0627\u0632 " + (raw.slice(0, 6).toUpperCase() || "000000");
+  }
   function appInstalled() {
     try {
       return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -2593,7 +2600,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
       'entry.46041559': String(stars),
       'entry.1375038182': review || '',
       'entry.849166448': name || '',
-      'entry.1602353980': deviceId(),
+      'entry.1602353980': deviceLabel(),
       'entry.197302848': APP_VERSION,
       'entry.1585981030': appInstalled() ? '\u0646\u0639\u0645' : '\u0644\u0627'
     });
@@ -2602,7 +2609,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
     if (isStopped() && !ownerOn()) return;
     sendOrQueue({
       'entry.711421631': 'open',
-      'entry.1602353980': deviceId(),
+      'entry.1602353980': deviceLabel(),
       'entry.197302848': APP_VERSION,
       'entry.1585981030': appInstalled() ? '\u0646\u0639\u0645' : '\u0644\u0627'
     });
@@ -2610,7 +2617,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v152';
+  var APP_VERSION = 'qatee3-v153';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
