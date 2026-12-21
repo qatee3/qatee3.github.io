@@ -2258,6 +2258,14 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
 .farm-sample-line:first-child { border-top: 0; }
 .farm-sample-line-text { font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink-2); }
 .farm-sample-line-text b { color: var(--ds-ink); font-weight: 700; }
+.farm-wlog { display: flex; flex-direction: column; gap: 8px; }
+.farm-wlog-line { padding: 8px 10px; border: 1px solid var(--ds-hairline); border-radius: 10px; background: var(--farm-panel); }
+.farm-wlog-head { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
+.farm-wlog-head b { color: var(--ds-ink); font-weight: 700; }
+.farm-wlog-main { margin-top: 3px; font-size: var(--farm-fs-sm); color: var(--ds-ink-2); }
+.farm-wlog-main b { color: var(--ds-ink); font-weight: 700; }
+.farm-wlog-gain { color: var(--ds-ink-2); }
+.farm-wlog-nums { margin-top: 2px; font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink-2); }
 .farm-sample-x { border: 1px solid var(--ds-hairline); background: transparent; color: var(--ds-ink-2); border-radius: 999px; width: 26px; height: 26px; line-height: 1; font-size: 15px; cursor: pointer; flex: 0 0 auto; }
 .farm-sample-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .farm-sample-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid var(--ds-hairline); border-radius: 999px; background: var(--farm-card); color: var(--ds-ink); font: inherit; font-size: var(--farm-fs-xs); cursor: pointer; }
@@ -2633,7 +2641,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v158';
+  var APP_VERSION = 'qatee3-v159';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -20787,6 +20795,102 @@ function cleanSampleList(value) {
   });
   return out.length ? out.slice(0, SAMPLE_MAX) : null;
 }
+// v159: سجل الوزن — كل وزنة بتاريخها وعمرها والنتيجة اللي طلعت منها
+function WeightLog({ barn }) {
+  const days = (barn.days || []).filter(function (entry) {
+    return Array.isArray(entry.sample) && entry.sample.length > 0;
+  });
+  const hint = function (text) {
+    return react_shim_default.createElement(
+      "p",
+      { className: "farm-sec-hint" },
+      text,
+    );
+  };
+  if (!days.length) {
+    return hint(
+      "لسه مفيش وزنات مسجلة. أول ما تحفظ وزن، كل وزنة هتتسجل هنا بتاريخها وعمرها والنتيجة اللي طلعت منها.",
+    );
+  }
+  const chrono = days.slice().sort(function (a, b) {
+    return a.date < b.date ? -1 : 1;
+  });
+  const computed = {};
+  let prevAvg = null;
+  chrono.forEach(function (entry) {
+    let birds = 0;
+    let sum = 0;
+    entry.sample.forEach(function (item) {
+      birds += item.count;
+      sum += item.total;
+    });
+    const avg = entry.followW > 0 ? entry.followW : birds > 0 ? roundOne(sum / birds) : 0;
+    computed[entry.date] = {
+      avg: avg,
+      birds: birds,
+      groups: entry.sample.length,
+      gain: prevAvg === null || !(avg > 0) ? null : roundOne(avg - prevAvg),
+      numbers: entry.sample
+        .map(function (item) {
+          return fmtInt(item.count) + " \xD7 " + fmtInt(item.total);
+        })
+        .join(" \xB7 "),
+    };
+    if (avg > 0) prevAvg = avg;
+  });
+  const list = days.slice().sort(function (a, b) {
+    return a.date < b.date ? 1 : -1;
+  });
+  return react_shim_default.createElement(
+    "div",
+    { className: "farm-wlog" },
+    list.map(function (entry) {
+      const info = computed[entry.date];
+      return react_shim_default.createElement(
+        "div",
+        { className: "farm-wlog-line", key: entry.date },
+        react_shim_default.createElement(
+          "div",
+          { className: "farm-wlog-head" },
+          react_shim_default.createElement("b", null, fmtDate(entry.date)),
+          react_shim_default.createElement(
+            "span",
+            null,
+            entry.age > 0 ? " \xB7 \u0639\u0645\u0631 " + fmtInt(entry.age) + " \u064A\u0648\u0645" : "",
+          ),
+        ),
+        react_shim_default.createElement(
+          "div",
+          { className: "farm-wlog-main" },
+          react_shim_default.createElement("b", null, fmtWeightG(info.avg)),
+          " \u062C\u0645 \u0644\u0644\u0641\u0631\u062E",
+          info.gain === null
+            ? null
+            : react_shim_default.createElement(
+                "span",
+                { className: "farm-wlog-gain" },
+                info.gain >= 0
+                  ? " \u2191 +" + fmtInt(info.gain) + " \u062C\u0645 \u0639\u0646 \u0627\u0644\u0648\u0632\u0646\u0629 \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647\u0627"
+                  : " \u2193 " + fmtInt(info.gain) + " \u062C\u0645 \u0639\u0646 \u0627\u0644\u0648\u0632\u0646\u0629 \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647\u0627",
+              ),
+        ),
+        react_shim_default.createElement(
+          "div",
+          { className: "farm-wlog-nums" },
+          (info.groups === 1
+            ? "\u0648\u0632\u0646\u0629 \u0648\u0627\u062D\u062F\u0629"
+            : info.groups === 2
+              ? "\u0648\u0632\u0646\u062A\u064A\u0646"
+              : info.groups <= 10
+                ? fmtInt(info.groups) + " \u0648\u0632\u0646\u0627\u062A"
+                : fmtInt(info.groups) + " \u0648\u0632\u0646\u0629") +
+            " \xB7 " + fmtInt(info.birds) + " \u0641\u0631\u062E",
+          info.numbers ? " \u2014 " + info.numbers : "",
+        ),
+      );
+    }),
+  );
+}
 function WeightSample({ barn, disabled, onSaveDay }) {
   const today = todayIso();
   const start = splitIso(today);
@@ -23023,6 +23127,11 @@ react_shim_default.createElement(Row, {
                       onSaveDay,
                     }),
                   ),
+                }),
+                /* @__PURE__ */ react_shim_default.createElement(Section, {
+                  title: "سجل الوزن",
+                  fold: { index: index, id: "weightlog", peek: undefined },
+                  rows: react_shim_default.createElement(WeightLog, { barn }),
                 }),
                 /* @__PURE__ */ react_shim_default.createElement(Section, {
                   title: "المنحنى",
