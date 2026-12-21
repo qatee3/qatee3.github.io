@@ -2653,6 +2653,19 @@ html[data-farm-page="settings"] .farm-page .file-group-head { margin-bottom: 4px
 .farm-set-label { display: block; font-size: var(--farm-fs); font-weight: 700; color: var(--ds-ink); line-height: 1.35; }
 .farm-set-sub { display: block; margin-top: 2px; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); line-height: 1.45; }
 .farm-set-ctl { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; }
+.farm-set-row.is-stack { flex-direction: column; align-items: stretch; gap: 8px; }
+.farm-slider-wrap { position: relative; width: 100%; min-width: 0; height: 36px; }
+.farm-slider-line { position: absolute; left: 12px; right: 12px; top: 16px; height: 4px; border-radius: 999px; background: var(--ds-hairline); }
+.farm-slider-dots { position: absolute; left: 12px; right: 12px; top: 12px; height: 12px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.farm-slider-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ds-ink-2); opacity: .4; }
+.farm-slider-dot.is-passed { opacity: .7; }
+.farm-slider-dot.is-on { width: 9px; height: 9px; background: var(--ds-ink); opacity: 1; }
+.farm-slider { position: relative; z-index: 2; -webkit-appearance: none; appearance: none; width: 100%; height: 36px; margin: 0; background: transparent; touch-action: pan-y; }
+.farm-slider::-webkit-slider-runnable-track { height: 4px; background: transparent; border-radius: 999px; }
+.farm-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -10px; border-radius: 50%; background: var(--ds-ink); border: 3px solid var(--ds-page); box-shadow: 0 1px 3px rgba(0, 0, 0, .22); }
+.farm-slider::-moz-range-track { height: 4px; background: transparent; border-radius: 999px; }
+.farm-slider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--ds-ink); border: 3px solid var(--ds-page); }
+.farm-slider:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 2px; border-radius: 999px; }
 .farm-look-seg { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 .farm-set-num { min-width: 27px; padding: 2px 5px; text-align: center; font-variant-numeric: tabular-nums; }
 .farm-set-time { width: 92px !important; text-align: center; }
@@ -3230,7 +3243,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v166';
+  var APP_VERSION = 'qatee3-v167';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -25878,6 +25891,52 @@ function LookRow(props) {
     react_shim_default.createElement("div", { className: "farm-set-ctl" }, props.ctl),
   );
 }
+// v167: حجم الخط وحجم الخانات بقوا سلايدر بنقط
+function StepSlider({ label, value, count, onChange }) {
+  var current = Number(value);
+  if (!Number.isFinite(current) || current < 0) current = 0;
+  if (current > count - 1) current = count - 1;
+  var dots = [];
+  for (var i = 0; i < count; i += 1) {
+    dots.push(
+      react_shim_default.createElement("span", {
+        key: i,
+        className:
+          "farm-slider-dot" +
+          (i === current ? " is-on" : "") +
+          (i < current ? " is-passed" : ""),
+      }),
+    );
+  }
+  return react_shim_default.createElement(
+    "div",
+    { className: "farm-slider-wrap" },
+    react_shim_default.createElement("span", {
+      className: "farm-slider-line",
+      "aria-hidden": "true",
+    }),
+    react_shim_default.createElement(
+      "div",
+      { className: "farm-slider-dots", "aria-hidden": "true" },
+      dots,
+    ),
+    react_shim_default.createElement("input", {
+      type: "range",
+      className: "farm-slider",
+      min: 0,
+      max: count - 1,
+      step: 1,
+      value: String(current),
+      "aria-label": label,
+      onInput: function (event) {
+        onChange(Number(event.target.value));
+      },
+      onChange: function (event) {
+        onChange(Number(event.target.value));
+      },
+    }),
+  );
+}
 function SettingsPage(props) {
   var look = props.look;
   var hasDays = !!props.hasDays;
@@ -25935,7 +25994,6 @@ function SettingsPage(props) {
         { className: "farm-set" },
         react_shim_default.createElement(LookRow, {
           label: farmT("اللغة"),
-          sub: farmT("العربي هو الأساس، والإنجليزي بيغيّر كل حاجة في التطبيق"),
           ctl: react_shim_default.createElement(LookSeg, {
             label: farmT("اللغة"),
             value: farmLang(),
@@ -25990,32 +26048,58 @@ function SettingsPage(props) {
             },
           }),
         }),
-        react_shim_default.createElement(LookRow, {
-          label: farmT("حجم الخط"),
-          sub: farmT("١ هو الحجم القديم، ٥ هو الكبير"),
-          ctl: react_shim_default.createElement(LookSeg, {
+        react_shim_default.createElement(
+          "div",
+          { className: "farm-set-row is-stack" },
+          react_shim_default.createElement(
+            "div",
+            { className: "farm-set-text" },
+            react_shim_default.createElement(
+              "span",
+              { className: "farm-set-label" },
+              farmT("حجم الخط"),
+            ),
+            react_shim_default.createElement(
+              "span",
+              { className: "farm-set-sub" },
+              farmT("١ هو الحجم القديم، ٥ هو الكبير"),
+            ),
+          ),
+          react_shim_default.createElement(StepSlider, {
             label: farmT("حجم الخط"),
-            nums: true,
             value: look.fs,
-            options: stepOptions(5),
+            count: 5,
             onChange: function (value) {
               on("fs", value);
             },
           }),
-        }),
-        react_shim_default.createElement(LookRow, {
-          label: farmT("حجم الخانات"),
-          sub: farmT("١ هو القديم (٢٧ بكسل)، ٦ أكبر من الكبير"),
-          ctl: react_shim_default.createElement(LookSeg, {
+        ),
+        react_shim_default.createElement(
+          "div",
+          { className: "farm-set-row is-stack" },
+          react_shim_default.createElement(
+            "div",
+            { className: "farm-set-text" },
+            react_shim_default.createElement(
+              "span",
+              { className: "farm-set-label" },
+              farmT("حجم الخانات"),
+            ),
+            react_shim_default.createElement(
+              "span",
+              { className: "farm-set-sub" },
+              farmT("١ هو القديم (٢٧ بكسل)، ٦ أكبر من الكبير"),
+            ),
+          ),
+          react_shim_default.createElement(StepSlider, {
             label: farmT("حجم الخانات"),
-            nums: true,
             value: look.fh,
-            options: stepOptions(6),
+            count: 6,
             onChange: function (value) {
               on("fh", value);
             },
           }),
-        }),
+        ),
         react_shim_default.createElement(LookRow, {
           label: farmT("لون التمييز"),
           ctl: react_shim_default.createElement(LookSeg, {
