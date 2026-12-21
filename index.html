@@ -1373,38 +1373,31 @@ html body .farm-theme-btn { min-height: 40px; }
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(4),
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(5),
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(6),
-html[data-farm-page="daily"] .farm-page > section:nth-of-type(7),
-html[data-farm-page="summary"] .farm-page > section:nth-of-type(1),
-html[data-farm-page="summary"] .farm-page > section:nth-of-type(2),
-html[data-farm-page="summary"] .farm-page > section:nth-of-type(3),
-html[data-farm-page="summary"] .farm-page > section:nth-of-type(4),
-html[data-farm-page="summary"] .farm-page > section:nth-of-type(5),
-html[data-farm-page="summary"] .farm-page > section:nth-of-type(6),
-html[data-farm-page="summary"] .farm-page > section:nth-of-type(7),
 html[data-farm-page="calc"] .farm-page > section:nth-of-type(1),
 html[data-farm-page="calc"] .farm-page > section:nth-of-type(2),
 html[data-farm-page="calc"] .farm-page > section:nth-of-type(3),
 html[data-farm-page="calc"] .farm-page > section:nth-of-type(4),
 html[data-farm-page="calc"] .farm-page > section:nth-of-type(5),
-html[data-farm-page="calc"] .farm-page > section:nth-of-type(7),
 html[data-farm-page="backup"] .farm-page > section:nth-of-type(1),
 html[data-farm-page="backup"] .farm-page > section:nth-of-type(2),
 html[data-farm-page="backup"] .farm-page > section:nth-of-type(3),
 html[data-farm-page="backup"] .farm-page > section:nth-of-type(6),
-html[data-farm-page="backup"] .farm-page > section:nth-of-type(7),
 html[data-farm-page="about"] .farm-page > section:nth-of-type(1),
 html[data-farm-page="about"] .farm-page > section:nth-of-type(2),
 html[data-farm-page="about"] .farm-page > section:nth-of-type(3),
 html[data-farm-page="about"] .farm-page > section:nth-of-type(4),
 html[data-farm-page="about"] .farm-page > section:nth-of-type(5),
-html[data-farm-page="about"] .farm-page > section:nth-of-type(6),
-html[data-farm-page="about"] .farm-page > section:nth-of-type(7),
-html[data-farm-page="rate"] .farm-page > section:nth-of-type(1),
-html[data-farm-page="rate"] .farm-page > section:nth-of-type(2),
-html[data-farm-page="rate"] .farm-page > section:nth-of-type(3),
-html[data-farm-page="rate"] .farm-page > section:nth-of-type(4),
-html[data-farm-page="rate"] .farm-page > section:nth-of-type(5),
-html[data-farm-page="rate"] .farm-page > section:nth-of-type(6) { display: none !important; } /* v125: the rating page carries no contact block */ html[data-farm-page="rate"] .farm-contact { display: none !important; }
+html[data-farm-page="about"] .farm-page > section:nth-of-type(6) { display: none !important; }
+/* v173: ملخص العنابر ومقارنة العنابر بقوا صفحة واحدة — كروت أو جدول */
+.farm-merge-page { display: none; }
+html[data-farm-page="summary"] .farm-page > :not(.farm-merge-page):not(.farm-credit),
+html[data-farm-page="compare"] .farm-page > :not(.farm-merge-page):not(.farm-credit) { display: none !important; }
+html[data-farm-page="summary"] .farm-merge-page,
+html[data-farm-page="compare"] .farm-merge-page { display: block; }
+.farm-merge-page .farm-sum-cards { display: flex; flex-direction: column; }
+.farm-merge-page > .farm-look-seg { justify-content: flex-start; margin: 4px 0 10px; }
+.farm-about-rate { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--ds-hairline); }
+.farm-export-title { margin: 10px 0 0; font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink-2); }
 /* v127: the contact block and the number live on the about page only */
 .farm-contact { display: none !important; }
 html[data-farm-page="about"] .farm-contact { display: flex !important; }
@@ -1457,8 +1450,6 @@ html:not([data-farm-page="about"]) .farm-credit-line { font-size: 11px; opacity:
 /* v82: the قطيع header and its summary line belong to اليومية only */
 html:not([data-farm-page="daily"]) .file-header { display: none; }
 html:not([data-farm-page="daily"]) .farm-contact { margin-top: 0; padding-top: 0; border-top: 0; }
-.farm-sum-page { display: none; }
-html[data-farm-page="summary"] .farm-sum-page { display: block; }
 .farm-sum-head { margin-bottom: 4px; }
 .farm-sum-title { font-size: 18px; font-weight: 700; color: var(--ds-ink); margin: 0 0 2px; }
 .farm-sum-note { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); margin: 0; }
@@ -1829,7 +1820,6 @@ html[data-farm-stopped] #root,
 html[data-farm-stopped] .farm-nav,
 html[data-farm-stopped] .farm-drawer,
 html[data-farm-stopped] .farm-scrim,
-html[data-farm-stopped] .farm-sum-page { display: none !important; }
 .farm-gate { display: none; }
 html[data-farm-stopped] .farm-gate {
   display: flex; position: fixed; inset: 0; z-index: 9998; overflow: auto;
@@ -1879,6 +1869,10 @@ var FARM_LANG_KEY = "farm.lang";
 var FARM_STRINGS = { ar: {}, en: {} };
 /*EN_START*/
 FARM_STRINGS.en = {
+"عمر الفراخ": "Bird age",
+"حساب الدورة": "Cycle calculation",
+"تغيير الاسم": "Rename",
+"عمر {0} يوم": "Age {0} days",
 "المتابعة اليومية": "Daily follow-up",
 "إدخال سريع": "Quick entry",
 "ملخص العنابر": "House summary",
@@ -1900,7 +1894,6 @@ FARM_STRINGS.en = {
 "أرسل التقييم": "Send the rating",
 "اللغة": "Language",
 "لغة التطبيق": "App language",
-"العربي هو الأساس، والإنجليزي بيغيّر كل حاجة في التطبيق": "Arabic is the default. English switches the whole app.",
 "عربي": "Arabic",
 "الشكل": "Look",
 "المقاسات والألوان": "Sizes and colors",
@@ -1915,9 +1908,6 @@ FARM_STRINGS.en = {
 "١ هو الحجم القديم، ٥ هو الكبير": "1 is the old size, 5 is the largest",
 "حجم الخانات": "Field size",
 "١ هو القديم (٢٧ بكسل)، ٦ أكبر من الكبير": "1 is the old size (27 px), 6 is bigger than large",
-"لون التمييز": "Accent color",
-"أخضر": "Green",
-"أزرق": "Blue",
 "التنبيهات": "Alerts",
 "تنبيهات تفكرك": "Reminders",
 "تذكير يومي": "Daily reminder",
@@ -1931,7 +1921,6 @@ FARM_STRINGS.en = {
 "عدد أيام تنبيه العلف": "Feed alert days",
 "تنبيه النافق": "Mortality alert",
 "يفكرك لو النافق عدّى النسبة اللي بتكتبها (نسبة مئوية من كتاكيت العنبر)": "Reminds you if mortality passes the percentage you set (of the house chicks)",
-"النسبة دي نسبة مئوية من كتاكيت العنبر، يعني ٥٪ مش ٥ فرخات. التنبيه بيظهر وانت فاتح التطبيق أو سايبه في الخلفية، ولو وافقت على تنبيهات المتصفح بيوصلك إشعار. لو التطبيق مقفول خالص، المتصفح مش بيسمح بتنبيه من غير نت.": "This is a percentage of the house chicks, so 5% not 5 chicks. The alert shows while the app is open or in the background, and if you allow browser notifications you get a notification. If the app is fully closed, the browser will not allow an alert without internet.",
 "الوحدات": "Units",
 "وحدات العلف والوزن": "Feed and weight units",
 "العلف": "Feed",
@@ -1945,7 +1934,6 @@ FARM_STRINGS.en = {
 "الوزن": "Weight",
 "وزن الفراخ في العنبر ووزن المتابعة": "House weight and follow-up weight",
 "وحدة الوزن": "Weight unit",
-"وحدة العلف والوزن بتغيّر طريقة عرض الأرقام بس. أما حجم الشيكارة فمش عرض: بيغيّر حساب العلف نفسه، فاختاره قبل ما تسجل بياناتك. لو غيّرته بعد كده، الأيام المسجلة هتتحسب بالحجم الجديد.": "The feed and weight unit only changes how numbers are shown. Sack size is not display only: it changes the feed calculation itself, so pick it before you record data. If you change it later, recorded days are calculated with the new size.",
 "البداية": "Start",
 "لما تفتح التطبيق": "When the app opens",
 "يفتح على": "Opens on",
@@ -2168,7 +2156,6 @@ FARM_STRINGS.en = {
 "آخر 3 أيام: {0} كيلو في اليوم": "Last 3 days: {0} kg per day",
 "= {0} كيلو ÷ {1} كيلو": "= {0} kg ÷ {1} kg",
 "{0} كتكوت": "{0} chick|{0} chicks",
-"{0} يوم": "{0} day|{0} days",
 " شحنة": " shipments",
 "متبقي ": "left ",
 "مستهلك ": "used ",
@@ -2182,7 +2169,6 @@ FARM_STRINGS.en = {
 "كفاءة ": "efficiency ",
 "نوع الكتكوت": "Chick type",
 "مثال: كوب 500": "e.g. Cobb 500",
-"عمر الفراخ في {0}": "Bird age in {0}",
 "عدد الكتاكيت المستلمة": "Chicks received",
 "العلف الوارد": "Feed received",
 "العلف المستهلك": "Feed used",
@@ -2202,7 +2188,6 @@ FARM_STRINGS.en = {
 "الزيادة الوزنية": "Weight gain",
 "معدل النمو اليومي": "Daily growth",
 "جرام في اليوم": "g per day",
-"حساب دورة {0}": "Cycle calculation for {0}",
 "مؤشر الكفاءة الأوروبي (EPEF)": "European efficiency (EPEF)",
 "المستهلك للكتكوت في آخر يوم": "Feed per chick on the last day",
 "تفريغ {0} بيمسح كل أيامه وشحناته ومبيعاته. حذفه بيشيله من التطبيق خالص. مفيش رجوع بعد التأكيد.": "Clearing {0} removes all its days, shipments and sales. Deleting it takes it out of the app completely. There is no undo after confirming.",
@@ -2259,7 +2244,6 @@ FARM_STRINGS.en = {
 "متأكد؟ الشحنة هتتمسح": "Sure? The shipment will be deleted",
 "إجمالي الشكاير": "Total sacks",
 "الشكاير المتبقية بالنوع": "Sacks left by type",
-"فاضل في العنبر ": "Left in the house ",
 " فرخ · اتباع ": " chicks · sold ",
 "تاريخ البيع (يوم / شهر / سنة)": "Sale date (day / month / year)",
 "عدد الفراخ المبيعة": "Chicks sold",
@@ -2352,9 +2336,6 @@ FARM_STRINGS.en = {
 "{0} كيلو اتباع + {1} فرخ × {2} جم": "{0} kg sold + {1} chicks × {2} g",
 "العينة فاضية. أضف وزنة {0} فرخ على الأقل.": "The sample is empty. Add a weighing of at least {0} chicks.",
 " (من {0} وزنة)": " (of {0} weighings)",
-"آخر وزن {0} جم يوم {1}": "Last weight {0} g on {1}",
-"آخر نسبة: {0}٪ · {1} كتكوت": "Last rate: {0}% · {1} chicks",
-"تغيير اسم {0}": "Rename {0}",
 "نافق اليوم في {0}": "Deaths today in {0}",
 "شكاير العلف في {0}": "Feed sacks in {0}",
 "إجمالي اليوم: ({0} شيكارة) ({1} كجم) (نافق {2})": "Today's total: ({0} sacks) ({1} kg) (deaths {2})",
@@ -2383,7 +2364,6 @@ FARM_STRINGS.en = {
 "لسه مفيش دوا أو تحصين مسجل في العنبر ده.": "No medication or vaccination recorded in this house yet.",
 "لسه مفيش بيع مسجل.": "No sales recorded yet.",
 "وزنة واحدة": "one weighing",
-"القفل ده شاشة فوق البيانات، مش تشفير. بيمنع أي حد يفتح التطبيق بالغلط أو يلعب في أرقامك، لكن البيانات نفسها بتفضل محفوظة على التليفون زي ما هي، فلو حد عارف يتعامل مع التليفون نفسه يقدر يوصلها. كلمة المرور وإجابة سؤال الأمان بيتحفظوا مشفرين، ومش بيتحفظوا زي ما هم. لو نسيت كلمة المرور، بتجاوب سؤال الأمان وتعمل كلمة مرور جديدة، وبياناتك ما بتتمسحش.": "This lock is a screen over the data, not encryption. It stops anyone opening the app by mistake or changing your numbers, but the data itself stays saved on the phone as it is, so anyone who knows their way around the phone itself can reach it. The passcode and the security answer are stored encrypted, never as plain text. If you forget the passcode, you answer the security question and set a new one, and your data is not deleted.",
 "{0} فرخ": " {0} chick|{0} chicks"
 };
 /*EN_END*/
@@ -2775,7 +2755,6 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 html[data-farm-locked] .farm-nav,
 html[data-farm-locked] .farm-drawer,
 html[data-farm-locked] .farm-scrim,
-html[data-farm-locked] .farm-sum-page,
 html[data-farm-locked] .farm-stop { display: none !important; }
 .farm-lock { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--ds-page); }
 .farm-lock-card { width: 100%; max-width: 320px; padding: 18px 16px 14px; border: 2px solid var(--ds-ink); border-radius: 14px; background: var(--farm-card); display: flex; flex-direction: column; gap: 8px; }
@@ -2833,9 +2812,6 @@ html[data-farm-page="daily"] .farm-alerts { display: block; }
 .farm-report-note { margin: 8px 0 0; font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink-2); }
 
 /* v140: صفحة مقارنة العنابر */
-.farm-compare-page { display: none; }
-html[data-farm-page="compare"] .farm-compare-page { display: block; }
-html[data-farm-page="compare"] .farm-page > section { display: none !important; }
 .farm-compare-title { margin: 0 0 4px; font-size: calc(var(--farm-fs) + 3px); font-weight: 700; color: var(--ds-ink); }
 .farm-compare-note { margin: 0 0 10px; font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink-2); }
 .farm-compare-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--ds-hairline); border-radius: 10px; background: var(--farm-card); }
@@ -2905,21 +2881,12 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   <button class="farm-drawer-link" type="button" data-page="daily" data-en="Daily follow-up">المتابعة اليومية</button>
   <button class="farm-drawer-link" type="button" data-page="quick" data-en="Quick entry">إدخال سريع</button>
   <button class="farm-drawer-link" type="button" data-page="summary" data-en="House summary">ملخص العنابر</button>
-  <button class="farm-drawer-link" type="button" data-page="compare" data-en="Compare houses">مقارنة العنابر</button>
   <button class="farm-drawer-link" type="button" data-page="archive" data-en="Archive">الأرشيف</button>
   <button class="farm-drawer-link" type="button" data-page="calc" data-en="How it is calculated">طريقة الحساب</button>
   <button class="farm-drawer-link" type="button" data-page="settings" data-en="Settings">الإعدادات</button>
   <button class="farm-drawer-link" type="button" data-page="backup" data-en="Backup">النسخ الاحتياطي</button>
   <button class="farm-drawer-link" type="button" data-page="about" data-en="About the app">عن التطبيق</button>
-  <button class="farm-drawer-link" type="button" data-page="rate" data-en="Rate the app">قيّم التطبيق</button>
 </aside>
-<div class="farm-sum-page" id="farmSummaryPage" role="region" aria-label="ملخص العنابر">
-  <div class="farm-sum-head">
-    <h2 class="farm-sum-title" data-en="House summary">ملخص العنابر</h2>
-    <p class="farm-sum-note" id="farmSumNote"></p>
-  </div>
-  <div id="farmSummaryCards"></div>
-</div>
 
 
 <div class="farm-gate" id="farmStopGate">
@@ -3253,7 +3220,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v172';
+  var APP_VERSION = 'qatee3-v173';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -20562,13 +20529,7 @@ function SaleLog({ barn, disabled, onAdd, onRemove, onEdit }) {
     react_shim_default.createElement(
       "p",
       { className: "farm-feed-note" },
-      farmT("فاضل في العنبر "),
-      react_shim_default.createElement(
-        "bdi",
-        { dir: "ltr" },
-        fmtInt(row.remainingBirds),
-      ),
-      farmT(" فرخ · اتباع "),
+      farmT("اتباع "),
       react_shim_default.createElement(
         "bdi",
         { dir: "ltr" },
@@ -20806,11 +20767,11 @@ function SaleLog({ barn, disabled, onAdd, onRemove, onEdit }) {
   );
 }
 function FeedSackRows({ totals }) {
-  var order = [FEED_TYPES[0], FEED_TYPES[1], FEED_TYPES[2]];
-  var any = FEED_TYPES.concat([""]).some(function (t) {
+  var order = [FEED_TYPES[0], FEED_TYPES[1], FEED_TYPES[2]].filter(function (t) {
     return (totals.inKg[t] || 0) > 0 || (totals.usedKg[t] || 0) > 0;
   });
-  if (!any) return null;
+  /* v173: الجدول ده مالوش لازمة غير لما يكون فيه أكتر من نوع علف واحد */
+  if (order.length < 2) return null;
   var rows = order.map(function (t) {
     return react_shim_default.createElement(
       "div",
@@ -20828,7 +20789,8 @@ function FeedSackRows({ totals }) {
       ),
     );
   });
-  var noneUsed = (totals.inKg[""] || 0) !== 0 || (totals.usedKg[""] || 0) !== 0;
+  /* v173: نوع «غير محدد» بيظهر بس لو فيه شحنات من غير نوع */
+  var noneUsed = (totals.inKg[""] || 0) > 0;
   if (noneUsed) {
     rows.push(
       react_shim_default.createElement(
@@ -21198,13 +21160,24 @@ function FeedStock({ barn, name, disabled, onAdd, onRemove, onType, onEdit }) {
           ),
         )
       : null,
-    /* @__PURE__ */ react_shim_default.createElement(
+    /* v173: سطور الأنواع بتظهر بس لما يكون فيه أكتر من نوع علف، ونوع «غير محدد» بيظهر بس لو فيه شحنات من غير نوع */
+    FEED_TYPES.concat([""]).filter(function (t) {
+      var inKg = typeTotals.inKg[t] || 0;
+      var usedKg = typeTotals.usedKg[t] || 0;
+      if (t === "") return inKg > 0;
+      return inKg > 0 || usedKg > 0;
+    }).length >= 2
+      ? /* @__PURE__ */ react_shim_default.createElement(
       "div",
       { className: "farm-feed-types" },
-      FEED_TYPES.concat([""]).map(function (t) {
+      FEED_TYPES.concat([""]).filter(function (t) {
         var inKg = typeTotals.inKg[t] || 0;
         var usedKg = typeTotals.usedKg[t] || 0;
-        if (inKg <= 0 && usedKg <= 0) return null;
+        if (t === "") return inKg > 0;
+        return inKg > 0 || usedKg > 0;
+      }).map(function (t) {
+        var inKg = typeTotals.inKg[t] || 0;
+        var usedKg = typeTotals.usedKg[t] || 0;
         return react_shim_default.createElement(
           "div",
           { className: "farm-feed-type-row", key: "ft-" + (t || "none") },
@@ -21237,7 +21210,8 @@ function FeedStock({ barn, name, disabled, onAdd, onRemove, onType, onEdit }) {
           ),
         );
       }),
-    ),
+    )
+      : null,
     react_shim_default.createElement(FeedSackRows, { totals: typeTotals }),
     remaining !== null && remaining < 0
       ? /* @__PURE__ */ react_shim_default.createElement(
@@ -21809,7 +21783,7 @@ function WeightSample({ barn, disabled, onSaveDay }) {
 }
 
 /* v140: كل العنابر جنب بعض في جدول واحد */
-function CompareHouses({ barns, onFarmReport, onYesterdayReport }) {
+function CompareTable({ barns }) {
   const orderOf = (name) => {
     const match = /(\d+)\s*$/.exec(name);
     return match ? Number(match[1]) : null;
@@ -21848,37 +21822,12 @@ function CompareHouses({ barns, onFarmReport, onYesterdayReport }) {
   ];
   return react_shim_default.createElement(
     "div",
-    { className: "farm-compare-page", dir: farmDir() },
-    react_shim_default.createElement(
-      "h2",
-      { className: "farm-compare-title" },
-      farmT("مقارنة العنابر"),
-    ),
+    { className: "farm-compare-view", dir: farmDir() },
     react_shim_default.createElement(
       "p",
       { className: "farm-compare-note" },
       farmT("أرقام كل العنابر جنب بعض. اسم العنبر ثابت على اليمين، والجدول بيتزحلق جوه إطاره لو الشاشة ضيقة."),
     ),
-    onFarmReport || onYesterdayReport
-      ? react_shim_default.createElement(
-          "div",
-          { className: "farm-actions farm-report-row" },
-          onFarmReport
-            ? react_shim_default.createElement(
-                FileButton,
-                { variant: "secondary", compact: true, onClick: onFarmReport },
-                farmT("تقرير المزرعة للواتساب"),
-              )
-            : null,
-          onYesterdayReport
-            ? react_shim_default.createElement(
-                FileButton,
-                { variant: "primary", compact: true, onClick: onYesterdayReport },
-                farmT("ملخص أمس للواتساب"),
-              )
-            : null,
-        )
-      : null,
     react_shim_default.createElement(
       "div",
       { className: "farm-compare-scroll" },
@@ -22070,6 +22019,126 @@ function CompareHouses({ barns, onFarmReport, onYesterdayReport }) {
         ),
       ),
     ),
+  );
+}
+/* v173: ملخص العنابر ومقارنة العنابر في صفحة واحدة — كروت أو جدول */
+function SummaryCards({ barns }) {
+  const pct = (value) =>
+    value === null || value === undefined ? "\u2014" : value.toFixed(2) + farmT("\u066A");
+  const n2 = (value) =>
+    value === null || value === undefined
+      ? "\u2014"
+      : (Math.round(value * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const cell = (key, label, value, unit, pre) =>
+    react_shim_default.createElement(
+      "div",
+      { className: "farm-sum-item", key: key },
+      react_shim_default.createElement("span", { className: "k" }, label),
+      react_shim_default.createElement(
+        "span",
+        { className: "v" },
+        pre ? react_shim_default.createElement("span", { className: "u" }, pre + " ") : null,
+        react_shim_default.createElement("bdi", { dir: "ltr" }, value),
+        unit ? react_shim_default.createElement("span", { className: "u" }, " " + unit) : null,
+      ),
+    );
+  if (!barns.length)
+    return react_shim_default.createElement(
+      "p",
+      { className: "farm-sum-empty" },
+      farmT("\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0639\u0646\u0627\u0628\u0631."),
+    );
+  return react_shim_default.createElement(
+    "div",
+    { className: "farm-sum-cards" },
+    barns.map(function (barn, index) {
+      const row = calcBarn(barn);
+      const days = Array.isArray(barn.days) ? barn.days.length : 0;
+      const name = (barn.name || "").trim() || farmTF("\u0639\u0646\u0628\u0631 {0}", [index + 1]);
+      const tag = row.hasData ? farmT("\u0641\u064A\u0647 \u0628\u064A\u0627\u0646\u0627\u062A") : farmT("\u0644\u0633\u0647 \u0641\u0627\u0636\u064A");
+      return react_shim_default.createElement(
+        "article",
+        { className: "farm-sum-card", key: index },
+        react_shim_default.createElement(
+          "div",
+          { className: "farm-sum-card-head" },
+          react_shim_default.createElement("span", { className: "farm-sum-card-name" }, name),
+          react_shim_default.createElement("span", { className: "farm-sum-card-tag" }, tag),
+        ),
+        react_shim_default.createElement(
+          "div",
+          { className: "farm-sum-grid" },
+          cell("placed", farmT("\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A"), fmtInt(row.placed), farmT("\u0643\u062A\u0643\u0648\u062A")),
+          cell("dead", farmT("\u0646\u0627\u0641\u0642"), fmtInt(row.dead), pct(row.mortalityPct)),
+          cell("days", farmT("\u0623\u064A\u0627\u0645 \u0645\u0633\u062C\u0644\u0629"), fmtInt(days), farmT("\u064A\u0648\u0645")),
+          cell("feed", farmT("\u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643"), n2(row.log.kg), farmT("\u0643\u062C\u0645")),
+          cell("birds", farmT("\u0648\u0632\u0646 \u0627\u0644\u0641\u0631\u0627\u062E \u0641\u064A \u0627\u0644\u0639\u0646\u0628\u0631"), n2(row.birdsKg), farmT("\u0643\u062C\u0645")),
+          cell("fcr", farmT("\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644"), n2(row.fcr), ""),
+          row.receivedKg > 0
+            ? cell(
+                "left",
+                farmT("\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0645\u0646 \u0627\u0644\u0639\u0644\u0641"),
+                n2(row.remainingKg),
+                farmT("\u0643\u062C\u0645"),
+                (Math.abs(row.remainingKg) / sackKg()).toLocaleString("en-US", { maximumFractionDigits: 1 }) + farmT(" \u0634\u064A\u0643\u0627\u0631\u0629"),
+              )
+            : null,
+          cell("live", farmT("\u0625\u0639\u0627\u0634\u0629"), pct(row.livabilityPct), ""),
+        ),
+      );
+    }),
+  );
+}
+function CompareHouses({ barns, onFarmReport, onYesterdayReport }) {
+  const [view, setView] = react_shim_default.useState(function () {
+    try {
+      const saved = localStorage.getItem("farm.sumview");
+      if (saved === "cards" || saved === "table") return saved;
+    } catch (err) {}
+    try {
+      if (document.documentElement.getAttribute("data-farm-page") === "compare") return "table";
+    } catch (err) {}
+    return "cards";
+  });
+  const pick = function (next) {
+    setView(next);
+    try {
+      localStorage.setItem("farm.sumview", next);
+    } catch (err) {}
+  };
+  return react_shim_default.createElement(
+    "div",
+    { className: "farm-merge-page", dir: farmDir() },
+    react_shim_default.createElement(
+      "h2",
+      { className: "farm-compare-title" },
+      farmT("\u0645\u0644\u062E\u0635 \u0627\u0644\u0639\u0646\u0627\u0628\u0631"),
+    ),
+    react_shim_default.createElement(LookSeg, {
+      label: farmT("\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0639\u0631\u0636"),
+      value: view,
+      options: [
+        { v: "cards", t: farmT("\u0643\u0631\u0648\u062A") },
+        { v: "table", t: farmT("\u062C\u062F\u0648\u0644") },
+      ],
+      onChange: pick,
+    }),
+    view === "cards"
+      ? react_shim_default.createElement(SummaryCards, { barns })
+      : react_shim_default.createElement(CompareTable, { barns }),
+    onFarmReport || onYesterdayReport
+      ? react_shim_default.createElement(
+          "div",
+          { className: "farm-actions farm-report-row" },
+          onYesterdayReport
+            ? react_shim_default.createElement(
+                FileButton,
+                { variant: "primary", compact: true, onClick: onYesterdayReport },
+                farmT("\u0645\u0644\u062E\u0635 \u0623\u0645\u0633 \u0644\u0644\u0648\u0627\u062A\u0633\u0627\u0628"),
+              )
+            : null,
+        )
+      : null,
   );
 }
 /* v141: تقرير يتكتب ويتشارك على واتساب */
@@ -23084,13 +23153,6 @@ function BarnTrend({ barn }) {
           { className: "farm-chart-empty" },
           farmT("لسه مفيش أوزان مسجلة في العنبر ده."),
         ),
-    weights.length > 0
-      ? react_shim_default.createElement(
-          "p",
-          { className: "farm-chart-note" },
-          farmTF("آخر وزن {0} جم يوم {1}", [fmtWeightG(weights[weights.length - 1].value), fmtDate(weights[weights.length - 1].date)]),
-        )
-      : null,
     weights.length > 0 && standards.some((point) => point !== null)
       ? react_shim_default.createElement(
           "p",
@@ -23119,13 +23181,6 @@ function BarnTrend({ barn }) {
           { className: "farm-chart-empty" },
           farmT("سجل عدد الكتاكيت الأول عشان نسبة النافق تتحسب."),
         ),
-    mortality.length > 0
-      ? react_shim_default.createElement(
-          "p",
-          { className: "farm-chart-note" },
-          farmTF("آخر نسبة: {0}٪ · {1} كتكوت", [fmtTwo(row.mortalityPct === null ? 0 : row.mortalityPct), fmtInt(row.dead)]),
-        )
-      : null,
   );
 }
 function BarnCard({
@@ -23142,6 +23197,7 @@ function BarnCard({
   onFeedType,
   onCloseCycle,
   onReport,
+  onFarmReport,
   onAddSale,
   onRemoveSale,
   onEditSale,
@@ -23180,7 +23236,7 @@ function BarnCard({
     summaryBits.push(farmTF("{0} كتكوت", [fmtInt(row.placed)]));
   if (barn.chick.trim()) summaryBits.push(barn.chick.trim());
   const shownAge = row.ageToday > 0 ? row.ageToday : row.age;
-  if (shownAge > 0) summaryBits.push(farmTF("{0} يوم", [fmtInt(shownAge)]));
+  if (shownAge > 0) summaryBits.push(farmTF("عمر {0} يوم", [fmtInt(shownAge)]));
   if (row.soldCount > 0)
     summaryBits.push(farmTF("فاضل {0} فرخ", [fmtInt(row.remainingBirds)]));
   if (ledger.overBy > 0)
@@ -23374,7 +23430,7 @@ function BarnCard({
                   disabled,
                 }),
                 react_shim_default.createElement(Field, {
-                  label: farmTF("عمر الفراخ في {0}", [name]),
+                  label: farmT("عمر الفراخ"),
                   value: dailyAge,
                   placeholder: "0",
                   onChange: setDailyAge,
@@ -23638,10 +23694,6 @@ function BarnCard({
                           ? "—"
                           : fmtTwo(row.mortalityPct),
                       unit: row.mortalityPct === null ? void 0 : "%",
-                      note:
-                        row.livabilityPct === null
-                          ? void 0
-                          : farmTF("إعاشة {0}%", [fmtTwo(row.livabilityPct)]),
                       formula:
                         row.mortalityPct === null
                           ? void 0
@@ -23785,7 +23837,7 @@ react_shim_default.createElement(Row, {
                   rows: react_shim_default.createElement(BarnTrend, { barn }),
                 }),
                 /* @__PURE__ */ react_shim_default.createElement(Section, {
-                  title: farmTF("حساب دورة {0}", [name]),
+                  title: farmT("حساب الدورة"),
                   fold: { index: index, id: "cycle", peek: foldPeek.cycle },
                   rows: /* @__PURE__ */ react_shim_default.createElement(
                     react_shim_default.Fragment,
@@ -23849,6 +23901,11 @@ react_shim_default.createElement(Row, {
                           : `= ${fmtSacks(log.lastSacks)} \xD7 50 \xD7 1000 \xF7 ${fmtInt(row.alive)}`,
                     }),
                     react_shim_default.createElement(
+                      "p",
+                      { className: "farm-export-title" },
+                      farmT("تصدير"),
+                    ),
+                    react_shim_default.createElement(
                       "div",
                       { className: "farm-actions farm-report-row" },
                       react_shim_default.createElement(
@@ -23876,6 +23933,18 @@ react_shim_default.createElement(Row, {
                         },
                         farmT("نزّل السجل إكسل"),
                       ),
+                      onFarmReport
+                        ? react_shim_default.createElement(
+                            FileButton,
+                            {
+                              variant: "secondary",
+                              compact: true,
+                              onClick: onFarmReport,
+                              disabled,
+                            },
+                            farmT("تقرير المزرعة للواتساب"),
+                          )
+                        : null,
                     ),
                   ),
                 }),
@@ -24060,7 +24129,7 @@ function RenameBarn({ name, current, onSave, disabled }) {
         },
         disabled: disabled,
       },
-      farmTF("تغيير اسم {0}", [name]),
+      farmT("تغيير الاسم"),
     );
   }
   return react_shim_default.createElement(
@@ -28149,6 +28218,21 @@ function App() {
           farmT("وتقدر ترجع لأي يوم قديم وتعدّله أو تحذفه."),
         ),
         react_shim_default.createElement(ShareApp, null),
+        react_shim_default.createElement(
+          "div",
+          { className: "farm-about-rate" },
+          react_shim_default.createElement(
+            "h2",
+            { className: "farm-about-title" },
+            farmT("قيّم التطبيق"),
+          ),
+          react_shim_default.createElement(
+            "p",
+            null,
+            farmT("إيه رأيك في التطبيق؟"),
+          ),
+          react_shim_default.createElement(RateApp, null),
+        ),
       ),
       /* @__PURE__ */ react_shim_default.createElement(Header, {
         title: farmT("\u0642\u0637\u064A\u0639"),
@@ -28259,6 +28343,11 @@ function App() {
               setReport({
                 title: `تقرير ${barn.name.trim() || `عنبر ${index + 1}`}`,
                 text: buildHouseReport(barn, index),
+              }),
+            onFarmReport: () =>
+              setReport({
+                title: farmT("تقرير المزرعة"),
+                text: buildFarmReport(barns),
               }),
             onAddSale: (sale) => addSale(index, sale),
             onRemoveSale: (position) => removeSale(index, position),
@@ -28895,16 +28984,6 @@ function App() {
             )
           : null,
       ),
-      /* @__PURE__ */ react_shim_default.createElement(
-        Group,
-        {
-          label: farmT("قيّم التطبيق"),
-          heading: farmT("إيه رأيك في التطبيق؟"),
-          headClass: "farm-page-sub-head",
-          sectionClass: "farm-page-sub-group",
-        },
-        /* @__PURE__ */ react_shim_default.createElement(RateApp, null),
-      ),
       /* @__PURE__ */ react_shim_default.createElement(SettingsPage, {
         look,
         onChange: changeLook,
@@ -29239,7 +29318,7 @@ document.addEventListener('click', function (event) {
 </script>
 <script>
 (function () {
-  var PAGES = { daily: farmT("المتابعة اليومية"), quick: farmT("إدخال سريع"), summary: farmT("ملخص العنابر"), compare: farmT("مقارنة العنابر"), archive: farmT("الأرشيف"), calc: farmT("طريقة الحساب"), settings: farmT("الإعدادات"), backup: farmT("النسخ الاحتياطي"), about: farmT("عن التطبيق"), rate: farmT("قيّم التطبيق") };
+  var PAGES = { daily: farmT("المتابعة اليومية"), quick: farmT("إدخال سريع"), summary: farmT("ملخص العنابر"), compare: farmT("ملخص العنابر"), archive: farmT("الأرشيف"), calc: farmT("طريقة الحساب"), settings: farmT("الإعدادات"), backup: farmT("النسخ الاحتياطي"), about: farmT("عن التطبيق") };
   var PAGE_KEY = "farm.page";
   var STORE_KEY = "farm.v1";
   var html = document.documentElement;
@@ -29247,7 +29326,6 @@ document.addEventListener('click', function (event) {
   var drawer = document.getElementById("farmDrawer");
   var scrim = document.getElementById("farmScrim");
   var title = document.getElementById("farmNavTitle");
-  var sumPage = document.getElementById("farmSummaryPage");
 
   /* ---- calc code copied from the app bundle (same source, frozen formulas) ---- */
   const intFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
@@ -29971,53 +30049,9 @@ function calcDayList(barns) {
     if (btn) btn.click();
     syncThemeButtons();
   }
-  function placeSummary() {
-    var page = document.querySelector(".farm-page");
-    if (!page || !sumPage) return;
-    if (sumPage.parentNode === page) return;
-    var sections = page.querySelectorAll(":scope > section");
-    var anchor = sections[1] || page.querySelector(".farm-contact") || page.querySelector("footer");
-    if (anchor) page.insertBefore(sumPage, anchor); else page.appendChild(sumPage);
-  }
-
-  function item(key, value, unit, pre) {
-    return '<div class="farm-sum-item"><span class="k">' + key + '</span><span class="v">' + (pre ? '<span class="u">' + pre + "</span> " : "") + '<bdi dir="ltr">' + value + "</bdi>" + (unit ? ' <span class="u">' + unit + "</span>" : "") + "</span></div>";
-  }
-  function pct(value) { return value === null || value === undefined ? "—" : value.toFixed(2) + farmT("٪"); }
-  function n2(value) { return value === null || value === undefined ? "—" : (Math.round(value * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
-
-  function renderSummary() {
-    var host = document.getElementById("farmSummaryCards");
-    var note = document.getElementById("farmSumNote");
-    if (!host) return;
-    var stored = null;
-    try { stored = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (err) { stored = null; }
-    var barns = readBarns(stored);
-    var farm = calcFarm(barns);
-    if (note) {
-      note.textContent = barns.length + farmT(" عنبر · ") + fmtInt(farm.placed) + farmT(" كتكوت · نافق ") + pct(farm.mortalityPct) + farmT(" · أيام مسجلة ") + fmtInt(farm.loggedDays);
-    }
-    if (!barns.length) { host.innerHTML = farmT('<p class="farm-sum-empty">لسه مفيش عنابر.</p>'); return; }
-    var out = "";
-    barns.forEach(function (barn) {
-      var row = calcBarn(barn);
-      var days = barn.days.length;
-      var tag = row.hasData ? farmT("فيه بيانات") : farmT("لسه فاضي");
-      out += '<article class="farm-sum-card"><div class="farm-sum-card-head"><span class="farm-sum-card-name">' + (barn.name || farmT("عنبر")) + '</span><span class="farm-sum-card-tag">' + tag + "</span></div><div class=\"farm-sum-grid\">";
-      out += item(farmT("الكتاكيت"), fmtInt(row.placed), farmT("كتكوت"));
-      out += item(farmT("نافق"), fmtInt(row.dead), pct(row.mortalityPct));
-      out += item(farmT("أيام مسجلة"), fmtInt(days), farmT("يوم"));
-      out += item(farmT("العلف المستهلك"), n2(row.log.kg), farmT("كجم"));
-      out += item(farmT("وزن الفراخ في العنبر"), n2(row.birdsKg), farmT("كجم"));
-      out += item(farmT("معامل التحويل"), n2(row.fcr), "");
-      if (row.receivedKg > 0) out += item(farmT("المتبقي من العلف"), n2(row.remainingKg), farmT("كجم"), (Math.abs(row.remainingKg) / sackKg()).toLocaleString("en-US", { maximumFractionDigits: 1 }) + farmT(" شيكارة"));
-      out += item(farmT("إعاشة"), pct(row.livabilityPct), "");
-      out += "</div></article>";
-    });
-    host.innerHTML = out;
-  }
-
   function setPage(page, opts) {
+    /* v173: صفحة التقييم اتشالت من القائمة — أي حد لسه فاتحها بيروح لصفحة عن التطبيق */
+    if (page === "rate") page = "about";
     if (!PAGES[page]) page = "daily";
     /* v157: خطوة واحدة بس فوق المتابعة اليومية — الرجوع من أي صفحة بيروّح على اليومية */
     if (!(opts && opts.silent)) {
@@ -30058,7 +30092,6 @@ function calcDayList(barns) {
       else links[i].removeAttribute("aria-current");
     }
     try { localStorage.setItem(PAGE_KEY, page); } catch (err) {}
-    if (page === "summary") { placeSummary(); renderSummary(); }
     closeDrawer(true);
     if (!opts || !opts.keepScroll) { try { window.scrollTo(0, 0); } catch (err) {} }
   }
@@ -30080,12 +30113,7 @@ function calcDayList(barns) {
   function boot() {
     var saved = null;
     try { saved = localStorage.getItem(PAGE_KEY); } catch (err) {}
-    var tries = 0;
-    (function settle() {
-      if (placeSummary()) return;
-      tries += 1;
-      if (tries < 60) setTimeout(settle, 100);
-    })();
+    if (saved === "rate") saved = "about"; /* v173: صفحة التقييم اتشالت */
     var startPage = "last";
     try { startPage = (window.__FARM_LOOK && window.__FARM_LOOK.start) || "last"; } catch (err) { startPage = "last"; }
     try {
@@ -30098,7 +30126,6 @@ function calcDayList(barns) {
     try {
       new MutationObserver(syncThemeButtons).observe(html, { attributes: true, attributeFilter: ["data-farm-theme"] });
     } catch (err) {}
-    window.addEventListener("storage", function (event) { if (event.key === STORE_KEY && html.getAttribute("data-farm-page") === "summary") renderSummary(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
