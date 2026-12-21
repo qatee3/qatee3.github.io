@@ -2641,7 +2641,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v160';
+  var APP_VERSION = 'qatee3-v161';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -19133,7 +19133,7 @@ function DayRowView({ index, entry, disabled, onEdit, onRemove }) {
       Array.isArray(entry.sample) && entry.sample.length
         ? react_shim_default.createElement(
             "p",
-            { className: "farm-day-sample" },
+            { className: "farm-day-sample", dir: "rtl" },
             "العينة (",
             react_shim_default.createElement(
               "bdi",
@@ -19141,15 +19141,21 @@ function DayRowView({ index, entry, disabled, onEdit, onRemove }) {
               fmtInt(entry.sample.length),
             ),
             " وزنة): ",
-            react_shim_default.createElement(
-              "bdi",
-              { dir: "ltr" },
-              entry.sample
-                .map(
-                  (item) => `${fmtInt(item.count)} فرخ ${fmtInt(item.total)} جم`,
-                )
-                .join(" \xB7 "),
-            ),
+            entry.sample.map(function (item, sampleIndex) {
+              return react_shim_default.createElement(
+                react_shim_default.Fragment,
+                { key: "s" + sampleIndex },
+                sampleIndex > 0 ? " \xB7 " : null,
+                react_shim_default.createElement(
+                  "bdi",
+                  { dir: "rtl", className: "farm-sample-bit" },
+                  fmtInt(item.count),
+                  " \u0641\u0631\u062E ",
+                  fmtInt(item.total),
+                  " \u062C\u0645",
+                ),
+              );
+            }),
           )
         : null,
       react_shim_default.createElement(
