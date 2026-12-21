@@ -2633,7 +2633,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v157';
+  var APP_VERSION = 'qatee3-v158';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -19277,8 +19277,8 @@ function DailyLog({
   const row = calcBarn(barn);
   const log = row.log;
   const hasDays = barn.days.length > 0;
-  const showStartW = !hasDays;
   const baselineW = log.startW;
+  const showStartW = !(baselineW > 0);
   const shown = barn.days.slice(0, 3);
   const dayMonths = groupByMonth(barn.days, (entry) => entry.date);
   const renderDay = (entry) =>
@@ -19492,6 +19492,15 @@ function DailyLog({
         onChange: setFollowW,
         disabled,
       }),
+      showStartW
+        ? react_shim_default.createElement(Field, {
+            label: "وزن البداية (جرام)",
+            value: startW,
+            placeholder: "0",
+            onChange: setStartW,
+            disabled,
+          })
+        : null,
       showStartW || baselineW <= 0
         ? null
         : /* @__PURE__ */ react_shim_default.createElement(
