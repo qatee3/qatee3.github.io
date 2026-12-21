@@ -2641,7 +2641,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v163';
+  var APP_VERSION = 'qatee3-v164';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -21480,10 +21480,10 @@ function buildHouseReport(barn, index) {
     `\u0643\u062A\u0627\u0643\u064A\u062A \u0628\u062F\u0623\u062A: ${row.placed > 0 ? fmtInt(row.placed) : "\u2014"}`,
   );
   lines.push(
-    `\u0627\u0644\u0646\u0627\u0641\u0642: ${row.placed > 0 ? fmtInt(row.dead) + " \xB7 " + fmtTwo(row.mortalityPct) + "\u066A" : row.dead > 0 ? fmtInt(row.dead) : "\u2014"}`,
+    `\u0627\u0644\u0646\u0627\u0641\u0642: ${row.placed > 0 ? "(" + fmtInt(row.dead) + " \u0643\u062A\u0643\u0648\u062A) (" + fmtTwo(row.mortalityPct) + "\u066A)" : row.dead > 0 ? fmtInt(row.dead) : "\u2014"}`,
   );
   lines.push(
-    `\u0639\u0644\u0641 \u0645\u0633\u062A\u0647\u0644\u0643: ${row.log.kg > 0 ? fmtInt(row.log.kg) + " \u0643\u064A\u0644\u0648 \xB7 " + fmtSacks(row.log.sacks) + " \u0634\u064A\u0643\u0627\u0631\u0629" : "\u2014"}`,
+    `\u0639\u0644\u0641 \u0645\u0633\u062A\u0647\u0644\u0643: ${row.log.kg > 0 ? "(" + fmtInt(row.log.kg) + " \u0643\u064A\u0644\u0648) (" + fmtSacks(row.log.sacks) + " \u0634\u064A\u0643\u0627\u0631\u0629)" : "\u2014"}`,
   );
   lines.push(
     `\u0645\u062A\u0628\u0642\u064A \u0627\u0644\u0639\u0644\u0641: ${row.remainingKg === null ? "\u2014" : fmtInt(row.remainingKg) + " \u0643\u064A\u0644\u0648"}`,
@@ -21499,7 +21499,7 @@ function buildHouseReport(barn, index) {
   );
   if (row.soldCount > 0)
     lines.push(
-      `\u0645\u0628\u064A\u0639\u0627\u062A: ${fmtInt(row.soldCount)} \u0641\u0631\u062E \xB7 ${fmtInt(row.soldKg)} \u0643\u064A\u0644\u0648`,
+      `\u0645\u0628\u064A\u0639\u0627\u062A: (${fmtInt(row.soldCount)} \u0641\u0631\u062E) (${fmtInt(row.soldKg)} \u0643\u064A\u0644\u0648)`,
     );
   return lines.join("\n");
 }
@@ -21507,13 +21507,13 @@ function buildFarmReport(barns) {
   const farm = calcFarm(barns);
   const lines = ["\u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u0645\u0632\u0631\u0639\u0629"];
   lines.push(
-    `\u0627\u0644\u0639\u0646\u0627\u0628\u0631: ${fmtInt(barns.length)} \xB7 \u0643\u062A\u0627\u0643\u064A\u062A ${farm.placed > 0 ? fmtInt(farm.placed) : "\u2014"} \xB7 \u062D\u064A\u0629 ${farm.placed > 0 ? fmtInt(farm.alive) : "\u2014"}`,
+    `\u0627\u0644\u0639\u0646\u0627\u0628\u0631: (${fmtInt(barns.length)} \u0639\u0646\u0628\u0631) (\u0643\u062A\u0627\u0643\u064A\u062A ${farm.placed > 0 ? fmtInt(farm.placed) : "\u2014"}) (\u062D\u064A\u0629 ${farm.placed > 0 ? fmtInt(farm.alive) : "\u2014"})`,
   );
   lines.push(
-    `\u0627\u0644\u0646\u0627\u0641\u0642: ${farm.placed > 0 ? fmtInt(farm.dead) + " \xB7 " + fmtTwo(farm.mortalityPct) + "\u066A" : farm.dead > 0 ? fmtInt(farm.dead) : "\u2014"}`,
+    `\u0627\u0644\u0646\u0627\u0641\u0642: ${farm.placed > 0 ? "(" + fmtInt(farm.dead) + " \u0643\u062A\u0643\u0648\u062A) (" + fmtTwo(farm.mortalityPct) + "\u066A)" : farm.dead > 0 ? fmtInt(farm.dead) : "\u2014"}`,
   );
   lines.push(
-    `\u0639\u0644\u0641 \u0645\u0633\u062A\u0647\u0644\u0643: ${farm.kg > 0 ? fmtInt(farm.kg) + " \u0643\u064A\u0644\u0648 \xB7 " + fmtSacks(farm.sacks) + " \u0634\u064A\u0643\u0627\u0631\u0629" : "\u2014"}`,
+    `\u0639\u0644\u0641 \u0645\u0633\u062A\u0647\u0644\u0643: ${farm.kg > 0 ? "(" + fmtInt(farm.kg) + " \u0643\u064A\u0644\u0648) (" + fmtSacks(farm.sacks) + " \u0634\u064A\u0643\u0627\u0631\u0629)" : "\u2014"}`,
   );
   lines.push(
     `\u0645\u062A\u0628\u0642\u064A \u0627\u0644\u0639\u0644\u0641: ${farm.remainingKg === null ? "\u2014" : fmtInt(farm.remainingKg) + " \u0643\u064A\u0644\u0648"}`,
@@ -21523,20 +21523,20 @@ function buildFarmReport(barns) {
   );
   if (farm.soldCount > 0)
     lines.push(
-      `\u0645\u0628\u064A\u0639\u0627\u062A: ${fmtInt(farm.soldCount)} \u0641\u0631\u062E \xB7 ${fmtInt(farm.soldKg)} \u0643\u064A\u0644\u0648`,
+      `\u0645\u0628\u064A\u0639\u0627\u062A: (${fmtInt(farm.soldCount)} \u0641\u0631\u062E) (${fmtInt(farm.soldKg)} \u0643\u064A\u0644\u0648)`,
     );
   barns.forEach((barn, index) => {
     const row = calcBarn(barn);
     const name = barn.name.trim() || `\u0639\u0646\u0628\u0631 ${index + 1}`;
     const range = reportRange(barn);
     const parts = [];
-    parts.push(range.lengthDays > 0 ? fmtInt(range.lengthDays) + " \u064A\u0648\u0645" : "\u0645\u0641\u064A\u0634 \u0623\u064A\u0627\u0645");
-    parts.push(row.placed > 0 ? fmtInt(row.alive) + " \u0643\u062A\u0643\u0648\u062A \u062D\u064A\u0629" : "\u0645\u0641\u064A\u0634 \u0623\u0631\u0642\u0627\u0645");
-    if (row.placed > 0) parts.push("\u0646\u0627\u0641\u0642 " + fmtTwo(row.mortalityPct) + "\u066A");
-    if (row.log.kg > 0) parts.push("\u0639\u0644\u0641 " + fmtInt(row.log.kg) + " \u0643\u064A\u0644\u0648");
-    if (row.followW > 0) parts.push("\u0648\u0632\u0646 " + fmtWeightG(row.followW) + " \u062C\u0645");
-    if (row.fcr !== null) parts.push("\u062A\u062D\u0648\u064A\u0644 " + fmtTwo(row.fcr));
-    lines.push(`${name}: ${parts.join(" \xB7 ")}`);
+    parts.push(range.lengthDays > 0 ? "(" + fmtInt(range.lengthDays) + " \u064A\u0648\u0645)" : "\u0645\u0641\u064A\u0634 \u0623\u064A\u0627\u0645");
+    parts.push(row.placed > 0 ? "(" + fmtInt(row.alive) + " \u0643\u062A\u0643\u0648\u062A \u062D\u064A\u0629)" : "\u0645\u0641\u064A\u0634 \u0623\u0631\u0642\u0627\u0645");
+    if (row.placed > 0) parts.push("(\u0646\u0627\u0641\u0642 " + fmtTwo(row.mortalityPct) + "\u066A)");
+    if (row.log.kg > 0) parts.push("(\u0639\u0644\u0641 " + fmtInt(row.log.kg) + " \u0643\u064A\u0644\u0648)");
+    if (row.followW > 0) parts.push("(\u0648\u0632\u0646 " + fmtWeightG(row.followW) + " \u062C\u0645)");
+    if (row.fcr !== null) parts.push("(\u062A\u062D\u0648\u064A\u0644 " + fmtTwo(row.fcr) + ")");
+    lines.push(`${name}: ${parts.join(" ")}`);
   });
   return lines.join("\n");
 }
