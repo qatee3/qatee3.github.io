@@ -1436,6 +1436,14 @@ html[data-farm-page="about"] .farm-about-intro { display: flex; flex-direction: 
 .farm-about-list { margin: 0; padding-inline-start: 22px; list-style: disc outside; }
 .farm-about-intro li { font-size: var(--farm-fs); line-height: 1.6; margin: 0 0 4px; }
 .farm-about-intro li:last-child { margin-bottom: 0; }
+.farm-share { margin-top: 4px; padding: 12px; border: 1px solid var(--farm-card-line); border-radius: 12px; background: var(--farm-card); display: flex; flex-direction: column; gap: 8px; }
+.farm-share-title { margin: 0; font-size: var(--farm-fs); font-weight: 700; line-height: 1.5; color: var(--ds-ink); }
+.farm-share-msg { margin: 0; padding: 10px; border: 1px dashed var(--farm-card-line); border-radius: 10px; background: var(--ds-page); font-size: var(--farm-fs-sm); line-height: 1.7; color: var(--ds-ink); -webkit-user-select: text; user-select: text; }
+.farm-share-link { display: block; margin-top: 4px; font-size: var(--farm-fs-sm); line-height: 1.6; color: var(--ds-ink-2); word-break: break-all; text-align: right; }
+.farm-share-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.farm-share-actions > :first-child { grid-column: 1 / -1; }
+.farm-share-actions > * { width: 100%; min-width: 0; }
+.farm-share-note { margin: 0; min-height: 15px; font-size: var(--farm-fs-xs); line-height: 1.5; color: var(--ds-ink-2); }
 /* credit: full credit on the about page, only the thin copyright line elsewhere */
 .farm-credit-brand, .farm-credit-name { display: none; }
 html[data-farm-page="about"] .farm-credit-brand,
@@ -1738,6 +1746,8 @@ html, body { overflow-x: clip; }
 .farm-type-btn:disabled { color: var(--ds-ink-4); }
 .farm-type-caret { font-size: 8px; line-height: 1; opacity: 0.65; }
 .farm-type-menu { position: absolute; bottom: calc(100% + 5px); inset-inline-end: 0; z-index: 40; display: flex; flex-direction: column; gap: 2px; padding: 4px; border: 1px solid var(--ds-hairline); border-radius: 10px; background: var(--farm-surface); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34); }
+/* v152: في الإدخال السريع القايمة بتفتح تحت الخانة، مش فوقها */
+.farm-qall-row .farm-type-menu { bottom: auto; top: calc(100% + 5px); }
 .farm-type-opt { display: block; min-height: 34px; padding: 7px 12px; border: 0; border-radius: 7px; background: transparent; color: var(--ds-ink); font: inherit; font-size: var(--farm-fs-sm); text-align: right; white-space: nowrap; cursor: pointer; }
 .farm-type-opt.is-on { background: var(--farm-panel); font-weight: 700; }
 @media (max-width: 480px) { html body .farm-type-btn { padding: 0 7px !important; font-size: 11px !important; } html body .farm-type-opt { min-height: 36px !important; font-size: 12px !important; } }
@@ -2600,7 +2610,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v151';
+  var APP_VERSION = 'qatee3-v152';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -24746,6 +24756,139 @@ function ThemeSwitch({ value, onChange }) {
     ),
   );
 }
+var SHARE_LINK = "https://qatee3.github.io/";
+var SHARE_TEXT =
+  "جرّب «قطيع» لمتابعة عنابر الفراكة: يومية العلف والنافق والأوزان، ومقارنة بوزن قياسي، وبيشتغل من غير نت.";
+function shareMessage() {
+  return SHARE_TEXT + "\n" + SHARE_LINK;
+}
+function shareLegacyCopy(text) {
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.top = "-1000px";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    try {
+      area.setSelectionRange(0, text.length);
+    } catch (e) {}
+    const ok = document.execCommand("copy");
+    area.remove();
+    return !!ok;
+  } catch (e) {
+    return false;
+  }
+}
+function shareCopy() {
+  const text = shareMessage();
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      return navigator.clipboard.writeText(text).then(
+        () => true,
+        () => shareLegacyCopy(text),
+      );
+  } catch (e) {}
+  return Promise.resolve(shareLegacyCopy(text));
+}
+function ShareApp() {
+  const [note, setNote] = react_shim_default.useState("");
+  const copy = () => {
+    shareCopy().then((ok) => {
+      setNote(
+        ok
+          ? "اتنسخ. الصقه في أي مكان تحبه."
+          : "المتصفح ده مش بيسمح بالنسخ لوحده. علّم على الكلام اللي فوق وانسخه بإيدك.",
+      );
+    });
+  };
+  const share = () => {
+    const data = { title: "قطيع", text: SHARE_TEXT, url: SHARE_LINK };
+    let opened = false;
+    try {
+      if (navigator.share) {
+        opened = true;
+        navigator.share(data).then(
+          () => setNote(""),
+          (err) => {
+            if (err && err.name === "AbortError") return;
+            shareCopy().then((ok) => {
+              setNote(
+                ok
+                  ? "المشاركة مش شغالة هنا، فنسخنا اللينك. الصقه في أي مكان."
+                  : "المشاركة مش شغالة هنا، والنسخ كمان مش مسموح. علّم على الكلام اللي فوق وانسخه بإيدك.",
+              );
+            });
+          },
+        );
+      }
+    } catch (e) {
+      opened = false;
+    }
+    if (!opened) {
+      shareCopy().then((ok) => {
+        setNote(
+          ok
+            ? "المشاركة مش متاحة على المتصفح ده، فنسخنا اللينك. الصقه في أي مكان."
+            : "المشاركة مش متاحة، والنسخ كمان مش مسموح. علّم على الكلام اللي فوق وانسخه بإيدك.",
+        );
+      });
+    }
+  };
+  const whatsapp = () => {
+    const url = "https://wa.me/?text=" + encodeURIComponent(shareMessage());
+    try {
+      const opened = window.open(url, "_blank", "noopener");
+      if (!opened) window.location.href = url;
+    } catch (e) {
+      window.location.href = url;
+    }
+  };
+  return react_shim_default.createElement(
+    "div",
+    { className: "farm-share", dir: "rtl" },
+    react_shim_default.createElement(
+      "p",
+      { className: "farm-share-title" },
+      "شارك التطبيق",
+    ),
+    react_shim_default.createElement(
+      "p",
+      { className: "farm-share-msg" },
+      SHARE_TEXT,
+      react_shim_default.createElement(
+        "bdi",
+        { className: "farm-share-link", dir: "ltr" },
+        SHARE_LINK,
+      ),
+    ),
+    react_shim_default.createElement(
+      "div",
+      { className: "farm-share-actions" },
+      react_shim_default.createElement(
+        FileButton,
+        { variant: "primary", onClick: share },
+        "شارك",
+      ),
+      react_shim_default.createElement(
+        FileButton,
+        { variant: "secondary", onClick: whatsapp },
+        "واتساب",
+      ),
+      react_shim_default.createElement(
+        FileButton,
+        { variant: "secondary", onClick: copy },
+        "انسخ اللينك",
+      ),
+    ),
+    react_shim_default.createElement("p", {
+      className: "farm-share-note",
+      "aria-live": "polite",
+    }, note),
+  );
+}
 function RateApp() {
   const [stars, setStars] = react_shim_default.useState(0);
   const [review, setReview] = react_shim_default.useState("");
@@ -27053,6 +27196,7 @@ function App() {
           null,
           "وتقدر ترجع لأي يوم قديم وتعدّله أو تحذفه.",
         ),
+        react_shim_default.createElement(ShareApp, null),
       ),
       /* @__PURE__ */ react_shim_default.createElement(Header, {
         title: "\u0642\u0637\u064A\u0639",
