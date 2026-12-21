@@ -2498,10 +2498,16 @@ try {
     window.__FARM_SACK = sackSize === 30 || sackSize === 10 || sackSize === 50 ? sackSize : 50;
     window.__FARM_LOOK = look;
     if (look.font === 'naskh' || look.font === 'kufi') d.setAttribute('data-farm-font', look.font);
-    var fs = Math.max(0, Math.min(3, Math.round(Number(look.fs) || 0)));
-    if (fs >= 1) d.setAttribute('data-farm-fs', String(fs));
-    var fh = Math.max(0, Math.min(3, Math.round(Number(look.fh) || 0)));
-    if (fh >= 1) d.setAttribute('data-farm-fh', String(fh));
+    var oldScale = look.scale !== 2;
+    var fs = Number(look.fs);
+    var fh = Number(look.fh);
+    if (oldScale) { fs = fs + 1; fh = fh + 1; }
+    if (!isFinite(fs)) fs = 1;
+    if (!isFinite(fh)) fh = 1;
+    fs = Math.max(0, Math.min(3, Math.round(fs)));
+    fh = Math.max(0, Math.min(3, Math.round(fh)));
+    d.setAttribute('data-farm-fs', String(fs));
+    d.setAttribute('data-farm-fh', String(fh));
     window.__FARM_FOLDS = look.folds || 'last';
   } catch (e) {}
 })();
@@ -2543,27 +2549,33 @@ html {
   }
 }
 
-/* حجم الخط: ٤ درجات — ١ هو القديم، ٤ هو أكبر حجم، والدرجتين اللي في النص على التلت والتلتين */
+/* حجم الخط: ٤ درجات واسعة — 0 أصغر من القديم، 1 هو المقاس القديم بالظبط، 3 أكبر بكتير */
+html[data-farm-fs="0"] {
+  --farm-fs-sm: 9.5px; --farm-fs-xs: 8.5px;
+  --farm-input-fs: 11px; --farm-label-fs: 9px; --farm-sub-fs: 9px; --farm-sec-head-fs: 9.5px;
+  --farm-barn-fs: 10.5px; --farm-nav-fs: 10px; --farm-type-fs: 10px; --farm-quick-fs: 9.5px;
+}
 html[data-farm-fs="1"] {
-  --farm-fs-sm: 11px; --farm-fs-xs: 10.5px;
-  --farm-input-fs: 12.5px; --farm-label-fs: 10.5px; --farm-sub-fs: 10.5px; --farm-sec-head-fs: 11px;
-  --farm-barn-fs: 12px; --farm-nav-fs: 11.5px; --farm-type-fs: 11.5px; --farm-quick-fs: 11px;
+  --farm-fs-sm: 10.5px; --farm-fs-xs: 9.5px;
+  --farm-input-fs: 12px; --farm-label-fs: 10px; --farm-sub-fs: 10px; --farm-sec-head-fs: 10.5px;
+  --farm-barn-fs: 11.5px; --farm-nav-fs: 11px; --farm-type-fs: 11px; --farm-quick-fs: 10.5px;
 }
 html[data-farm-fs="2"] {
-  --farm-fs-sm: 11.5px; --farm-fs-xs: 11px;
-  --farm-input-fs: 12.5px; --farm-label-fs: 11.5px; --farm-sub-fs: 11.5px; --farm-sec-head-fs: 11.5px;
-  --farm-barn-fs: 12px; --farm-nav-fs: 11.5px; --farm-type-fs: 11.5px; --farm-quick-fs: 11.5px;
+  --farm-fs-sm: 12.5px; --farm-fs-xs: 11.5px;
+  --farm-input-fs: 14px; --farm-label-fs: 12.5px; --farm-sub-fs: 12.5px; --farm-sec-head-fs: 12.5px;
+  --farm-barn-fs: 13.5px; --farm-nav-fs: 12.5px; --farm-type-fs: 12.5px; --farm-quick-fs: 12.5px;
 }
 html[data-farm-fs="3"] {
-  --farm-fs-sm: 12px; --farm-fs-xs: 12px;
-  --farm-input-fs: 13px; --farm-label-fs: 12px; --farm-sub-fs: 12px; --farm-sec-head-fs: 12px;
-  --farm-barn-fs: 12.5px; --farm-nav-fs: 12px; --farm-type-fs: 12px; --farm-quick-fs: 12px;
+  --farm-fs-sm: 14px; --farm-fs-xs: 13px;
+  --farm-input-fs: 15px; --farm-label-fs: 14px; --farm-sub-fs: 14px; --farm-sec-head-fs: 14px;
+  --farm-barn-fs: 15px; --farm-nav-fs: 14px; --farm-type-fs: 14px; --farm-quick-fs: 14px;
 }
 
-/* حجم الخانات: ٤ درجات — ١ = 27px زي الأول، ٤ = 44px أكبر خانة، والدرجتين اللي في النص على التلت والتلتين */
-html[data-farm-fh="1"] { --farm-input-h: 33px; --farm-quick-h: 34px; --farm-btn-h: 36px; --farm-file-h: 36px; }
-html[data-farm-fh="2"] { --farm-input-h: 38px; --farm-quick-h: 39px; --farm-btn-h: 40px; --farm-file-h: 40px; }
-html[data-farm-fh="3"] { --farm-input-h: 44px; --farm-quick-h: 44px; --farm-btn-h: 44px; --farm-file-h: 44px; }
+/* حجم الخانات: ٤ درجات واسعة — 0 = 20px أصغر من القديم، 1 = 27px القديم بالظبط، 3 = 52px */
+html[data-farm-fh="0"] { --farm-input-h: 20px; --farm-quick-h: 22px; --farm-btn-h: 30px; --farm-file-h: 30px; }
+html[data-farm-fh="1"] { --farm-input-h: 27px; --farm-quick-h: 29px; --farm-btn-h: 32px; --farm-file-h: 32px; }
+html[data-farm-fh="2"] { --farm-input-h: 39px; --farm-quick-h: 40px; --farm-btn-h: 42px; --farm-file-h: 42px; }
+html[data-farm-fh="3"] { --farm-input-h: 52px; --farm-quick-h: 52px; --farm-btn-h: 52px; --farm-file-h: 52px; }
 
 html body .farm-input,
 html body .farm-page .farm-input,
@@ -3234,7 +3246,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v168';
+  var APP_VERSION = 'qatee3-v169';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -24570,10 +24582,12 @@ function cleanFarmSettings(raw) {
   if (["last", "daily", "summary"].indexOf(raw.start) >= 0) out.start = raw.start;
   if (["last", "closed", "open"].indexOf(raw.folds) >= 0) out.folds = raw.folds;
   if (raw.autoBak === "on" || raw.autoBak === "off") out.autoBak = raw.autoBak;
+  const bump = Number(raw.scale) === 2 ? 0 : 1;
   const fs = Number(raw.fs);
-  if (Number.isFinite(fs)) out.fs = Math.max(0, Math.min(3, Math.round(fs)));
+  if (Number.isFinite(fs)) out.fs = Math.max(0, Math.min(3, Math.round(fs) + bump));
   const fh = Number(raw.fh);
-  if (Number.isFinite(fh)) out.fh = Math.max(0, Math.min(3, Math.round(fh)));
+  if (Number.isFinite(fh)) out.fh = Math.max(0, Math.min(3, Math.round(fh) + bump));
+  out.scale = 2;
   return Object.keys(out).length > 0 ? out : null;
 }
 function farmSettingsLabel(settings) {
@@ -24581,8 +24595,8 @@ function farmSettingsLabel(settings) {
   if (settings.theme) parts.push(settings.theme === "night" ? farmT("ليلي") : farmT("نهاري"));
   if (settings.font === "naskh") parts.push(farmT("خط نسخ"));
   if (settings.font === "kufi") parts.push(farmT("خط كوفي"));
-  if (typeof settings.fs === "number" && settings.fs > 0) parts.push(farmT("خط ") + (settings.fs + 1) + farmT(" من 4"));
-  if (typeof settings.fh === "number" && settings.fh > 0) parts.push(farmT("خانات ") + (settings.fh + 1) + farmT(" من 4"));
+  if (typeof settings.fs === "number" && settings.fs !== 1) parts.push(farmT("خط ") + (settings.fs + 1) + farmT(" من 4"));
+  if (typeof settings.fh === "number" && settings.fh !== 1) parts.push(farmT("خانات ") + (settings.fh + 1) + farmT(" من 4"));
   return parts.join(" \xB7 ");
 }
 function farmBackupText(barns) {
@@ -25769,8 +25783,9 @@ var copyrightYear = /* @__PURE__ */ new Date().getFullYear();
 /* ---------- v130: الإعدادات (الشكل والقراءة والتنبيهات) ---------- */
 var LOOK_DEFAULTS = {
   font: "sans",
-  fs: 0,
-  fh: 0,
+  scale: 2,
+  fs: 1,
+  fh: 1,
   feed: "kg",
   weight: "g",
   sack: "50",
@@ -25792,6 +25807,9 @@ function readLook() {
   try {
     var raw = localStorage.getItem("farm.look");
     var parsed = raw ? JSON.parse(raw) : null;
+    var legacyScale = !!(parsed && typeof parsed === "object" && parsed.scale !== 2);
+    var hadFs = !!(parsed && typeof parsed === "object" && parsed.fs !== undefined && parsed.fs !== null);
+    var hadFh = !!(parsed && typeof parsed === "object" && parsed.fh !== undefined && parsed.fh !== null);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       for (var j = 0; j < LOOK_KEYS.length; j += 1) {
         var key = LOOK_KEYS[j];
@@ -25799,6 +25817,11 @@ function readLook() {
       }
     }
   } catch (err) {}
+  if (legacyScale) {
+    if (hadFs) out.fs = Number(out.fs) + 1;
+    if (hadFh) out.fh = Number(out.fh) + 1;
+  }
+  out.scale = 2;
   out.fs = Math.max(0, Math.min(3, Math.round(Number(out.fs) || 0)));
   out.fh = Math.max(0, Math.min(3, Math.round(Number(out.fh) || 0)));
   out.weightDays = String(Math.max(1, Math.min(30, Math.round(Number(out.weightDays) || 8))));
@@ -25808,10 +25831,8 @@ function applyLookAttrs(look) {
   var d = document.documentElement;
   if (look.font === "naskh" || look.font === "kufi") d.setAttribute("data-farm-font", look.font);
   else d.removeAttribute("data-farm-font");
-  if (Number(look.fs) > 0) d.setAttribute("data-farm-fs", String(look.fs));
-  else d.removeAttribute("data-farm-fs");
-  if (Number(look.fh) > 0) d.setAttribute("data-farm-fh", String(look.fh));
-  else d.removeAttribute("data-farm-fh");
+  d.setAttribute("data-farm-fs", String(Math.max(0, Math.min(3, Math.round(Number(look.fs) || 0)))));
+  d.setAttribute("data-farm-fh", String(Math.max(0, Math.min(3, Math.round(Number(look.fh) || 0)))));
   var sackSize = Number(look.sack);
   window.__FARM_SACK = sackSize === 30 || sackSize === 10 || sackSize === 50 ? sackSize : 50;
   window.__FARM_LOOK = look;
@@ -30246,7 +30267,7 @@ function calcDayList(barns) {
       if (theme === "night" || theme === "light") out.theme = theme;
     } catch (e) {}
     var lk = look();
-    var keys = ["font", "fs", "fh", "feed", "weight", "sack", "remind", "remindAt", "alert", "alertPct", "weightAlert", "weightDays", "start", "folds", "autoBak"];
+    var keys = ["font", "scale", "fs", "fh", "feed", "weight", "sack", "remind", "remindAt", "alert", "alertPct", "weightAlert", "weightDays", "start", "folds", "autoBak"];
     for (var i = 0; i < keys.length; i += 1) if (lk[keys[i]] !== undefined) out[keys[i]] = lk[keys[i]];
     return out;
   }
