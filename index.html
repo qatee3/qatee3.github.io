@@ -1440,7 +1440,7 @@ html[data-farm-page="about"] .farm-about-intro { display: flex; flex-direction: 
 .farm-about-intro li:last-child { margin-bottom: 0; }
 .farm-share { margin-top: 4px; padding: 12px; border: 1px solid var(--farm-card-line); border-radius: 12px; background: var(--farm-card); display: flex; flex-direction: column; gap: 8px; }
 .farm-share-title { margin: 0; font-size: var(--farm-fs); font-weight: 700; line-height: 1.5; color: var(--ds-ink); }
-.farm-share-msg { margin: 0; padding: 10px; border: 1px dashed var(--farm-card-line); border-radius: 10px; background: var(--ds-page); font-size: var(--farm-fs-sm); line-height: 1.7; color: var(--ds-ink); -webkit-user-select: text; user-select: text; }
+.farm-share-msg { white-space: pre-line; margin: 0; padding: 10px; border: 1px dashed var(--farm-card-line); border-radius: 10px; background: var(--ds-page); font-size: var(--farm-fs-sm); line-height: 1.7; color: var(--ds-ink); -webkit-user-select: text; user-select: text; }
 .farm-share-link { display: block; margin-top: 4px; font-size: var(--farm-fs-sm); line-height: 1.6; color: var(--ds-ink-2); word-break: break-all; text-align: right; }
 .farm-share-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
 .farm-share-actions > :first-child { grid-column: 1 / -1; }
@@ -2633,7 +2633,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v155';
+  var APP_VERSION = 'qatee3-v156';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -24781,7 +24781,9 @@ function ThemeSwitch({ value, onChange }) {
 }
 var SHARE_LINK = "https://qatee3.github.io/";
 var SHARE_TEXT =
-  "جرّب «قطيع» لمتابعة عنابر الفراكة: يومية العلف والنافق والأوزان، ومقارنة بوزن قياسي، وبيشتغل من غير نت.";
+  "جرب تطبيق «قطيع» المخصص لمتابعة عنابر تربية دجاج التسمين: العلف المستهلك والوارد والمتبقي، النافق ونسبته، الأوزان ومعامل التحويل، والبيع — كله في مكان واحد وبيتحفظ على تليفونك.\n\n" +
+  "بيشتغل على أي مزرعة، وعربي بالكامل، ومجاني.\n\n" +
+  "افتح اللينك من الموبايل وأضيفه للشاشة الرئيسية.";
 function shareMessage() {
   return SHARE_TEXT + "\n" + SHARE_LINK;
 }
