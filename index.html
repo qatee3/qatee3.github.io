@@ -1390,14 +1390,26 @@ html[data-farm-page="about"] .farm-page > section:nth-of-type(5),
 html[data-farm-page="about"] .farm-page > section:nth-of-type(6) { display: none !important; }
 /* v173: ملخص العنابر ومقارنة العنابر بقوا صفحة واحدة — كروت أو جدول */
 .farm-merge-page { display: none; }
-html[data-farm-page="summary"] .farm-page > :not(.farm-merge-page):not(.farm-credit),
-html[data-farm-page="compare"] .farm-page > :not(.farm-merge-page):not(.farm-credit) { display: none !important; }
+html[data-farm-page="summary"] .farm-page > :not(.farm-merge-page):not(.farm-credit):not(.farm-dialog-scrim),
+html[data-farm-page="compare"] .farm-page > :not(.farm-merge-page):not(.farm-credit):not(.farm-dialog-scrim) { display: none !important; }
 html[data-farm-page="summary"] .farm-merge-page,
 html[data-farm-page="compare"] .farm-merge-page { display: block; }
 .farm-merge-page .farm-sum-cards { display: flex; flex-direction: column; }
 .farm-merge-page > .farm-look-seg { justify-content: flex-start; margin: 4px 0 10px; }
 .farm-about-rate { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--ds-hairline); }
 .farm-export-title { margin: 10px 0 0; font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink-2); }
+/* v174: تقارير الأيام + تقرير الدورة كاملة إكسل */
+.farm-day-reports { margin-top: 14px; }
+.farm-day-reports > .farm-fold { margin-top: 0; }
+.farm-day-list { display: flex; flex-direction: column; }
+.farm-day-rep { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--ds-hairline); }
+.farm-day-rep:first-child { border-top: 0; }
+.farm-day-rep-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.farm-day-rep-date { font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
+.farm-day-rep-hint { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
+.farm-day-rep-btn { flex: 0 0 auto; }
+.farm-cycle-row { display: flex; margin-top: 10px; }
+.farm-cycle-btn { width: 100%; justify-content: center; }
 /* v127: the contact block and the number live on the about page only */
 .farm-contact { display: none !important; }
 html[data-farm-page="about"] .farm-contact { display: flex !important; }
@@ -1869,6 +1881,40 @@ var FARM_LANG_KEY = "farm.lang";
 var FARM_STRINGS = { ar: {}, en: {} };
 /*EN_START*/
 FARM_STRINGS.en = {
+"تقارير الأيام": "Day reports",
+"{0} يوم": "Days: {0}",
+"إرسال تقرير اليوم واتساب": "Send this day's report on WhatsApp",
+"تقرير الدورة كاملة إكسل": "Whole-cycle Excel report",
+"تقرير يوم — {0}": "Day report — {0}",
+"الكتاكيت الحية: {0}": "Live chicks: {0}",
+"نافق اليوم: {0}": "Deaths today: {0}",
+" · {0}٪ من الكتاكيت": " · {0}% of chicks",
+"علف اليوم: {0} شيكارة · {1} كيلو": "Feed today: {0} sacks · {1} kg",
+"وزن المزرعة: {0} جم": "Farm weight: {0} g",
+"متبقي العلف: {0}": "Feed left: {0}",
+"مبيعات لحد اليوم: ({0} فرخ) ({1} كيلو)": "Sales so far: ({0} birds) ({1} kg)",
+"دوا اليوم: ": "Medicine today: ",
+"{0} عنبر": "Houses: {0}",
+"نافق {0}": "Deaths {0}",
+"وزن {0} جم": "Weight {0} g",
+"حية {0}": "Alive {0}",
+"علف {0} شيكارة": "Feed {0} sacks",
+"تحويل {0}": "FCR {0}",
+"ملخص الدورة": "Cycle summary",
+"التفاصيل اليومية": "Daily details",
+"{0} · ملخص الدورة": "{0} · Cycle summary",
+"تصدير {0}": "Export {0}",
+" · من {0} لـ {1} · {2} يوم · أيام مسجلة {3}": " · from {0} to {1} · {2} days · {3} logged days",
+"{0} · التفاصيل اليومية": "{0} · Daily details",
+"تصدير {0} · {1} يوم مسجل · {2} سطر": "Export {0} · {1} logged days · {2} rows",
+"كتاكيت": "Chicks",
+"حية": "Alive",
+"نافق ٪": "Deaths %",
+"علف وارد (كيلو)": "Feed received (kg)",
+"علف مستهلك (كيلو)": "Feed used (kg)",
+"متبقي العلف (كيلو)": "Feed left (kg)",
+"الوزن الحالي (جم)": "Current weight (g)",
+"إعاشة ٪": "Livability %",
 "عمر الفراخ": "Bird age",
 "حساب الدورة": "Cycle calculation",
 "تغيير الاسم": "Rename",
@@ -2697,7 +2743,7 @@ html[data-farm-page="settings"] .farm-page .file-group-head { margin-bottom: 4px
 
 /* v134: إدخال سريع — النافق وشكاير العلف لكل العنابر في شاشة واحدة */
 .farm-qall { display: none; }
-html[data-farm-page="quick"] .farm-page > :not(.farm-qall):not(.farm-credit) { display: none !important; }
+html[data-farm-page="quick"] .farm-page > :not(.farm-qall):not(.farm-credit):not(.farm-dialog-scrim) { display: none !important; }
 html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column; gap: 7px; }
 .farm-qall-cols,
 .farm-qall-row {
@@ -3220,7 +3266,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v173';
+  var APP_VERSION = 'qatee3-v174';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -22089,7 +22135,7 @@ function SummaryCards({ barns }) {
     }),
   );
 }
-function CompareHouses({ barns, onFarmReport, onYesterdayReport }) {
+function CompareHouses({ barns, onFarmReport, onYesterdayReport, onDayReport, onCycleFile }) {
   const [view, setView] = react_shim_default.useState(function () {
     try {
       const saved = localStorage.getItem("farm.sumview");
@@ -22126,6 +22172,11 @@ function CompareHouses({ barns, onFarmReport, onYesterdayReport }) {
     view === "cards"
       ? react_shim_default.createElement(SummaryCards, { barns })
       : react_shim_default.createElement(CompareTable, { barns }),
+    react_shim_default.createElement(DayReports, {
+      barns: barns,
+      onDay: onDayReport,
+      onCycle: onCycleFile,
+    }),
     onFarmReport || onYesterdayReport
       ? react_shim_default.createElement(
           "div",
@@ -22431,6 +22482,444 @@ function buildYesterdayReport(barns) {
   lines.push("");
   parts.forEach((part) => lines.push(part));
   return lines.join("\n");
+}
+/* v174: تقارير الأيام + تقرير الدورة كاملة إكسل */
+function barnAsOf(barn, date) {
+  const rowsOk = (list) =>
+    (Array.isArray(list) ? list : []).filter(function (row) {
+      const when = Array.isArray(row) ? row[0] : row && typeof row === "object" ? row.date : "";
+      return !when || !ISO_DAY.test(String(when)) || String(when) <= date;
+    });
+  return Object.assign({}, barn, {
+    days: (Array.isArray(barn.days) ? barn.days : []).filter(function (row) {
+      return row && row.date && String(row.date) <= date;
+    }),
+    received: rowsOk(barn.received),
+    sales: rowsOk(barn.sales),
+    meds: (Array.isArray(barn.meds) ? barn.meds : []).filter(function (row) {
+      return !row || !row.date || String(row.date) <= date;
+    }),
+  });
+}
+function barnsAsOf(barns, date) {
+  return barns.map(function (barn) {
+    return barnAsOf(barn, date);
+  });
+}
+function loggedDates(barns) {
+  const out = [];
+  barns.forEach(function (barn) {
+    (Array.isArray(barn.days) ? barn.days : []).forEach(function (row) {
+      if (row && row.date && ISO_DAY.test(String(row.date)) && out.indexOf(row.date) === -1) out.push(row.date);
+    });
+  });
+  return out.sort(function (a, b) {
+    return a < b ? 1 : a > b ? -1 : 0;
+  });
+}
+function dayRowsOn(barns, date) {
+  const out = [];
+  barns.forEach(function (barn, index) {
+    const day = (Array.isArray(barn.days) ? barn.days : []).find(function (row) {
+      return row && row.date === date;
+    });
+    if (day) out.push({ barn: barn, index: index, day: day });
+  });
+  return out;
+}
+function houseLabel(barn, index) {
+  return String((barn && barn.name) || "").trim() || farmTF("عنبر {0}", [index + 1]);
+}
+function splitLabel(day) {
+  const split = day && day.split && typeof day.split === "object" ? day.split : null;
+  if (!split) return "";
+  return Object.keys(split)
+    .filter(function (key) {
+      return Number(split[key]) > 0;
+    })
+    .map(function (key) {
+      return (String(key).trim() || farmT("غير محدد")) + " " + fmtInt(split[key]);
+    })
+    .join(" · ");
+}
+function buildDayReport(barns, date) {
+  const rows = dayRowsOn(barns, date);
+  const farm = calcFarm(barnsAsOf(barns, date));
+  let sacks = 0;
+  let deaths = 0;
+  let weight = 0;
+  rows.forEach(function (row) {
+    sacks += row.day.sacks || 0;
+    deaths += row.day.deaths || 0;
+    if ((row.day.followW || 0) > weight) weight = row.day.followW;
+  });
+  const lines = [farmTF("تقرير يوم — {0}", [fmtDate(date)])];
+  lines.push(farmTF("الكتاكيت الحية: {0}", [fmtInt(farm.alive)]));
+  lines.push(
+    farmTF("نافق اليوم: {0}", [fmtInt(deaths)]) +
+      (farm.placed > 0 ? farmTF(" · {0}٪ من الكتاكيت", [fmtTwo((deaths / farm.placed) * 100)]) : ""),
+  );
+  lines.push(farmTF("علف اليوم: {0} شيكارة · {1} كيلو", [fmtSacks(sacks), fmtInt(sacks * sackKg())]));
+  if (weight > 0) lines.push(farmTF("وزن المزرعة: {0} جم", [fmtWeightG(weight)]));
+  if (farm.fcr !== null) lines.push(farmTF("معامل التحويل: {0}", [fmtTwo(farm.fcr)]));
+  if (farm.remainingKg !== null) lines.push(farmTF("متبقي العلف: {0}", [fmtInt(farm.remainingKg) + " كيلو"]));
+  if (farm.soldCount > 0)
+    lines.push(farmTF("مبيعات لحد اليوم: ({0} فرخ) ({1} كيلو)", [fmtInt(farm.soldCount), fmtInt(farm.soldKg)]));
+  const meds = medsOnDate(barns, date);
+  if (meds.length > 0)
+    lines.push(farmT("دوا اليوم: ") + meds.map(function (entry) { return entry.barn + ": " + entry.text; }).join(" · "));
+  lines.push("");
+  rows.forEach(function (row) {
+    const calc = calcBarn(barnAsOf(row.barn, date));
+    const bits = [];
+    if (row.day.age > 0) bits.push(farmTF("عمر {0} يوم", [fmtInt(row.day.age)]));
+    bits.push(farmTF("حية {0}", [fmtInt(calc.alive)]));
+    if (row.day.deaths > 0) bits.push(farmTF("نافق {0}", [fmtInt(row.day.deaths)]));
+    if (row.day.sacks > 0) bits.push(farmTF("علف {0} شيكارة", [fmtSacks(row.day.sacks)]));
+    if (row.day.followW > 0) bits.push(farmTF("وزن {0} جم", [fmtWeightG(row.day.followW)]));
+    if (calc.fcr !== null) bits.push(farmTF("تحويل {0}", [fmtTwo(calc.fcr)]));
+    lines.push(houseLabel(row.barn, row.index) + ": " + bits.join(" · "));
+  });
+  return lines.join("\n");
+}
+function xlsxSerial(iso) {
+  if (!ISO_DAY.test(String(iso || ""))) return null;
+  const parts = String(iso).split("-");
+  const at = Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  return Math.round((at - Date.UTC(1899, 11, 30)) / 86400000);
+}
+function xlsxDateText(iso) {
+  if (!ISO_DAY.test(String(iso || ""))) return "";
+  const parts = String(iso).split("-");
+  return parts[2] + "/" + parts[1] + "/" + parts[0];
+}
+function xlsxCellXml(value, style, ref) {
+  if (value === "" || value === null || value === void 0) return `<c r="${ref}" s="${style}"/>`;
+  if (typeof value === "number") return `<c r="${ref}" s="${style}"><v>${value}</v></c>`;
+  return `<c r="${ref}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(value)}</t></is></c>`;
+}
+function buildCycleXlsx(barns) {
+  const farm = calcFarm(barns);
+  const dates = loggedDates(barns);
+  const pct = (value) => (value === null || value === void 0 ? "" : Math.round(value * 100) / 100);
+  const dec = (value) => (value === null || value === void 0 ? "" : Math.round(value * 100) / 100);
+  const appName = farmT("قطيع");
+  const exported = xlsxDateText(todayIso());
+
+  /* ---------- الصفحة 1: ملخص الدورة ---------- */
+  const sumHead = [
+    farmT("العنبر"),
+    farmT("كتاكيت"),
+    farmT("حية"),
+    farmT("نافق"),
+    farmT("نافق ٪"),
+    farmT("علف وارد (كيلو)"),
+    farmT("علف مستهلك (كيلو)"),
+    farmT("متبقي العلف (كيلو)"),
+    farmT("الوزن الحالي (جم)"),
+    farmT("معامل التحويل"),
+    farmT("إعاشة ٪"),
+  ];
+  const allPairs = barns.map(function (barn, index) {
+    return { barn: barn, index: index, row: calcBarn(barn) };
+  });
+  const withData = allPairs.filter(function (item) {
+    return item.row.hasData;
+  });
+  const sumPairs = withData.length ? withData : allPairs;
+  const sumRows = sumPairs.map(function (item) {
+    const barn = item.barn;
+    const index = item.index;
+    const row = item.row;
+    return [
+      houseLabel(barn, index),
+      row.placed > 0 ? row.placed : "",
+      row.placed > 0 ? row.alive : "",
+      row.dead > 0 ? row.dead : "",
+      pct(row.mortalityPct),
+      row.receivedKg > 0 ? row.receivedKg : "",
+      row.log.kg > 0 ? row.log.kg : "",
+      row.remainingKg === null ? "" : row.remainingKg,
+      row.followW > 0 ? row.followW : "",
+      row.fcr === null ? "" : dec(row.fcr),
+      pct(row.livabilityPct),
+    ];
+  });
+  const sumTotal = [
+    farmT("المجموع"),
+    farm.placed > 0 ? farm.placed : "",
+    farm.placed > 0 ? farm.alive : "",
+    farm.dead > 0 ? farm.dead : "",
+    pct(farm.mortalityPct),
+    farm.receivedKg > 0 ? farm.receivedKg : "",
+    farm.kg > 0 ? farm.kg : "",
+    farm.remainingKg === null ? "" : farm.remainingKg,
+    "",
+    farm.fcr === null ? "" : dec(farm.fcr),
+    pct(farm.livabilityPct),
+  ];
+  const sumWidths = [16, 11, 11, 10, 9, 15, 17, 17, 15, 14, 10];
+  const numStyle = (col) => (col === 4 || col === 9 || col === 10 ? "8" : "6");
+  const sumAltStyle = (col) => (col === 4 || col === 9 || col === 10 ? "9" : "7");
+  const sumTitle = farmTF("{0} · ملخص الدورة", [appName]);
+  const span = dates.length ? dates[dates.length - 1] : "";
+  const end = dates.length ? dates[0] : "";
+  const spanDays = span && end ? Math.round((dayMs(end) - dayMs(span)) / 86400000) + 1 : 0;
+  const sumSub = farmTF("تصدير {0}", [exported]) +
+    (span ? farmTF(" · من {0} لـ {1} · {2} يوم · أيام مسجلة {3}", [xlsxDateText(span), xlsxDateText(end), fmtInt(spanDays), fmtInt(dates.length)]) : "");
+  const sumSheetRows = [];
+  sumSheetRows.push(`<row r="1" ht="26" customHeight="1">` + xlsxCellXml(sumTitle, "1", "A1") + [1,2,3,4,5,6,7,8,9,10].map(function (c) { return `<c r="${xlsxColumn(c + 1)}1" s="1"/>`; }).join("") + `</row>`);
+  sumSheetRows.push(`<row r="2" ht="20" customHeight="1">` + xlsxCellXml(sumSub, "2", "A2") + [1,2,3,4,5,6,7,8,9,10].map(function (c) { return `<c r="${xlsxColumn(c + 1)}2" s="2"/>`; }).join("") + `</row>`);
+  sumSheetRows.push(`<row r="3" ht="44" customHeight="1">` + sumHead.map(function (text, col) { return xlsxCellXml(text, "3", xlsxColumn(col + 1) + "3"); }).join("") + `</row>`);
+  sumRows.forEach(function (cells, index) {
+    const rowNumber = index + 4;
+    const alt = index % 2 === 1;
+    const xml = cells.map(function (value, col) {
+      const style = col === 0 ? (alt ? "5" : "4") : alt ? sumAltStyle(col) : numStyle(col);
+      return xlsxCellXml(value, style, xlsxColumn(col + 1) + rowNumber);
+    }).join("");
+    sumSheetRows.push(`<row r="${rowNumber}">${xml}</row>`);
+  });
+  const totalRowNumber = sumRows.length + 4;
+  sumSheetRows.push(`<row r="${totalRowNumber}" ht="22" customHeight="1">` + sumTotal.map(function (value, col) {
+    const style = col === 0 ? "12" : col === 4 || col === 9 || col === 10 ? "14" : "13";
+    return xlsxCellXml(value, style, xlsxColumn(col + 1) + totalRowNumber);
+  }).join("") + `</row>`);
+  const sumCols = sumWidths.map(function (width, position) { return `<col min="${position + 1}" max="${position + 1}" width="${width}" customWidth="1"/>`; }).join("");
+  const sheet1 =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+    `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
+    `<dimension ref="A1:K${totalRowNumber}"/>` +
+    `<sheetViews><sheetView rightToLeft="1" tabSelected="1" workbookViewId="0">` +
+    `<pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/>` +
+    `<selection pane="bottomLeft" activeCell="A4" sqref="A4"/>` +
+    `</sheetView></sheetViews>` +
+    `<sheetFormatPr defaultRowHeight="18"/>` +
+    `<cols>${sumCols}</cols>` +
+    `<sheetData>${sumSheetRows.join("")}</sheetData>` +
+    `<mergeCells count="2"><mergeCell ref="A1:K1"/><mergeCell ref="A2:K2"/></mergeCells>` +
+    `<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>` +
+    `<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>` +
+    `</worksheet>`;
+
+  /* ---------- الصفحة 2: التفاصيل اليومية ---------- */
+  const detHead = [
+    farmT("التاريخ"),
+    farmT("العنبر"),
+    farmT("العمر (يوم)"),
+    farmT("الشكاير"),
+    farmT("نوع العلف"),
+    farmT("العلف (كيلو)"),
+    farmT("النافق"),
+    farmT("الوزن (جم)"),
+  ];
+  const detail = [];
+  barns.forEach(function (barn, index) {
+    (Array.isArray(barn.days) ? barn.days : []).forEach(function (day) {
+      if (!day || !ISO_DAY.test(String(day.date || ""))) return;
+      detail.push({ date: day.date, name: houseLabel(barn, index), day: day });
+    });
+  });
+  detail.sort(function (a, b) {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+  });
+  const detWidths = [13, 16, 12, 10, 22, 14, 10, 13];
+  const detRows = detail.map(function (item, index) {
+    const rowNumber = index + 4;
+    const alt = index % 2 === 1;
+    const day = item.day;
+    const serial = xlsxSerial(item.date);
+    const cells = [
+      serial === null ? "" : serial,
+      item.name,
+      day.age > 0 ? day.age : "",
+      day.sacks > 0 ? day.sacks : "",
+      splitLabel(day),
+      day.sacks > 0 ? Math.round(day.sacks * sackKg() * 100) / 100 : "",
+      day.deaths > 0 ? day.deaths : "",
+      day.followW > 0 ? day.followW : "",
+    ];
+    const styles = ["10", "4", "6", "6", "4", "8", "6", "6"];
+    const stylesAlt = ["11", "5", "7", "7", "5", "9", "7", "7"];
+    return `<row r="${rowNumber}">` + cells.map(function (value, col) {
+      return xlsxCellXml(value, alt ? stylesAlt[col] : styles[col], xlsxColumn(col + 1) + rowNumber);
+    }).join("") + `</row>`;
+  });
+  const detLast = detRows.length + 3;
+  const detCols = detWidths.map(function (width, position) { return `<col min="${position + 1}" max="${position + 1}" width="${width}" customWidth="1"/>`; }).join("");
+  const detTitle = farmTF("{0} · التفاصيل اليومية", [appName]);
+  const detSub = farmTF("تصدير {0} · {1} يوم مسجل · {2} سطر", [exported, fmtInt(dates.length), fmtInt(detail.length)]);
+  const sheet2 =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+    `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
+    `<dimension ref="A1:H${Math.max(detLast, 3)}"/>` +
+    `<sheetViews><sheetView rightToLeft="1" workbookViewId="0">` +
+    `<pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/>` +
+    `<selection pane="bottomLeft" activeCell="A4" sqref="A4"/>` +
+    `</sheetView></sheetViews>` +
+    `<sheetFormatPr defaultRowHeight="18"/>` +
+    `<cols>${detCols}</cols>` +
+    `<sheetData>` +
+    `<row r="1" ht="26" customHeight="1">` + xlsxCellXml(detTitle, "1", "A1") + [1,2,3,4,5,6,7].map(function (c) { return `<c r="${xlsxColumn(c + 1)}1" s="1"/>`; }).join("") + `</row>` +
+    `<row r="2" ht="20" customHeight="1">` + xlsxCellXml(detSub, "2", "A2") + [1,2,3,4,5,6,7].map(function (c) { return `<c r="${xlsxColumn(c + 1)}2" s="2"/>`; }).join("") + `</row>` +
+    `<row r="3" ht="34" customHeight="1">` + detHead.map(function (text, col) { return xlsxCellXml(text, "3", xlsxColumn(col + 1) + "3"); }).join("") + `</row>` +
+    detRows.join("") +
+    `</sheetData>` +
+    `<autoFilter ref="A3:H${Math.max(detLast, 3)}"/>` +
+    `<mergeCells count="2"><mergeCell ref="A1:H1"/><mergeCell ref="A2:H2"/></mergeCells>` +
+    `<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>` +
+    `<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>` +
+    `</worksheet>`;
+
+  const contentTypes =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+    `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+    `<Default Extension="xml" ContentType="application/xml"/>` +
+    `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+    `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+    `<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+    `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+    `</Types>`;
+  const rels =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+    `</Relationships>`;
+  const workbook =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+    `<sheets>` +
+    `<sheet name="${xmlEscape(farmT("ملخص الدورة"))}" sheetId="1" r:id="rId1"/>` +
+    `<sheet name="${xmlEscape(farmT("التفاصيل اليومية"))}" sheetId="2" r:id="rId2"/>` +
+    `</sheets>` +
+    `</workbook>`;
+  const workbookRels =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>` +
+    `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>` +
+    `<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+    `</Relationships>`;
+  const styleRight = 'horizontal="right" vertical="center"';
+  const styles =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+    `<numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.##"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/></numFmts>` +
+    `<fonts count="3">` +
+    `<font><sz val="11"/><color rgb="FF4D3533"/><name val="Calibri"/></font>` +
+    `<font><b/><sz val="11"/><color rgb="FF3E2B29"/><name val="Calibri"/></font>` +
+    `<font><b/><sz val="14"/><color rgb="FF4D3533"/><name val="Calibri"/></font>` +
+    `</fonts>` +
+    `<fills count="4">` +
+    `<fill><patternFill patternType="none"/></fill>` +
+    `<fill><patternFill patternType="gray125"/></fill>` +
+    `<fill><patternFill patternType="solid"><fgColor rgb="FFE9EEE2"/><bgColor indexed="64"/></patternFill></fill>` +
+    `<fill><patternFill patternType="solid"><fgColor rgb="FFF6F7F1"/><bgColor indexed="64"/></patternFill></fill>` +
+    `</fills>` +
+    `<borders count="2">` +
+    `<border><left/><right/><top/><bottom/><diagonal/></border>` +
+    `<border><left/><right/><top/><bottom style="thin"><color rgb="FFD9D4C7"/></bottom><diagonal/></border>` +
+    `</borders>` +
+    `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+    `<cellXfs count="15">` +
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
+    `<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="3" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="164" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>` +
+    `<xf numFmtId="165" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>` +
+    `<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="3" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="164" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `</cellXfs>` +
+    `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>` +
+    `</styleSheet>`;
+  return zipStore([
+    { name: "[Content_Types].xml", data: contentTypes },
+    { name: "_rels/.rels", data: rels },
+    { name: "xl/workbook.xml", data: workbook },
+    { name: "xl/_rels/workbook.xml.rels", data: workbookRels },
+    { name: "xl/styles.xml", data: styles },
+    { name: "xl/worksheets/sheet1.xml", data: sheet1 },
+    { name: "xl/worksheets/sheet2.xml", data: sheet2 },
+  ]);
+}
+function DayReports({ barns, onDay, onCycle }) {
+  const dates = loggedDates(barns);
+  if (!dates.length) return null;
+  return react_shim_default.createElement(
+    "div",
+    { className: "farm-day-reports", dir: farmDir() },
+    react_shim_default.createElement(
+      BarnFold,
+      {
+        index: 0,
+        id: "dayreports",
+        title: farmT("تقارير الأيام"),
+        peek: farmTF("{0} يوم", [fmtInt(dates.length)]),
+      },
+      react_shim_default.createElement(
+        "div",
+        { className: "farm-day-list" },
+        dates.map(function (date) {
+          const rows = dayRowsOn(barns, date);
+          let sacks = 0;
+          let deaths = 0;
+          let weight = 0;
+          rows.forEach(function (row) {
+            sacks += row.day.sacks || 0;
+            deaths += row.day.deaths || 0;
+            if ((row.day.followW || 0) > weight) weight = row.day.followW;
+          });
+          const bits = [farmTF("{0} عنبر", [fmtInt(rows.length)])];
+          if (sacks > 0) bits.push(farmTF("{0} شيكارة", [fmtSacks(sacks)]));
+          if (deaths > 0) bits.push(farmTF("نافق {0}", [fmtInt(deaths)]));
+          if (weight > 0) bits.push(farmTF("وزن {0} جم", [fmtWeightG(weight)]));
+          return react_shim_default.createElement(
+            "div",
+            { className: "farm-day-rep", key: date },
+            react_shim_default.createElement(
+              "div",
+              { className: "farm-day-rep-main" },
+              react_shim_default.createElement("b", { className: "farm-day-rep-date" }, fmtDate(date)),
+              react_shim_default.createElement("span", { className: "farm-day-rep-hint" }, bits.join(" · ")),
+            ),
+            react_shim_default.createElement(
+              FileButton,
+              {
+                variant: "secondary",
+                compact: true,
+                className: "farm-day-rep-btn",
+                onClick: function () {
+                  if (onDay) onDay(date);
+                },
+              },
+              farmT("إرسال تقرير اليوم واتساب"),
+            ),
+          );
+        }),
+      ),
+    ),
+    react_shim_default.createElement(
+      "div",
+      { className: "farm-cycle-row" },
+      react_shim_default.createElement(
+        FileButton,
+        { variant: "primary", compact: true, className: "farm-cycle-btn", onClick: onCycle },
+        farmT("تقرير الدورة كاملة إكسل"),
+      ),
+    ),
+  );
 }
 function xmlEscape(value) {
   return String(value === null || value === void 0 ? "" : value)
@@ -29018,6 +29507,17 @@ function App() {
             title: farmT("ملخص أمس"),
             text: buildYesterdayReport(barns),
           }),
+        onDayReport: (date) =>
+          setReport({
+            title: farmTF("تقرير يوم — {0}", [fmtDate(date)]),
+            text: buildDayReport(barns, date),
+          }),
+        onCycleFile: () =>
+          downloadBytes(
+            "qatee3-cycle-" + todayIso() + ".xlsx",
+            buildCycleXlsx(barns),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          ),
       }),
       report
         ? react_shim_default.createElement(ReportDialog, {
@@ -30246,6 +30746,11 @@ function calcDayList(barns) {
       closeDx = 0;
       return;
     }
+    /* v174: في صفحة ملخص العنابر السحب الجانبي بيلخبط الجدول، فالقائمة تتفتح من الزرار بس */
+    var pageNow = document.documentElement.getAttribute("data-farm-page");
+    if (pageNow === "summary" || pageNow === "compare") return;
+    var hit = event.target;
+    if (hit && hit.closest && hit.closest(".farm-compare-scroll")) return;
     if (t.clientX > window.innerWidth - EDGE_GAP) return;
     if (t.clientX < window.innerWidth - EDGE_BAND) return;
     edgeActive = true;
