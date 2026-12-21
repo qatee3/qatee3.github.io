@@ -2641,7 +2641,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v162';
+  var APP_VERSION = 'qatee3-v163';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -19093,18 +19093,24 @@ function DayRowView({ index, entry, disabled, onEdit, onRemove }) {
         react_shim_default.createElement(
           "span",
           { className: "farm-day-fact" },
+          "(",
           react_shim_default.createElement(
             "bdi",
             { dir: "ltr" },
             fmtSacks(entry.sacks),
           ),
-          " شيكارة \xB7 ",
+          " \u0634\u064A\u0643\u0627\u0631\u0629)",
+        ),
+        react_shim_default.createElement(
+          "span",
+          { className: "farm-day-fact" },
+          "(",
           react_shim_default.createElement(
             "bdi",
             { dir: "ltr" },
             fmtInt(entry.sacks * sackKg()),
           ),
-          " كيلو",
+          " \u0643\u064A\u0644\u0648)",
         ),
         react_shim_default.createElement(
           "span",
