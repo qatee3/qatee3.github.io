@@ -3266,6 +3266,12 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-qall-row .farm-type-btn { padding: 2px 5px; font-size: var(--farm-fs-xs); max-width: 100%; overflow: hidden; }
 .farm-qall-type { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); text-align: center; line-height: 1.35; }
 .farm-qall-total { margin: 0; font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
+/* v184: العلف الوارد — نفس صفوف الإدخال السريع، بثلاث خانات بس */
+.farm-qall-cols.is-in,
+.farm-qall-row.is-in { grid-template-columns: minmax(0, 1fr) 66px 56px; }
+.farm-qall-cols.is-in > span:nth-child(2),
+.farm-qall-cols.is-in > span:nth-child(3) { text-align: center; }
+.farm-qall-sep { margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--ds-hairline); font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
 .farm-qall-note { margin: 0; font-size: var(--farm-fs-sm); color: var(--ds-ink-2); }
 
 /* v135: سجل الدوا والتحصين */
@@ -4553,7 +4559,7 @@ html[data-farm-theme=night] #farmHayPage h1 { color:var(--ink); }
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v183';
+  var APP_VERSION = 'qatee3-v184';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -28434,7 +28440,7 @@ function cycleRecord(barn, row) {
     age: row.age,
   };
 }
-function QuickEntry({ barns, onSaveDays, disabled }) {
+function QuickEntry({ barns, onSaveDays, onAddFeeds, disabled }) {
   const today = todayIso();
   const start = splitIso(today);
   const [day, setDay] = react_shim_default.useState(start.day);
@@ -28443,6 +28449,10 @@ function QuickEntry({ barns, onSaveDays, disabled }) {
   const [rows, setRows] = react_shim_default.useState({});
   const [note, setNote] = react_shim_default.useState("");
   const [ask, setAsk] = react_shim_default.useState(null);
+  /* v184: العلف الوارد لكل العنابر من نفس الشاشة */
+  const [inRows, setInRows] = react_shim_default.useState({});
+  const [inTypes, setInTypes] = react_shim_default.useState({});
+  const [inNote, setInNote] = react_shim_default.useState("");
   const date = isoDate(day, month, year);
   const savedRows = {};
   if (date) {
@@ -28500,6 +28510,45 @@ function QuickEntry({ barns, onSaveDays, disabled }) {
       });
     });
     return out;
+  };
+  const inSacks = (index) => Number((inRows[index] || {}).sacks) || 0;
+  const inType = (index) => {
+    const typed = inTypes[index];
+    if (typed !== undefined) return typed;
+    return feedTypeTotals(barns[index]).lastType || "";
+  };
+  const inEntries = () => {
+    const out = [];
+    barns.forEach((barn, index) => {
+      const sacks = inSacks(index);
+      if (!(sacks > 0)) return;
+      const kg = Math.round(sacks * sackKg() * 100) / 100;
+      out.push({ index, row: { date, kg, type: inType(index) } });
+    });
+    return out;
+  };
+  const saveIncoming = () => {
+    if (disabled) return;
+    if (!date) {
+      setInNote(farmT("التاريخ مش مظبوط. راجع اليوم والشهر والسنة."));
+      return;
+    }
+    if (date > today) {
+      setInNote(farmTF("التاريخ {0} لسه في المستقبل. اكتب تاريخ النهاردة ({1}) أو أي يوم قبله.", [fmtDate(date), fmtDate(today)]));
+      return;
+    }
+    const entries = inEntries();
+    if (entries.length === 0) {
+      setInNote(farmT("اكتب شكاير العلف الوارد في عنبر واحد على الأقل."));
+      return;
+    }
+    if (typeof onAddFeeds === "function") onAddFeeds(entries);
+    const sacks = entries.reduce((sum, item) => sum + item.row.kg / sackKg(), 0);
+    const kg = entries.reduce((sum, item) => sum + item.row.kg, 0);
+    setInRows({});
+    setInNote(
+      `اتضاف علف وارد يوم ${fmtDate(date)} في ${entries.length === 1 ? "عنبر واحد" : `(${fmtInt(entries.length)} عنابر)`}: (${fmtSacks(sacks)} شيكارة) (${fmtInt(kg)} كجم).`,
+    );
   };
   const commit = (entries) => {
     onSaveDays(entries);
@@ -28643,6 +28692,71 @@ function QuickEntry({ barns, onSaveDays, disabled }) {
       ),
     ),
     note ? react_shim_default.createElement("p", { className: "farm-qall-note" }, note) : null,
+    react_shim_default.createElement(
+      "p",
+      { className: "farm-qall-sep" },
+      farmT("العلف الوارد لكل العنابر"),
+    ),
+    react_shim_default.createElement(
+      "div",
+      { className: "farm-qall-cols is-in" },
+      react_shim_default.createElement("span", null, farmT("العنبر")),
+      react_shim_default.createElement("span", null, farmT("نوع العلف")),
+      react_shim_default.createElement("span", null, farmT("شكاير واردة")),
+    ),
+    react_shim_default.createElement(
+      "div",
+      { className: "farm-qall-list" },
+      barns.map((barn, index) => {
+        const name = quickHouseName(barn, index);
+        return react_shim_default.createElement(
+          "div",
+          { className: "farm-qall-row is-in", key: index },
+          react_shim_default.createElement(
+            "div",
+            { className: "farm-qall-name" },
+            react_shim_default.createElement("bdi", null, name),
+          ),
+          react_shim_default.createElement(FeedTypeSelect, {
+            label: farmTF("نوع العلف الوارد في {0}", [name]),
+            value: inType(index),
+            onChange: (type) => setInTypes({ ...inTypes, [index]: type }),
+            disabled,
+          }),
+          react_shim_default.createElement("input", {
+            className: "farm-input farm-qall-input",
+            type: "text",
+            inputMode: "decimal",
+            dir: "ltr",
+            value: (inRows[index] || {}).sacks || "",
+            placeholder: "0",
+            "aria-label": farmTF("شكاير العلف الوارد في {0}", [name]),
+            disabled,
+            onChange: (event) => setInRows({ ...inRows, [index]: { sacks: cleanNumber(event.target.value) } }),
+          }),
+        );
+      }),
+    ),
+    (() => {
+      const sacks = barns.reduce((sum, barn, index) => sum + inSacks(index), 0);
+      return sacks > 0
+        ? react_shim_default.createElement(
+            "p",
+            { className: "farm-qall-total" },
+            farmTF("إجمالي الوارد: ({0} شيكارة) ({1} كجم)", [fmtSacks(sacks), fmtInt(sacks * sackKg())]),
+          )
+        : null;
+    })(),
+    react_shim_default.createElement(
+      "div",
+      { className: "farm-actions" },
+      react_shim_default.createElement(
+        FileButton,
+        { variant: "primary", compact: true, onClick: saveIncoming, disabled },
+        farmT("حفظ العلف الوارد لكل العنابر"),
+      ),
+    ),
+    inNote ? react_shim_default.createElement("p", { className: "farm-qall-note" }, inNote) : null,
     ask
       ? react_shim_default.createElement(ConfirmDialog, {
           title: farmT("اليوم ده مسجل قبل كده"),
@@ -29908,6 +30022,20 @@ function App() {
       }),
     );
   };
+  /* v184: شحنة العلف الواردة من الإدخال السريع بتتحفظ زي شحنة صفحة العنبر بالظبط */
+  const addFeeds = (entries) => {
+    if (!entries.length) return;
+    write(
+      barns.map((barn, position) => {
+        const rows = entries.filter((entry) => entry.index === position);
+        if (!rows.length) return barn;
+        return {
+          ...barn,
+          received: [...barn.received, ...rows.map((entry) => entry.row)],
+        };
+      }),
+    );
+  };
   const removeDay = (index, date) => {
     write(
       barns.map((barn, position) =>
@@ -30834,6 +30962,7 @@ function App() {
       /* @__PURE__ */ react_shim_default.createElement(QuickEntry, {
         barns,
         onSaveDays: saveDays,
+        onAddFeeds: addFeeds,
         disabled: !saved.ready,
       }),
       /* @__PURE__ */ react_shim_default.createElement(CompareHouses, {
