@@ -2840,6 +2840,13 @@ FARM_STRINGS.en = {
 "آخر 7 أيام": "Last 7 days",
 "أول يوم": "First day",
 "النسخة فيها كل عنبر ببياناته، وكل يوم مسجل، وكل شحنة علف، وكمان الوضع اللي انت ظابطه. بتنزل ملف على التليفون، وتقدر تحتفظ بيه أو تبعته لنفسك.": "The backup holds every house with its data, every recorded day, every feed shipment, and your settings too. It downloads a file to your phone that you can keep or send to yourself.",
+"النسخة فيها كل عنبر ببياناته، وكل يوم مسجل، وكل شحنة علف، وكمان الوضع اللي انت ظابطه. بتنزل ملف على التليفون، وتقدر تحتفظ بيه أو تبعته لنفسك. ومعاها كمان سجل استلام التبن، وهو مفصول خالص عن أرقام العنابر.": "The backup holds every house with its data, every recorded day, every feed shipment, and your settings too. It downloads a file to your phone that you can keep or send to yourself. It also carries the hay intake log, kept completely separate from the house figures.",
+"العلف الوارد لكل العنابر": "Incoming feed for all houses",
+"شكاير واردة": "Sacks received",
+"حفظ العلف الوارد لكل العنابر": "Save incoming feed for all houses",
+"تنقل بياناتك على الكمبيوتر": "Move your data to a computer",
+"افتح نفس اللينك على الكمبيوتر، ونزّل النسخة من التليفون، وبعدين اضغط «اختار ملف النسخة» هنا في الكمبيوتر واختار الملف. نفس الملف بيرجّع العنابر وسجل التبن مع بعض.": "Open the same link on the computer, download the backup from the phone, then tap «Choose the backup file» here on the computer and pick the file. The same file brings back the houses and the hay log together.",
+"النسخة بتتنزّل على الجهاز اللي إنت عليه، ومفيش حاجة بتتبعت لأي سيرفر. ومفيش حاجة بتتستبدل على الكمبيوتر غير لما توافق على المعاينة.": "The backup is downloaded on the device you are using, and nothing is sent to any server. Nothing is replaced on the computer until you approve the preview.",
 "نزّل نسخة احتياطية": "Download a backup",
 "انسخ نص النسخة": "Copy the backup text",
 "اعرض نص النسخة": "Show the backup text",
@@ -2922,8 +2929,8 @@ FARM_STRINGS.en = {
 "۰۱۲۳۴۵۶۷۸۹": "0123456789",
 "الأدنى · الحالي · الأعلى": "Lowest · current · highest",
 "جرب تطبيق «قطيع» المخصص لمتابعة عنابر تربية دجاج التسمين: العلف المستهلك والوارد والمتبقي، النافق ونسبته، الأوزان ومعامل التحويل، والبيع — كله في مكان واحد وبيتحفظ على تليفونك.\n\n": "Try «Qatee3», made for following broiler houses: feed used, received and left, deaths and their rate, weights and feed conversion, and sales, all in one place and saved on your phone.\n\n",
-"بيشتغل على أي مزرعة، وعربي بالكامل، ومجاني.\n\n": "It works on any farm, and it is free.\n\n",
-"افتح اللينك من الموبايل وأضيفه للشاشة الرئيسية.": "Open the link on your phone and add it to your home screen.",
+"بيشتغل على أي مزرعة، وعربي بالكامل وانجليزي كمان، ومجاني.\n\n": "It works on any farm, in full Arabic and English too, and it is free.\n\n",
+"افتح اللينك من الموبايل وضيفه للشاشة الرئيسية.": "Open the link on your phone and add it to your home screen.",
 "لسه مفيش دوا أو تحصين مسجل في العنبر ده.": "No medication or vaccination recorded in this house yet.",
 "لسه مفيش بيع مسجل.": "No sales recorded yet.",
 "وزنة واحدة": "one weighing",
@@ -4718,7 +4725,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v202';
+  var APP_VERSION = 'qatee3-v203';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27860,8 +27867,8 @@ function ThemeSwitch({ value, onChange }) {
 var SHARE_LINK = "https://qatee3.github.io/";
 var SHARE_TEXT =
   farmT("جرب تطبيق «قطيع» المخصص لمتابعة عنابر تربية دجاج التسمين: العلف المستهلك والوارد والمتبقي، النافق ونسبته، الأوزان ومعامل التحويل، والبيع — كله في مكان واحد وبيتحفظ على تليفونك.\n\n") +
-  farmT("بيشتغل على أي مزرعة، وعربي بالكامل، ومجاني.\n\n") +
-  farmT("افتح اللينك من الموبايل وأضيفه للشاشة الرئيسية.");
+  farmT("بيشتغل على أي مزرعة، وعربي بالكامل وانجليزي كمان، ومجاني.\n\n") +
+  farmT("افتح اللينك من الموبايل وضيفه للشاشة الرئيسية.");
 function shareMessage() {
   return SHARE_TEXT + "\n" + SHARE_LINK;
 }
