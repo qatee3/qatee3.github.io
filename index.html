@@ -3208,9 +3208,28 @@ html[data-farm-page="settings"] .farm-page .file-group-head { margin-bottom: 4px
 .farm-auto-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* ---------- تنبيهات أسفل الشاشة (تذكير اليوم وتنبيه النافق) ---------- */
+/* v186: التنبيهات والتذكيرات بقت فوق تحت الهيدر مباشرة، مش طايرة تحت الشاشة */
 .farm-notice {
-  position: fixed; inset-inline: 10px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  z-index: 900; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+  position: fixed; inset-inline: 10px;
+  top: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px) + 8px);
+  bottom: auto;
+  z-index: 65; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+}
+html.farm-update-on .farm-notice {
+  top: calc(var(--farm-update-h) + var(--farm-nav-h) + env(safe-area-inset-top, 0px) + 8px);
+}
+/* الصفحة بتوسّع من فوق بمقدار التنبيه عشان مفيش حاجة تتغطى */
+html.farm-notice-on #root {
+  padding-top: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px) + var(--farm-notice-h, 0px));
+}
+html.farm-update-on.farm-notice-on #root {
+  padding-top: calc(var(--farm-update-h) + var(--farm-nav-h) + env(safe-area-inset-top, 0px) + var(--farm-notice-h, 0px));
+}
+html.farm-notice-on[data-farm-page="hay"] #farmHayPage {
+  padding-top: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px) + var(--farm-notice-h, 0px));
+}
+html.farm-update-on.farm-notice-on[data-farm-page="hay"] #farmHayPage {
+  padding-top: calc(var(--farm-update-h) + var(--farm-nav-h) + env(safe-area-inset-top, 0px) + var(--farm-notice-h, 0px));
 }
 .farm-notice:empty { display: none; }
 .farm-notice-card {
@@ -4563,7 +4582,7 @@ html[data-farm-theme=night] #farmHayPage h1 { color:var(--ink); }
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v185';
+  var APP_VERSION = 'qatee3-v186';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -32434,6 +32453,15 @@ function calcDayList(barns) {
       card.appendChild(close);
       host.appendChild(card);
     });
+    var root = document.documentElement;
+    if (items.length) {
+      root.classList.add("farm-notice-on");
+      var boxH = host.offsetHeight;
+      root.style.setProperty("--farm-notice-h", (boxH ? boxH + 8 : 0) + "px");
+    } else {
+      root.classList.remove("farm-notice-on");
+      root.style.setProperty("--farm-notice-h", "0px");
+    }
     var lk = look();
     if (lk.remind === "on" && items.length && document.hidden && !dismissed("remindpush")) {
       var hasRemind = false;
@@ -32501,6 +32529,8 @@ function calcDayList(barns) {
     setInterval(render, 60000);
     setInterval(autoBackup, 6 * 3600 * 1000);
     document.addEventListener("visibilitychange", render);
+    window.addEventListener("resize", render);
+    window.addEventListener("orientationchange", render);
     window.addEventListener("storage", function (event) {
       if (!event.key || event.key === "farm.v1" || event.key.indexOf("farm.look") === 0 || event.key === "farm.theme") render();
     });
