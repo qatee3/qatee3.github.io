@@ -4617,7 +4617,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v189';
+  var APP_VERSION = 'qatee3-v190';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -19415,7 +19415,7 @@ function readBarns(stored) {
     stored && typeof stored === "object" && Array.isArray(stored.barns)
       ? stored.barns
       : [];
-  const count = list.length === 0 ? DEFAULT_BARN_COUNT : list.length;
+  const count = list.length;
   return Array.from({ length: count }, (_, index) => {
     const saved =
       list[index] && typeof list[index] === "object" ? list[index] : {};
@@ -27452,10 +27452,9 @@ function ClearBarns({ barns, disabled, onClear }) {
 }
 
 // ../../downloads/farm-app/src/App.tsx
+/* v190: التطبيق مش بيفترض ٨ عنابر — جهاز جديد بيبدأ من غير ولا عنبر */
 var initialData = {
-  barns: Array.from({ length: DEFAULT_BARN_COUNT }, (_, index) =>
-    emptyBarn(index),
-  ),
+  barns: [],
 };
 function Formula({ name, math }) {
   return /* @__PURE__ */ react_shim_default.createElement(
@@ -30403,7 +30402,7 @@ function App() {
         {
           label: farmT("\u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644"),
           collapsible: true,
-          heading: farmTF("العنابر ({0})", [fmtInt(barns.length)]),
+          heading: barns.length ? farmTF("العنابر ({0})", [fmtInt(barns.length)]) : farmT("العنابر"),
         },
         barns.map((barn, index) =>
           /* @__PURE__ */ react_shim_default.createElement(BarnCard, {
@@ -31644,7 +31643,7 @@ function migrateBarn(barn, saved) {
 }
 function readBarns(stored) {
   const list = stored && typeof stored === "object" && Array.isArray(stored.barns) ? stored.barns : [];
-  const count = list.length === 0 ? DEFAULT_BARN_COUNT : list.length;
+  const count = list.length;
   return Array.from({ length: count }, (_, index) => {
     const saved = list[index] && typeof list[index] === "object" ? list[index] : {};
     const base = { ...emptyBarn(index), ...saved, days: readDays(saved.days), received: readReceived(saved.received), sales: readSales(saved.sales), meds: Array.isArray(saved.meds) ? saved.meds : [] };
