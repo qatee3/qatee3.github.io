@@ -3489,8 +3489,16 @@ html[data-farm-theme=night] #farmHayPage h1 { color:var(--ink); }
   #farmHayPage .row-body .acts{display:flex;gap:8px}
   #farmHayPage .note{min-height:18px;margin:8px 0 0;font-size:var(--fs-xs);color:var(--ink2)}
   #farmHayPage .note.bad{color:var(--danger);font-weight:700}
-  #farmHayPage .listhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
-  #farmHayPage .listhead span{font-size:var(--fs-xs);color:var(--ink2);font-weight:700}
+  /* v183: سجل التبن مطوي بسهم زي طيات التطبيق (نفس .farm-collapse-head) */
+  #farmHayPage .hay-ledger{margin:0 0 12px}
+  #farmHayPage .hay-ledger .farm-collapse-head{margin:0}
+  #farmHayPage .hay-ledger .farm-collapse-body{padding-top:10px}
+  #farmHayPage .hay-ledger.is-open .farm-collapse-body{display:block}
+  #farmHayPage .hay-ledger.is-open .farm-collapse-chev{transform:rotate(180deg)}
+  #farmHayPage .hay-ledger.is-open .farm-collapse-peek{display:none}
+  #farmHayPage .hay-ledger .farm-collapse-peek{text-align:left;font-variant-numeric:tabular-nums}
+  #farmHayPage .hay-ledger .farm-collapse-peek span{display:block}
+  #farmHayPage .hay-ledger .farm-collapse-text{min-width:0}
   #farmHayPage .empty{margin:6px 0;color:var(--ink2);font-size:var(--fs-sm)}
   #farmHayPage .sup{border:1px solid var(--hair);border-radius:var(--radius-sm);padding:10px;margin:0 0 10px;background:var(--field)}
   #farmHayPage .sup-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -3622,13 +3630,22 @@ html[data-farm-theme=night] #farmHayPage h1 { color:var(--ink); }
     <p class="note" id="note"></p>
   </section>
 
-  <section class="card">
-    <div class="listhead">
-      <h2>العربيات المسجلة</h2>
-      <span id="count"></span>
+  <section class="hay-ledger" id="hayLedger">
+    <button class="farm-collapse-head" id="hayLedgerHead" type="button" aria-expanded="false" aria-controls="hayLedgerBody">
+      <span class="farm-collapse-text">
+        <span class="file-group-label">استلام تبن</span>
+        <span class="file-group-heading">العربيات المسجلة</span>
+      </span>
+      <span class="farm-collapse-peek" id="hayLedgerPeek">
+        <span id="count"></span>
+        <span id="hayLedgerTotal"></span>
+      </span>
+      <span class="farm-collapse-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+    </button>
+    <div class="farm-collapse-body" id="hayLedgerBody">
+      <p class="empty" id="empty">لسه مفيش عربيات مسجلة. سجّل أول عربية من الفورم اللي فوق.</p>
+      <div id="suppliers"></div>
     </div>
-    <p class="empty" id="empty">لسه مفيش عربيات مسجلة. سجّل أول عربية من الفورم اللي فوق.</p>
-    <div id="suppliers"></div>
   </section>
 
   <p class="foot">البيانات محفوظة على التليفون ده بس، والصفحة شغالة من غير نت.</p>
@@ -3663,6 +3680,7 @@ html[data-farm-theme=night] #farmHayPage h1 { color:var(--ink); }
   if (window.__qatee3HayPage) return;
   window.__qatee3HayPage = true;
   var KEY = "qatee3.hay.v1";
+  var LEDGER_KEY = "qatee3.hay.ledger";
   var LIMIT = 3;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -3928,11 +3946,28 @@ html[data-farm-theme=night] #farmHayPage h1 { color:var(--ink); }
     };
   }
 
+  function ledgerOpen() {
+    try { return localStorage.getItem(LEDGER_KEY) === "1"; } catch (err) { return false; }
+  }
+  function setLedgerOpen(open) {
+    try { localStorage.setItem(LEDGER_KEY, open ? "1" : "0"); } catch (err) {}
+  }
+  function paintLedger(list) {
+    var total = 0;
+    list.forEach(function (group) { total += group.net; });
+    $("count").textContent = state.deliveries.length ? state.deliveries.length + " عربية" : "";
+    $("hayLedgerTotal").textContent = state.deliveries.length ? "صافي " + fmt(total) + " كجم" : "";
+    var open = ledgerOpen();
+    var section = $("hayLedger");
+    section.className = "hay-ledger" + (open ? " is-open" : "");
+    $("hayLedgerHead").setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
   function render() {
     var list = groupBySupplier();
     var host = $("suppliers");
     host.textContent = "";
-    $("count").textContent = state.deliveries.length ? state.deliveries.length + " عربية" : "";
+    paintLedger(list);
     $("empty").hidden = state.deliveries.length > 0;
 
     list.forEach(function (group) {
@@ -4079,6 +4114,10 @@ html[data-farm-theme=night] #farmHayPage h1 { color:var(--ink); }
     });
   }
 
+  $("hayLedgerHead").addEventListener("click", function () {
+    setLedgerOpen(!ledgerOpen());
+    render();
+  });
   ["gross", "tare", "sacks", "sackkg"].forEach(function (id) {
     $(id).addEventListener("input", paintCalc);
   });
@@ -4112,6 +4151,19 @@ html[data-farm-theme=night] #farmHayPage h1 { color:var(--ink); }
   $("dialog").addEventListener("click", function (event) {
     if (event.target === event.currentTarget) $("dialog").hidden = true;
   });
+
+  /* النسخة الاحتياطية بترجّع سجل التبن من بره الصفحة، فبنجدد من التخزين */
+  window.__qatee3HayReload = function () {
+    state = load();
+    editingId = null;
+    pendingDelete = null;
+    openRows = {};
+    openSuppliers = {};
+    setEditing(null);
+    note("");
+    paintCalc();
+    render();
+  };
 
   $("date").value = todayIso();
   paintCalc();
@@ -4501,7 +4553,7 @@ html[data-farm-theme=night] #farmHayPage h1 { color:var(--ink); }
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v182';
+  var APP_VERSION = 'qatee3-v183';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -26357,6 +26409,53 @@ function farmSettingsLabel(settings) {
   if (typeof settings.fh === "number" && settings.fh !== 1) parts.push(farmT("خانات ") + (settings.fh + 1) + farmT(" من 4"));
   return parts.join(" \xB7 ");
 }
+/* v183: سجل استلام التبن بيدخل النسخة الاحتياطية في مفتاح لوحده، بعيد عن العنابر خالص. */
+var HAY_LEDGER_KEY = "qatee3.hay.v1";
+function cleanHayLedger(rows) {
+  if (!Array.isArray(rows)) return [];
+  var out = [];
+  for (var i = 0; i < rows.length; i += 1) {
+    var d = rows[i];
+    if (!d || typeof d !== "object") continue;
+    var supplier = typeof d.supplier === "string" ? d.supplier.trim() : "";
+    var gross = Number(d.gross);
+    if (!supplier || !isFinite(gross) || gross <= 0) continue;
+    var tare = Number(d.tare);
+    var sacks = Number(d.sacks);
+    var sackKg = Number(d.sackKg);
+    out.push({
+      id: typeof d.id === "string" && d.id ? d.id : "d" + Date.now() + i,
+      supplier: supplier,
+      truck: typeof d.truck === "string" ? d.truck : "",
+      date: /^\d{4}-\d{2}-\d{2}$/.test(String(d.date || "")) ? d.date : "",
+      gross: gross,
+      tare: isFinite(tare) && tare > 0 ? tare : 0,
+      sacks: isFinite(sacks) && sacks > 0 ? Math.round(sacks) : 0,
+      sackKg: isFinite(sackKg) && sackKg > 0 ? sackKg : 0,
+      at: typeof d.at === "string" && d.at ? d.at : new Date().toISOString(),
+    });
+  }
+  return out;
+}
+function readHayLedger() {
+  try {
+    var raw = localStorage.getItem(HAY_LEDGER_KEY);
+    if (!raw) return [];
+    var parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.deliveries)) return [];
+    return cleanHayLedger(parsed.deliveries);
+  } catch (err) {
+    return [];
+  }
+}
+function writeHayLedger(rows) {
+  try {
+    localStorage.setItem(HAY_LEDGER_KEY, JSON.stringify({ deliveries: rows }));
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
 function farmBackupText(barns) {
   return JSON.stringify({
     app: "farm-log",
@@ -26365,6 +26464,7 @@ function farmBackupText(barns) {
     settings: readFarmSettings(),
     barns: compactBarns(barns),
     archive: readArchive(),
+    hay: readHayLedger(),
   });
 }
 function readBackup(text) {
@@ -26395,6 +26495,11 @@ function readBackup(text) {
   const barns = readBarns(parsed);
   const settings = cleanFarmSettings(parsed.settings);
   const archive = Array.isArray(parsed.archive) ? parsed.archive : [];
+  const hay = cleanHayLedger(parsed.hay);
+  const haySuppliers = [];
+  for (const row of hay) {
+    if (haySuppliers.indexOf(row.supplier) < 0) haySuppliers.push(row.supplier);
+  }
   let days = 0;
   let shipments = 0;
   let barnsWithData = 0;
@@ -26418,7 +26523,7 @@ function readBackup(text) {
       if (!last || day.date > last) last = day.date;
     }
   }
-  if (barnsWithData === 0 && archive.length === 0) {
+  if (barnsWithData === 0 && archive.length === 0 && hay.length === 0) {
     return {
       ok: false,
       error:
@@ -26430,7 +26535,19 @@ function readBackup(text) {
     barns,
     settings,
     archive,
-    summary: { barnsWithData, days, shipments, first, last, sacks, deaths, archived: archive.length },
+    hay: hay.length > 0 ? hay : null,
+    summary: {
+      barnsWithData,
+      days,
+      shipments,
+      first,
+      last,
+      sacks,
+      deaths,
+      archived: archive.length,
+      hay: hay.length,
+      haySuppliers: haySuppliers.length,
+    },
   };
 }
 function sizeLabel(bytes) {
@@ -26509,6 +26626,7 @@ function Backup({
       barns: result.barns,
       settings: result.settings,
       archive: result.archive,
+      hay: result.hay,
       summary: result.summary,
       name,
       bytes: size,
@@ -26531,11 +26649,14 @@ function Backup({
   };
   const apply = () => {
     if (!pending) return;
-    onRestore(pending.barns, pending.settings, pending.archive);
+    onRestore(pending.barns, pending.settings, pending.archive, pending.hay);
     setRestoreNote(
       farmTF("رجعت النسخة: {0} يوم في {1} عنبر. كل الأرقام اللي في الملف بقت على الصفحة.", [fmtInt(pending.summary.days), fmtInt(pending.summary.barnsWithData)]) +
       (pending.summary.archived
         ? farmTF(" ومعاها {0} دورة في الأرشيف.", [fmtInt(pending.summary.archived)])
+        : "") +
+      (pending.summary.hay
+        ? farmTF(" ومعاها {0} عربية تبن لـ {1} مورد.", [fmtInt(pending.summary.hay), fmtInt(pending.summary.haySuppliers)])
         : "") +
         (pending.settings
           ? farmTF(" ورجع كمان الوضع من النسخة: {0}.", [farmSettingsLabel(pending.settings)])
@@ -26557,7 +26678,7 @@ function Backup({
     /* @__PURE__ */ react_shim_default.createElement(
       Paragraph,
       null,
-      farmT("\u0627\u0644\u0646\u0633\u062E\u0629 \u0641\u064A\u0647\u0627 \u0643\u0644 \u0639\u0646\u0628\u0631 \u0628\u0628\u064A\u0627\u0646\u0627\u062A\u0647\u060C \u0648\u0643\u0644 \u064A\u0648\u0645 \u0645\u0633\u062C\u0644\u060C \u0648\u0643\u0644 \u0634\u062D\u0646\u0629 \u0639\u0644\u0641\u060C \u0648\u0643\u0645\u0627\u0646 \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064A \u0627\u0646\u062A \u0638\u0627\u0628\u0637\u0647. \u0628\u062A\u0646\u0632\u0644 \u0645\u0644\u0641 \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u064A\u0641\u0648\u0646\u060C \u0648\u062A\u0642\u062F\u0631 \u062A\u062D\u062A\u0641\u0638 \u0628\u064A\u0647 \u0623\u0648 \u062A\u0628\u0639\u062A\u0647 \u0644\u0646\u0641\u0633\u0643."),
+      farmT("\u0627\u0644\u0646\u0633\u062E\u0629 \u0641\u064A\u0647\u0627 \u0643\u0644 \u0639\u0646\u0628\u0631 \u0628\u0628\u064A\u0627\u0646\u0627\u062A\u0647\u060C \u0648\u0643\u0644 \u064A\u0648\u0645 \u0645\u0633\u062C\u0644\u060C \u0648\u0643\u0644 \u0634\u062D\u0646\u0629 \u0639\u0644\u0641\u060C \u0648\u0643\u0645\u0627\u0646 \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064A \u0627\u0646\u062A \u0638\u0627\u0628\u0637\u0647. \u0628\u062A\u0646\u0632\u0644 \u0645\u0644\u0641 \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u064A\u0641\u0648\u0646\u060C \u0648\u062A\u0642\u062F\u0631 \u062A\u062D\u062A\u0641\u0638 \u0628\u064A\u0647 \u0623\u0648 \u062A\u0628\u0639\u062A\u0647 \u0644\u0646\u0641\u0633\u0643. \u0648\u0645\u0639\u0627\u0647\u0627 \u0643\u0645\u0627\u0646 \u0633\u062C\u0644 \u0627\u0633\u062A\u0644\u0627\u0645 \u0627\u0644\u062A\u0628\u0646\u060C \u0648\u0647\u0648 \u0645\u0641\u0635\u0648\u0644 \u062E\u0627\u0644\u0635 \u0639\u0646 \u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0639\u0646\u0627\u0628\u0631."),
     ),
     /* @__PURE__ */ react_shim_default.createElement(
       "div",
@@ -26869,6 +26990,30 @@ function Backup({
                 ),
               ),
             ),
+            pending.summary.hay
+              ? /* @__PURE__ */ react_shim_default.createElement(
+                  "div",
+                  { className: "farm-stat" },
+                  /* @__PURE__ */ react_shim_default.createElement(
+                    "div",
+                    { className: "farm-stat-line" },
+                    /* @__PURE__ */ react_shim_default.createElement(
+                      "span",
+                      { className: "farm-stat-label" },
+                      farmT("عربيات تبن"),
+                    ),
+                    /* @__PURE__ */ react_shim_default.createElement(
+                      "span",
+                      { className: "farm-stat-value" },
+                      /* @__PURE__ */ react_shim_default.createElement(
+                        "bdi",
+                        { dir: "ltr" },
+                        fmtInt(pending.summary.hay),
+                      ),
+                    ),
+                  ),
+                )
+              : null,
             /* @__PURE__ */ react_shim_default.createElement(
               "div",
               { className: "farm-stat" },
@@ -28144,8 +28289,9 @@ function AutoBackupBlock(props) {
       setNote(result.error);
       return;
     }
-    props.onRestore(result.barns, result.settings, result.archive);
-    setNote(farmT("رجعت النسخة التلقائية: ") + fmtInt(result.summary.days) + farmT(" يوم في ") + fmtInt(result.summary.barnsWithData) + farmT(" عنبر."));
+    props.onRestore(result.barns, result.settings, result.archive, result.hay);
+    setNote(farmT("رجعت النسخة التلقائية: ") + fmtInt(result.summary.days) + farmT(" يوم في ") + fmtInt(result.summary.barnsWithData) + farmT(" عنبر.") +
+      (result.summary.hay ? farmT(" ومعاها ") + fmtInt(result.summary.hay) + farmT(" عربية تبن.") : ""));
   };
   return react_shim_default.createElement(
     "div",
@@ -29807,9 +29953,17 @@ function App() {
     });
     setOpen({ 0: true });
   };
-  const restore = (next, nextSettings, nextArchive) => {
+  const restore = (next, nextSettings, nextArchive, nextHay) => {
     if (!saved.ready) return;
     setStored({ barns: compactBarns(next) });
+    /* v183: سجل التبن بيتستبدل باللي في النسخة بس لو النسخة فيها عربيات.
+       نسخة قديمة مفيهاش تبن، أو نسخة من غير ولا عربية، مش بتلمس اللي على التليفون. */
+    if (Array.isArray(nextHay) && nextHay.length > 0) {
+      writeHayLedger(nextHay);
+      try {
+        if (typeof window.__qatee3HayReload === "function") window.__qatee3HayReload();
+      } catch (err) {}
+    }
     if (Array.isArray(nextArchive)) {
       writeArchive(nextArchive);
       setArchive(nextArchive);
@@ -32162,18 +32316,27 @@ function calcDayList(barns) {
   function autoBackup() {
     var lk = look();
     if (lk.autoBak === "off") return;
-    var raw = null;
-    try { raw = localStorage.getItem("farm.v1"); } catch (e) { return; }
-    if (!raw) return;
     var stored = null;
-    try { stored = JSON.parse(raw); } catch (e) { return; }
-    if (!stored || !Array.isArray(stored.barns)) return;
+    try {
+      var raw = localStorage.getItem("farm.v1");
+      if (raw) stored = JSON.parse(raw);
+    } catch (e) { stored = null; }
+    var barns = stored && Array.isArray(stored.barns) ? stored.barns : [];
     var hasData = false;
-    for (var i = 0; i < stored.barns.length; i += 1) {
-      var barn = stored.barns[i] || {};
+    for (var i = 0; i < barns.length; i += 1) {
+      var barn = barns[i] || {};
       if (Number(barn.placed) > 0 || (Array.isArray(barn.days) && barn.days.length > 0) || (Array.isArray(barn.received) && barn.received.length > 0)) hasData = true;
     }
-    if (!hasData) return;
+    /* v183: سجل التبن لوحده كفاية عشان النسخة التلقائية تتحفظ */
+    var hayRows = [];
+    try {
+      var hayRaw = localStorage.getItem("qatee3.hay.v1");
+      if (hayRaw) {
+        var hayParsed = JSON.parse(hayRaw);
+        if (hayParsed && Array.isArray(hayParsed.deliveries)) hayRows = hayParsed.deliveries;
+      }
+    } catch (e) { hayRows = []; }
+    if (!hasData && hayRows.length === 0) return;
     var snap = null;
     try { snap = JSON.parse(localStorage.getItem("farm.autobak") || "null"); } catch (e) { snap = null; }
     var now = Date.now();
@@ -32183,7 +32346,8 @@ function calcDayList(barns) {
       version: 2,
       savedAt: new Date().toISOString(),
       settings: settingsForBackup(),
-      barns: stored.barns,
+      barns: barns,
+      hay: hayRows,
     });
     try { localStorage.setItem("farm.autobak", JSON.stringify({ at: now, text: text })); } catch (e) {}
   }
