@@ -11,7 +11,8 @@
     --hair:rgba(36,26,24,.16); --line:rgba(36,26,24,.22);
     --page:#f7f5f1; --card:#fffdfa; --panel:#ede7dd; --field:#fbf9f5;
     --danger:#ed313e; --danger-wash:rgba(237,49,62,.08); --danger-line:rgba(237,49,62,.4);
-    --ok:#2f6b57;
+    /* أخضر التطبيق (نفس توكن النجاح في قطيع) — والدرجة الأغمق للكلام الصغير عشان يبان */
+    --ok:#73a89a; --ok-ink:#3b7a68; --ok-wash:rgba(115,168,154,.16);
     --radius:12px; --radius-sm:8px; --ctl:44px;
     --fs:15px; --fs-sm:13px; --fs-xs:12px;
   }
@@ -45,6 +46,8 @@
   .cell{background:var(--panel);border-radius:var(--radius-sm);padding:8px 10px}
   .cell .k{display:block;font-size:var(--fs-xs);color:var(--ink2);font-weight:600}
   .cell .v{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+  .cell .v.bad{color:var(--danger)}
+  .cell .v.ok{color:var(--ok-ink)}
   .cell .u{font-size:12px;font-weight:600;color:var(--ink2)}
   .cell.wide{grid-column:1/-1}
   .warn{margin:10px 0 0;border:1px solid var(--danger-line);background:var(--danger-wash);color:var(--danger);
@@ -85,11 +88,15 @@
   .row-head .sum span{font-size:11px;font-weight:600;color:var(--ink2)}
   .row-head .st{grid-column:2 / -1;font-size:11px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
   .row-head .st.bad{color:var(--danger)}
+  .row-head .st.ok{color:var(--ok-ink)}
   .row-body{padding:0 0 10px 22px}
   .row-body dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:0 0 8px;font-size:var(--fs-xs)}
   .row-body dt{color:var(--ink2);font-weight:600;margin:0}
   .row-body dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
   .row-body dd.bad{color:var(--danger)}
+  .row-body dd.ok{color:var(--ok-ink)}
+  .totals b.ok{color:var(--ok-ink)}
+  .totals b.bad{color:var(--danger)}
   .row-body .del,.row-body .edit{min-height:34px;font-size:var(--fs-xs);padding:4px 12px}
   .more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:6px;
     min-height:38px;border:1px dashed var(--line);border-radius:var(--radius-sm);background:transparent;
@@ -266,14 +273,15 @@
     var sacksWeight = num(d.sacks) > 0 && num(d.sackKg) > 0 ? num(d.sacks) * num(d.sackKg) : null;
     var diff = sacksWeight === null ? null : net - sacksWeight;
     var pct = diff === null || net <= 0 ? null : (diff / net) * 100;
-    return { net: net, sacksWeight: sacksWeight, diff: diff, pct: pct, bad: pct !== null && Math.abs(pct) > LIMIT };
+    /* v180: التحذير الأحمر للحالة اللي هو خسران فيها بس — الوزن في صالحه بيبقى أخضر مهما كان الفرق */
+    return { net: net, sacksWeight: sacksWeight, diff: diff, pct: pct, bad: pct !== null && pct > LIMIT };
   }
 
   function diffWords(n) {
-    if (n.diff === null || !isFinite(n.diff)) return { text: "—", bad: false, short: "—" };
-    if (Math.abs(n.diff) < 0.005) return { text: "مطابق لوزن الشكاير", bad: false, short: "مطابق" };
-    if (n.diff > 0) return { text: "إنت خسران " + fmt(n.diff) + " كجم", bad: true, short: "خسران " + fmt(n.diff) + " كجم" };
-    return { text: "الوزن في صالحك " + fmt(-n.diff) + " كجم", bad: false, short: "في صالحك " + fmt(-n.diff) + " كجم" };
+    if (n.diff === null || !isFinite(n.diff)) return { text: "—", bad: false, state: "", short: "—" };
+    if (Math.abs(n.diff) < 0.005) return { text: "مطابق لوزن الشكاير", bad: false, state: "", short: "مطابق" };
+    if (n.diff > 0) return { text: "إنت خسران " + fmt(n.diff) + " كجم", bad: true, state: "bad", short: "خسران " + fmt(n.diff) + " كجم" };
+    return { text: "الوزن في صالحك " + fmt(-n.diff) + " كجم", bad: false, state: "ok", short: "في صالحك " + fmt(-n.diff) + " كجم" };
   }
 
   function readForm() {
@@ -297,7 +305,7 @@
     $("cSacksNote").textContent = n.sacksWeight === null ? (draft.sacks > 0 ? "اكتب متوسط الشوال" : "اكتب عدد الشكاير ومتوسط الشوال") : draft.sacks + " شيكارة × " + fmt(draft.sackKg);
     var words = diffWords(n);
     $("cDiff").textContent = words.text;
-    $("cDiff").style.color = words.bad ? "var(--danger)" : "";
+    $("cDiff").className = "v" + (words.state ? " " + words.state : "");
     $("cPct").textContent = n.pct === null ? "" : fmt(Math.abs(n.pct)) + "٪ من الصافي";
     var warn = $("warn");
     if (n.bad) {
@@ -494,7 +502,7 @@
       totals.className = "totals";
       var totalWords = diffWords({ diff: group.diff });
       totals.innerHTML = "عدد العربيات <b>" + group.count + "</b> · إجمالي الصافي <b>" + fmt(group.net) + " كجم</b> · <b" +
-        (totalWords.bad ? ' class="bad"' : "") + ">" + totalWords.text + "</b>";
+        (totalWords.state ? ' class="' + totalWords.state + '"' : "") + ">" + totalWords.text + "</b>";
       card.appendChild(totals);
 
       var shown = group.rows;
@@ -529,7 +537,7 @@
 
         var words = diffWords(n);
         var status = document.createElement("span");
-        status.className = "st" + (words.bad ? " bad" : "");
+        status.className = "st" + (words.state ? " " + words.state : "");
         status.textContent = words.short + (n.pct === null ? "" : " · " + fmt(Math.abs(n.pct)) + "٪");
 
         head.appendChild(chev);
@@ -546,12 +554,12 @@
           var body = document.createElement("div");
           body.className = "row-body";
           var dl = document.createElement("dl");
-          var add = function (label, value, bad) {
+          var add = function (label, value, state) {
             var dt = document.createElement("dt");
             dt.textContent = label;
             var dd = document.createElement("dd");
             dd.textContent = value;
-            if (bad) dd.className = "bad";
+            if (state) dd.className = state;
             dl.appendChild(dt);
             dl.appendChild(dd);
           };
@@ -560,7 +568,7 @@
           add("الصافي", fmt(n.net) + " كجم (" + fmt(n.net / 1000) + " طن)");
           add("الشكاير", num(d.sacks) > 0 ? d.sacks + " شيكارة × " + (num(d.sackKg) > 0 ? fmt(num(d.sackKg)) : "—") + " كجم" : "مش مسجلة");
           add("الوزن من الشكاير", n.sacksWeight === null ? "—" : fmt(n.sacksWeight) + " كجم");
-          add("الفرق", n.diff === null ? "—" : diffWords(n).text + (n.pct === null ? "" : " (" + fmt(Math.abs(n.pct)) + "٪)"), n.bad);
+          add("الفرق", n.diff === null ? "—" : diffWords(n).text + (n.pct === null ? "" : " (" + fmt(Math.abs(n.pct)) + "٪)"), diffWords(n).state);
           body.appendChild(dl);
 
           var acts = document.createElement("div");
