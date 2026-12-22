@@ -3358,7 +3358,6 @@ html[data-farm-locked] .farm-stop { display: none !important; }
 /* v142: تنبيهات المزرعة */
 .farm-alerts { display: none; margin: 10px 0 2px; }
 html[data-farm-page="daily"] .farm-alerts { display: block; }
-.farm-alerts-empty { margin: 0; font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink-2); }
 .farm-alerts-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
 .farm-alerts-title { font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
 .farm-alert { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 7px 9px; border: 1px solid var(--ds-hairline); border-radius: 9px; background: var(--farm-panel); }
@@ -4582,7 +4581,7 @@ html[data-farm-theme=night] #farmHayPage h1 { color:var(--ink); }
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v186';
+  var APP_VERSION = 'qatee3-v187';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -24582,16 +24581,12 @@ function buildAlerts(barns, look) {
   return out;
 }
 function AlertStrip({ alerts, onDismiss, onClearAll }) {
+  /* v187: مفيش تنبيهات = مفيش سطر ولا مساحة فاضية، العنابر تبدأ على طول */
+  if (!alerts || alerts.length === 0) return null;
   return react_shim_default.createElement(
     "div",
     { className: "farm-alerts", dir: farmDir() },
-    alerts.length === 0
-      ? react_shim_default.createElement(
-          "p",
-          { className: "farm-alerts-empty" },
-          farmT("مفيش حاجة محتاجة انتباهك دلوقتي."),
-        )
-      : react_shim_default.createElement(
+    react_shim_default.createElement(
           react_shim_default.Fragment,
           null,
           react_shim_default.createElement(
