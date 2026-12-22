@@ -1306,6 +1306,7 @@ html.farm-drawer-open .farm-drawer { display: flex; animation: farm-drawer-in .1
   padding: 12px; cursor: pointer; width: 100%;
 }
 .farm-drawer-link[aria-current="page"] { background: var(--farm-panel); }
+a.farm-drawer-link { display: block; text-decoration: none; box-sizing: border-box; }
 .farm-drawer-link:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: -2px; }
 
 /* phone width guard: nothing may push the document wider than the screen */
@@ -3415,6 +3416,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   <button class="farm-drawer-link" type="button" data-page="summary" data-en="House summary">ملخص العنابر</button>
   <button class="farm-drawer-link" type="button" data-page="archive" data-en="Archive">الأرشيف</button>
   <button class="farm-drawer-link" type="button" data-page="calc" data-en="How it is calculated">طريقة الحساب</button>
+  <a class="farm-drawer-link" href="./hay.html" data-en="Hay intake">استلام تبن</a>
   <button class="farm-drawer-link" type="button" data-page="settings" data-en="Settings">الإعدادات</button>
   <button class="farm-drawer-link" type="button" data-page="backup" data-en="Backup">النسخ الاحتياطي</button>
   <button class="farm-drawer-link" type="button" data-page="about" data-en="About the app">عن التطبيق</button>
@@ -3803,7 +3805,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v176';
+  var APP_VERSION = 'qatee3-v177';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -31087,7 +31089,11 @@ function calcDayList(barns) {
   if (drawerCloseBtn) drawerCloseBtn.addEventListener("click", function () { closeDrawer(); navBtn.focus(); });
   drawer.addEventListener("click", function (event) {
     var link = event.target.closest ? event.target.closest(".farm-drawer-link") : null;
-    if (link) { setPage(link.getAttribute("data-page")); return; }
+    if (link) {
+      var target = link.getAttribute("data-page");
+      if (target) setPage(target);
+      return;
+    }
     var themeBtn = event.target.closest ? event.target.closest(".farm-theme-btn") : null;
     if (themeBtn) setTheme(themeBtn.getAttribute("data-theme"));
   });
