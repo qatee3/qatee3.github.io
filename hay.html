@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5f1">
+<title>استلام تبن</title>
+<style>
+  :root{
+    --ink:#241a18; --ink2:#4a3b36; --ink3:#6d5c55;
+    --hair:rgba(36,26,24,.16); --line:rgba(36,26,24,.22);
+    --page:#f7f5f1; --card:#fffdfa; --panel:#ede7dd; --field:#fbf9f5;
+    --danger:#ed313e; --danger-wash:rgba(237,49,62,.08); --danger-line:rgba(237,49,62,.4);
+    --ok:#2f6b57;
+    --radius:12px; --radius-sm:8px; --ctl:44px;
+    --fs:15px; --fs-sm:13px; --fs-xs:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--page); color:var(--ink);
+    font-family:"Segoe UI",Tahoma,system-ui,-apple-system,"Noto Naskh Arabic",sans-serif;
+    font-size:var(--fs); line-height:1.6;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:14px 16px 40px}
+  @media (min-width:900px){ .wrap{padding:26px 60px 60px} }
+  .kicker{margin:6px 0 2px;font-size:var(--fs-xs);font-weight:700;color:var(--ink3);letter-spacing:.02em}
+  h1{margin:0 0 4px;font-size:24px;line-height:1.3}
+  .sub{margin:0 0 14px;color:var(--ink2);font-size:var(--fs-sm)}
+  .card{background:var(--card);border:1px solid var(--hair);border-radius:var(--radius);padding:12px;margin:0 0 12px}
+  h2{margin:0;font-size:16px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grid .full{grid-column:1/-1}
+  .f{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .f label{font-size:var(--fs-xs);font-weight:700;color:var(--ink2)}
+  .f input{
+    width:100%;min-height:var(--ctl);padding:8px 10px;border:1px solid var(--line);
+    border-radius:var(--radius-sm);background:var(--field);color:var(--ink);
+    font-family:inherit;font-size:16px;font-weight:600;
+  }
+  .f input:focus{outline:2px solid var(--ink);outline-offset:1px}
+  .hint{font-size:11px;color:var(--ink3);font-weight:500}
+  .calc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
+  .cell{background:var(--panel);border-radius:var(--radius-sm);padding:8px 10px}
+  .cell .k{display:block;font-size:var(--fs-xs);color:var(--ink2);font-weight:600}
+  .cell .v{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+  .cell .u{font-size:12px;font-weight:600;color:var(--ink2)}
+  .cell.wide{grid-column:1/-1}
+  .warn{margin:10px 0 0;border:1px solid var(--danger-line);background:var(--danger-wash);color:var(--danger);
+    border-radius:var(--radius-sm);padding:10px 12px;font-weight:700;font-size:var(--fs-sm)}
+  .warn[hidden]{display:none}
+  .actions{display:flex;gap:8px;margin-top:10px}
+  button{font-family:inherit;cursor:pointer}
+  .btn{flex:1;min-height:var(--ctl);border-radius:var(--radius-sm);border:1.5px solid var(--ink2);
+    background:var(--field);color:var(--ink);font-size:var(--fs);font-weight:700;padding:8px 10px}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fffdfa}
+  .btn.small{flex:0 0 auto;min-height:34px;font-size:var(--fs-xs);padding:4px 10px}
+  .btn.ghost{background:transparent}
+  .note{min-height:18px;margin:8px 0 0;font-size:var(--fs-xs);color:var(--ink2)}
+  .note.bad{color:var(--danger);font-weight:700}
+  .listhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .listhead span{font-size:var(--fs-xs);color:var(--ink2);font-weight:700}
+  .empty{margin:6px 0;color:var(--ink2);font-size:var(--fs-sm)}
+  .sup{border:1px solid var(--hair);border-radius:var(--radius-sm);padding:10px;margin:0 0 10px;background:var(--field)}
+  .sup-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .sup-head h3{margin:0;font-size:15px}
+  .totals{margin:6px 0 8px;font-size:var(--fs-xs);color:var(--ink2);font-weight:600}
+  .totals b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .row{padding:9px 0;border-top:1px solid var(--hair)}
+  .row:first-child{border-top:0}
+  .row-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+  .row-top .t{font-weight:700;font-size:var(--fs-sm);font-variant-numeric:tabular-nums;min-width:0}
+  .row-right{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .row-sub{display:block;margin-top:2px;color:var(--ink2);font-size:var(--fs-xs);font-weight:600}
+  .row .d{font-weight:800;font-variant-numeric:tabular-nums;font-size:var(--fs-sm)}
+  .row .d.bad{color:var(--danger)}
+  .dialog[hidden]{display:none}
+  .dialog{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(12,10,8,.55)}
+  .sheet{width:min(360px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:14px}
+  .sheet h2{margin:0 0 8px}
+  .sheet pre{margin:0 0 10px;white-space:pre-wrap;word-break:break-word;background:var(--panel);
+    border-radius:var(--radius-sm);padding:10px;font-family:inherit;font-size:var(--fs-sm);line-height:1.7}
+  .foot{margin-top:14px;text-align:center;font-size:11px;color:var(--ink3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">صفحة منفصلة — مش جزء من قطيع</p>
+  <h1>استلام تبن</h1>
+  <p class="sub">سجّل كل عربية تبن. الصفحة تحسب الصافي من الميزان، وتقارنه بالوزن اللي المفروض يطلع من عدد الشكاير، وتنبهك لو الفرق كبير.</p>
+
+  <section class="card">
+    <div class="grid">
+      <div class="f full">
+        <label for="supplier">المورد</label>
+        <input id="supplier" type="text" list="suppliersList" autocomplete="off" placeholder="اسم المورد">
+        <datalist id="suppliersList"></datalist>
+      </div>
+      <div class="f">
+        <label for="truck">نمرة العربية</label>
+        <input id="truck" type="text" autocomplete="off" inputmode="text" placeholder="مثال: 1234 أ ب ج">
+      </div>
+      <div class="f">
+        <label for="date">التاريخ</label>
+        <input id="date" type="date">
+      </div>
+      <div class="f">
+        <label for="gross">الوزن القائم (كجم)</label>
+        <input id="gross" type="number" inputmode="decimal" step="any" min="0" placeholder="9000">
+      </div>
+      <div class="f">
+        <label for="tare">الوزن الفارغ (كجم)</label>
+        <input id="tare" type="number" inputmode="decimal" step="any" min="0" placeholder="3200">
+      </div>
+      <div class="f">
+        <label for="sacks">عدد الشكاير</label>
+        <input id="sacks" type="number" inputmode="numeric" step="1" min="0" placeholder="57">
+      </div>
+      <div class="f">
+        <label for="sackkg">متوسط وزن الشوال (كجم)</label>
+        <input id="sackkg" type="number" inputmode="decimal" step="any" min="0" placeholder="50">
+        <span class="hint">اختياري — زن 10 شكاير واقسم على 10</span>
+      </div>
+    </div>
+
+    <div class="calc">
+      <div class="cell"><span class="k">الصافي من الميزان</span><span class="v" id="cNet">—</span><span class="u" id="cNetTons"></span></div>
+      <div class="cell"><span class="k">الوزن من الشكاير</span><span class="v" id="cSacks">—</span><span class="u" id="cSacksNote"></span></div>
+      <div class="cell wide"><span class="k">الفرق بينهم</span><span class="v" id="cDiff">—</span><span class="u" id="cPct"></span></div>
+    </div>
+
+    <p class="warn" id="warn" hidden></p>
+    <div class="actions">
+      <button class="btn primary" id="save" type="button">سجّل العربية</button>
+    </div>
+    <p class="note" id="note"></p>
+  </section>
+
+  <section class="card">
+    <div class="listhead">
+      <h2>العربيات المسجلة</h2>
+      <span id="count"></span>
+    </div>
+    <p class="empty" id="empty">لسه مفيش عربيات مسجلة. سجّل أول عربية من الفورم اللي فوق.</p>
+    <div id="suppliers"></div>
+  </section>
+
+  <p class="foot">البيانات محفوظة على التليفون ده بس، والصفحة شغالة من غير نت.</p>
+</div>
+
+<div class="dialog" id="dialog" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="تقرير المورد">
+    <h2 id="dlgTitle">تقرير المورد</h2>
+    <pre id="dlgText" dir="rtl"></pre>
+    <div class="actions">
+      <a class="btn primary" id="dlgWa" href="#" target="_blank" rel="noopener">واتساب</a>
+      <button class="btn" id="dlgCopy" type="button">انسخ النص</button>
+      <button class="btn ghost" id="dlgClose" type="button">إغلاق</button>
+    </div>
+    <p class="note" id="dlgNote"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "qatee3.hay.v1";
+  var LIMIT = 3;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var num = function (value) {
+    var n = Number(String(value == null ? "" : value).replace(/,/g, "."));
+    return isFinite(n) && n > 0 ? n : 0;
+  };
+  var fmt = function (value) {
+    if (value === null || value === undefined || !isFinite(value)) return "—";
+    var rounded = Math.round(value * 100) / 100;
+    var parts = String(rounded).split(".");
+    var whole = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return parts[1] ? whole + "." + parts[1] : whole;
+  };
+  var fmtSigned = function (value) {
+    if (!isFinite(value)) return "—";
+    return (value > 0 ? "+" : value < 0 ? "−" : "") + fmt(Math.abs(value));
+  };
+  var todayIso = function () {
+    var d = new Date();
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  };
+  var fmtDate = function (iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return "من غير تاريخ";
+    var p = String(iso).split("-");
+    return p[2] + "/" + p[1] + "/" + p[0];
+  };
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return { deliveries: [] };
+      var parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.deliveries)) return { deliveries: [] };
+      parsed.deliveries = parsed.deliveries.filter(function (d) {
+        return d && typeof d === "object" && num(d.gross) > 0;
+      });
+      return parsed;
+    } catch (err) {
+      return { deliveries: [] };
+    }
+  }
+  function save(state) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  var state = load();
+
+  function deliveryNumbers(d) {
+    var net = Math.max(num(d.gross) - num(d.tare), 0);
+    var sacksWeight = num(d.sacks) > 0 && num(d.sackKg) > 0 ? num(d.sacks) * num(d.sackKg) : null;
+    var diff = sacksWeight === null ? null : net - sacksWeight;
+    var pct = diff === null || net <= 0 ? null : (diff / net) * 100;
+    return { net: net, sacksWeight: sacksWeight, diff: diff, pct: pct, bad: pct !== null && Math.abs(pct) > LIMIT };
+  }
+
+  function readForm() {
+    return {
+      supplier: $("supplier").value.trim(),
+      truck: $("truck").value.trim(),
+      date: $("date").value || todayIso(),
+      gross: num($("gross").value),
+      tare: num($("tare").value),
+      sacks: Math.round(num($("sacks").value)),
+      sackKg: num($("sackkg").value),
+    };
+  }
+
+  function paintCalc() {
+    var draft = readForm();
+    var n = deliveryNumbers(draft);
+    $("cNet").textContent = draft.gross > 0 ? fmt(n.net) + " كجم" : "—";
+    $("cNetTons").textContent = draft.gross > 0 && n.net > 0 ? "= " + fmt(n.net / 1000) + " طن" : "";
+    $("cSacks").textContent = n.sacksWeight === null ? "—" : fmt(n.sacksWeight) + " كجم";
+    $("cSacksNote").textContent = n.sacksWeight === null ? (draft.sacks > 0 ? "اكتب متوسط الشوال" : "اكتب عدد الشكاير ومتوسط الشوال") : draft.sacks + " شيكارة × " + fmt(draft.sackKg);
+    $("cDiff").textContent = n.diff === null ? "—" : fmtSigned(n.diff) + " كجم";
+    $("cPct").textContent = n.pct === null ? "" : fmtSigned(n.pct) + "٪ من الصافي";
+    var warn = $("warn");
+    if (n.bad) {
+      warn.hidden = false;
+      warn.textContent = "الفرق " + fmtSigned(n.pct) + "٪ — أكتر من " + LIMIT + "٪. الوزن مش مطابق لعدد الشكاير، متستلمش قبل ما تتأكد من الوزن الفارغ ومن إن التذكرة بتاعة العربية دي.";
+    } else {
+      warn.hidden = true;
+      warn.textContent = "";
+    }
+  }
+
+  function note(text, bad) {
+    var el = $("note");
+    el.textContent = text || "";
+    el.className = "note" + (bad ? " bad" : "");
+  }
+
+  function addDelivery() {
+    var draft = readForm();
+    if (!draft.supplier) { note("اكتب اسم المورد الأول.", true); $("supplier").focus(); return; }
+    if (!(draft.gross > 0)) { note("اكتب الوزن القائم من تذكرة الميزان.", true); $("gross").focus(); return; }
+    if (draft.tare > 0 && draft.tare >= draft.gross) { note("الوزن الفارغ أكبر من القائم — راجع الأرقام.", true); $("tare").focus(); return; }
+    var n = deliveryNumbers(draft);
+    if (!(n.net > 0)) { note("الصافي طلع صفر — راجع القائم والفارغ.", true); return; }
+    state.deliveries.push({
+      id: "d" + Date.now() + Math.floor(Math.random() * 1000),
+      supplier: draft.supplier,
+      truck: draft.truck,
+      date: draft.date,
+      gross: draft.gross,
+      tare: draft.tare,
+      sacks: draft.sacks,
+      sackKg: draft.sackKg,
+      at: new Date().toISOString(),
+    });
+    if (!save(state)) { note("مقدرتش أحفظ على التليفون. جرّب تاني.", true); return; }
+    note(n.bad
+      ? "اتسجلت، بس خد بالك: الفرق " + fmtSigned(n.pct) + "٪."
+      : "اتسجلت. الصافي " + fmt(n.net) + " كجم.");
+    $("truck").value = "";
+    $("gross").value = "";
+    $("tare").value = "";
+    $("sacks").value = "";
+    $("sackkg").value = "";
+    $("date").value = todayIso();
+    paintCalc();
+    render();
+  }
+
+  function groupBySupplier() {
+    var map = {};
+    var order = [];
+    state.deliveries.forEach(function (d) {
+      var key = d.supplier;
+      if (!map[key]) { map[key] = []; order.push(key); }
+      map[key].push(d);
+    });
+    order.sort(function (a, b) { return a.localeCompare(b, "ar"); });
+    return order.map(function (key) {
+      var rows = map[key].slice().sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+        return String(b.at).localeCompare(String(a.at));
+      });
+      var net = 0, diff = 0, flagged = 0;
+      rows.forEach(function (d) {
+        var n = deliveryNumbers(d);
+        net += n.net;
+        if (n.diff !== null) diff += n.diff;
+        if (n.bad) flagged += 1;
+      });
+      return { supplier: key, rows: rows, count: rows.length, net: net, diff: diff, flagged: flagged };
+    });
+  }
+
+  function supplierReport(group) {
+    var lines = ["تقرير تبن — " + group.supplier];
+    lines.push("العربيات: " + group.count);
+    lines.push("إجمالي الصافي: " + fmt(group.net) + " كجم (" + fmt(group.net / 1000) + " طن)");
+    lines.push("إجمالي الفرق: " + fmtSigned(group.diff) + " كجم" + (group.net > 0 ? " (" + fmtSigned((group.diff / group.net) * 100) + "٪)" : ""));
+    if (group.flagged > 0) lines.push("عربيات فوق " + LIMIT + "٪: " + group.flagged);
+    lines.push("");
+    group.rows.slice().reverse().forEach(function (d) {
+      var n = deliveryNumbers(d);
+      var bits = ["• " + fmtDate(d.date)];
+      if (d.truck) bits.push("عربية " + d.truck);
+      bits.push("قائم " + fmt(num(d.gross)) + " كجم");
+      if (num(d.tare) > 0) bits.push("فارغ " + fmt(num(d.tare)) + " كجم");
+      bits.push("صافي " + fmt(n.net) + " كجم");
+      if (n.sacksWeight !== null) bits.push(d.sacks + " شيكارة × " + fmt(num(d.sackKg)) + " = " + fmt(n.sacksWeight) + " كجم");
+      if (n.pct !== null) bits.push("فرق " + fmtSigned(n.diff) + " كجم (" + fmtSigned(n.pct) + "٪)");
+      lines.push(bits.join(" · "));
+    });
+    return lines.join("\n");
+  }
+
+  function openReport(supplier) {
+    var group = groupBySupplier().filter(function (g) { return g.supplier === supplier; })[0];
+    if (!group) return;
+    var text = supplierReport(group);
+    $("dlgTitle").textContent = "تقرير المورد — " + group.supplier;
+    $("dlgText").textContent = text;
+    $("dlgWa").href = "https://wa.me/?text=" + encodeURIComponent(text);
+    $("dlgNote").textContent = "";
+    $("dialog").hidden = false;
+    $("dlgCopy").onclick = function () {
+      var done = function (ok) {
+        $("dlgNote").textContent = ok ? "اتنسخ. الصقه في واتساب." : "النسخ مش مسموح — علّم على النص وانسخه بإيدك.";
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+          return;
+        }
+      } catch (err) {}
+      done(false);
+    };
+  }
+
+  function render() {
+    var list = groupBySupplier();
+    var host = $("suppliers");
+    host.textContent = "";
+    $("count").textContent = state.deliveries.length ? state.deliveries.length + " عربية" : "";
+    $("empty").hidden = state.deliveries.length > 0;
+
+    list.forEach(function (group) {
+      var card = document.createElement("article");
+      card.className = "sup";
+
+      var head = document.createElement("div");
+      head.className = "sup-head";
+      var title = document.createElement("h3");
+      title.textContent = group.supplier;
+      var reportBtn = document.createElement("button");
+      reportBtn.type = "button";
+      reportBtn.className = "btn small";
+      reportBtn.textContent = "تقرير المورد";
+      reportBtn.addEventListener("click", function () { openReport(group.supplier); });
+      head.appendChild(title);
+      head.appendChild(reportBtn);
+      card.appendChild(head);
+
+      var totals = document.createElement("p");
+      totals.className = "totals";
+      totals.innerHTML = "عدد العربيات <b>" + group.count + "</b> · إجمالي الصافي <b>" + fmt(group.net) + " كجم</b> · إجمالي الفرق <b" +
+        (group.diff > 0 ? ' class="bad"' : "") + ">" + fmtSigned(group.diff) + " كجم</b>";
+      card.appendChild(totals);
+
+      group.rows.forEach(function (d) {
+        var n = deliveryNumbers(d);
+        var row = document.createElement("div");
+        row.className = "row";
+
+        var top = document.createElement("div");
+        top.className = "row-top";
+        var t = document.createElement("span");
+        t.className = "t";
+        t.textContent = fmtDate(d.date) + (d.truck ? " · عربية " + d.truck : "");
+        top.appendChild(t);
+
+        var right = document.createElement("div");
+        right.className = "row-right";
+        var pct = document.createElement("span");
+        pct.className = "d" + (n.bad ? " bad" : "");
+        pct.textContent = n.pct === null ? "—" : fmtSigned(n.pct) + "٪";
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn small ghost";
+        del.textContent = "حذف";
+        del.addEventListener("click", function () {
+          if (!confirm("تحذف عربية " + fmtDate(d.date) + " للمورد " + d.supplier + "؟")) return;
+          state.deliveries = state.deliveries.filter(function (x) { return x.id !== d.id; });
+          save(state);
+          render();
+        });
+        right.appendChild(pct);
+        right.appendChild(del);
+        top.appendChild(right);
+
+        var sub = document.createElement("span");
+        sub.className = "row-sub";
+        sub.textContent = "قائم " + fmt(num(d.gross)) + " · فارغ " + fmt(num(d.tare)) + " · صافي " + fmt(n.net) + " كجم" +
+          (n.sacksWeight !== null ? " · " + d.sacks + " شيكارة × " + fmt(num(d.sackKg)) : "");
+
+        row.appendChild(top);
+        row.appendChild(sub);
+        card.appendChild(row);
+      });
+
+      host.appendChild(card);
+    });
+
+    var dl = $("suppliersList");
+    dl.textContent = "";
+    list.forEach(function (group) {
+      var opt = document.createElement("option");
+      opt.value = group.supplier;
+      dl.appendChild(opt);
+    });
+  }
+
+  ["gross", "tare", "sacks", "sackkg"].forEach(function (id) {
+    $(id).addEventListener("input", paintCalc);
+  });
+  $("save").addEventListener("click", addDelivery);
+  $("dlgClose").addEventListener("click", function () { $("dialog").hidden = true; });
+  $("dialog").addEventListener("click", function (event) {
+    if (event.target === event.currentTarget) $("dialog").hidden = true;
+  });
+
+  $("date").value = todayIso();
+  paintCalc();
+  render();
+})();
+</script>
+</body>
+</html>
