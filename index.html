@@ -1834,6 +1834,9 @@ html[data-farm-page="daily"] .farm-onboard-card { display: block; }
 .farm-onboard-title { margin: 0 0 6px; font-size: calc(var(--farm-fs) + 2px); font-weight: 700; color: var(--ds-ink); }
 .farm-onboard-lead { margin: 0 0 10px; font-size: var(--farm-fs); line-height: 1.6; color: var(--ds-ink-2); }
 .farm-onboard-actions { margin: 8px 0 0; }
+.farm-linkbtn { font: inherit; font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink-2);
+  background: transparent; border: 0; padding: 2px 0; cursor: pointer; text-decoration: underline;
+  text-underline-offset: 3px; }
 </style>
 
 <style>
@@ -3206,6 +3209,11 @@ html[data-farm-page="settings"] .farm-page .file-group-head { margin-bottom: 4px
 .farm-auto-line { margin: 0 0 6px; font-size: var(--farm-fs-sm); line-height: 1.5; color: var(--ds-ink-2); }
 .farm-auto-line b { color: var(--ds-ink); }
 .farm-auto-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+/* v189: طريق الكمبيوتر */
+.farm-pc { margin: 10px 0 2px; padding: 10px 12px; border: 1px dashed var(--ds-hairline); border-radius: 10px; background: var(--farm-field); }
+.farm-pc-title { margin: 0 0 4px; font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
+.farm-pc-line { margin: 0 0 4px; font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink-2); }
+.farm-pc-line:last-child { margin-bottom: 0; }
 
 /* ---------- تنبيهات أسفل الشاشة (تذكير اليوم وتنبيه النافق) ---------- */
 /* v186: التنبيهات والتذكيرات بقت فوق تحت الهيدر مباشرة، مش طايرة تحت الشاشة */
@@ -4609,7 +4617,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v188';
+  var APP_VERSION = 'qatee3-v189';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -26808,6 +26816,25 @@ function Backup({
       onRestore,
     }),
     /* @__PURE__ */ react_shim_default.createElement(
+      "div",
+      { className: "farm-pc" },
+      /* @__PURE__ */ react_shim_default.createElement(
+        "p",
+        { className: "farm-pc-title" },
+        farmT("تنقل بياناتك على الكمبيوتر"),
+      ),
+      /* @__PURE__ */ react_shim_default.createElement(
+        "p",
+        { className: "farm-pc-line" },
+        farmT("افتح نفس اللينك على الكمبيوتر، ونزّل النسخة من التليفون، وبعدين اضغط «اختار ملف النسخة» هنا في الكمبيوتر واختار الملف. نفس الملف بيرجّع العنابر وسجل التبن مع بعض."),
+      ),
+      /* @__PURE__ */ react_shim_default.createElement(
+        "p",
+        { className: "farm-pc-line" },
+        farmT("النسخة بتتنزّل على الجهاز اللي إنت عليه، ومفيش حاجة بتتبعت لأي سيرفر. ومفيش حاجة بتتستبدل على الكمبيوتر غير لما توافق على المعاينة."),
+      ),
+    ),
+    /* @__PURE__ */ react_shim_default.createElement(
       "h4",
       { className: "farm-sub" },
       farmT("\u0631\u062C\u0651\u0639 \u0646\u0633\u062E\u0629"),
@@ -29867,6 +29894,32 @@ function App() {
     }
   });
   const [houseCount, setHouseCount] = react_shim_default.useState("8");
+  const [showCount, setShowCount] = react_shim_default.useState(false);
+  /* v189: أول ما يفتح التطبيق من غير عنابر — خطوة واحدة: أضف عنبرك الأول */
+  const startFirstBarn = function () {
+    if (!saved.ready) return;
+    /* العنابر الافتراضية موجودة في الذاكرة بس؛ بنحفظها عشان الصفحة تبقى فيها عنبر فعلاً */
+    write(barns.length ? barns : [emptyBarn(0)]);
+    setOpen({ 0: true });
+    setOnboard(false);
+    try {
+      window.localStorage.setItem("farm.onboard", "1");
+    } catch (err) {}
+    setTimeout(function () {
+      try {
+        var heads = document.querySelectorAll(".farm-collapse-head");
+        var target = null;
+        for (var i = 0; i < heads.length; i += 1) {
+          if (heads[i].textContent.indexOf("التفاصيل") >= 0) { target = heads[i]; break; }
+        }
+        if (!target) target = heads[0];
+        if (target) {
+          if (target.getAttribute("aria-expanded") === "false") target.click();
+          if (target.scrollIntoView) target.scrollIntoView({ block: "start", behavior: "smooth" });
+        }
+      } catch (err) {}
+    }, 150);
+  };
   const applyHouseCount = function () {
     if (!saved.ready) return;
     const wanted = Math.round(Number(houseCount));
@@ -30272,20 +30325,13 @@ function App() {
             /* @__PURE__ */ react_shim_default.createElement(
               "p",
               { className: "farm-onboard-title" },
-              farmT("ابدأ من هنا"),
+              farmT("أضف عنبرك الأول"),
             ),
             /* @__PURE__ */ react_shim_default.createElement(
               "p",
               { className: "farm-onboard-lead" },
-              farmT("اكتب عدد العنابر اللي عندك، والتطبيق هيظبط العنابر على العدد ده. بعد كده افتح أول عنبر: اكتب نوع الكتكوت وعدد الكتاكيت المستلمة، وبعدها سجّل يومك الأول من «السجل اليومي»."),
+              farmT("عنبر واحد بس عشان تبدأ. اضغط الزرار، وبعدها اكتب عدد الكتاكيت اللي دخلت العنبر، وسجّل يومك الأول من «السجل اليومي»."),
             ),
-            react_shim_default.createElement(Field, {
-              label: farmT("عدد العنابر عندك"),
-              value: houseCount,
-              placeholder: "8",
-              onChange: setHouseCount,
-              disabled: !saved.ready,
-            }),
             /* @__PURE__ */ react_shim_default.createElement(
               "div",
               { className: "farm-actions farm-onboard-actions" },
@@ -30294,17 +30340,51 @@ function App() {
                 {
                   variant: "primary",
                   compact: true,
-                  onClick: applyHouseCount,
+                  onClick: startFirstBarn,
                   disabled: !saved.ready,
                 },
-                farmT("ظبط العنابر"),
+                farmT("أضف عنبرك الأول"),
               ),
             ),
-            /* @__PURE__ */ react_shim_default.createElement(
-              "p",
-              { className: "farm-feed-note" },
-              farmT("تقدر تزود عنابر أو تحذفها في أي وقت من تحت."),
-            ),
+            showCount
+              ? /* @__PURE__ */ react_shim_default.createElement(
+                  react_shim_default.Fragment,
+                  null,
+                  react_shim_default.createElement(Field, {
+                    label: farmT("عدد العنابر عندك"),
+                    value: houseCount,
+                    placeholder: "8",
+                    onChange: setHouseCount,
+                    disabled: !saved.ready,
+                  }),
+                  /* @__PURE__ */ react_shim_default.createElement(
+                    "div",
+                    { className: "farm-actions farm-onboard-actions" },
+                    /* @__PURE__ */ react_shim_default.createElement(
+                      FileButton,
+                      {
+                        variant: "secondary",
+                        compact: true,
+                        onClick: applyHouseCount,
+                        disabled: !saved.ready,
+                      },
+                      farmT("ظبط العنابر"),
+                    ),
+                  ),
+                )
+              : /* @__PURE__ */ react_shim_default.createElement(
+                  "p",
+                  { className: "farm-feed-note" },
+                  /* @__PURE__ */ react_shim_default.createElement(
+                    "button",
+                    {
+                      type: "button",
+                      className: "farm-linkbtn",
+                      onClick: () => setShowCount(true),
+                    },
+                    farmT("عندك أكتر من عنبر؟ اظبط العدد"),
+                  ),
+                ),
           )
         : null,
       saved.message
