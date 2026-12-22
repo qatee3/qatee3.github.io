@@ -2594,6 +2594,17 @@ FARM_STRINGS.en = {
 "واتساب": "WhatsApp",
 "انسخ اللينك": "Copy the link",
 "انسخ النص": "Copy the text",
+"نسخ": "Copy",
+"مشاركة": "Share",
+"إرسال كملف إكسل": "Send as Excel file",
+"إرسال تقرير اليوم": "Send this day's report",
+"اتنسخ. الصقه في واتساب أو أي مكان.": "Copied. Paste it into WhatsApp or anywhere.",
+"اتفتح اختيار المشاركة. اختار التطبيق اللي تحبه.": "Share sheet opened. Pick the app you like.",
+"اتفتح اختيار المشاركة بملف الإكسل {0}.": "Share sheet opened with the Excel file {0}.",
+"نزلت ملف الإكسل {0} في التنزيلات.": "Saved the Excel file {0} to your downloads.",
+"مقدرتش أجهز ملف الإكسل. جرب تاني.": "Couldn't build the Excel file. Try again.",
+"المشاركة والتنزيل ما اشتغلوش. جرب تاني.": "Sharing and downloading both failed. Try again.",
+"التنزيل ما اشتغلش. جرب تاني.": "The download didn't work. Try again.",
 "أضف": "Add",
 "أضف الوزنة": "Add the weighing",
 "امسح العينة": "Clear the sample",
@@ -4678,7 +4689,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v198';
+  var APP_VERSION = 'qatee3-v199';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -23727,15 +23738,57 @@ function ReportDialog({ report, onClose }) {
     try {
       navigator
         .share({ text: report.text })
-        .then(() => setNote(farmT("اتفتح اختيار المشاركة. اختار واتساب.")))
-        .catch(() => setNote(farmT("المشاركة ما اشتغلتش. استخدم «انسخ النص».")));
+        .then(() => setNote(farmT("اتفتح اختيار المشاركة. اختار التطبيق اللي تحبه.")))
+        .catch(() => setNote(farmT("المشاركة ما اشتغلتش. استخدم «نسخ».")));
     } catch (err) {
-      setNote(farmT("المشاركة ما اشتغلتش. استخدم «انسخ النص»."));
+      setNote(farmT("المشاركة ما اشتغلتش. استخدم «نسخ»."));
     }
   };
   const copy = () => {
     copyReportText(report.text).then((ok) =>
       setNote(ok ? farmT("اتنسخ. الصقه في واتساب أو أي مكان.") : farmT("النسخ ما اشتغلش. علّم على النص وانسخه بإيدك.")),
+    );
+  };
+  const sendFile = () => {
+    if (!report.file) return;
+    let bytes = null;
+    try {
+      bytes = report.file.build();
+    } catch (err) {
+      bytes = null;
+    }
+    if (!bytes) {
+      setNote(farmT("مقدرتش أجهز ملف الإكسل. جرب تاني."));
+      return;
+    }
+    const type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    const name = report.file.name;
+    let canFiles = false;
+    try {
+      const file = new File([bytes], name, { type: type });
+      canFiles = typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+      if (canFiles) {
+        navigator.share({ files: [file], title: name }).then(
+          () => setNote(farmTF("اتفتح اختيار المشاركة بملف الإكسل {0}.", [name])),
+          () => {
+            const done = downloadBytes(name, bytes, type);
+            setNote(
+              done
+                ? farmTF("نزلت ملف الإكسل {0} في التنزيلات.", [name])
+                : farmT("المشاركة والتنزيل ما اشتغلوش. جرب تاني."),
+            );
+          },
+        );
+        return;
+      }
+    } catch (err) {
+      canFiles = false;
+    }
+    const ok = downloadBytes(name, bytes, type);
+    setNote(
+      ok
+        ? farmTF("نزلت ملف الإكسل {0} في التنزيلات.", [name])
+        : farmT("التنزيل ما اشتغلش. جرب تاني."),
     );
   };
   react_shim_default.useEffect(() => {
@@ -23775,14 +23828,21 @@ function ReportDialog({ report, onClose }) {
           ? react_shim_default.createElement(
               FileButton,
               { variant: "primary", onClick: share },
-              farmT("شارك"),
+              farmT("مشاركة"),
             )
           : null,
         react_shim_default.createElement(
           FileButton,
           { variant: canShare ? "secondary" : "primary", onClick: copy },
-          farmT("انسخ النص"),
+          farmT("نسخ"),
         ),
+        report.file
+          ? react_shim_default.createElement(
+              FileButton,
+              { variant: "secondary", onClick: sendFile },
+              farmT("إرسال كملف إكسل"),
+            )
+          : null,
         react_shim_default.createElement(
           FileButton,
           { variant: "ghost", onClick: onClose },
@@ -24247,7 +24307,7 @@ function DayReports({ barns, onDay, onCycle }) {
                   if (onDay) onDay(date);
                 },
               },
-              farmT("إرسال تقرير اليوم واتساب"),
+              farmT("إرسال تقرير اليوم"),
             ),
           );
         }),
@@ -24506,6 +24566,195 @@ function buildBarnXlsx(barn) {
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
     `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
     farmTF("<sheets><sheet name=\"سجل العنبر\" sheetId=\"1\" r:id=\"rId1\"/></sheets>", []) +
+    `</workbook>`;
+  const workbookRels =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>` +
+    `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+    `</Relationships>`;
+  const styleRight = 'horizontal="right" vertical="center"';
+  const styles =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+    `<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.##"/></numFmts>` +
+    `<fonts count="3">` +
+    `<font><sz val="11"/><color rgb="FF4D3533"/><name val="Calibri"/></font>` +
+    `<font><b/><sz val="11"/><color rgb="FF3E2B29"/><name val="Calibri"/></font>` +
+    `<font><b/><sz val="14"/><color rgb="FF4D3533"/><name val="Calibri"/></font>` +
+    `</fonts>` +
+    `<fills count="4">` +
+    `<fill><patternFill patternType="none"/></fill>` +
+    `<fill><patternFill patternType="gray125"/></fill>` +
+    `<fill><patternFill patternType="solid"><fgColor rgb="FFE9EEE2"/><bgColor indexed="64"/></patternFill></fill>` +
+    `<fill><patternFill patternType="solid"><fgColor rgb="FFF6F7F1"/><bgColor indexed="64"/></patternFill></fill>` +
+    `</fills>` +
+    `<borders count="2">` +
+    `<border><left/><right/><top/><bottom/><diagonal/></border>` +
+    `<border><left/><right/><top/><bottom style="thin"><color rgb="FFD9D4C7"/></bottom><diagonal/></border>` +
+    `</borders>` +
+    `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+    `<cellXfs count="11">` +
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
+    `<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>` +
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="3" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="164" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight}/></xf>` +
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment ${styleRight} wrapText="1"/></xf>` +
+    `<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${styleRight} wrapText="1"/></xf>` +
+    `</cellXfs>` +
+    `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>` +
+    `</styleSheet>`;
+  return zipStore([
+    { name: "[Content_Types].xml", data: contentTypes },
+    { name: "_rels/.rels", data: rels },
+    { name: "xl/workbook.xml", data: workbook },
+    { name: "xl/_rels/workbook.xml.rels", data: workbookRels },
+    { name: "xl/styles.xml", data: styles },
+    { name: "xl/worksheets/sheet1.xml", data: sheet },
+  ]);
+}
+/* v199: تقرير اليوم كملف إكسل */
+function buildDayXlsx(barns, date) {
+  const rows = dayRowsOn(barns, date);
+  const farm = calcFarm(barnsAsOf(barns, date));
+  const dec = (value) => (value === null || value === void 0 ? "" : Math.round(value * 100) / 100);
+  const head = [
+    farmT("العنبر"),
+    farmT("كتاكيت"),
+    farmT("حية"),
+    farmT("نافق"),
+    farmT("نافق ٪"),
+    farmT("الشكاير"),
+    farmT("العلف (كيلو)"),
+    farmT("نوع العلف"),
+    farmT("الوزن (جم)"),
+    farmT("معامل التحويل"),
+  ];
+  const data = rows.map(function (item) {
+    const asOf = calcBarn(barnAsOf(item.barn, date));
+    const day = item.day || {};
+    const sacks = day.sacks || 0;
+    return [
+      houseLabel(item.barn, item.index),
+      asOf.placed > 0 ? asOf.placed : "",
+      asOf.placed > 0 ? asOf.alive : "",
+      day.deaths > 0 ? day.deaths : "",
+      dec(asOf.mortalityPct),
+      sacks > 0 ? sacks : "",
+      sacks > 0 ? Math.round(sacks * sackKg() * 100) / 100 : "",
+      splitLabel(day) || "",
+      day.followW > 0 ? day.followW : "",
+      asOf.fcr === null ? "" : dec(asOf.fcr),
+    ];
+  });
+  let totSacks = 0;
+  let totDeaths = 0;
+  rows.forEach(function (item) {
+    totSacks += (item.day && item.day.sacks) || 0;
+    totDeaths += (item.day && item.day.deaths) || 0;
+  });
+  const totals = [
+    farmT("المجموع"),
+    farm.placed > 0 ? farm.placed : "",
+    farm.placed > 0 ? farm.alive : "",
+    totDeaths > 0 ? totDeaths : "",
+    dec(farm.mortalityPct),
+    totSacks > 0 ? totSacks : "",
+    totSacks > 0 ? Math.round(totSacks * sackKg() * 100) / 100 : "",
+    "",
+    "",
+    farm.fcr === null ? "" : dec(farm.fcr),
+  ];
+  const widthOf = (col) => {
+    let widest = 0;
+    data.forEach(function (row) {
+      const value = row[col];
+      const text = typeof value === "number" ? xlsxGroup(value) : value;
+      widest = Math.max(widest, xlsxTextWidth(text));
+    });
+    const headWord = String(head[col])
+      .split(/\s+/)
+      .reduce(function (best, word) {
+        return Math.max(best, xlsxTextWidth(word));
+      }, 0);
+    return Math.min(22, Math.max(9, Math.round((Math.max(widest, headWord) + 2.2) * 10) / 10));
+  };
+  const widths = head.map(function (title, col) {
+    return widthOf(col);
+  });
+  const styleOf = (col, alt) => {
+    if (col === 4 || col === 6 || col === 9) return alt ? 8 : 7;
+    if (col === 7) return alt ? 4 : 3;
+    if (col === 0) return alt ? 4 : 3;
+    return alt ? 6 : 5;
+  };
+  const title = farmTF("{0} · تقرير يوم {1}", [farmT("قطيع"), xlsxDateText(date)]);
+  const titleCells =
+    `<c r="A1" s="1" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(title)}</t></is></c>` +
+    [1, 2, 3, 4, 5, 6, 7, 8, 9].map((col) => `<c r="${xlsxColumn(col + 1)}1" s="1"/>`).join("");
+  const headCells = head
+    .map((text, col) => xlsxCellXml(text, "2", xlsxColumn(col + 1) + "3"))
+    .join("");
+  const dataXml = data
+    .map((row, index) => {
+      const rowNumber = index + 4;
+      const alt = index % 2 === 1;
+      const cells = row.map((value, col) => xlsxCellXml(value, String(styleOf(col, alt)), xlsxColumn(col + 1) + rowNumber)).join("");
+      return `<row r="${rowNumber}">${cells}</row>`;
+    })
+    .join("");
+  const totalRowNumber = data.length + 4;
+  const totalXml =
+    `<row r="${totalRowNumber}" ht="22" customHeight="1">` +
+    totals.map((value, col) => xlsxCellXml(value, "2", xlsxColumn(col + 1) + totalRowNumber)).join("") +
+    `</row>`;
+  const colsXml = widths
+    .map((width, position) => `<col min="${position + 1}" max="${position + 1}" width="${width}" customWidth="1"/>`)
+    .join("");
+  const sheet =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+    `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
+    `<dimension ref="A1:J${totalRowNumber}"/>` +
+    `<sheetViews><sheetView rightToLeft="1" tabSelected="1" workbookViewId="0">` +
+    `<pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/>` +
+    `<selection pane="bottomLeft" activeCell="A4" sqref="A4"/>` +
+    `</sheetView></sheetViews>` +
+    `<sheetFormatPr defaultRowHeight="18"/>` +
+    `<cols>${colsXml}</cols>` +
+    `<sheetData>` +
+    `<row r="1" ht="26" customHeight="1">${titleCells}</row>` +
+    `<row r="2" ht="8" customHeight="1"/>` +
+    `<row r="3" ht="48" customHeight="1">${headCells}</row>` +
+    `${dataXml}${totalXml}` +
+    `</sheetData>` +
+    `<mergeCells count="1"><mergeCell ref="A1:J1"/></mergeCells>` +
+    `<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>` +
+    `<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>` +
+    `</worksheet>`;
+  const contentTypes =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+    `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+    `<Default Extension="xml" ContentType="application/xml"/>` +
+    `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+    `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+    `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+    `</Types>`;
+  const rels =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+    `</Relationships>`;
+  const workbook =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+    `<sheets><sheet name="تقرير اليوم" sheetId="1" r:id="rId1"/></sheets>` +
     `</workbook>`;
   const workbookRels =
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
@@ -31166,6 +31415,10 @@ function App() {
           setReport({
             title: farmTF("تقرير يوم — {0}", [fmtDate(date)]),
             text: buildDayReport(barns, date),
+            file: {
+              name: "qatee3-day-" + date + ".xlsx",
+              build: () => buildDayXlsx(barns, date),
+            },
           }),
         onCycleFile: () =>
           downloadBytes(
