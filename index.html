@@ -4645,7 +4645,8 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
     const raw = String(deviceId())
       .replace(/^q3-/, "")
       .replace(/[^0-9a-zA-Z]/g, "");
-    return farmT("\u062C\u0647\u0627\u0632 ") + (raw.slice(0, 6).toUpperCase() || "000000");
+    /* v204: اسم الجهاز ثابت عربي مهما كانت لغة الواجهة، عشان الشيت ما يعدّش نفس التليفون مرتين */
+    return "\u062C\u0647\u0627\u0632 " + (raw.slice(0, 6).toUpperCase() || "000000");
   }
   function appInstalled() {
     try {
@@ -4710,7 +4711,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
       'entry.849166448': name || '',
       'entry.1602353980': deviceLabel(),
       'entry.197302848': APP_VERSION,
-      'entry.1585981030': appInstalled() ? farmT('\u0646\u0639\u0645') : farmT('\u0644\u0627')
+      'entry.1585981030': appInstalled() ? '\u0646\u0639\u0645' : '\u0644\u0627'
     });
   };
   function logOpen() {
@@ -4719,13 +4720,13 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
       'entry.711421631': 'open',
       'entry.1602353980': deviceLabel(),
       'entry.197302848': APP_VERSION,
-      'entry.1585981030': appInstalled() ? farmT('\u0646\u0639\u0645') : farmT('\u0644\u0627')
+      'entry.1585981030': appInstalled() ? '\u0646\u0639\u0645' : '\u0644\u0627'
     });
   }
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v203';
+  var APP_VERSION = 'qatee3-v204';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
