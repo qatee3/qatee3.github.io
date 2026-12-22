@@ -2598,6 +2598,13 @@ FARM_STRINGS.en = {
 "مشاركة": "Share",
 "إرسال كملف إكسل": "Send as Excel file",
 "إرسال تقرير اليوم": "Send this day's report",
+"عدد الأجهزة المثبت عليها تطبيق قطيع": "Devices with the app installed",
+"عدد التقييمات": "Ratings",
+"متوسط التقييم": "Average rating",
+"عدد زيارات المتصفح": "Browser visits",
+"مرات الفتح اليوم": "Opens today",
+"مرات الفتح آخر 7 أيام": "Opens in the last 7 days",
+"أجهزة رجعت تستخدمه": "Devices that came back",
 "اللي بيعمله:": "What it does:",
 "«قطيع» تطبيق متابعة لمزارع التسمين، بيشتغل على تليفونك من غير إنترنت، وبيتعامل مع أي عدد عنابر.": "Qatee3 is a follow-up app for fattening farms. It runs on your phone without internet and handles any number of houses.",
 "سجل يومي لكل عنبر: العلف المستهلك بالشكاير، النافق، الدوا والتحصين، والوزن.": "A daily log for every house: feed used in sacks, deaths, medicine and vaccination, and weight.",
@@ -4506,7 +4513,8 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
     { label: 'عدد الأجهزة المثبت عليها تطبيق قطيع', keys: ['عدد الأجهزة المثبت عليها تطبيق قطيع', 'عدد الأجهزة المثبّتة'] },
     { label: 'عدد التقييمات', keys: ['عدد التقييمات'] },
     { label: 'متوسط التقييم', keys: ['متوسط التقييم'] },
-    { label: 'عدد الأجهزة', keys: ['عدد الأجهزة'] },
+    /* v205: العدّاد بقى «زيارات المتصفح» بدل «عدد الأجهزة» عشان محدش يفتكره عدد ناس */
+    { label: 'عدد زيارات المتصفح', keys: ['عدد زيارات المتصفح', 'عدد الأجهزة'] },
     { label: 'مرات الفتح اليوم', keys: ['مرات الفتح اليوم'] },
     { label: 'مرات الفتح آخر 7 أيام', keys: ['مرات الفتح آخر 7 أيام'] },
     { label: 'أجهزة رجعت تستخدمه', keys: ['أجهزة رجعت تستخدمه'] }
@@ -4586,7 +4594,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
         var got = readStats(body);
         if (!got.items.length) throw new Error('no labels');
         statsRows.textContent = '';
-        for (var i = 0; i < got.items.length; i += 1) statsRows.appendChild(statsLine(got.items[i].label, got.items[i].value));
+        for (var i = 0; i < got.items.length; i += 1) statsRows.appendChild(statsLine(farmT(got.items[i].label), got.items[i].value));
         if (statsWhen) {
           statsWhen.textContent = '';
           if (got.when) {
@@ -4615,10 +4623,16 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   function postBlocked() {
     try {
       if (window.__FARM_NO_SEND === true) return true;
-      if (window.__FARM_NO_SEND === false) return false;
       var where = String(location.search || '') + '&' + String(location.hash || '');
-      return /(?:^|[?&#])nopost=1(?:[&#]|$)/.test(where);
-    } catch (e) { return false; }
+      if (/(?:^|[?&#])nopost=1(?:[&#]|$)/.test(where)) return true;
+      /* v205: أي تشغيل مش على الموقع الحقيقي، أو من متصفح آلي، ممنوع يكتب في الفورم
+         حتى لو حد نسي ?nopost=1 — الافتراضي مقفول، والكتابة مسموحة للموقع الحقيقي بس. */
+      var host = String((window.location && window.location.hostname) || "");
+      if (host !== "qatee3.github.io") return true;
+      if (navigator.webdriver === true) return true;
+      if (/HeadlessChrome|Playwright|Puppeteer|Selenium/i.test(String(navigator.userAgent || ""))) return true;
+      return false;
+    } catch (e) { return true; }
   }
   var OUTBOX_KEY = 'farm.outbox';
   function deviceId() {
@@ -4726,7 +4740,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v204';
+  var APP_VERSION = 'qatee3-v205';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
