@@ -3400,10 +3400,16 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
 <style>
 /* ===== v181: صفحة استلام تبن بقت صفحة جوه قطيع ===== */
 #farmHayPage { display: none; }
+/* v182: التطبيق بيقفل سكرول النافذة (html/body ثابتين) و#root هو اللي بيسكرول.
+   فلما الصفحة تبقى جوه #farmHayPage، هي نفسها لازم تبقى حاوية السكرول. */
 html[data-farm-page="hay"] #farmHayPage {
   display: block;
   box-sizing: border-box;
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
   padding-top: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px));
   padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 }
@@ -4495,7 +4501,7 @@ html[data-farm-theme=night] #farmHayPage h1 { color:var(--ink); }
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v181';
+  var APP_VERSION = 'qatee3-v182';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
