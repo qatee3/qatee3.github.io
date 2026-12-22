@@ -2598,6 +2598,19 @@ FARM_STRINGS.en = {
 "مشاركة": "Share",
 "إرسال كملف إكسل": "Send as Excel file",
 "إرسال تقرير اليوم": "Send this day's report",
+"اللي بيعمله:": "What it does:",
+"«قطيع» تطبيق متابعة لمزارع التسمين، بيشتغل على تليفونك من غير إنترنت، وبيتعامل مع أي عدد عنابر.": "Qatee3 is a follow-up app for fattening farms. It runs on your phone without internet and handles any number of houses.",
+"سجل يومي لكل عنبر: العلف المستهلك بالشكاير، النافق، الدوا والتحصين، والوزن.": "A daily log for every house: feed used in sacks, deaths, medicine and vaccination, and weight.",
+"العلف بأنواعه (بادئ / نامي / ناهي)، والشحنات الواردة، والمتبقي في العنبر بالكيلو والشكاير، وعدد العربيات الواردة.": "Feed by type (starter / grower / finisher), incoming shipments, what is left in the house in kilos and sacks, and the number of incoming trucks.",
+"عمر الفراخ بيتحرك لوحده من أول يوم، وبيقف لوحده لما العنبر يفضى.": "The birds\' age advances on its own from day one, and stops on its own when the house is emptied.",
+"البيع الجزئي: بتسجل اللي بعته ووزنه، والتطبيق بيحسب الفاضل، وبيحذرك لو البيع أكبر من المتبقي.": "Partial sales: you log what you sold and its weight, the app works out what is left, and warns you if the sale is bigger than what remains.",
+"حساب الدورة: معامل التحويل، ونسبة النافق، والوزن، والكتاكيت الحية.": "Cycle figures: feed conversion ratio, mortality rate, weight, and live chicks.",
+"كارت المجموع للمزرعة كلها في مكان واحد.": "One total card for the whole farm in one place.",
+"تقرير يومي تقدر تنسخه أو تشاركه أو تنزله ملف إكسل.": "A daily report you can copy, share, or download as an Excel file.",
+"سجل تبن بحساباته، منفصل عن دورة العنابر.": "A hay log with its own calculations, separate from the house cycle.",
+"نسخة احتياطية واستعادة، وتقدر تنقل بياناتك على الكمبيوتر.": "Backup and restore, and you can move your data to a computer.",
+"وضع نهاري وليلي، وحجم خط على مقاسك، والواجهة عربي وإنجليزي.": "Day and night mode, a font size that fits you, and an Arabic and English interface.",
+"البيانات بتتحفظ على جهازك، ومحدش بيشوفها غيرك.": "Your data is saved on your device, and nobody else sees it.",
 "الأرقام دي طلعت إزاي — كل رقم بيتحسب كده:": "How these numbers are produced — every number is calculated like this:",
 "اتنسخ. الصقه في واتساب أو أي مكان.": "Copied. Paste it into WhatsApp or anywhere.",
 "اتفتح اختيار المشاركة. اختار التطبيق اللي تحبه.": "Share sheet opened. Pick the app you like.",
@@ -3197,6 +3210,11 @@ html[data-farm-theme="night"] body .farm-page .farm-barn-add > .file-button {
 }
 .farm-about-calc .farm-formulas { margin: 0; padding-inline-start: 20px; }
 .farm-about-calc .farm-formula { font-size: var(--farm-fs); line-height: 1.6; }
+/* v201: تعريف أوسع للتطبيق في صفحة «عن التطبيق» */
+.farm-about-sub { margin: 2px 0 0; font-size: var(--farm-fs); font-weight: 700; color: var(--ds-ink); }
+.farm-about-does { margin: 0; padding-inline-start: 24px; list-style: decimal outside; }
+.farm-about-does li { font-size: var(--farm-fs); line-height: 1.65; margin: 0 0 7px; }
+.farm-about-does li:last-child { margin-bottom: 0; }
 /* v194: خط البسملة — رقعة (Aref Ruqaa) مقصوص على حروف البسملة بس */
 html[data-farm-font="naskh"] body,
 html[data-farm-font="naskh"] body * {
@@ -4697,7 +4715,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v200';
+  var APP_VERSION = 'qatee3-v201';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -30553,47 +30571,71 @@ function App() {
         react_shim_default.createElement(
           "p",
           null,
-          farmT("هو برنامج يعمل على متابعة عنابر التسمين يوم بيوم."),
+          farmT("«قطيع» تطبيق متابعة لمزارع التسمين، بيشتغل على تليفونك من غير إنترنت، وبيتعامل مع أي عدد عنابر."),
         ),
         react_shim_default.createElement(
           "p",
-          null,
-          farmT("بتسجّل كل يوم في العنبر: العلف المستهلك، النافق، وزن الطيور، والدوا المضاف. والبرنامج بيحسب لك لوحده:"),
+          { className: "farm-about-sub" },
+          farmT("اللي بيعمله:"),
         ),
         react_shim_default.createElement(
-          "ul",
-          { className: "farm-about-list" },
+          "ol",
+          { className: "farm-about-does" },
           react_shim_default.createElement(
             "li",
             null,
-            farmT("إجمالي النافق ونسبته من الكتاكيت الحية"),
-          ),
-          react_shim_default.createElement("li", null, farmT("معامل التحويل")),
-          react_shim_default.createElement(
-            "li",
-            null,
-            farmT("العلف المتبقي في العنبر بالكيلو والشكاير"),
+            farmT("سجل يومي لكل عنبر: العلف المستهلك بالشكاير، النافق، الدوا والتحصين، والوزن."),
           ),
           react_shim_default.createElement(
             "li",
             null,
-            farmT("حساب الدورة لكل عنبر وللمزرعة كلها"),
+            farmT("العلف بأنواعه (بادئ / نامي / ناهي)، والشحنات الواردة، والمتبقي في العنبر بالكيلو والشكاير، وعدد العربيات الواردة."),
+          ),
+          react_shim_default.createElement(
+            "li",
+            null,
+            farmT("عمر الفراخ بيتحرك لوحده من أول يوم، وبيقف لوحده لما العنبر يفضى."),
+          ),
+          react_shim_default.createElement(
+            "li",
+            null,
+            farmT("البيع الجزئي: بتسجل اللي بعته ووزنه، والتطبيق بيحسب الفاضل، وبيحذرك لو البيع أكبر من المتبقي."),
+          ),
+          react_shim_default.createElement(
+            "li",
+            null,
+            farmT("حساب الدورة: معامل التحويل، ونسبة النافق، والوزن، والكتاكيت الحية."),
+          ),
+          react_shim_default.createElement(
+            "li",
+            null,
+            farmT("كارت المجموع للمزرعة كلها في مكان واحد."),
+          ),
+          react_shim_default.createElement(
+            "li",
+            null,
+            farmT("تقرير يومي تقدر تنسخه أو تشاركه أو تنزله ملف إكسل."),
+          ),
+          react_shim_default.createElement(
+            "li",
+            null,
+            farmT("سجل تبن بحساباته، منفصل عن دورة العنابر."),
+          ),
+          react_shim_default.createElement(
+            "li",
+            null,
+            farmT("نسخة احتياطية واستعادة، وتقدر تنقل بياناتك على الكمبيوتر."),
+          ),
+          react_shim_default.createElement(
+            "li",
+            null,
+            farmT("وضع نهاري وليلي، وحجم خط على مقاسك، والواجهة عربي وإنجليزي."),
           ),
         ),
         react_shim_default.createElement(
           "p",
           null,
-          farmT("كل عنبر لوحده، وتقدر تضيف عنابر أو تحذفها وتغيّر أسمائها، والمراجعة والمجموع بيتحسبوا على العنابر الموجودة بس."),
-        ),
-        react_shim_default.createElement(
-          "p",
-          null,
-          farmT("بياناتك محفوظة على تليفونك، وتقدر تعمل نسخة احتياطية وتستعيدها في أي وقت."),
-        ),
-        react_shim_default.createElement(
-          "p",
-          null,
-          farmT("وتقدر ترجع لأي يوم قديم وتعدّله أو تحذفه."),
+          farmT("البيانات بتتحفظ على جهازك، ومحدش بيشوفها غيرك."),
         ),
         react_shim_default.createElement(
           "div",
