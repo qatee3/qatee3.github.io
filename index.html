@@ -3131,8 +3131,9 @@ html body .farm-type-caret { font-size: var(--farm-type-fs) !important; }
 /* v195: زرار «+ عنبر» نحيف بعرض المحتوى وفي النص */
 html body .farm-page .farm-barn-add { margin-top: 8px; }
 html body .farm-page .farm-barn-add > .file-button {
-  width: 100% !important; height: 38px !important; min-height: 38px !important;
-  justify-content: center !important; padding: 0 12px !important;
+  width: 33.333% !important; min-width: 96px !important; align-self: center !important;
+  height: 38px !important; min-height: 38px !important;
+  justify-content: center !important; padding: 0 10px !important;
   font-size: calc(14px * var(--farm-zoom, 1)) !important;
   border-radius: 10px !important;
 }
@@ -4658,7 +4659,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v196';
+  var APP_VERSION = 'qatee3-v197';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
