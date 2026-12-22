@@ -3158,6 +3158,25 @@ html body .farm-page .farm-barn-row > .file-button.is-compact {
   border-color: var(--ds-ink-2) !important;
   border-radius: 10px !important;
 }
+/* v198: «حذف العنبر نهائياً» في نص الشاشة تحت المربعين */
+html body .farm-page .farm-danger-actions > .farm-tone-delete {
+  grid-column: 1 / -1 !important;
+  justify-self: center !important;
+  width: 62% !important;
+  min-width: 150px !important;
+  max-width: 100% !important;
+}
+/* v198: «+ عنبر» أزرق فاتح هادي */
+html body .farm-page .farm-barn-add > .file-button {
+  background: #d5e7f5 !important;
+  border-color: rgba(43, 76, 102, 0.45) !important;
+  color: #22415a !important;
+}
+html[data-farm-theme="night"] body .farm-page .farm-barn-add > .file-button {
+  background: #8fb4d2 !important;
+  border-color: rgba(190, 214, 232, 0.55) !important;
+  color: #12222e !important;
+}
 /* v194: خط البسملة — رقعة (Aref Ruqaa) مقصوص على حروف البسملة بس */
 html[data-farm-font="naskh"] body,
 html[data-farm-font="naskh"] body * {
@@ -4659,7 +4678,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v197';
+  var APP_VERSION = 'qatee3-v198';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
