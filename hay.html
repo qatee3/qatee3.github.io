@@ -67,14 +67,28 @@
   .sup-head h3{margin:0;font-size:15px}
   .totals{margin:6px 0 8px;font-size:var(--fs-xs);color:var(--ink2);font-weight:600}
   .totals b{color:var(--ink);font-variant-numeric:tabular-nums}
-  .row{padding:9px 0;border-top:1px solid var(--hair)}
+  .row{border-top:1px solid var(--hair);padding:2px 0}
   .row:first-child{border-top:0}
-  .row-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-  .row-top .t{font-weight:700;font-size:var(--fs-sm);font-variant-numeric:tabular-nums;min-width:0}
-  .row-right{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-  .row-sub{display:block;margin-top:2px;color:var(--ink2);font-size:var(--fs-xs);font-weight:600}
-  .row .d{font-weight:800;font-variant-numeric:tabular-nums;font-size:var(--fs-sm)}
-  .row .d.bad{color:var(--danger)}
+  .row-head{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:2px 6px;
+    width:100%;background:transparent;border:0;padding:8px 0;text-align:right;font-family:inherit;color:var(--ink)}
+  .row-head .chev{display:inline-flex;align-items:center;justify-content:center;color:var(--ink3);transition:transform .16s ease}
+  .row-head .chev svg{display:block}
+  .row-head.is-open .chev{transform:rotate(180deg)}
+  .row-head .t{font-weight:700;font-size:var(--fs-sm);font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere}
+  .row-head .sum{font-size:var(--fs-sm);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .row-head .sum span{font-size:11px;font-weight:600;color:var(--ink2)}
+  .row-head .st{grid-column:2 / -1;font-size:11px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .row-head .st.bad{color:var(--danger)}
+  .row-body{padding:0 0 10px 22px}
+  .row-body dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:0 0 8px;font-size:var(--fs-xs)}
+  .row-body dt{color:var(--ink2);font-weight:600;margin:0}
+  .row-body dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+  .row-body dd.bad{color:var(--danger)}
+  .row-body .del{min-height:34px;font-size:var(--fs-xs);padding:4px 12px}
+  .more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:6px;
+    min-height:38px;border:1px dashed var(--line);border-radius:var(--radius-sm);background:transparent;
+    color:var(--ink2);font-family:inherit;font-size:var(--fs-xs);font-weight:700}
+  .more svg{display:block}
   .dialog[hidden]{display:none}
   .dialog{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(12,10,8,.55)}
   .sheet{width:min(360px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--card);
@@ -220,6 +234,9 @@
   }
 
   var state = load();
+  var SUP_SHOW = 3;
+  var openRows = {};
+  var openSuppliers = {};
 
   function deliveryNumbers(d) {
     var net = Math.max(num(d.gross) - num(d.tare), 0);
@@ -227,6 +244,13 @@
     var diff = sacksWeight === null ? null : net - sacksWeight;
     var pct = diff === null || net <= 0 ? null : (diff / net) * 100;
     return { net: net, sacksWeight: sacksWeight, diff: diff, pct: pct, bad: pct !== null && Math.abs(pct) > LIMIT };
+  }
+
+  function diffWords(n) {
+    if (n.diff === null || !isFinite(n.diff)) return { text: "—", bad: false, short: "—" };
+    if (Math.abs(n.diff) < 0.005) return { text: "مطابق لوزن الشكاير", bad: false, short: "مطابق" };
+    if (n.diff > 0) return { text: "إنت خسران " + fmt(n.diff) + " كجم", bad: true, short: "خسران " + fmt(n.diff) + " كجم" };
+    return { text: "الوزن في صالحك " + fmt(-n.diff) + " كجم", bad: false, short: "في صالحك " + fmt(-n.diff) + " كجم" };
   }
 
   function readForm() {
@@ -248,12 +272,14 @@
     $("cNetTons").textContent = draft.gross > 0 && n.net > 0 ? "= " + fmt(n.net / 1000) + " طن" : "";
     $("cSacks").textContent = n.sacksWeight === null ? "—" : fmt(n.sacksWeight) + " كجم";
     $("cSacksNote").textContent = n.sacksWeight === null ? (draft.sacks > 0 ? "اكتب متوسط الشوال" : "اكتب عدد الشكاير ومتوسط الشوال") : draft.sacks + " شيكارة × " + fmt(draft.sackKg);
-    $("cDiff").textContent = n.diff === null ? "—" : fmtSigned(n.diff) + " كجم";
-    $("cPct").textContent = n.pct === null ? "" : fmtSigned(n.pct) + "٪ من الصافي";
+    var words = diffWords(n);
+    $("cDiff").textContent = words.text;
+    $("cDiff").style.color = words.bad ? "var(--danger)" : "";
+    $("cPct").textContent = n.pct === null ? "" : fmt(Math.abs(n.pct)) + "٪ من الصافي";
     var warn = $("warn");
     if (n.bad) {
       warn.hidden = false;
-      warn.textContent = "الفرق " + fmtSigned(n.pct) + "٪ — أكتر من " + LIMIT + "٪. الوزن مش مطابق لعدد الشكاير، متستلمش قبل ما تتأكد من الوزن الفارغ ومن إن التذكرة بتاعة العربية دي.";
+      warn.textContent = "إنت خسران " + fmt(n.diff) + " كجم (" + fmt(Math.abs(n.pct)) + "٪) — أكتر من " + LIMIT + "٪. الوزن مش مطابق لعدد الشكاير، متستلمش قبل ما تتأكد من الوزن الفارغ ومن إن التذكرة بتاعة العربية دي.";
     } else {
       warn.hidden = true;
       warn.textContent = "";
@@ -286,7 +312,7 @@
     });
     if (!save(state)) { note("مقدرتش أحفظ على التليفون. جرّب تاني.", true); return; }
     note(n.bad
-      ? "اتسجلت، بس خد بالك: الفرق " + fmtSigned(n.pct) + "٪."
+      ? "اتسجلت، بس خد بالك: إنت خسران " + fmt(n.diff) + " كجم (" + fmt(Math.abs(n.pct)) + "٪)."
       : "اتسجلت. الصافي " + fmt(n.net) + " كجم.");
     $("truck").value = "";
     $("gross").value = "";
@@ -327,7 +353,8 @@
     var lines = ["تقرير تبن — " + group.supplier];
     lines.push("العربيات: " + group.count);
     lines.push("إجمالي الصافي: " + fmt(group.net) + " كجم (" + fmt(group.net / 1000) + " طن)");
-    lines.push("إجمالي الفرق: " + fmtSigned(group.diff) + " كجم" + (group.net > 0 ? " (" + fmtSigned((group.diff / group.net) * 100) + "٪)" : ""));
+    var totalWords = diffWords({ diff: group.diff });
+    lines.push("الإجمالي: " + totalWords.text + (group.net > 0 ? " (" + fmt(Math.abs((group.diff / group.net) * 100)) + "٪)" : ""));
     if (group.flagged > 0) lines.push("عربيات فوق " + LIMIT + "٪: " + group.flagged);
     lines.push("");
     group.rows.slice().reverse().forEach(function (d) {
@@ -338,7 +365,7 @@
       if (num(d.tare) > 0) bits.push("فارغ " + fmt(num(d.tare)) + " كجم");
       bits.push("صافي " + fmt(n.net) + " كجم");
       if (n.sacksWeight !== null) bits.push(d.sacks + " شيكارة × " + fmt(num(d.sackKg)) + " = " + fmt(n.sacksWeight) + " كجم");
-      if (n.pct !== null) bits.push("فرق " + fmtSigned(n.diff) + " كجم (" + fmtSigned(n.pct) + "٪)");
+      if (n.pct !== null) bits.push(diffWords(n).text + " (" + fmt(Math.abs(n.pct)) + "٪)");
       lines.push(bits.join(" · "));
     });
     return lines.join("\n");
@@ -393,50 +420,107 @@
 
       var totals = document.createElement("p");
       totals.className = "totals";
-      totals.innerHTML = "عدد العربيات <b>" + group.count + "</b> · إجمالي الصافي <b>" + fmt(group.net) + " كجم</b> · إجمالي الفرق <b" +
-        (group.diff > 0 ? ' class="bad"' : "") + ">" + fmtSigned(group.diff) + " كجم</b>";
+      var totalWords = diffWords({ diff: group.diff });
+      totals.innerHTML = "عدد العربيات <b>" + group.count + "</b> · إجمالي الصافي <b>" + fmt(group.net) + " كجم</b> · <b" +
+        (totalWords.bad ? ' class="bad"' : "") + ">" + totalWords.text + "</b>";
       card.appendChild(totals);
 
-      group.rows.forEach(function (d) {
+      var shown = group.rows;
+      var extra = 0;
+      if (!openSuppliers[group.supplier] && shown.length > SUP_SHOW) {
+        extra = shown.length - SUP_SHOW;
+        shown = shown.slice(0, SUP_SHOW);
+      }
+      shown.forEach(function (d) {
         var n = deliveryNumbers(d);
+        var isOpen = Boolean(openRows[d.id]);
+
         var row = document.createElement("div");
         row.className = "row";
 
-        var top = document.createElement("div");
-        top.className = "row-top";
+        var head = document.createElement("button");
+        head.type = "button";
+        head.className = "row-head" + (isOpen ? " is-open" : "");
+        head.setAttribute("aria-expanded", isOpen ? "true" : "false");
+
+        var chev = document.createElement("span");
+        chev.className = "chev";
+        chev.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
         var t = document.createElement("span");
         t.className = "t";
         t.textContent = fmtDate(d.date) + (d.truck ? " · عربية " + d.truck : "");
-        top.appendChild(t);
 
-        var right = document.createElement("div");
-        right.className = "row-right";
-        var pct = document.createElement("span");
-        pct.className = "d" + (n.bad ? " bad" : "");
-        pct.textContent = n.pct === null ? "—" : fmtSigned(n.pct) + "٪";
-        var del = document.createElement("button");
-        del.type = "button";
-        del.className = "btn small ghost";
-        del.textContent = "حذف";
-        del.addEventListener("click", function () {
-          if (!confirm("تحذف عربية " + fmtDate(d.date) + " للمورد " + d.supplier + "؟")) return;
-          state.deliveries = state.deliveries.filter(function (x) { return x.id !== d.id; });
-          save(state);
+        var sum = document.createElement("span");
+        sum.className = "sum";
+        sum.innerHTML = fmt(n.net) + ' <span>كجم</span>';
+
+        var words = diffWords(n);
+        var status = document.createElement("span");
+        status.className = "st" + (words.bad ? " bad" : "");
+        status.textContent = words.short + (n.pct === null ? "" : " · " + fmt(Math.abs(n.pct)) + "٪");
+
+        head.appendChild(chev);
+        head.appendChild(t);
+        head.appendChild(sum);
+        head.appendChild(status);
+        head.addEventListener("click", function () {
+          openRows[d.id] = !openRows[d.id];
           render();
         });
-        right.appendChild(pct);
-        right.appendChild(del);
-        top.appendChild(right);
+        row.appendChild(head);
 
-        var sub = document.createElement("span");
-        sub.className = "row-sub";
-        sub.textContent = "قائم " + fmt(num(d.gross)) + " · فارغ " + fmt(num(d.tare)) + " · صافي " + fmt(n.net) + " كجم" +
-          (n.sacksWeight !== null ? " · " + d.sacks + " شيكارة × " + fmt(num(d.sackKg)) : "");
+        if (isOpen) {
+          var body = document.createElement("div");
+          body.className = "row-body";
+          var dl = document.createElement("dl");
+          var add = function (label, value, bad) {
+            var dt = document.createElement("dt");
+            dt.textContent = label;
+            var dd = document.createElement("dd");
+            dd.textContent = value;
+            if (bad) dd.className = "bad";
+            dl.appendChild(dt);
+            dl.appendChild(dd);
+          };
+          add("الوزن القائم", fmt(num(d.gross)) + " كجم");
+          add("الوزن الفارغ", num(d.tare) > 0 ? fmt(num(d.tare)) + " كجم" : "مش مسجل");
+          add("الصافي", fmt(n.net) + " كجم (" + fmt(n.net / 1000) + " طن)");
+          add("الشكاير", num(d.sacks) > 0 ? d.sacks + " شيكارة × " + (num(d.sackKg) > 0 ? fmt(num(d.sackKg)) : "—") + " كجم" : "مش مسجلة");
+          add("الوزن من الشكاير", n.sacksWeight === null ? "—" : fmt(n.sacksWeight) + " كجم");
+          add("الفرق", n.diff === null ? "—" : diffWords(n).text + (n.pct === null ? "" : " (" + fmt(Math.abs(n.pct)) + "٪)"), n.bad);
+          body.appendChild(dl);
 
-        row.appendChild(top);
-        row.appendChild(sub);
+          var del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn del";
+          del.textContent = "حذف العربية";
+          del.addEventListener("click", function () {
+            if (!confirm("تحذف عربية " + fmtDate(d.date) + " للمورد " + d.supplier + "؟")) return;
+            state.deliveries = state.deliveries.filter(function (x) { return x.id !== d.id; });
+            save(state);
+            render();
+          });
+          body.appendChild(del);
+          row.appendChild(body);
+        }
+
         card.appendChild(row);
       });
+
+      if (group.rows.length > SUP_SHOW) {
+        var more = document.createElement("button");
+        more.type = "button";
+        more.className = "more";
+        var openAll = Boolean(openSuppliers[group.supplier]);
+        more.innerHTML = (openAll ? "اعرض أقل" : "عرض الباقي (" + (group.rows.length - SUP_SHOW) + ")") +
+          '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(' + (openAll ? "180deg" : "0deg") + ')"><path d="M6 9l6 6 6-6"/></svg>';
+        more.addEventListener("click", function () {
+          openSuppliers[group.supplier] = !openSuppliers[group.supplier];
+          render();
+        });
+        card.appendChild(more);
+      }
 
       host.appendChild(card);
     });
