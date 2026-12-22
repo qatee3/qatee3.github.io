@@ -57,6 +57,12 @@
   .btn.primary{background:var(--ink);border-color:var(--ink);color:#fffdfa}
   .btn.small{flex:0 0 auto;min-height:34px;font-size:var(--fs-xs);padding:4px 10px}
   .btn.ghost{background:transparent}
+  .editing{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;
+    padding:8px 10px;border:1px dashed var(--line);border-radius:var(--radius-sm);background:var(--panel);
+    font-size:var(--fs-xs);font-weight:700;color:var(--ink2)}
+  .editing[hidden]{display:none}
+  .confirm-text{margin:0 0 12px;font-size:var(--fs-sm);font-weight:600;color:var(--ink)}
+  .row-body .acts{display:flex;gap:8px}
   .note{min-height:18px;margin:8px 0 0;font-size:var(--fs-xs);color:var(--ink2)}
   .note.bad{color:var(--danger);font-weight:700}
   .listhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -84,7 +90,7 @@
   .row-body dt{color:var(--ink2);font-weight:600;margin:0}
   .row-body dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
   .row-body dd.bad{color:var(--danger)}
-  .row-body .del{min-height:34px;font-size:var(--fs-xs);padding:4px 12px}
+  .row-body .del,.row-body .edit{min-height:34px;font-size:var(--fs-xs);padding:4px 12px}
   .more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:6px;
     min-height:38px;border:1px dashed var(--line);border-radius:var(--radius-sm);background:transparent;
     color:var(--ink2);font-family:inherit;font-size:var(--fs-xs);font-weight:700}
@@ -106,6 +112,10 @@
   <p class="sub">سجّل كل عربية تبن. الصفحة تحسب الصافي من الميزان، وتقارنه بالوزن اللي المفروض يطلع من عدد الشكاير، وتنبهك لو الفرق كبير.</p>
 
   <section class="card">
+    <div class="editing" id="editing" hidden>
+      <span id="editingText"></span>
+      <button class="btn small ghost" id="cancelEdit" type="button">إلغاء التعديل</button>
+    </div>
     <div class="grid">
       <div class="f full">
         <label for="supplier">المورد</label>
@@ -162,6 +172,17 @@
   </section>
 
   <p class="foot">البيانات محفوظة على التليفون ده بس، والصفحة شغالة من غير نت.</p>
+</div>
+
+<div class="dialog" id="confirm" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="تأكيد الحذف">
+    <h2>تأكيد الحذف</h2>
+    <p class="confirm-text" id="confirmText"></p>
+    <div class="actions">
+      <button class="btn primary" id="confirmYes" type="button">نعم، احذفها</button>
+      <button class="btn" id="confirmNo" type="button">لا، سيبها</button>
+    </div>
+  </div>
 </div>
 
 <div class="dialog" id="dialog" hidden>
@@ -237,6 +258,8 @@
   var SUP_SHOW = 3;
   var openRows = {};
   var openSuppliers = {};
+  var editingId = null;
+  var pendingDelete = null;
 
   function deliveryNumbers(d) {
     var net = Math.max(num(d.gross) - num(d.tare), 0);
@@ -292,6 +315,36 @@
     el.className = "note" + (bad ? " bad" : "");
   }
 
+  function setEditing(d) {
+    editingId = d ? d.id : null;
+    var box = $("editing");
+    if (d) {
+      $("supplier").value = d.supplier;
+      $("truck").value = d.truck || "";
+      $("date").value = d.date || todayIso();
+      $("gross").value = d.gross || "";
+      $("tare").value = d.tare || "";
+      $("sacks").value = d.sacks || "";
+      $("sackkg").value = d.sackKg || "";
+      $("editingText").textContent = "بتعدل عربية " + (d.truck || "من غير نمرة") + " · " + fmtDate(d.date);
+      box.hidden = false;
+      $("save").textContent = "احفظ التعديل";
+      paintCalc();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      $("supplier").focus();
+    } else {
+      box.hidden = true;
+      $("save").textContent = "سجّل العربية";
+    }
+  }
+
+  function askDelete(d) {
+    pendingDelete = d;
+    $("confirmText").textContent = "هتحذف عربية " + (d.truck || "من غير نمرة") + " بتاريخ " + fmtDate(d.date) +
+      " للمورد " + d.supplier + "، وصافيها " + fmt(deliveryNumbers(d).net) + " كجم. مش هينفع ترجعها.";
+    $("confirm").hidden = false;
+  }
+
   function addDelivery() {
     var draft = readForm();
     if (!draft.supplier) { note("اكتب اسم المورد الأول.", true); $("supplier").focus(); return; }
@@ -299,21 +352,40 @@
     if (draft.tare > 0 && draft.tare >= draft.gross) { note("الوزن الفارغ أكبر من القائم — راجع الأرقام.", true); $("tare").focus(); return; }
     var n = deliveryNumbers(draft);
     if (!(n.net > 0)) { note("الصافي طلع صفر — راجع القائم والفارغ.", true); return; }
-    state.deliveries.push({
-      id: "d" + Date.now() + Math.floor(Math.random() * 1000),
-      supplier: draft.supplier,
-      truck: draft.truck,
-      date: draft.date,
-      gross: draft.gross,
-      tare: draft.tare,
-      sacks: draft.sacks,
-      sackKg: draft.sackKg,
-      at: new Date().toISOString(),
-    });
+    var editing = editingId
+      ? state.deliveries.filter(function (x) { return x.id === editingId; })[0]
+      : null;
+    if (editing) {
+      editing.supplier = draft.supplier;
+      editing.truck = draft.truck;
+      editing.date = draft.date;
+      editing.gross = draft.gross;
+      editing.tare = draft.tare;
+      editing.sacks = draft.sacks;
+      editing.sackKg = draft.sackKg;
+    } else {
+      state.deliveries.push({
+        id: "d" + Date.now() + Math.floor(Math.random() * 1000),
+        supplier: draft.supplier,
+        truck: draft.truck,
+        date: draft.date,
+        gross: draft.gross,
+        tare: draft.tare,
+        sacks: draft.sacks,
+        sackKg: draft.sackKg,
+        at: new Date().toISOString(),
+      });
+    }
     if (!save(state)) { note("مقدرتش أحفظ على التليفون. جرّب تاني.", true); return; }
+    var saved = editing ? "التعديل اتحفظ." : "اتسجلت.";
     note(n.bad
-      ? "اتسجلت، بس خد بالك: إنت خسران " + fmt(n.diff) + " كجم (" + fmt(Math.abs(n.pct)) + "٪)."
-      : "اتسجلت. الصافي " + fmt(n.net) + " كجم.");
+      ? saved + " خد بالك: إنت خسران " + fmt(n.diff) + " كجم (" + fmt(Math.abs(n.pct)) + "٪)."
+      : saved + " الصافي " + fmt(n.net) + " كجم.");
+    if (editing) {
+      editingId = null;
+      $("editing").hidden = true;
+      $("save").textContent = "سجّل العربية";
+    }
     $("truck").value = "";
     $("gross").value = "";
     $("tare").value = "";
@@ -491,17 +563,21 @@
           add("الفرق", n.diff === null ? "—" : diffWords(n).text + (n.pct === null ? "" : " (" + fmt(Math.abs(n.pct)) + "٪)"), n.bad);
           body.appendChild(dl);
 
+          var acts = document.createElement("div");
+          acts.className = "acts";
+          var edit = document.createElement("button");
+          edit.type = "button";
+          edit.className = "btn edit";
+          edit.textContent = "تعديل";
+          edit.addEventListener("click", function () { setEditing(d); });
           var del = document.createElement("button");
           del.type = "button";
           del.className = "btn del";
-          del.textContent = "حذف العربية";
-          del.addEventListener("click", function () {
-            if (!confirm("تحذف عربية " + fmtDate(d.date) + " للمورد " + d.supplier + "؟")) return;
-            state.deliveries = state.deliveries.filter(function (x) { return x.id !== d.id; });
-            save(state);
-            render();
-          });
-          body.appendChild(del);
+          del.textContent = "حذف";
+          del.addEventListener("click", function () { askDelete(d); });
+          acts.appendChild(edit);
+          acts.appendChild(del);
+          body.appendChild(acts);
           row.appendChild(body);
         }
 
@@ -538,6 +614,31 @@
     $(id).addEventListener("input", paintCalc);
   });
   $("save").addEventListener("click", addDelivery);
+  $("cancelEdit").addEventListener("click", function () {
+    setEditing(null);
+    note("اتلغى التعديل.");
+  });
+  $("confirmYes").addEventListener("click", function () {
+    if (pendingDelete) {
+      state.deliveries = state.deliveries.filter(function (x) { return x.id !== pendingDelete.id; });
+      save(state);
+      if (editingId === pendingDelete.id) setEditing(null);
+      pendingDelete = null;
+      note("اتحذفت.");
+      render();
+    }
+    $("confirm").hidden = true;
+  });
+  $("confirmNo").addEventListener("click", function () {
+    pendingDelete = null;
+    $("confirm").hidden = true;
+  });
+  $("confirm").addEventListener("click", function (event) {
+    if (event.target === event.currentTarget) {
+      pendingDelete = null;
+      $("confirm").hidden = true;
+    }
+  });
   $("dlgClose").addEventListener("click", function () { $("dialog").hidden = true; });
   $("dialog").addEventListener("click", function (event) {
     if (event.target === event.currentTarget) $("dialog").hidden = true;
