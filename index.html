@@ -1301,6 +1301,10 @@ body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-botto
   font-size:calc(22px * var(--farm-zoom, 1)); line-height: 1; cursor: pointer; padding: 0;
 }
 .farm-nav-btn:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 2px; }
+/* v235: زر «اسألني» ثابت في الهيدر قصاد زر القائمة */
+.farm-nav-ask { margin-inline-start: auto; }
+.farm-nav-ask svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html[data-farm-page="ask"] .farm-nav-ask { display: none; }
 .farm-nav-title { font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
 /* ---------- v118: update bar ---------- */
 :root { --farm-update-h: 46px; }
@@ -2701,6 +2705,7 @@ FARM_STRINGS.en = {
 "أضف عنبر": "Add house",
 "+ عنبر": "+ House",
 "إظهار بيانات العنبر": "Show house data",
+"إغلاق بيانات العنبر": "Close house data",
 "تغيير اسم عنبر": "Rename house",
 "إجراءات خطيرة": "Dangerous actions",
 "تقرير للواتساب": "WhatsApp report",
@@ -3964,6 +3969,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
 <div class="farm-nav" role="banner">
   <button class="farm-nav-btn" id="farmNavBtn" type="button" aria-label="القائمة" aria-controls="farmDrawer" aria-expanded="false"><span aria-hidden="true">&#9776;</span></button>
   <span class="farm-nav-title" id="farmNavTitle">المتابعة اليومية</span>
+  <button class="farm-nav-btn farm-nav-ask" id="farmAskBtn" type="button" aria-label="اسألني"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 12.3c0 3.9-3.8 7-8.5 7-1 0-2-.15-2.9-.42L4.5 20.5l1.2-3.3a6.6 6.6 0 0 1-2.2-4.9c0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7z"/><path d="M10.2 11.4c0-1.2 1-2.1 2.2-2.1 1.3 0 2.2.8 2.2 1.9 0 1.5-2.2 1.5-2.2 3"/><path d="M12.4 16.6h.01"/></svg></button>
 </div>
 <div class="farm-update" id="farmUpdate" role="status" aria-live="polite">
   <span class="farm-update-text" data-en="A new version is ready">في تحديث جديد للتطبيق</span>
@@ -3977,7 +3983,6 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   <button class="farm-drawer-link" type="button" data-page="summary"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 20v-6M11 20V8M17 20v-9"/><path d="M3.5 20h17"/></svg><span class="farm-drawer-text" data-en="House summary">ملخص العنابر</span></button>
   <button class="farm-drawer-link" type="button" data-page="archive"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1.5"/><path d="M5 9v9.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg><span class="farm-drawer-text" data-en="Archive">الأرشيف</span></button>
   <button class="farm-drawer-link" type="button" data-page="hay"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="7" width="17" height="10" rx="2"/><path d="M8 7v10M12 7v10M16 7v10"/></svg><span class="farm-drawer-text" data-en="Hay intake">استلام تبن</span></button>
-  <button class="farm-drawer-link" type="button" data-page="ask"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 12.3c0 3.9-3.8 7-8.5 7-1 0-2-.15-2.9-.42L4.5 20.5l1.2-3.3a6.6 6.6 0 0 1-2.2-4.9c0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7z"/><path d="M10.2 11.4c0-1.2 1-2.1 2.2-2.1 1.3 0 2.2.8 2.2 1.9 0 1.5-2.2 1.5-2.2 3"/><path d="M12.4 16.6h.01"/></svg><span class="farm-drawer-text" data-en="Ask me">اسألني</span></button>
   <button class="farm-drawer-link" type="button" data-page="settings"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.07a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.07a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.07a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.07a1.7 1.7 0 0 0-1.53 1z"/></svg><span class="farm-drawer-text" data-en="Settings">الإعدادات</span></button>
   <button class="farm-drawer-link" type="button" data-page="backup"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 17.5A4 4 0 0 1 6 9.6a5.2 5.2 0 0 1 10-1.3 3.8 3.8 0 0 1 1.2 7.4"/><path d="M12 11.5v7"/><path d="M9.5 16l2.5 2.5 2.5-2.5"/></svg><span class="farm-drawer-text" data-en="Backup">النسخ الاحتياطي</span></button>
   <button class="farm-drawer-link" type="button" data-page="about"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.8h.01"/></svg><span class="farm-drawer-text" data-en="About the app">عن التطبيق</span></button>
@@ -4992,7 +4997,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v234';
+  var APP_VERSION = 'qatee3-v236';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -25815,7 +25820,7 @@ function BarnCard({
         FileButton,
         { variant: "secondary", compact: true, onClick: onToggle },
         open
-          ? farmT("\u0625\u063A\u0644\u0627\u0642")
+          ? farmT("\u0625\u063A\u0644\u0627\u0642 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0646\u0628\u0631")
           : farmT("\u0625\u0638\u0647\u0627\u0631 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0646\u0628\u0631"),
       ),
     ),
@@ -32491,6 +32496,7 @@ document.addEventListener('click', function (event) {
   var drawer = document.getElementById("farmDrawer");
   var scrim = document.getElementById("farmScrim");
   var title = document.getElementById("farmNavTitle");
+  var askBtn = document.getElementById("farmAskBtn");
 
   /* ---- calc code copied from the app bundle (same source, frozen formulas) ---- */
   const intFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
@@ -33277,6 +33283,11 @@ function calcDayList(barns) {
   }
 
   navBtn.addEventListener("click", function () { if (isOpen()) closeDrawer(); else openDrawer(); });
+  /* v235: زر «اسألني» بيفتح الصفحة من أي صفحة، والقائمة بتقفل لو كانت مفتوحة */
+  if (askBtn) {
+    askBtn.setAttribute("aria-label", farmT("اسألني"));
+    askBtn.addEventListener("click", function () { setPage("ask"); });
+  }
   scrim.addEventListener("click", function () { closeDrawer(); });
   var drawerCloseBtn = document.getElementById("farmDrawerClose");
   if (drawerCloseBtn) drawerCloseBtn.addEventListener("click", function () { closeDrawer(); navBtn.focus(); });
