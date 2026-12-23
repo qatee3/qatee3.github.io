@@ -1401,20 +1401,57 @@ html body .farm-theme-btn { min-height: 40px; }
 .farm-ask-page { display: none; }
 html[data-farm-page="ask"] .farm-page > .farm-ask-page { display: block; }
 html[data-farm-page="ask"] .farm-page > :not(.farm-ask-page):not(.farm-credit):not(.farm-dialog-scrim) { display: none !important; }
-.farm-ask { display: flex; flex-direction: column; gap: 8px; }
-.farm-ask-log { display: flex; flex-direction: column; gap: 8px; }
-.farm-ask-msg { border: 1px solid var(--ds-hairline); border-radius: 10px; padding: 8px 10px; background: var(--farm-surface); }
-.farm-ask-msg.is-user { background: var(--farm-panel); }
-.farm-ask-msg.is-err { background: var(--farm-panel); border-style: dashed; }
-.farm-ask-who { display: block; font-size: var(--farm-fs-xs); font-weight: 700; color: var(--ds-ink-2); margin-bottom: 4px; }
+html[data-farm-page="ask"] .farm-ask-page > .file-group-head { display: none; }
+/* v218: واجهة محادثة — فقاعات، وشكل إنسان آلي، وشريط كتابة صغير تحت */
+.farm-ask { display: flex; flex-direction: column; gap: 8px; min-height: calc(100dvh - 200px); }
+.farm-ask-thread { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; padding: 2px 0 4px; }
+.farm-ask-msg { display: flex; align-items: flex-end; gap: 8px; max-width: 100%; }
+.farm-ask-msg.is-user { align-self: flex-end; }
+.farm-ask-msg.is-bot { align-self: flex-start; }
+.farm-ask-avatar {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--farm-panel); border: 1px solid var(--ds-hairline);
+  color: var(--ds-ink); box-shadow: var(--farm-sh-1, none);
+}
+.farm-ask-botico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.farm-ask-bubble {
+  max-width: 78%; border-radius: 16px; padding: 9px 12px;
+  background: var(--farm-surface); border: 1px solid var(--ds-hairline);
+  box-shadow: var(--farm-sh-1, none);
+}
+.farm-ask-msg.is-user .farm-ask-bubble { background: var(--farm-panel); border-end-end-radius: 6px; }
+.farm-ask-msg.is-bot .farm-ask-bubble { border-end-start-radius: 6px; }
+.farm-ask-msg.is-err .farm-ask-bubble { border-style: dashed; }
 .farm-ask-text { margin: 0; font-size: var(--farm-fs); line-height: 1.85; white-space: pre-wrap; word-break: break-word; color: var(--ds-ink); }
-.farm-ask-msg .farm-actions { margin-top: 8px; }
-.farm-ask-row { display: flex; gap: 8px; align-items: stretch; margin-top: 6px; }
-.farm-ask-input { flex: 1 1 auto; padding: 8px 10px; line-height: 1.6; resize: none; }
-html body .farm-page .farm-input.farm-ask-input { height: auto !important; min-height: 84px !important; }
-.farm-ask-row .file-button { align-self: flex-end; }
-.farm-ask-note { margin: 0; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); line-height: 1.7; }
-.farm-ask-wait { margin: 0; color: var(--ds-ink-2); font-size: var(--farm-fs-sm); }
+.farm-ask-dots { display: inline-flex; align-items: center; gap: 4px; height: 20px; }
+.farm-ask-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ds-ink-2); opacity: .35; animation: farm-ask-dot 1.1s infinite ease-in-out; }
+.farm-ask-dots i:nth-child(2) { animation-delay: .16s; }
+.farm-ask-dots i:nth-child(3) { animation-delay: .32s; }
+@keyframes farm-ask-dot { 0%, 75%, 100% { opacity: .3; transform: translateY(0); } 35% { opacity: 1; transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .farm-ask-dots i { animation: none; opacity: .6; } }
+.farm-ask-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 30px 12px; margin: auto 0; text-align: center; }
+.farm-ask-avatar-lg { width: 58px; height: 58px; }
+.farm-ask-avatar-lg .farm-ask-botico { width: 30px; height: 30px; }
+.farm-ask-empty-text { margin: 0; max-width: 250px; font-size: var(--farm-fs-sm); line-height: 1.85; color: var(--ds-ink-2); }
+.farm-ask-composer {
+  position: sticky; bottom: 0; z-index: 2;
+  display: flex; align-items: flex-end; gap: 8px;
+  padding: 8px 0 6px; background: var(--ds-page);
+}
+.farm-ask-input { flex: 1 1 auto; border-radius: 22px; padding: 9px 14px; line-height: 1.5; resize: none; overflow-y: auto; }
+html body .farm-page .farm-input.farm-ask-input { height: auto !important; min-height: 40px !important; max-height: 120px !important; border-radius: 22px !important; }
+.farm-ask-send {
+  flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; border: 0;
+  background: var(--ds-ink); color: var(--ds-page); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: var(--farm-sh-1, none); transition: transform .12s ease, opacity .12s ease;
+}
+.farm-ask-send:disabled { opacity: .4; cursor: default; }
+.farm-ask-send:active:not(:disabled) { transform: translateY(1px); }
+.farm-ask-send svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[dir="rtl"] .farm-ask-send svg { transform: scaleX(-1); }
+.farm-ask-note { margin: 2px 0 0; text-align: center; font-size: calc(11px * var(--farm-zoom, 1)); line-height: 1.7; color: var(--ds-ink-2); opacity: .8; }
 /* page switching */
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(4),
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(5),
@@ -3824,7 +3861,6 @@ html body .farm-nav-btn { box-shadow: var(--farm-sh-1); transition: transform .1
 html body .file-button:active,
 html body .farm-collapse-head:active { transform: translateY(1px); box-shadow: var(--farm-sh-press); }
 html body .farm-pc,
-html body .farm-ask-msg,
 html body .farm-sum-card,
 html body .farm-backup-paste,
 html body .farm-feed-form,
@@ -3832,7 +3868,6 @@ html body .farm-restore,
 html body .farm-barn,
 html body .farm-barn-row { box-shadow: var(--farm-sh-2); }
 html body .farm-sum-card,
-html body .farm-ask-msg,
 html body .farm-pc { border-radius: 14px; }
 html body .farm-drawer { box-shadow: -12px 0 32px -20px rgba(36, 26, 24, .55); }
 html[data-farm-lang="en"] .farm-drawer { box-shadow: 12px 0 32px -20px rgba(36, 26, 24, .55); }
@@ -4877,7 +4912,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v217';
+  var APP_VERSION = 'qatee3-v218';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -30374,22 +30409,37 @@ function Ask({ barns }) {
   const [busy, setBusy] = react_shim_default.useState(false);
   const [msgs, setMsgs] = react_shim_default.useState([]);
   const houses = askHouses(barns);
-  const openWhatsApp = (text) => {
-    const url = "https://wa.me/?text=" + encodeURIComponent(text);
-    try {
-      const opened = window.open(url, "_blank", "noopener");
-      if (!opened) window.location.href = url;
-    } catch (e) {
-      window.location.href = url;
+  const inputRef = react_shim_default.useRef(null);
+  const growInput = (el) => {
+    if (!el) return;
+    el.style.setProperty("height", "auto", "important");
+    el.style.setProperty("height", Math.min(el.scrollHeight, 120) + "px", "important");
+  };
+  const onType = (event) => {
+    setQ(event.target.value);
+    growInput(event.target);
+  };
+  react_shim_default.useEffect(() => { growInput(inputRef.current); }, [q]);
+  const threadRef = react_shim_default.useRef(null);
+  const scrollToLast = () => {
+    const thread = threadRef.current;
+    if (!thread) return;
+    const last = thread.lastElementChild;
+    if (!last || !last.getBoundingClientRect) return;
+    const comp = document.querySelector(".farm-ask-composer");
+    const limit = (comp ? comp.getBoundingClientRect().top : window.innerHeight) - 8;
+    const over = last.getBoundingClientRect().bottom - limit;
+    if (over <= 0) return;
+    let sc = thread.parentElement;
+    while (sc && sc !== document.body && sc !== document.documentElement) {
+      const st = window.getComputedStyle(sc);
+      if (/(auto|scroll)/.test(st.overflowY)) break;
+      sc = sc.parentElement;
     }
+    if (sc && sc !== document.body && sc !== document.documentElement) sc.scrollTop += over;
+    else window.scrollBy(0, over);
   };
-  const sendVet = (answer, question) => {
-    const body =
-      farmT("سؤال:") + "\n" + question + "\n\n" +
-      farmT("رد المساعد:") + "\n" + askPlain(answer) + "\n\n" +
-      farmT("رأي مش تشخيص، والطبيب البيطري هو الفيصل.");
-    openWhatsApp(body);
-  };
+  react_shim_default.useEffect(() => { scrollToLast(); }, [msgs, busy]);
   const ask = async () => {
     const text = String(q || "").trim();
     if (!text || busy) return;
@@ -30427,42 +30477,59 @@ function Ask({ barns }) {
       setBusy(false);
     }
   };
+  const ROBOT = h("svg", { className: "farm-ask-botico", viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" },
+    h("rect", { x: "4.2", y: "7.6", width: "15.6", height: "10.8", rx: "3.2" }),
+    h("path", { d: "M12 7.6V5.2" }),
+    h("circle", { cx: "12", cy: "3.9", r: "1.35", fill: "currentColor", stroke: "none" }),
+    h("path", { d: "M9.3 12.1v1.8M14.7 12.1v1.8" }),
+    h("path", { d: "M2.8 11.4v3.2M21.2 11.4v3.2" }));
   const bubble = (m, i) => {
     if (m.role === "user") {
       return h("div", { className: "farm-ask-msg is-user", key: i },
-        h("span", { className: "farm-ask-who" }, farmT("إنت")),
-        h("p", { className: "farm-ask-text" }, m.text));
+        h("div", { className: "farm-ask-bubble" }, h("p", { className: "farm-ask-text" }, m.text)));
     }
-    if (m.role === "err") {
-      return h("div", { className: "farm-ask-msg is-err", key: i },
-        h("p", { className: "farm-ask-text" }, m.text));
-    }
-    return h("div", { className: "farm-ask-msg is-bot", key: i },
-      h("span", { className: "farm-ask-who" }, farmT("المساعد")),
-      h("p", { className: "farm-ask-text" }, askPlain(m.text)),
-      h("div", { className: "farm-actions" },
-        h(FileButton, { variant: "secondary", compact: true, onClick: () => sendVet(m.text, m.q || "") },
-          farmT("ابعت للطبيب البيطري"))));
+    return h("div", { className: "farm-ask-msg is-bot" + (m.role === "err" ? " is-err" : ""), key: i },
+      h("span", { className: "farm-ask-avatar", "aria-hidden": "true" }, ROBOT),
+      h("div", { className: "farm-ask-bubble" },
+        h("p", { className: "farm-ask-text" }, m.role === "err" ? m.text : askPlain(m.text))));
   };
+  const thinking = h("div", { className: "farm-ask-msg is-bot is-thinking" },
+    h("span", { className: "farm-ask-avatar", "aria-hidden": "true" }, ROBOT),
+    h("div", { className: "farm-ask-bubble" },
+      h("span", { className: "farm-ask-dots", role: "status", "aria-label": farmT("بيفكر…") },
+        h("i", null), h("i", null), h("i", null))));
   return h("div", { className: "farm-ask", dir: farmDir() },
-    h(Paragraph, null, farmT("الإجابة بتكون وفقًا لبياناتك المسجلة في عنابرك.")),
-    houses.length
-      ? h("p", { className: "farm-ask-note" }, farmT("الأرقام اللي بتتبعت مع سؤالك: "),
-          houses.map((x, i) => h(react_shim_default.Fragment, { key: i }, i ? " \u00B7 " : "", h("bdi", { dir: "auto" }, x.n))))
-      : h("p", { className: "farm-ask-note" }, farmT("لسه مفيش أرقام عنابر تتبعت. سجّل بيانات عنبر الأول عشان الرد يبقى مفيد.")),
-    msgs.length ? h("div", { className: "farm-ask-log" }, msgs.map(bubble)) : null,
-    busy ? h("div", { className: "farm-ask-msg is-bot" }, h("p", { className: "farm-ask-wait" }, farmT("بيسأل… استنى شوية"))) : null,
-    h("div", { className: "farm-ask-row" },
+    h("div", { className: "farm-ask-thread", "aria-live": "polite", ref: threadRef },
+      msgs.length
+        ? msgs.map(bubble)
+        : h("div", { className: "farm-ask-empty" },
+            h("span", { className: "farm-ask-avatar farm-ask-avatar-lg", "aria-hidden": "true" }, ROBOT),
+            h("p", { className: "farm-ask-empty-text" }, farmT("الإجابة بتكون وفقًا لبياناتك المسجلة في عنابرك."))),
+      busy ? thinking : null),
+    h("div", { className: "farm-ask-composer" },
       h("textarea", {
         className: "farm-input farm-ask-input",
-        rows: 2,
+        rows: 1,
         value: q,
+        ref: inputRef,
         placeholder: farmT("اكتب سؤالك هنا"),
         "aria-label": farmT("اكتب سؤالك هنا"),
-        onChange: (event) => setQ(event.target.value),
+        onChange: onType,
+        onKeyDown: (event) => {
+          if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            ask();
+          }
+        },
       }),
-      h(FileButton, { variant: "primary", compact: true, onClick: ask, disabled: busy || String(q).trim() === "" },
-        busy ? farmT("بيبعت…") : farmT("ابعت"))),
+      h("button", {
+        className: "farm-ask-send",
+        type: "button",
+        onClick: ask,
+        disabled: busy || String(q).trim() === "",
+        "aria-label": farmT("ابعت"),
+      }, h("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" },
+        h("path", { d: "M4 12h13" }), h("path", { d: "M11.5 5.8 18 12l-6.5 6.2" })))),
     h("p", { className: "farm-ask-note" }, farmT("رأي مش تشخيص، والطبيب البيطري هو الفيصل.")));
 }
 
