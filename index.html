@@ -5032,7 +5032,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v245';
+  var APP_VERSION = 'qatee3-v246';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27360,8 +27360,8 @@ var FARM_DRIVE_URL = "";
 var FARM_DRIVE_TOKEN = "";
 /* v245: حساب جوجل + نسخة على درايف لكل مستخدم على حدة.
    الكود ده نايم خالص لحد ما معرّف العميل (FARM_GOOGLE_CLIENT_ID) يتحط — طول ما هو فاضي مفيش أي واجهة حساب. */
-var FARM_GOOGLE_CLIENT_ID = "";
-var FARM_DRIVE_SCOPE = "openid email profile https://www.googleapis.com/auth/drive.appdata";
+var FARM_GOOGLE_CLIENT_ID = "872513049866-j9vfmpj5ieehtgf1f5mq1aluj27oqj2i.apps.googleusercontent.com";
+var FARM_DRIVE_SCOPE = "openid https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/drive.appdata";
 var FARM_DRIVE_FILE = "qatee3-backup.json";
 var FARM_GIS_SRC = "https://accounts.google.com/gsi/client";
 function driveTokRead() {
