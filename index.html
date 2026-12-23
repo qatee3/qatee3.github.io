@@ -5002,7 +5002,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v243';
+  var APP_VERSION = 'qatee3-v244';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -30568,8 +30568,81 @@ function LockSetting({ lock, onChanged }) {
 }
 /* v216: صفحة «اسأل» — المساعد بيبعت الأرقام لسكربت جوجل في حساب صاحب التطبيق، والمفتاح ما بيعدّيش من هنا */
 var ASK_ENDPOINT = "https://script.google.com/macros/s/AKfycbzsJ9_8j13aRgIjQea71sPzF6QlTE9Hiz1H0LUUAtYVIGd-gQQbj3pM2L_stl6gvT7k/exec";
-/* v241: اتشالوا — المساعد مبقاش ياخد أي حاجة عن المزرعة، السؤال ولغته بس.
-   askDeviceId / askSettings / askFocus / askHouses اتشالوا من المسار بالكامل. */
+/* v244: بيانات الجهاز اللي بيسأل بترجع تاني — إعداداته وملخص عنابره هو بس،
+   من غير رقم جهاز ولا أي معرّف. كل جهاز بياخد بياناته من التخزين المحلي بتاعه. */
+function askSettings(barns) {
+  var out = {};
+  try {
+    var look = readLook();
+    var sack = Number(look.sack);
+    if (sack === 50 || sack === 30 || sack === 10) out.sack = sack;
+    if (look.feed === "kg" || look.feed === "sack") out.feed = look.feed;
+    if (look.weight === "g" || look.weight === "kg") out.weight = look.weight;
+  } catch (e) {}
+  try {
+    var names = [];
+    (Array.isArray(barns) ? barns : []).forEach(function (barn) {
+      var name = String((barn && barn.name) || "").trim();
+      if (name) names.push(name);
+    });
+    out.barns = names;
+    var last = null;
+    (Array.isArray(barns) ? barns : []).forEach(function (barn) {
+      var days = Array.isArray(barn && barn.days) ? barn.days : [];
+      days.forEach(function (day) {
+        if (!day || !Array.isArray(day.sample) || !day.sample.length) return;
+        if (!last || String(day.date) > String(last.date)) last = day;
+      });
+    });
+    if (last) {
+      var birds = 0;
+      last.sample.forEach(function (item) { birds += Math.round(Number(item && item.count) || 0); });
+      if (birds > 0) out.weigh = { perWeigh: Math.max(1, Math.round(birds / last.sample.length)), weighs: last.sample.length };
+    }
+  } catch (e) {}
+  return out;
+}
+/* v232: لو السؤال فيه اسم عنبر، بنبعت بياناته لوحده عشان يحلله بالأرقام. */
+function askFocus(barns, question) {
+  try {
+    var q = String(question || "");
+    var list = Array.isArray(barns) ? barns : [];
+    for (var i = 0; i < list.length; i += 1) {
+      var name = String((list[i] && list[i].name) || "").trim();
+      if (!name) continue;
+      if (q.indexOf(name) >= 0) {
+        var rows = askHouses([list[i]]);
+        return rows.length ? { house: name, focus: rows[0] } : { house: name };
+      }
+    }
+  } catch (e) {}
+  return {};
+}
+function askHouses(barns) {
+  var out = [];
+  (Array.isArray(barns) ? barns : []).forEach(function (barn, index) {
+    var row = calcBarn(barn);
+    if (!row.hasData) return;
+    var name = String((barn && barn.name) || "").trim() || farmTF("عنبر {0}", [index + 1]);
+    var days = Array.isArray(barn && barn.days) ? barn.days : [];
+    var mort = [];
+    for (var i = 0; i < days.length && mort.length < 3; i += 1) {
+      mort.push(Math.round(Number(days[i] && days[i].deaths) || 0));
+    }
+    while (mort.length < 3) mort.push(0);
+    mort.reverse();
+    out.push({
+      n: name,
+      age: Math.round(row.ageToday || row.age || 0),
+      chicks: Math.round(row.alive || 0),
+      feed: row.remainingKg === null || row.remainingKg === undefined ? 0 : Math.max(0, Math.round(row.remainingKg * 10) / 10),
+      mort: mort,
+      w: Math.round(row.followW || 0),
+      fcr: row.fcr === null || row.fcr === undefined ? 0 : Math.round(row.fcr * 100) / 100,
+    });
+  });
+  return out;
+}
 function askPlain(text) {
   return String(text || "").replace(/\*\*/g, "").replace(/^[ \t]*[*-][ \t]+/gm, "\u2022 ");
 }
@@ -30616,6 +30689,7 @@ function Ask({ barns, onAct }) {
       try { delete window.__qatee3AskReload; } catch (err) { window.__qatee3AskReload = null; }
     };
   }, []);
+  const houses = askHouses(barns);
   const inputRef = react_shim_default.useRef(null);
   const growInput = (el) => {
     if (!el) return;
@@ -30661,8 +30735,8 @@ function Ask({ barns, onAct }) {
       const res = await fetch(ASK_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        /* v241: السؤال ولغته بس — مفيش رقم جهاز، ولا إعدادات، ولا أي أرقام أو ملخص عنابر */
-        body: JSON.stringify({ action: "ask", q: question, lang: farmLang() }),
+        /* v244: السؤال ولغته + بيانات الجهاز ده بس (إعداداته وملخص عنابره). مفيش رقم جهاز. */
+        body: JSON.stringify(Object.assign({ action: "ask", q: question, lang: farmLang(), houses: houses, settings: askSettings(barns) }, askFocus(barns, question))),
         signal: ctrl ? ctrl.signal : undefined,
       });
       const raw = await res.text();
