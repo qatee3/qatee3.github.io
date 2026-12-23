@@ -2834,6 +2834,9 @@ FARM_STRINGS.en = {
 "إجمالي العلف المستهلك": "Total feed used",
 "المتبقي في العنابر": "Left in the houses",
 "{0} طن · {1} عربية": "{0} tons · {1} truckloads",
+"شاحنة العلف الوارد": "Incoming feed truck",
+"كام طن في الشاحنة الواحدة — بيتحسب عليها عدد العربيات": "How many tons in one truck. The truck count is worked out from this.",
+"طن": "tons",
 "{0} شيكارة": "{0} sack|{0} sacks",
 "{0} طن": "{0} ton|{0} tons",
 "النافق والكتاكيت": "Deaths and chicks",
@@ -3076,6 +3079,7 @@ FARM_STRINGS.en = {
 "طن": "ton",
 "طن ونص": "one and a half tons",
 "عربية (8 طن)": "truckload (8 tons)",
+"العربيات": "truckloads",
 "٠١٢٣٤٥٦٧٨٩": "0123456789",
 "۰۱۲۳۴۵۶۷۸۹": "0123456789",
 "الأدنى · الحالي · الأعلى": "Lowest · current · highest",
@@ -4955,7 +4959,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v229';
+  var APP_VERSION = 'qatee3-v230';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -19549,6 +19553,23 @@ function FeedTypeSelect(props) {
   );
 }
 var TRUCK_SACKS = 160;
+/* v230: عدد الطن في شاحنة العلف الوارد بقى إعداد عند المستخدم (افتراضي ٨ طن).
+   الحسابات بتقراه من الإعدادات، ولو الرقم صفر مفيش قسمة على صفر ومفيش عدد عربيات. */
+function farmTruckTons() {
+  var raw = window.__FARM_LOOK ? window.__FARM_LOOK.truck : void 0;
+  if (raw === void 0 || raw === null || raw === "") return 8;
+  var t = Number(raw);
+  if (!isFinite(t) || t < 0) return 8;
+  return Math.min(t, 100);
+}
+function farmTruckSacks() {
+  var size = Number(window.__FARM_SACK);
+  if (!(size > 0)) size = 50;
+  var tons = farmTruckTons();
+  return tons > 0 ? (tons * 1000) / size : 0;
+}
+window.farmTruckTons = farmTruckTons;
+window.farmTruckSacks = farmTruckSacks;
 function round2(value) {
   return Math.round(value * 100) / 100;
 }
@@ -19929,7 +19950,7 @@ function calcDays(entries, today = todayIso(), medsLog) {
     sacks,
     kg: sacks * sackKg(),
     tons: (sacks * sackKg()) / 1e3,
-    trucks: sacks / TRUCK_SACKS,
+    trucks: farmTruckSacks() > 0 ? sacks / farmTruckSacks() : 0,
     deaths,
     age,
     followW,
@@ -20210,7 +20231,7 @@ function calcFarm(barns) {
     sacks,
     kg,
     tons: kg / 1e3,
-    trucks: sacks / TRUCK_SACKS,
+    trucks: farmTruckSacks() > 0 ? sacks / farmTruckSacks() : 0,
     todaySacks,
     todayDeaths,
     liveKg,
@@ -25912,7 +25933,7 @@ function BarnCard({
                           : void 0,
                       note:
                         row.receivedKg > 0
-                          ? farmTF("{0} طن · {1} عربية", [fmtTons(row.receivedKg), fmtTwo(row.receivedKg / (TRUCK_SACKS * sackKg()))])
+                          ? (farmTruckTons() > 0 ? farmTF("{0} طن · {1} عربية", [fmtTons(row.receivedKg), fmtTwo(row.receivedKg / (farmTruckSacks() * sackKg()))]) : farmTF("{0} طن", [fmtTons(row.receivedKg)]))
                           : farmT("سجل شحنة"),
                       formula:
                         row.receivedKg > 0
@@ -27027,6 +27048,10 @@ function cleanFarmSettings(raw) {
   if (raw.theme === "night" || raw.theme === "light") out.theme = raw.theme;
   if (["sans", "naskh", "kufi"].indexOf(raw.font) >= 0) out.font = raw.font;
   if (raw.sack === "50" || raw.sack === "30" || raw.sack === "10") out.sack = raw.sack;
+  if (raw.truck !== void 0 && raw.truck !== null && String(raw.truck).trim() !== "") {
+    var truckNum = Number(raw.truck);
+    if (isFinite(truckNum) && truckNum >= 0 && truckNum <= 100) out.truck = String(truckNum);
+  }
   if (raw.feed === "kg" || raw.feed === "sack") out.feed = raw.feed;
   if (raw.weight === "g" || raw.weight === "kg") out.weight = raw.weight;
   if (raw.remind === "on" || raw.remind === "off") out.remind = raw.remind;
@@ -28548,6 +28573,7 @@ var LOOK_DEFAULTS = {
   feed: "kg",
   weight: "g",
   sack: "50",
+  truck: "8",
   remind: "off",
   remindAt: "07:00",
   alert: "off",
@@ -29012,6 +29038,28 @@ function SettingsPage(props) {
               on("sack", value);
             },
           }),
+        }),
+        react_shim_default.createElement(LookRow, {
+          label: farmT("شاحنة العلف الوارد"),
+          sub: farmT("كام طن في الشاحنة الواحدة — بيتحسب عليها عدد العربيات"),
+          ctl: react_shim_default.createElement(
+            react_shim_default.Fragment,
+            null,
+            react_shim_default.createElement("input", {
+              className: "farm-input farm-set-pct",
+              type: "number",
+              inputMode: "decimal",
+              min: "0",
+              max: "100",
+              step: "0.5",
+              value: look.truck,
+              "aria-label": farmT("شاحنة العلف الوارد"),
+              onChange: function (event) {
+                on("truck", event.target.value);
+              },
+            }),
+            react_shim_default.createElement("span", { className: "farm-set-pct-sign" }, farmT("طن")),
+          ),
         }),
         react_shim_default.createElement(LookRow, {
           label: farmT("الوزن"),
@@ -31692,7 +31740,7 @@ function App() {
                     label: farmT("إجمالي العلف الوارد"),
                     value: feedVal(farm.receivedKg),
                     unit: feedUnitText(),
-                    note: farmTF("{0} طن · {1} عربية", [fmtTons(farm.receivedKg), fmtTwo(farm.receivedKg / (TRUCK_SACKS * sackKg()))]),
+                    note: (farmTruckTons() > 0 ? farmTF("{0} طن · {1} عربية", [fmtTons(farm.receivedKg), fmtTwo(farm.receivedKg / (farmTruckSacks() * sackKg()))]) : farmTF("{0} طن", [fmtTons(farm.receivedKg)])),
                     formula:
                       feedUnitKind() === "sack"
                         ? farmTF("= {0} كيلو ÷ 50", [fmtInt(farm.receivedKg)])
@@ -31851,10 +31899,10 @@ function App() {
                   /* @__PURE__ */ react_shim_default.createElement(Row, {
                     tone: "plain",
                     label:
-                      farmT("\u0628\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643\u0629 (160 \u0634\u064A\u0643\u0627\u0631\u0629)"),
+                      farmTruckSacks() > 0 ? farmTF("\u0628\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643\u0629 ({0} \u0634\u064A\u0643\u0627\u0631\u0629)", [fmtSacks(farmTruckSacks())]) : farmT("\u0627\u0644\u0639\u0631\u0628\u064A\u0627\u062A"),
                     value: fmtTwo(farm.trucks),
                     unit: farmT("\u0639\u0631\u0628\u064A\u0629"),
-                    formula: `= ${fmtSacks(farm.sacks)} \xF7 ${TRUCK_SACKS}`,
+                    formula: farmTruckSacks() > 0 ? `= ${fmtSacks(farm.sacks)} \xF7 ${fmtSacks(farmTruckSacks())}` : "",
                   }),
                   /* @__PURE__ */ react_shim_default.createElement(Row, {
                     tone: "plain",
@@ -32673,7 +32721,7 @@ function calcDays(entries, today = todayIso(), medsLog) {
     sacks,
     kg: sacks * sackKg(),
     tons: sacks * sackKg() / 1e3,
-    trucks: sacks / TRUCK_SACKS,
+    trucks: farmTruckSacks() > 0 ? sacks / farmTruckSacks() : 0,
     deaths,
     age,
     followW,
@@ -32888,7 +32936,7 @@ function calcFarm(barns) {
     sacks,
     kg,
     tons: kg / 1e3,
-    trucks: sacks / TRUCK_SACKS,
+    trucks: farmTruckSacks() > 0 ? sacks / farmTruckSacks() : 0,
     todaySacks,
     todayDeaths,
     liveKg,
