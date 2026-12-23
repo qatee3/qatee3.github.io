@@ -606,7 +606,31 @@ html[data-farm-theme=night] {
 }
 .farm-days-row {
   border-top: 1px solid var(--ds-hairline);
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
+/* v226: زر صغير قُدّام كل يوم، وزر «اغلق اليوم» تحت بيانات اليوم */
+.farm-day-review-btn {
+  flex: 0 0 auto;
+  padding: 6px 7px;
+  border: 1.5px solid var(--ds-ink-2);
+  border-radius: 8px;
+  background: var(--farm-field);
+  color: var(--ds-ink);
+  font: inherit;
+  font-size: calc(10px * var(--farm-zoom, 1));
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: var(--farm-sh-1, none);
+}
+.farm-day-review-btn:active { transform: translateY(1px); }
+.farm-day-review-btn:focus-visible { outline: 2px solid var(--ds-teal); outline-offset: 1px; }
+.farm-days-main { flex: 1 1 auto; min-width: 0; }
+.farm-day-close { display: flex; justify-content: center; margin-top: 10px; }
+.farm-day-close-btn { padding: 7px 12px; font-size: calc(11.5px * var(--farm-zoom, 1)); }
 .farm-days-row-active {
   background: var(--ds-raised);
   border-radius: 6px;
@@ -2116,6 +2140,7 @@ FARM_STRINGS.en = {
 "اعمل كلمة مرور جديدة": "Set a new password",
 "اعمل كلمة مرور للتطبيق": "Set an app password",
 "اغلق اليوم": "Close the day",
+"راجع اليوم": "Review the day",
 "افتح": "Open",
 "افتح المتابعة اليومية": "Open the daily follow-up",
 "افتح بالبصمة": "Open with fingerprint",
@@ -4930,7 +4955,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v225';
+  var APP_VERSION = 'qatee3-v226';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -26570,6 +26595,13 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
     setShown(iso);
     setNote("");
     setEditing(null);
+    /* v226: بيانات اليوم بتظهر فوق لستة الأيام، فبننزّل عليها عشان تبان على طول */
+    try {
+      setTimeout(function () {
+        var el = document.querySelector(".farm-day");
+        if (el && el.scrollIntoView) el.scrollIntoView({ block: "start", behavior: "smooth" });
+      }, 60);
+    } catch (err) {}
   };
   const renderDayRow = (row) =>
             /* @__PURE__ */ react_shim_default.createElement(
@@ -26578,6 +26610,17 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
                 className: `farm-days-row${row.date === shown ? " farm-days-row-active" : ""}`,
                 key: row.date,
               },
+              row.date !== shown
+                ? /* @__PURE__ */ react_shim_default.createElement(
+                    "button",
+                    {
+                      type: "button",
+                      className: "farm-day-review-btn",
+                      onClick: () => look(row.date),
+                    },
+                    farmT("\u0631\u0627\u062C\u0639 \u0627\u0644\u064A\u0648\u0645"),
+                  )
+                : null,
               /* @__PURE__ */ react_shim_default.createElement(
                 "button",
                 {
@@ -26646,40 +26689,6 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
   return /* @__PURE__ */ react_shim_default.createElement(
     "div",
     { className: "farm-block" },
-    /* @__PURE__ */ react_shim_default.createElement(
-      "div",
-      { className: "farm-feed-form" },
-      /* @__PURE__ */ react_shim_default.createElement(DateFields, {
-        label:
-          farmT("\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u064A\u0648\u0645 (\u064A\u0648\u0645 / \u0634\u0647\u0631 / \u0633\u0646\u0629)"),
-        day,
-        month,
-        year,
-        onDay: setDay,
-        onMonth: setMonth,
-        onYear: setYear,
-      }),
-      /* @__PURE__ */ react_shim_default.createElement(
-        "div",
-        { className: "farm-feed-save" },
-        /* @__PURE__ */ react_shim_default.createElement(
-          FileButton,
-          {
-            variant: "primary",
-            compact: true,
-            onClick: dayOpen
-              ? function () {
-                  setShown(null);
-                  setNote("");
-                }
-              : showTyped,
-          },
-          dayOpen
-            ? farmT("\u0627\u063A\u0644\u0642 \u0627\u0644\u064A\u0648\u0645")
-            : farmT("\u0627\u0639\u0631\u0636 \u0627\u0644\u064A\u0648\u0645"),
-        ),
-      ),
-    ),
     note
       ? /* @__PURE__ */ react_shim_default.createElement(
           "p",
@@ -26929,6 +26938,22 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
                 ),
               )
             : null,
+          /* @__PURE__ */ react_shim_default.createElement(
+            "div",
+            { className: "farm-day-close" },
+            /* @__PURE__ */ react_shim_default.createElement(
+              "button",
+              {
+                type: "button",
+                className: "farm-day-review-btn farm-day-close-btn",
+                onClick: function () {
+                  setShown(null);
+                  setNote("");
+                },
+              },
+              farmT("\u0627\u063A\u0644\u0642 \u0627\u0644\u064A\u0648\u0645"),
+            ),
+          ),
         )
       : null,
     days.length > 0
