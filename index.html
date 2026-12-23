@@ -3154,7 +3154,7 @@ try {
     try {
       if (sessionStorage.getItem('farm.unlocked') === '1') {
         var __seen = Number(sessionStorage.getItem('farm.seen') || 0);
-        __open = !__seen || Date.now() - __seen < 1800000;
+        __open = !__seen || Date.now() - __seen < 60000;
       }
     } catch (e2) {}
     if (__lockCfg && __lockCfg.on === true && !__open) document.documentElement.setAttribute('data-farm-locked', '1');
@@ -3552,6 +3552,17 @@ html[data-farm-locked] .farm-nav,
 html[data-farm-locked] .farm-drawer,
 html[data-farm-locked] .farm-scrim,
 html[data-farm-locked] .farm-stop { display: none !important; }
+/* v219: شاشة القفل بتترسم من أول لحظة، من غير ما تستنى التطبيق كله يبني */
+#farmLockShell { display: none; }
+html[data-farm-locked] #farmLockShell { display: flex; }
+html[data-farm-lock-ready] #farmLockShell { display: none !important; }
+.farm-lock-splash { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.farm-lock-brand { margin: 0; text-align: center; font-size: calc(26px * var(--farm-zoom, 1)); font-weight: 700; color: var(--ds-ink); }
+.farm-lock-shell-dots { display: flex; align-items: center; justify-content: center; gap: 5px; height: 24px; }
+.farm-lock-shell-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--ds-ink-2); opacity: .35; animation: farm-ask-dot 1.1s infinite ease-in-out; }
+.farm-lock-shell-dots i:nth-child(2) { animation-delay: .16s; }
+.farm-lock-shell-dots i:nth-child(3) { animation-delay: .32s; }
+@media (prefers-reduced-motion: reduce) { .farm-lock-shell-dots i { animation: none; opacity: .6; } }
 .farm-lock { position: fixed; inset: 0; z-index: 9998; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--ds-page); }
 .farm-lock-card { width: 100%; max-width: 320px; padding: 18px 16px 14px; border: 2px solid var(--ds-ink); border-radius: 14px; background: var(--farm-card); display: flex; flex-direction: column; gap: 8px; }
 .farm-lock-app { margin: 0; text-align: center; font-size: var(--farm-fs); font-weight: 700; color: var(--ds-ink-2); }
@@ -3880,6 +3891,12 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
 </style>
 </head>
 <body>
+<div class="farm-lock" id="farmLockShell" aria-hidden="true">
+  <div class="farm-lock-splash">
+    <p class="farm-lock-brand">قطيع</p>
+    <span class="farm-lock-shell-dots"><i></i><i></i><i></i></span>
+  </div>
+</div>
 <div id="root"></div>
 <div class="farm-nav" role="banner">
   <button class="farm-nav-btn" id="farmNavBtn" type="button" aria-label="القائمة" aria-controls="farmDrawer" aria-expanded="false"><span aria-hidden="true">&#9776;</span></button>
@@ -4912,7 +4929,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v218';
+  var APP_VERSION = 'qatee3-v219';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27053,6 +27070,50 @@ function writeHayLedger(rows) {
     return false;
   }
 }
+/* v219: سجل محادثة «اسأل» بيتحفظ على التليفون بس، وبيدخل النسخة الاحتياطية.
+   آخر ٢٠٠ رسالة بالكتير، والقديم بيتشال لوحده. */
+var ASK_WELCOME_AR = "\u0623\u0646\u0627 \u0645\u0633\u0627\u0639\u062f \u0642\u0637\u064a\u0639. \u0628\u0634\u0648\u0641 \u0623\u0631\u0642\u0627\u0645 \u0639\u0646\u0627\u0628\u0631\u0643 \u0627\u0644\u0644\u064a \u0645\u0633\u062c\u0644\u0647\u0627 \u0641\u064a \u0627\u0644\u062a\u0637\u0628\u064a\u0642\u060c \u0648\u0628\u0631\u062f \u0639\u0644\u0649 \u0623\u0633\u0627\u0633\u0647\u0627.\n\u0627\u0633\u0623\u0644\u0646\u064a \u0639\u0646 \u0623\u064a \u062d\u0627\u062c\u0629 \u0641\u064a \u0627\u0644\u062f\u0648\u0631\u0629: \u062a\u062d\u0644\u064a\u0644 \u0627\u0644\u0623\u0631\u0642\u0627\u0645\u060c \u0648\u062a\u0646\u0628\u064a\u0647 \u0644\u0648 \u0631\u0642\u0645 \u0645\u0634 \u0637\u0628\u064a\u0639\u064a\u060c \u0648\u062e\u0637\u0648\u0627\u062a \u0644\u0645\u0627 \u062a\u0644\u0627\u0642\u064a \u0645\u0634\u0643\u0644\u0629\u060c \u0648\u062d\u0633\u0627\u0628\u0627\u062a \u0632\u064a \u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062a\u062d\u0648\u064a\u0644.\n\u0631\u0623\u064a \u0645\u0634 \u062a\u0634\u062e\u064a\u0635\u060c \u0648\u0627\u0644\u0637\u0628\u064a\u0628 \u0627\u0644\u0628\u064a\u0637\u0631\u064a \u0647\u0648 \u0627\u0644\u0641\u064a\u0635\u0644.";
+var ASK_WELCOME_EN = "I am the Qatee3 assistant. I read the numbers you have logged in your houses and answer from them.\nAsk me anything about the cycle: reading the figures, flagging a number that looks off, steps when something goes wrong, or sums like feed conversion.\nAn opinion, not a diagnosis. The vet has the final word.";
+var ASK_LOG_KEY = "qatee3.ask.v1";
+var ASK_LOG_MAX = 200;
+function cleanAskLog(rows) {
+  if (!Array.isArray(rows)) return [];
+  var out = [];
+  for (var i = 0; i < rows.length; i += 1) {
+    var m = rows[i];
+    if (!m || typeof m !== "object") continue;
+    var role = m.role === "user" ? "user" : m.role === "bot" ? "bot" : "";
+    if (!role) continue;
+    var text = typeof m.text === "string" ? m.text : "";
+    if (!text) continue;
+    out.push({ role: role, text: text });
+  }
+  return out.length > ASK_LOG_MAX ? out.slice(out.length - ASK_LOG_MAX) : out;
+}
+function readAskLog() {
+  try {
+    var raw = localStorage.getItem(ASK_LOG_KEY);
+    if (!raw) return [];
+    var parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.messages)) return [];
+    return cleanAskLog(parsed.messages);
+  } catch (err) {
+    return [];
+  }
+}
+function writeAskLog(rows) {
+  var list = cleanAskLog(rows);
+  for (var attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      localStorage.setItem(ASK_LOG_KEY, JSON.stringify({ messages: list }));
+      return true;
+    } catch (err) {
+      if (!list.length) return false;
+      list = list.slice(Math.floor(list.length / 2));
+    }
+  }
+  return false;
+}
 function farmBackupText(barns) {
   return JSON.stringify({
     app: "farm-log",
@@ -27062,6 +27123,7 @@ function farmBackupText(barns) {
     barns: compactBarns(barns),
     archive: readArchive(),
     hay: readHayLedger(),
+    ask: readAskLog(),
   });
 }
 function readBackup(text) {
@@ -27093,6 +27155,7 @@ function readBackup(text) {
   const settings = cleanFarmSettings(parsed.settings);
   const archive = Array.isArray(parsed.archive) ? parsed.archive : [];
   const hay = cleanHayLedger(parsed.hay);
+  const ask = cleanAskLog(parsed.ask);
   const haySuppliers = [];
   for (const row of hay) {
     if (haySuppliers.indexOf(row.supplier) < 0) haySuppliers.push(row.supplier);
@@ -27133,6 +27196,7 @@ function readBackup(text) {
     settings,
     archive,
     hay: hay.length > 0 ? hay : null,
+    ask: ask.length > 0 ? ask : null,
     summary: {
       barnsWithData,
       days,
@@ -27272,6 +27336,7 @@ function Backup({
       settings: result.settings,
       archive: result.archive,
       hay: result.hay,
+      ask: result.ask,
       summary: result.summary,
       name,
       bytes: size,
@@ -27294,7 +27359,7 @@ function Backup({
   };
   const apply = () => {
     if (!pending) return;
-    onRestore(pending.barns, pending.settings, pending.archive, pending.hay);
+    onRestore(pending.barns, pending.settings, pending.archive, pending.hay, pending.ask);
     setRestoreNote(
       farmTF("رجعت النسخة: {0} يوم في {1} عنبر. كل الأرقام اللي في الملف بقت على الصفحة.", [fmtInt(pending.summary.days), fmtInt(pending.summary.barnsWithData)]) +
       (pending.summary.archived
@@ -29572,7 +29637,7 @@ var LOCK_OWN_QUESTION = "__own__";
    وبيسأل بس لو التطبيق اتقفل خالص، أو قعد في الخلفية أكتر من نص ساعة. */
 var LOCK_SESSION_KEY = "farm.unlocked";
 var LOCK_SEEN_KEY = "farm.seen";
-var LOCK_BG_LIMIT = 1800000;
+var LOCK_BG_LIMIT = 60000;
 function lockSessionOpen() {
   try {
     if (sessionStorage.getItem(LOCK_SESSION_KEY) !== "1") return false;
@@ -29658,6 +29723,12 @@ async function lockBioCheck(rawId) {
   return Boolean(got);
 }
 function LockScreen({ lock, onUnlock }) {
+  react_shim_default.useEffect(function () {
+    try { document.documentElement.setAttribute("data-farm-lock-ready", "1"); } catch (err) {}
+    return function () {
+      try { document.documentElement.removeAttribute("data-farm-lock-ready"); } catch (err) {}
+    };
+  }, []);
   const [code, setCode] = react_shim_default.useState("");
   const [answer, setAnswer] = react_shim_default.useState("");
   const [note, setNote] = react_shim_default.useState("");
@@ -30407,7 +30478,18 @@ function Ask({ barns }) {
   const h = react_shim_default.createElement;
   const [q, setQ] = react_shim_default.useState("");
   const [busy, setBusy] = react_shim_default.useState(false);
-  const [msgs, setMsgs] = react_shim_default.useState([]);
+  const [msgs, setMsgs] = react_shim_default.useState(function () {
+    const savedLog = readAskLog();
+    if (savedLog.length) return savedLog;
+    return [{ role: "bot", text: farmLang() === "en" ? ASK_WELCOME_EN : ASK_WELCOME_AR }];
+  });
+  react_shim_default.useEffect(function () { writeAskLog(msgs); }, [msgs]);
+  react_shim_default.useEffect(function () {
+    window.__qatee3AskReload = function () { setMsgs(readAskLog()); };
+    return function () {
+      try { delete window.__qatee3AskReload; } catch (err) { window.__qatee3AskReload = null; }
+    };
+  }, []);
   const houses = askHouses(barns);
   const inputRef = react_shim_default.useRef(null);
   const growInput = (el) => {
@@ -30914,7 +30996,7 @@ function App() {
     });
     setOpen({ 0: true });
   };
-  const restore = (next, nextSettings, nextArchive, nextHay) => {
+  const restore = (next, nextSettings, nextArchive, nextHay, nextAsk) => {
     if (!saved.ready) return;
     setStored({ barns: compactBarns(next) });
     /* v183: سجل التبن بيتستبدل باللي في النسخة بس لو النسخة فيها عربيات.
@@ -30923,6 +31005,13 @@ function App() {
       writeHayLedger(nextHay);
       try {
         if (typeof window.__qatee3HayReload === "function") window.__qatee3HayReload();
+      } catch (err) {}
+    }
+    /* v219: محادثة «اسأل» بترجع مع النسخة لو الملف فيه محادثة. */
+    if (Array.isArray(nextAsk) && nextAsk.length > 0) {
+      writeAskLog(nextAsk);
+      try {
+        if (typeof window.__qatee3AskReload === "function") window.__qatee3AskReload();
       } catch (err) {}
     }
     if (Array.isArray(nextArchive)) {
