@@ -1325,6 +1325,16 @@ html.farm-drawer-open .farm-drawer { display: flex; animation: farm-drawer-in .1
 .farm-drawer-link[aria-current="page"] { background: var(--farm-panel); }
 a.farm-drawer-link { display: block; text-decoration: none; box-sizing: border-box; }
 .farm-drawer-link:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: -2px; }
+/* v217: القائمة بتقلب مع اللغة — يمين في العربي وشمال في الإنجليزي */
+html[data-farm-lang="en"] .farm-drawer { left: 0; right: auto; border-left: 0; border-right: 1px solid var(--ds-hairline); }
+html[data-farm-lang="en"].farm-drawer-open .farm-drawer { animation: farm-drawer-in-en .18s ease; }
+@keyframes farm-drawer-in-en { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+html[data-farm-lang="en"] .farm-drawer-link { text-align: left; }
+/* v217: أيقونة لكل بند في القائمة */
+.farm-drawer-link { display: flex; align-items: center; gap: 10px; text-align: right; }
+a.farm-drawer-link { display: flex; }
+.farm-drawer-ico { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.farm-drawer-text { flex: 1 1 auto; min-width: 0; }
 
 /* phone width guard: nothing may push the document wider than the screen */
 html, body { overflow-x: hidden; }
@@ -2646,7 +2656,7 @@ FARM_STRINGS.en = {
 "آخر نشاط": "Last activity",
 "حفظ نسخة على درايف": "Save a copy to Drive",
 "اسأل": "Ask",
-"اسأل عن أي حاجة في عنابرك: النافق، الكحة، العلف، الوزن، والدوا. الرد بيجي على مقاس أرقام عنبرك.": "Ask anything about your houses: deaths, coughing, feed, weight, medication. The answer is based on your own numbers.",
+"الإجابة بتكون وفقًا لبياناتك المسجلة في عنابرك.": "The answer is based on the data recorded in your houses.",
 "الأرقام اللي بتتبعت مع سؤالك: ": "The numbers sent with your question: ",
 "لسه مفيش أرقام عنابر تتبعت. سجّل بيانات عنبر الأول عشان الرد يبقى مفيد.": "No house numbers to send yet. Record a house first so the answer is useful.",
 "اكتب سؤالك هنا": "Type your question here",
@@ -3797,6 +3807,41 @@ html body .farm-page .file-header .file-title{
 /* نفس إيقاع المسافات بين الطيات التلاتة، من غير فراغ زيادة قبل «المجموع» */
 html[data-farm-page="daily"] .farm-page > .farm-fold { margin-top: 0; }
 html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top: 0; }
+/* v217: باس عمق — ظل واحد واتجاه واحد من فوق، الكارت مرتفع شوية، والزرار بيتضغط */
+:root {
+  --farm-sh-1: inset 0 1px 0 rgba(255, 255, 255, .55), 0 1px 2px rgba(36, 26, 24, .08), 0 3px 8px rgba(36, 26, 24, .07);
+  --farm-sh-2: inset 0 1px 0 rgba(255, 255, 255, .6), 0 2px 4px rgba(36, 26, 24, .07), 0 16px 30px -18px rgba(36, 26, 24, .55);
+  --farm-sh-press: inset 0 1px 1px rgba(36, 26, 24, .12), 0 1px 1px rgba(36, 26, 24, .05);
+}
+html[data-farm-theme="night"] {
+  --farm-sh-1: inset 0 1px 0 rgba(255, 255, 255, .07), 0 1px 2px rgba(0, 0, 0, .3), 0 3px 8px rgba(0, 0, 0, .25);
+  --farm-sh-2: inset 0 1px 0 rgba(255, 255, 255, .08), 0 2px 4px rgba(0, 0, 0, .34), 0 16px 30px -18px rgba(0, 0, 0, .85);
+  --farm-sh-press: inset 0 1px 2px rgba(0, 0, 0, .4), 0 1px 1px rgba(0, 0, 0, .3);
+}
+html body .file-button,
+html body .farm-collapse-head,
+html body .farm-nav-btn { box-shadow: var(--farm-sh-1); transition: transform .12s ease, box-shadow .12s ease; }
+html body .file-button:active,
+html body .farm-collapse-head:active { transform: translateY(1px); box-shadow: var(--farm-sh-press); }
+html body .farm-pc,
+html body .farm-ask-msg,
+html body .farm-sum-card,
+html body .farm-backup-paste,
+html body .farm-feed-form,
+html body .farm-restore,
+html body .farm-barn,
+html body .farm-barn-row { box-shadow: var(--farm-sh-2); }
+html body .farm-sum-card,
+html body .farm-ask-msg,
+html body .farm-pc { border-radius: 14px; }
+html body .farm-drawer { box-shadow: -12px 0 32px -20px rgba(36, 26, 24, .55); }
+html[data-farm-lang="en"] .farm-drawer { box-shadow: 12px 0 32px -20px rgba(36, 26, 24, .55); }
+html body .farm-input,
+html body .farm-owner-input,
+html body .farm-select { box-shadow: inset 0 1px 2px rgba(36, 26, 24, .06); }
+html[data-farm-theme="night"] .farm-input,
+html[data-farm-theme="night"] .farm-owner-input,
+html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0, 0, 0, .3); }
 </style>
 </head>
 <body>
@@ -3812,15 +3857,15 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
 <div class="farm-scrim" id="farmScrim" hidden></div>
 <aside class="farm-drawer" id="farmDrawer" aria-label="صفحات التطبيق" aria-hidden="true">
   <div class="farm-drawer-head"><span class="farm-drawer-title" data-en="Qatee3">قطيع</span><button class="farm-drawer-close" id="farmDrawerClose" type="button" aria-label="إغلاق القائمة"><span aria-hidden="true">&#10005;</span></button></div>
-  <button class="farm-drawer-link" type="button" data-page="daily" data-en="Daily follow-up">المتابعة اليومية</button>
-  <button class="farm-drawer-link" type="button" data-page="quick" data-en="Quick entry">إدخال سريع</button>
-  <button class="farm-drawer-link" type="button" data-page="summary" data-en="House summary">ملخص العنابر</button>
-  <button class="farm-drawer-link" type="button" data-page="archive" data-en="Archive">الأرشيف</button>
-  <button class="farm-drawer-link" type="button" data-page="hay" data-en="Hay intake">استلام تبن</button>
-  <button class="farm-drawer-link" type="button" data-page="ask" data-en="Ask">اسأل</button>
-  <button class="farm-drawer-link" type="button" data-page="settings" data-en="Settings">الإعدادات</button>
-  <button class="farm-drawer-link" type="button" data-page="backup" data-en="Backup">النسخ الاحتياطي</button>
-  <button class="farm-drawer-link" type="button" data-page="about" data-en="About the app">عن التطبيق</button>
+  <button class="farm-drawer-link" type="button" data-page="daily"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17"/><path d="M9 15l2 2 4-4"/></svg><span class="farm-drawer-text" data-en="Daily follow-up">المتابعة اليومية</span></button>
+  <button class="farm-drawer-link" type="button" data-page="quick"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3 5 13.5h5.5L10 21l8-10.5h-5.5z"/></svg><span class="farm-drawer-text" data-en="Quick entry">إدخال سريع</span></button>
+  <button class="farm-drawer-link" type="button" data-page="summary"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 20v-6M11 20V8M17 20v-9"/><path d="M3.5 20h17"/></svg><span class="farm-drawer-text" data-en="House summary">ملخص العنابر</span></button>
+  <button class="farm-drawer-link" type="button" data-page="archive"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1.5"/><path d="M5 9v9.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg><span class="farm-drawer-text" data-en="Archive">الأرشيف</span></button>
+  <button class="farm-drawer-link" type="button" data-page="hay"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="7" width="17" height="10" rx="2"/><path d="M8 7v10M12 7v10M16 7v10"/></svg><span class="farm-drawer-text" data-en="Hay intake">استلام تبن</span></button>
+  <button class="farm-drawer-link" type="button" data-page="ask"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 12.3c0 3.9-3.8 7-8.5 7-1 0-2-.15-2.9-.42L4.5 20.5l1.2-3.3a6.6 6.6 0 0 1-2.2-4.9c0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7z"/><path d="M10.2 11.4c0-1.2 1-2.1 2.2-2.1 1.3 0 2.2.8 2.2 1.9 0 1.5-2.2 1.5-2.2 3"/><path d="M12.4 16.6h.01"/></svg><span class="farm-drawer-text" data-en="Ask">اسأل</span></button>
+  <button class="farm-drawer-link" type="button" data-page="settings"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.07a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.07a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.07a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.07a1.7 1.7 0 0 0-1.53 1z"/></svg><span class="farm-drawer-text" data-en="Settings">الإعدادات</span></button>
+  <button class="farm-drawer-link" type="button" data-page="backup"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 17.5A4 4 0 0 1 6 9.6a5.2 5.2 0 0 1 10-1.3 3.8 3.8 0 0 1 1.2 7.4"/><path d="M12 11.5v7"/><path d="M9.5 16l2.5 2.5 2.5-2.5"/></svg><span class="farm-drawer-text" data-en="Backup">النسخ الاحتياطي</span></button>
+  <button class="farm-drawer-link" type="button" data-page="about"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.8h.01"/></svg><span class="farm-drawer-text" data-en="About the app">عن التطبيق</span></button>
 </aside>
 
 
@@ -4832,7 +4877,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v216';
+  var APP_VERSION = 'qatee3-v217';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -30400,7 +30445,7 @@ function Ask({ barns }) {
           farmT("ابعت للطبيب البيطري"))));
   };
   return h("div", { className: "farm-ask", dir: farmDir() },
-    h(Paragraph, null, farmT("اسأل عن أي حاجة في عنابرك: النافق، الكحة، العلف، الوزن، والدوا. الرد بيجي على مقاس أرقام عنبرك.")),
+    h(Paragraph, null, farmT("الإجابة بتكون وفقًا لبياناتك المسجلة في عنابرك.")),
     houses.length
       ? h("p", { className: "farm-ask-note" }, farmT("الأرقام اللي بتتبعت مع سؤالك: "),
           houses.map((x, i) => h(react_shim_default.Fragment, { key: i }, i ? " \u00B7 " : "", h("bdi", { dir: "auto" }, x.n))))
@@ -32956,6 +33001,8 @@ function calcDayList(barns) {
     hide();
   }
   var EDGE_GAP = 44, EDGE_BAND = 144, EDGE_DIST = 56;
+  /* v217: في الإنجليزي القائمة على الشمال، فالسحب بيتقلب معاها */
+  function edgeIsLeft() { return document.documentElement.getAttribute("data-farm-lang") === "en"; }
   var edgeActive = false, edgeX = 0, edgeY = 0, edgeDx = 0;
   function drawerOpen() { return document.documentElement.classList.contains("farm-drawer-open"); }
   var closeActive = false, closeX = 0, closeY = 0, closeDx = 0, CLOSE_BAND = 110;
@@ -32980,8 +33027,13 @@ function calcDayList(barns) {
     if (pageNow === "summary" || pageNow === "compare") return;
     var hit = event.target;
     if (hit && hit.closest && hit.closest(".farm-compare-scroll")) return;
-    if (t.clientX > window.innerWidth - EDGE_GAP) return;
-    if (t.clientX < window.innerWidth - EDGE_BAND) return;
+    if (edgeIsLeft()) {
+      if (t.clientX < EDGE_GAP) return;
+      if (t.clientX > EDGE_BAND) return;
+    } else {
+      if (t.clientX > window.innerWidth - EDGE_GAP) return;
+      if (t.clientX < window.innerWidth - EDGE_BAND) return;
+    }
     edgeActive = true;
     edgeX = t.clientX;
     edgeY = t.clientY;
@@ -32990,7 +33042,7 @@ function calcDayList(barns) {
   function onEdgeMove(event) {
     if (closeActive && event.touches.length === 1) {
       var tc = event.touches[0];
-      var cdx = tc.clientX - closeX;
+      var cdx = edgeIsLeft() ? closeX - tc.clientX : tc.clientX - closeX;
       var cdy = Math.abs(tc.clientY - closeY);
       if (cdy > Math.abs(cdx) + 6) { closeActive = false; return; }
       if (cdx <= 0) { closeDx = 0; return; }
@@ -33000,7 +33052,7 @@ function calcDayList(barns) {
     }
     if (!edgeActive || event.touches.length !== 1) return;
     var t = event.touches[0];
-    var dx = edgeX - t.clientX;
+    var dx = edgeIsLeft() ? t.clientX - edgeX : edgeX - t.clientX;
     var dy = Math.abs(t.clientY - edgeY);
     if (dy > Math.abs(dx) + 6) { edgeActive = false; return; }
     if (dx <= 0) { edgeDx = 0; return; }
