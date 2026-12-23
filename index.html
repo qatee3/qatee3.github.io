@@ -2610,6 +2610,15 @@ FARM_STRINGS.en = {
 "عدد مرات زيارات التطبيق أو المتصفح": "Visits to the app or the browser",
 "آخر نشاط": "Last activity",
 "حفظ نسخة على درايف": "Save a copy to Drive",
+"ربط درايف": "Link Drive",
+"درايف مربوط ✓": "Drive linked ✓",
+"لو عندك رابط سكربت درايف، الصقه هنا مرة واحدة. بيتحفظ على التليفون ده بس، ومش بيتبعت لحد.": "If you have a Drive script link, paste it here once. It stays on this phone only and is not sent anywhere.",
+"رابط درايف": "Drive link",
+"الرابط مش شكله صح. لازم يبدأ بـ https://script.google.com/macros/s/ وينتهي بـ /exec.": "That link does not look right. It has to start with https://script.google.com/macros/s/ and end with /exec.",
+"تمام، الزرار بقى بيرفع النسخة على درايف على طول.": "Done, the button now uploads the copy straight to Drive.",
+"احفظ الرابط": "Save the link",
+"امسح الرابط": "Remove the link",
+"اتمسح الرابط. الزرار رجع لقائمة المشاركة.": "Link removed. The button is back to the share sheet.",
 "برفع النسخة على درايف…": "Uploading the copy to Drive…",
 "اتحفظت النسخة على درايف باسم {0}.": "Saved the copy to Drive as {0}.",
 "درايف ما استقبلش النسخة. جرب تاني أو استخدم «نزّل نسخة احتياطية».": "Drive did not take the copy. Try again or use «Download a backup».",
@@ -4770,7 +4779,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v210';
+  var APP_VERSION = 'qatee3-v211';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27028,6 +27037,15 @@ function Backup({
   const [showPaste, setShowPaste] = react_shim_default.useState(false);
   const [pending, setPending] = react_shim_default.useState(null);
   const [confirmReset, setConfirmReset] = react_shim_default.useState(false);
+  const [driveField, setDriveField] = react_shim_default.useState(false);
+  const [driveInput, setDriveInput] = react_shim_default.useState("");
+  const [driveUrl, setDriveUrl] = react_shim_default.useState(() => {
+    try {
+      return localStorage.getItem("farm.drive") || "";
+    } catch (e) {
+      return "";
+    }
+  });
   const fileInput = react_shim_default.useRef(null);
   react_shim_default.useEffect(() => {
     if (!confirmReset) return void 0;
@@ -27075,10 +27093,11 @@ function Backup({
 
   const saveToDrive = async () => {
     const file = new File([text], fileName, { type: "application/json" });
-    if (FARM_DRIVE_URL) {
+    const endpoint = driveUrl || FARM_DRIVE_URL;
+    if (endpoint) {
       setNote(farmT("برفع النسخة على درايف…"));
       try {
-        const res = await fetch(FARM_DRIVE_URL, {
+        const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ name: fileName, body: text, token: FARM_DRIVE_TOKEN }),
@@ -27231,6 +27250,17 @@ function Backup({
           }),
         ),
       ),
+      /* @__PURE__ */ react_shim_default.createElement(
+        FileButton,
+        {
+          variant: "secondary",
+          compact: true,
+          onClick: () => setDriveField(!driveField),
+        },
+        driveUrl
+          ? farmT("درايف مربوط ✓")
+          : farmT("ربط درايف"),
+      ),
     ),
     /* @__PURE__ */ react_shim_default.createElement(
       Caption,
@@ -27242,6 +27272,74 @@ function Backup({
           "p",
           { className: "farm-feed-note" },
           note,
+        )
+      : null,
+    driveField
+      ? /* @__PURE__ */ react_shim_default.createElement(
+          "div",
+          { className: "farm-backup-paste" },
+          /* @__PURE__ */ react_shim_default.createElement(
+            Paragraph,
+            null,
+            farmT("لو عندك رابط سكربت درايف، الصقه هنا مرة واحدة. بيتحفظ على التليفون ده بس، ومش بيتبعت لحد."),
+          ),
+          /* @__PURE__ */ react_shim_default.createElement("input", {
+            className: "farm-owner-input",
+            type: "url",
+            dir: "ltr",
+            inputMode: "url",
+            autoComplete: "off",
+            spellCheck: false,
+            value: driveInput,
+            placeholder: "https://script.google.com/macros/s/\u2026/exec",
+            onChange: (event) => setDriveInput(event.target.value),
+            "aria-label": farmT("رابط درايف"),
+          }),
+          /* @__PURE__ */ react_shim_default.createElement(
+            "div",
+            { className: "farm-actions" },
+            /* @__PURE__ */ react_shim_default.createElement(
+              FileButton,
+              {
+                variant: "primary",
+                compact: true,
+                onClick: () => {
+                  const value = driveInput.trim();
+                  if (!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(value)) {
+                    setNote(farmT("الرابط مش شكله صح. لازم يبدأ بـ https://script.google.com/macros/s/ وينتهي بـ /exec."));
+                    return;
+                  }
+                  try {
+                    localStorage.setItem("farm.drive", value);
+                  } catch (e) {}
+                  setDriveUrl(value);
+                  setDriveInput("");
+                  setDriveField(false);
+                  setNote(farmT("تمام، الزرار بقى بيرفع النسخة على درايف على طول."));
+                },
+                disabled: driveInput.trim() === "",
+              },
+              farmT("احفظ الرابط"),
+            ),
+            driveUrl
+              ? /* @__PURE__ */ react_shim_default.createElement(
+                  FileButton,
+                  {
+                    variant: "secondary",
+                    compact: true,
+                    onClick: () => {
+                      try {
+                        localStorage.removeItem("farm.drive");
+                      } catch (e) {}
+                      setDriveUrl("");
+                      setDriveField(false);
+                      setNote(farmT("اتمسح الرابط. الزرار رجع لقائمة المشاركة."));
+                    },
+                  },
+                  farmT("امسح الرابط"),
+                )
+              : null,
+          ),
         )
       : null,
     showText
