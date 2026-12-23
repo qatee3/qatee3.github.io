@@ -2709,6 +2709,23 @@ FARM_STRINGS.en = {
 "أضف عنبر": "Add house",
 "+ عنبر": "+ House",
 "إظهار بيانات العنبر": "Show house data",
+"حسابي": "My account",
+"سجّل بحساب جوجل عشان تحفظ نسختك على درايف بتاعك، وترجّعها على أي جهاز بإذن منك.": "Sign in with Google to keep your backup in your own Drive and restore it on any device, with your permission.",
+"تسجيل الدخول بجوجل": "Sign in with Google",
+"احفظ نسختي على درايف": "Save my backup to Drive",
+"رجّع نسختي": "Restore my backup",
+"خروج": "Sign out",
+"بفتح حساب جوجل…": "Opening Google sign-in…",
+"مقدرتش أفتح حساب جوجل. جرّب تاني.": "Could not open Google sign-in. Try again.",
+"خرجت من الحساب. بياناتك على التليفون زي ما هي.": "Signed out. Your data on the phone is untouched.",
+"سجّل بحساب جوجل الأول.": "Sign in with Google first.",
+"برفع نسختك على درايف…": "Uploading your backup to Drive…",
+"اتحفظت نسختك على درايف بتاعك.": "Your backup is saved in your Drive.",
+"مقدرتش أحفظ على درايف. جرّب تاني.": "Could not save to Drive. Try again.",
+"بجيب نسختك من درايف…": "Getting your backup from Drive…",
+"مفيش نسخة محفوظة على درايف لسه.": "There is no saved backup in Drive yet.",
+"مقدرتش أجيب النسخة من درايف. جرّب تاني.": "Could not get the backup from Drive. Try again.",
+"داخل بحساب جوجل: ": "Signed in as: ",
 "إغلاق بيانات العنبر": "Close house data",
 "تغيير اسم عنبر": "Rename house",
 "إجراءات خطيرة": "Dangerous actions",
@@ -4968,6 +4985,19 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
       'entry.1585981030': appInstalled() ? '\u0646\u0639\u0645' : '\u0644\u0627'
     });
   };
+  /* v245: أول ما حد يسجل حساب، صف واحد في نفس الشيت بنفس الفورم: الاسم والإيميل ونوع الحدث */
+  window.farmSendAccount = function (name, email) {
+    if (isStopped() && !ownerOn()) return Promise.resolve(false);
+    return sendOrQueue({
+      'entry.711421631': 'account',
+      'entry.46041559': '',
+      'entry.1375038182': email || '',
+      'entry.849166448': name || '',
+      'entry.1602353980': deviceLabel(),
+      'entry.197302848': APP_VERSION,
+      'entry.1585981030': appInstalled() ? '\u0646\u0639\u0645' : '\u0644\u0627'
+    });
+  };
   /* v207: صف واحد في اليوم لكل جهاز بدل صف مع كل فتحة، عشان الشيت يفضل صغير.
      وكمان صف واحد زيادة بس أول مرة يتسجل إن التطبيق متثبت على الجهاز. */
   var OPEN_DAY_KEY = 'farm.openday';
@@ -5002,7 +5032,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v244';
+  var APP_VERSION = 'qatee3-v245';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27328,6 +27358,184 @@ function sizeLabel(bytes) {
 /* v210: مكان رفع النسخة على درايف (سكربت جوجل في حساب المستخدم). فاضي = مفيش رفع مباشر، والزرار بيستخدم قائمة المشاركة. */
 var FARM_DRIVE_URL = "";
 var FARM_DRIVE_TOKEN = "";
+/* v245: حساب جوجل + نسخة على درايف لكل مستخدم على حدة.
+   الكود ده نايم خالص لحد ما معرّف العميل (FARM_GOOGLE_CLIENT_ID) يتحط — طول ما هو فاضي مفيش أي واجهة حساب. */
+var FARM_GOOGLE_CLIENT_ID = "";
+var FARM_DRIVE_SCOPE = "openid email profile https://www.googleapis.com/auth/drive.appdata";
+var FARM_DRIVE_FILE = "qatee3-backup.json";
+var FARM_GIS_SRC = "https://accounts.google.com/gsi/client";
+function driveTokRead() {
+  try {
+    var raw = localStorage.getItem("farm.gtoken");
+    if (!raw) return null;
+    var o = JSON.parse(raw);
+    if (!o || !o.token) return null;
+    if (o.exp && Date.now() > Number(o.exp) - 60000) return null;
+    return o;
+  } catch (e) { return null; }
+}
+function driveTokWrite(token, seconds) {
+  try {
+    localStorage.setItem("farm.gtoken", JSON.stringify({ token: String(token), exp: Date.now() + (Number(seconds) || 3600) * 1000 }));
+  } catch (e) {}
+}
+function driveTokClear() { try { localStorage.removeItem("farm.gtoken"); } catch (e) {} }
+function driveProfileRead() {
+  try {
+    var raw = localStorage.getItem("farm.gprofile");
+    var o = raw ? JSON.parse(raw) : null;
+    if (o && (o.email || o.name)) return { name: String(o.name || ""), email: String(o.email || "") };
+  } catch (e) {}
+  return null;
+}
+function driveProfileWrite(p) { try { localStorage.setItem("farm.gprofile", JSON.stringify({ name: String(p.name || ""), email: String(p.email || "") })); } catch (e) {} }
+function driveProfileClear() { try { localStorage.removeItem("farm.gprofile"); } catch (e) {} }
+function driveLoadGis() {
+  return new Promise(function (resolve, reject) {
+    try {
+      if (window.google && window.google.accounts && window.google.accounts.oauth2) return resolve();
+    } catch (e) {}
+    var s = document.createElement("script");
+    s.src = FARM_GIS_SRC;
+    s.async = true;
+    s.defer = true;
+    s.onload = function () { resolve(); };
+    s.onerror = function () { reject(new Error("gis")); };
+    document.head.appendChild(s);
+  });
+}
+function driveCall(token, url, opts) {
+  var o = opts || {};
+  var headers = o.headers || {};
+  headers.Authorization = "Bearer " + token;
+  return fetch(url, { method: o.method || "GET", headers: headers, body: o.body }).then(function (res) {
+    if (!res.ok) throw new Error("drive " + res.status);
+    return o.raw ? res : res.text().then(function (t) { try { return JSON.parse(t); } catch (e) { return t; } });
+  });
+}
+function driveFind(token) {
+  var q = encodeURIComponent("name='" + FARM_DRIVE_FILE + "' and trashed=false");
+  return driveCall(token, "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&pageSize=10&fields=files(id,modifiedTime,size)&q=" + q).then(function (data) {
+    var list = data && Array.isArray(data.files) ? data.files : [];
+    return list.length ? list[0] : null;
+  });
+}
+function driveCreate(token, body) {
+  var meta = { name: FARM_DRIVE_FILE, parents: ["appDataFolder"] };
+  var boundary = "qatee3-" + Date.now().toString(36);
+  var payload = "--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify(meta) +
+    "\r\n--" + boundary + "\r\nContent-Type: application/json\r\n\r\n" + body + "\r\n--" + boundary + "--";
+  return driveCall(token, "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", {
+    method: "POST",
+    headers: { "Content-Type": "multipart/related; boundary=" + boundary },
+    body: payload,
+  });
+}
+function driveUpdate(token, id, body) {
+  return driveCall(token, "https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(id) + "?uploadType=media", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: body,
+  });
+}
+function driveRead(token, id) {
+  return fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?alt=media", { headers: { Authorization: "Bearer " + token } })
+    .then(function (res) { if (!res.ok) throw new Error("drive " + res.status); return res.text(); });
+}
+function DriveAccount({ barns, onText }) {
+  const h = react_shim_default.createElement;
+  const [profile, setProfile] = react_shim_default.useState(driveProfileRead);
+  const [busy, setBusy] = react_shim_default.useState("");
+  const [note, setNote] = react_shim_default.useState("");
+  if (!FARM_GOOGLE_CLIENT_ID) return null;
+  const remember = (p) => {
+    driveProfileWrite(p);
+    setProfile(p);
+    try {
+      var key = "farm.account.sent";
+      var sent = localStorage.getItem(key) || "";
+      if (p.email && sent !== p.email && typeof window.farmSendAccount === "function") {
+        localStorage.setItem(key, p.email);
+        window.farmSendAccount(p.name, p.email);
+      }
+    } catch (e) {}
+  };
+  const signIn = async () => {
+    setBusy("in");
+    setNote(farmT("بفتح حساب جوجل…"));
+    try {
+      await driveLoadGis();
+      const tok = await new Promise((resolve, reject) => {
+        try {
+          const client = window.google.accounts.oauth2.initTokenClient({
+            client_id: FARM_GOOGLE_CLIENT_ID,
+            scope: FARM_DRIVE_SCOPE,
+            callback: (r) => { if (r && r.access_token) resolve(r); else reject(new Error((r && r.error) || "token")); },
+          });
+          client.requestAccessToken({ prompt: "" });
+        } catch (e) { reject(e); }
+      });
+      driveTokWrite(tok.access_token, tok.expires_in);
+      const info = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + tok.access_token } }).then((r) => r.json());
+      remember({ name: String((info && info.name) || ""), email: String((info && info.email) || "") });
+      setNote("");
+    } catch (e) {
+      setNote(farmT("مقدرتش أفتح حساب جوجل. جرّب تاني."));
+    } finally { setBusy(""); }
+  };
+  const signOut = () => {
+    driveTokClear();
+    driveProfileClear();
+    setProfile(null);
+    setNote(farmT("خرجت من الحساب. بياناتك على التليفون زي ما هي."));
+  };
+  const save = async () => {
+    const tok = driveTokRead();
+    if (!tok) { setNote(farmT("سجّل بحساب جوجل الأول.")); return; }
+    setBusy("save");
+    setNote(farmT("برفع نسختك على درايف…"));
+    try {
+      const body = farmBackupText(barns);
+      const found = await driveFind(tok.token);
+      if (found) await driveUpdate(tok.token, found.id, body);
+      else await driveCreate(tok.token, body);
+      setNote(farmT("اتحفظت نسختك على درايف بتاعك."));
+    } catch (e) {
+      setNote(farmT("مقدرتش أحفظ على درايف. جرّب تاني."));
+    } finally { setBusy(""); }
+  };
+  const restore = async () => {
+    const tok = driveTokRead();
+    if (!tok) { setNote(farmT("سجّل بحساب جوجل الأول.")); return; }
+    setBusy("restore");
+    setNote(farmT("بجيب نسختك من درايف…"));
+    try {
+      const found = await driveFind(tok.token);
+      if (!found) { setNote(farmT("مفيش نسخة محفوظة على درايف لسه.")); return; }
+      const body = await driveRead(tok.token, found.id);
+      setNote("");
+      onText(body, FARM_DRIVE_FILE, body.length);
+    } catch (e) {
+      setNote(farmT("مقدرتش أجيب النسخة من درايف. جرّب تاني."));
+    } finally { setBusy(""); }
+  };
+  return h("div", { className: "farm-pc" },
+    h("p", { className: "farm-pc-title" }, farmT("حسابي")),
+    profile
+      ? h("p", { className: "farm-pc-line" },
+          farmT("داخل بحساب جوجل: "),
+          h("bdi", { dir: "ltr" }, profile.name || profile.email || ""),
+          profile.name && profile.email ? h("span", null, " — ", h("bdi", { dir: "ltr" }, profile.email)) : null)
+      : h("p", { className: "farm-pc-line" }, farmT("سجّل بحساب جوجل عشان تحفظ نسختك على درايف بتاعك، وترجّعها على أي جهاز بإذن منك.")),
+    h("div", { className: "farm-actions" },
+      profile
+        ? h(FileButton, { variant: "primary", compact: true, onClick: save, disabled: !!busy }, farmT("احفظ نسختي على درايف"))
+        : h(FileButton, { variant: "primary", compact: true, onClick: signIn, disabled: !!busy }, farmT("تسجيل الدخول بجوجل")),
+      profile ? h(FileButton, { variant: "secondary", compact: true, onClick: restore, disabled: !!busy }, farmT("رجّع نسختي")) : null,
+      profile ? h(FileButton, { variant: "ghost", compact: true, onClick: signOut, disabled: !!busy }, farmT("خروج")) : null),
+    note ? h("p", { className: "farm-pc-line" }, note) : null);
+}
+
 function Backup({
   barns,
   disabled,
@@ -27488,6 +27696,9 @@ function Backup({
   return /* @__PURE__ */ react_shim_default.createElement(
     "div",
     { className: "farm-block" },
+    FARM_GOOGLE_CLIENT_ID
+      ? /* @__PURE__ */ react_shim_default.createElement(DriveAccount, { barns, onText: accept })
+      : null,
     savedReady
       ? null
       : /* @__PURE__ */ react_shim_default.createElement(
