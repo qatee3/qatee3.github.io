@@ -4930,7 +4930,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v224';
+  var APP_VERSION = 'qatee3-v225';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -30455,6 +30455,40 @@ function askDeviceId() {
     return "q3-unknown";
   }
 }
+/* v225: إعدادات صاحب الجهاز بتروح مع السؤال، عشان الرد يبقى على طريقته هو.
+   مفيش أي خانة جديدة على الشاشة — دي نفس الإعدادات المحفوظة على التليفون. */
+function askSettings(barns) {
+  var out = {};
+  try {
+    var look = readLook();
+    var sack = Number(look.sack);
+    if (sack === 50 || sack === 30 || sack === 10) out.sack = sack;
+    if (look.feed === "kg" || look.feed === "sack") out.feed = look.feed;
+    if (look.weight === "g" || look.weight === "kg") out.weight = look.weight;
+  } catch (e) {}
+  try {
+    var names = [];
+    (Array.isArray(barns) ? barns : []).forEach(function (barn) {
+      var name = String((barn && barn.name) || "").trim();
+      if (name) names.push(name);
+    });
+    out.barns = names;
+    var last = null;
+    (Array.isArray(barns) ? barns : []).forEach(function (barn) {
+      var days = Array.isArray(barn && barn.days) ? barn.days : [];
+      days.forEach(function (day) {
+        if (!day || !Array.isArray(day.sample) || !day.sample.length) return;
+        if (!last || String(day.date) > String(last.date)) last = day;
+      });
+    });
+    if (last) {
+      var birds = 0;
+      last.sample.forEach(function (item) { birds += Math.round(Number(item && item.count) || 0); });
+      if (birds > 0) out.weigh = { perWeigh: Math.max(1, Math.round(birds / last.sample.length)), weighs: last.sample.length };
+    }
+  } catch (e) {}
+  return out;
+}
 function askHouses(barns) {
   var out = [];
   (Array.isArray(barns) ? barns : []).forEach(function (barn, index) {
@@ -30548,7 +30582,7 @@ function Ask({ barns }) {
       const res = await fetch(ASK_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "ask", q: question, device: askDeviceId(), houses: houses }),
+        body: JSON.stringify({ action: "ask", q: question, device: askDeviceId(), houses: houses, settings: askSettings(barns) }),
         signal: ctrl ? ctrl.signal : undefined,
       });
       const raw = await res.text();
