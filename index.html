@@ -4997,7 +4997,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v236';
+  var APP_VERSION = 'qatee3-v237';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -32497,6 +32497,7 @@ document.addEventListener('click', function (event) {
   var scrim = document.getElementById("farmScrim");
   var title = document.getElementById("farmNavTitle");
   var askBtn = document.getElementById("farmAskBtn");
+  var pendingPage = null;
 
   /* ---- calc code copied from the app bundle (same source, frozen formulas) ---- */
   const intFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
@@ -33166,8 +33167,9 @@ function calcDayList(barns) {
     drawer.setAttribute("aria-hidden", "false");
     navBtn.setAttribute("aria-expanded", "true");
     scrim.hidden = false;
-    /* v231: على صفحة تانية، خطوة الصفحة نفسها كفاية للرجوع، فالقائمة ما بتضيفش خطوة */
-    if (!drawerHistory && !pageStep) {
+    /* v237: القائمة بتاخد خطوة في الهيستوري على كل الصفحات، عشان الرجوع يقفلها بس
+       ويفضل واقف على نفس الصفحة. الخطوة بتتشال لما تتقفل، فمفيش تراكم. */
+    if (!drawerHistory) {
       drawerHistory = true;
       try { history.pushState({ qatee3Drawer: 1 }, ""); } catch (err) { drawerHistory = false; }
     }
@@ -33190,6 +33192,23 @@ function calcDayList(barns) {
      فأول ضغطة من المتابعة اليومية بتخرج من التطبيق زي أي موقع تاني. */
   window.addEventListener("popstate", function (event) {
     var came = (event && event.state) || {};
+    /* v237: اختيار صفحة من القائمة وانت واقف على صفحة تانية — شيلنا خطوة القائمة،
+       وبنستبدل خطوة الصفحة اللي وقفنا عليها بالصفحة الجديدة. الصفحة اتغيرت في الشاشة خلاص. */
+    if (pendingPage) {
+      var wanted = pendingPage;
+      pendingPage = null;
+      drawerHistory = false;
+      if (isOpen()) closeDrawer(true);
+      try { history.replaceState({ qatee3Page: wanted }, ""); } catch (err) {}
+      pageStep = wanted !== "daily";
+      return;
+    }
+    /* v237: الرجوع والقائمة مفتوحة يقفل القائمة بس ويفضل على نفس الصفحة */
+    if (came.qatee3Drawer) {
+      drawerHistory = false;
+      if (isOpen()) closeDrawer(true);
+      return;
+    }
     if (isOpen()) { drawerHistory = false; closeDrawer(true); }
     var target = came.qatee3Page && PAGES[came.qatee3Page] ? came.qatee3Page : "daily";
     pageStep = target !== "daily";
@@ -33261,6 +33280,18 @@ function calcDayList(barns) {
             history.back();
           } else {
             history.replaceState({ qatee3Base: 1 }, "");
+          }
+        } else if (cameFromDrawer) {
+          /* v237: اختيار صفحة من القائمة.
+             على المتابعة اليومية: بنستبدل خطوة القائمة بخطوة الصفحة.
+             على صفحة تانية: بنشيل خطوة القائمة ونستبدل خطوة الصفحة اللي تحتها،
+             عشان الرجوع من الصفحة الجديدة يروّح اليومية في ضغطة واحدة. */
+          if (pageStep) {
+            pendingPage = page;
+            history.back();
+          } else {
+            history.replaceState({ qatee3Page: page }, "");
+            pageStep = true;
           }
         } else if (pageStep) {
           history.replaceState({ qatee3Page: page }, "");
