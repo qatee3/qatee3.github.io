@@ -1475,6 +1475,17 @@ html body .farm-page .farm-input.farm-ask-input { height: auto !important; min-h
 .farm-ask-send:active:not(:disabled) { transform: translateY(1px); }
 .farm-ask-send svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 html[dir="rtl"] .farm-ask-send svg { transform: scaleX(-1); }
+/* v232: كارت تأكيد الفعل اللي المساعد بيقترحه */
+.farm-ask-act { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--ds-hairline); display: flex; flex-direction: column; gap: 6px; }
+.farm-ask-act-title { margin: 0; font-size: calc(11px * var(--farm-zoom, 1)); font-weight: 700; color: var(--ds-ink-2); }
+.farm-ask-act-text { margin: 0; font-size: var(--farm-fs-sm); line-height: 1.7; color: var(--ds-ink); }
+.farm-ask-act-label { margin: 0; font-size: calc(10.5px * var(--farm-zoom, 1)); color: var(--ds-ink-2); }
+.farm-ask-act-input { height: 38px !important; font-size: var(--farm-fs-sm) !important; }
+.farm-ask-act-row { display: flex; gap: 6px; }
+.farm-ask-act-go, .farm-ask-act-no { flex: 1 1 0; padding: 8px 6px; border-radius: 9px; border: 1.5px solid var(--ds-ink-2); background: var(--farm-field); color: var(--ds-ink); font: inherit; font-size: calc(11px * var(--farm-zoom, 1)); font-weight: 700; cursor: pointer; }
+.farm-ask-act-go { background: var(--ds-ink); color: var(--ds-page); border-color: var(--ds-ink); }
+.farm-ask-act-go:disabled { opacity: .45; cursor: default; }
+.farm-ask-act-go:active:not(:disabled), .farm-ask-act-no:active { transform: translateY(1px); }
 .farm-ask-note { margin: 2px 0 0; text-align: center; font-size: calc(11px * var(--farm-zoom, 1)); line-height: 1.7; color: var(--ds-ink-2); opacity: .8; }
 /* page switching */
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(4),
@@ -2837,6 +2848,22 @@ FARM_STRINGS.en = {
 "شاحنة العلف الوارد": "Incoming feed truck",
 "كام طن في الشاحنة الواحدة — بيتحسب عليها عدد العربيات": "How many tons in one truck. The truck count is worked out from this.",
 "طن": "tons",
+"هتحذف {0} وكل بياناته. مش هينفع ترجع.": "You are deleting {0} and all its data. This cannot be undone.",
+"هتفضّي {0} من كل الأرقام، والعنبر نفسه هيفضل موجود.": "{0} will be emptied of every figure; the house itself stays.",
+"هتقفل دورة {0} وتتسجل في الأرشيف، والعنبر يبدأ دورة جديدة بنفس الاسم.": "The cycle of {0} will be archived and the house starts a new empty cycle with the same name.",
+"هتمسح بيانات كل العنابر. مفيش رجوع إلا من نسخة احتياطية.": "Every house will be cleared. There is no undo except from a backup.",
+"المساعد بيقترح: ": "The assistant suggests: ",
+"احذف العنبر": "Delete the house",
+"فضّي العنبر": "Empty the house",
+"اقفل الدورة": "Close the cycle",
+"امسح الكل": "Clear everything",
+"اكتب «مسح» عشان تتأكد": "Type مسح to confirm",
+"اكتب «{0}» عشان تتأكد": "Type {0} to confirm",
+"أيوه، نفّذ": "Yes, do it",
+"لا، بلاش": "No, don't",
+"اتنفذ: ": "Done: ",
+"تمام، مش هنفّذ حاجة.": "Fine, nothing will be done.",
+"تأكيد": "Confirm",
 "{0} شيكارة": "{0} sack|{0} sacks",
 "{0} طن": "{0} ton|{0} tons",
 "النافق والكتاكيت": "Deaths and chicks",
@@ -4959,7 +4986,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v231';
+  var APP_VERSION = 'qatee3-v232';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -30570,6 +30597,22 @@ function askSettings(barns) {
   } catch (e) {}
   return out;
 }
+/* v232: لو السؤال فيه اسم عنبر، بنبعت بياناته لوحده عشان يحلله بالأرقام. */
+function askFocus(barns, question) {
+  try {
+    var q = String(question || "");
+    var list = Array.isArray(barns) ? barns : [];
+    for (var i = 0; i < list.length; i += 1) {
+      var name = String((list[i] && list[i].name) || "").trim();
+      if (!name) continue;
+      if (q.indexOf(name) >= 0) {
+        var rows = askHouses([list[i]]);
+        return rows.length ? { house: name, focus: rows[0] } : { house: name };
+      }
+    }
+  } catch (e) {}
+  return {};
+}
 function askHouses(barns) {
   var out = [];
   (Array.isArray(barns) ? barns : []).forEach(function (barn, index) {
@@ -30598,7 +30641,24 @@ function askHouses(barns) {
 function askPlain(text) {
   return String(text || "").replace(/\*\*/g, "").replace(/^[ \t]*[*-][ \t]+/gm, "\u2022 ");
 }
-function Ask({ barns }) {
+/* v232: المساعد بيقترح فعل، والتطبيق هو اللي بينفذه بعد تأكيد صريح من المستخدم. */
+var ASK_ACTION_TEXT = {
+  deleteBarn: "هتحذف {0} وكل بياناته. مش هينفع ترجع.",
+  clearBarn: "هتفضّي {0} من كل الأرقام، والعنبر نفسه هيفضل موجود.",
+  closeCycle: "هتقفل دورة {0} وتتسجل في الأرشيف، والعنبر يبدأ دورة جديدة بنفس الاسم.",
+  clearAll: "هتمسح بيانات كل العنابر. مفيش رجوع إلا من نسخة احتياطية.",
+};
+var ASK_ACTION_LABEL = {
+  deleteBarn: "احذف العنبر",
+  clearBarn: "فضّي العنبر",
+  closeCycle: "اقفل الدورة",
+  clearAll: "امسح الكل",
+};
+function askActionWord(action) {
+  if (!action || action.type === "clearAll") return farmT("مسح");
+  return String(action.barn || "").trim();
+}
+function Ask({ barns, onAct }) {
   const h = react_shim_default.createElement;
   const [q, setQ] = react_shim_default.useState("");
   const [busy, setBusy] = react_shim_default.useState(false);
@@ -30618,6 +30678,7 @@ function Ask({ barns }) {
     };
   }, []);
   const houses = askHouses(barns);
+  const [confirmText, setConfirmText] = react_shim_default.useState("");
   const inputRef = react_shim_default.useRef(null);
   const growInput = (el) => {
     if (!el) return;
@@ -30663,7 +30724,7 @@ function Ask({ barns }) {
       const res = await fetch(ASK_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "ask", q: question, device: askDeviceId(), houses: houses, settings: askSettings(barns) }),
+        body: JSON.stringify(Object.assign({ action: "ask", q: question, device: askDeviceId(), houses: houses, settings: askSettings(barns) }, askFocus(barns, question))),
         signal: ctrl ? ctrl.signal : undefined,
       });
       const raw = await res.text();
@@ -30672,7 +30733,8 @@ function Ask({ barns }) {
       if (!data) {
         setMsgs((list) => list.concat([{ role: "err", text: farmT("الرد مش مفهوم. جرّب تاني.") }]));
       } else if (data.ok && data.answer) {
-        setMsgs((list) => list.concat([{ role: "bot", text: String(data.answer), q: question }]));
+        var act = data && data.action && data.action.type ? data.action : null;
+        setMsgs((list) => list.concat([{ role: "bot", text: String(data.answer), q: question, action: act }]));
       } else if (data.ok === false) {
         const shown = String(data.msg || "").trim();
         setMsgs((list) => list.concat([{ role: "err", text: shown || farmT("مش قادر أرد دلوقتي. جرّب تاني بعد شوية.") }]));
@@ -30692,6 +30754,41 @@ function Ask({ barns }) {
     h("circle", { cx: "12", cy: "3.9", r: "1.35", fill: "currentColor", stroke: "none" }),
     h("path", { d: "M9.3 12.1v1.8M14.7 12.1v1.8" }),
     h("path", { d: "M2.8 11.4v3.2M21.2 11.4v3.2" }));
+  const actionCard = (action) => {
+    const need = askActionWord(action);
+    const typed = String(confirmText || "").trim();
+    const ready = need === "" ? true : typed === need;
+    const title = farmTF(ASK_ACTION_TEXT[action.type] || "", [String(action.barn || "").trim()]);
+    return h("div", { className: "farm-ask-act" },
+      h("p", { className: "farm-ask-act-title" }, farmT("المساعد بيقترح: ") + farmT(ASK_ACTION_LABEL[action.type] || "")),
+      h("p", { className: "farm-ask-act-text" }, title),
+      h("label", { className: "farm-ask-act-label" }, need === "" ? farmT("اكتب «مسح» عشان تتأكد") : farmTF("اكتب «{0}» عشان تتأكد", [need])),
+      h("input", {
+        className: "farm-input farm-ask-act-input",
+        value: confirmText,
+        onChange: (event) => setConfirmText(event.target.value),
+        "aria-label": farmT("تأكيد"),
+      }),
+      h("div", { className: "farm-ask-act-row" },
+        h("button", {
+          className: "farm-ask-act-go",
+          type: "button",
+          disabled: !ready,
+          onClick: () => {
+            const res = typeof onAct === "function" ? onAct(action) : { ok: false, error: farmT("مش قادر أنفذ دلوقتي.") };
+            setConfirmText("");
+            setMsgs((list) => list.concat([{ role: res && res.ok ? "bot" : "err", text: res && res.ok ? farmT("اتنفذ: ") + farmT(ASK_ACTION_LABEL[action.type] || "") + (action.barn ? " — " + String(action.barn).trim() : "") : String((res && res.error) || farmT("مش قادر أنفذ دلوقتي.")) }]));
+          },
+        }, farmT("أيوه، نفّذ")),
+        h("button", {
+          className: "farm-ask-act-no",
+          type: "button",
+          onClick: () => {
+            setConfirmText("");
+            setMsgs((list) => list.concat([{ role: "bot", text: farmT("تمام، مش هنفّذ حاجة.") }]));
+          },
+        }, farmT("لا، بلاش"))));
+  };
   const bubble = (m, i) => {
     if (m.role === "user") {
       return h("div", { className: "farm-ask-msg is-user", key: i },
@@ -30700,7 +30797,8 @@ function Ask({ barns }) {
     return h("div", { className: "farm-ask-msg is-bot" + (m.role === "err" ? " is-err" : ""), key: i },
       h("span", { className: "farm-ask-avatar", "aria-hidden": "true" }, ROBOT),
       h("div", { className: "farm-ask-bubble" },
-        h("p", { className: "farm-ask-text" }, m.role === "err" ? m.text : askPlain(m.text))));
+        h("p", { className: "farm-ask-text" }, m.role === "err" ? m.text : askPlain(m.text)),
+        m.action && i === msgs.length - 1 && !busy ? actionCard(m.action) : null));
   };
   const thinking = h("div", { className: "farm-ask-msg is-bot is-thinking" },
     h("span", { className: "farm-ask-avatar", "aria-hidden": "true" }, ROBOT),
@@ -31113,6 +31211,26 @@ function App() {
       nextOpen[position > index ? position - 1 : position] = value;
     }
     setOpen(nextOpen);
+  };
+  /* v232: تنفيذ فعل مقترح من المساعد — بعد تأكيد صريح من المستخدم في الشات */
+  const askAct = (action) => {
+    if (!action || !action.type) return { ok: false, error: farmT("مفيش فعل محدد.") };
+    if (!saved.ready) return { ok: false, error: farmT("لازم البيانات تكون محفوظة الأول.") };
+    if (action.type === "clearAll") {
+      clearAll();
+      return { ok: true };
+    }
+    const wanted = String(action.barn || "").trim();
+    const index = barns.findIndex((barn) => String(barn.name || "").trim() === wanted);
+    if (index < 0) return { ok: false, error: farmTF("مفيش عنبر اسمه {0}.", [wanted]) };
+    if (action.type === "deleteBarn") {
+      if (barns.length <= 1) return { ok: false, error: farmT("لازم يفضل عنبر واحد على الأقل.") };
+      removeBarn(index);
+      return { ok: true };
+    }
+    if (action.type === "clearBarn") { clearBarn(index); return { ok: true }; }
+    if (action.type === "closeCycle") { closeCycle(index); return { ok: true }; }
+    return { ok: false, error: farmT("الفعل مش معروف.") };
   };
   const clearAll = () => {
     if (!saved.ready) return;
@@ -32157,7 +32275,7 @@ function App() {
           headClass: "farm-page-sub-head",
           sectionClass: "farm-page-sub-group farm-ask-page",
         },
-        /* @__PURE__ */ react_shim_default.createElement(Ask, { barns }),
+        /* @__PURE__ */ react_shim_default.createElement(Ask, { barns, onAct: askAct }),
       ),
       /* @__PURE__ */ react_shim_default.createElement(
         "section",
