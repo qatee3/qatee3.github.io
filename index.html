@@ -2609,6 +2609,12 @@ FARM_STRINGS.en = {
 "عدد الأجهزة اللي فتحت التطبيق": "Devices that opened the app",
 "عدد مرات زيارات التطبيق أو المتصفح": "Visits to the app or the browser",
 "آخر نشاط": "Last activity",
+"حفظ نسخة على درايف": "Save a copy to Drive",
+"برفع النسخة على درايف…": "Uploading the copy to Drive…",
+"اتحفظت النسخة على درايف باسم {0}.": "Saved the copy to Drive as {0}.",
+"درايف ما استقبلش النسخة. جرب تاني أو استخدم «نزّل نسخة احتياطية».": "Drive did not take the copy. Try again or use «Download a backup».",
+"مقدرتش أوصل لدرايف. جرب تاني أو استخدم «نزّل نسخة احتياطية».": "Could not reach Drive. Try again or use «Download a backup».",
+"اختار درايف من القائمة اللي فتحت. لو مش موجود، نزّل النسخة وارفعها بنفسك.": "Pick Drive from the sheet that opened. If it is not there, download the copy and upload it yourself.",
 "اللي بيعمله:": "What it does:",
 "«قطيع» تطبيق متابعة لمزارع التسمين، بيشتغل على تليفونك من غير إنترنت، وبيتعامل مع أي عدد عنابر.": "Qatee3 is a follow-up app for fattening farms. It runs on your phone without internet and handles any number of houses.",
 "سجل يومي لكل عنبر: العلف المستهلك بالشكاير، النافق، الدوا والتحصين، والوزن.": "A daily log for every house: feed used in sacks, deaths, medicine and vaccination, and weight.",
@@ -4764,7 +4770,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v209';
+  var APP_VERSION = 'qatee3-v210';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27003,6 +27009,9 @@ function sizeLabel(bytes) {
   if (bytes < 1024) return farmTF("{0} بايت", [fmtInt(bytes)]);
   return farmTF("{0} كيلوبايت", [(bytes / 1024).toFixed(1)]);
 }
+/* v210: مكان رفع النسخة على درايف (سكربت جوجل في حساب المستخدم). فاضي = مفيش رفع مباشر، والزرار بيستخدم قائمة المشاركة. */
+var FARM_DRIVE_URL = "";
+var FARM_DRIVE_TOKEN = "";
 function Backup({
   barns,
   disabled,
@@ -27062,6 +27071,41 @@ function Backup({
       farmTF("جهزت ملف النسخة: {0}، حجمه {1}. دور عليه في التنزيلات بتاعة التليفون. لو مش لاقيه، اضغط \"انسخ نص النسخة\" واحفظه في رسالة لنفسك.", [fileName, sizeLabel(blob.size)]),
     );
     setShowText(true);
+  };
+
+  const saveToDrive = async () => {
+    const file = new File([text], fileName, { type: "application/json" });
+    if (FARM_DRIVE_URL) {
+      setNote(farmT("برفع النسخة على درايف…"));
+      try {
+        const res = await fetch(FARM_DRIVE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ name: fileName, body: text, token: FARM_DRIVE_TOKEN }),
+        });
+        const answer = await res.text();
+        if (/ok/i.test(answer)) {
+          setNote(farmTF("اتحفظت النسخة على درايف باسم {0}.", [fileName]));
+          return;
+        }
+        setNote(farmT("درايف ما استقبلش النسخة. جرب تاني أو استخدم «نزّل نسخة احتياطية»."));
+      } catch (e) {
+        setNote(farmT("مقدرتش أوصل لدرايف. جرب تاني أو استخدم «نزّل نسخة احتياطية»."));
+      }
+      return;
+    }
+    let canShare = false;
+    try {
+      canShare = typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+    } catch (e) { canShare = false; }
+    if (canShare) {
+      try {
+        await navigator.share({ files: [file], title: fileName });
+        setNote(farmT("اختار درايف من القائمة اللي فتحت. لو مش موجود، نزّل النسخة وارفعها بنفسك."));
+        return;
+      } catch (e) {}
+    }
+    download();
   };
   const accept = (body, name, size) => {
     const result = readBackup(body);
@@ -27141,6 +27185,16 @@ function Backup({
           disabled: !farm.hasData,
         },
         farmT("\u0646\u0632\u0651\u0644 \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629"),
+      ),
+      /* @__PURE__ */ react_shim_default.createElement(
+        FileButton,
+        {
+          variant: "secondary",
+          compact: true,
+          onClick: saveToDrive,
+          disabled: !farm.hasData,
+        },
+        farmT("حفظ نسخة على درايف"),
       ),
       /* @__PURE__ */ react_shim_default.createElement(CopyButton, {
         text,
