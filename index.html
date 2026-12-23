@@ -1387,6 +1387,24 @@ html body .farm-theme-btn { min-height: 40px; }
 .farm-theme-btn[aria-pressed="true"] { color: var(--ds-page); background: var(--ds-ink); border-color: var(--ds-ink); }
 .farm-theme-btn:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 1px; }
 
+/* v216: صفحة «اسأل» — مساعد داخل التطبيق */
+.farm-ask-page { display: none; }
+html[data-farm-page="ask"] .farm-page > .farm-ask-page { display: block; }
+html[data-farm-page="ask"] .farm-page > :not(.farm-ask-page):not(.farm-credit):not(.farm-dialog-scrim) { display: none !important; }
+.farm-ask { display: flex; flex-direction: column; gap: 8px; }
+.farm-ask-log { display: flex; flex-direction: column; gap: 8px; }
+.farm-ask-msg { border: 1px solid var(--ds-hairline); border-radius: 10px; padding: 8px 10px; background: var(--farm-surface); }
+.farm-ask-msg.is-user { background: var(--farm-panel); }
+.farm-ask-msg.is-err { background: var(--farm-panel); border-style: dashed; }
+.farm-ask-who { display: block; font-size: var(--farm-fs-xs); font-weight: 700; color: var(--ds-ink-2); margin-bottom: 4px; }
+.farm-ask-text { margin: 0; font-size: var(--farm-fs); line-height: 1.85; white-space: pre-wrap; word-break: break-word; color: var(--ds-ink); }
+.farm-ask-msg .farm-actions { margin-top: 8px; }
+.farm-ask-row { display: flex; gap: 8px; align-items: stretch; margin-top: 6px; }
+.farm-ask-input { flex: 1 1 auto; padding: 8px 10px; line-height: 1.6; resize: none; }
+html body .farm-page .farm-input.farm-ask-input { height: auto !important; min-height: 84px !important; }
+.farm-ask-row .file-button { align-self: flex-end; }
+.farm-ask-note { margin: 0; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); line-height: 1.7; }
+.farm-ask-wait { margin: 0; color: var(--ds-ink-2); font-size: var(--farm-fs-sm); }
 /* page switching */
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(4),
 html[data-farm-page="daily"] .farm-page > section:nth-of-type(5),
@@ -2627,6 +2645,23 @@ FARM_STRINGS.en = {
 "عدد مرات زيارات التطبيق أو المتصفح": "Visits to the app or the browser",
 "آخر نشاط": "Last activity",
 "حفظ نسخة على درايف": "Save a copy to Drive",
+"اسأل": "Ask",
+"اسأل عن أي حاجة في عنابرك: النافق، الكحة، العلف، الوزن، والدوا. الرد بيجي على مقاس أرقام عنبرك.": "Ask anything about your houses: deaths, coughing, feed, weight, medication. The answer is based on your own numbers.",
+"الأرقام اللي بتتبعت مع سؤالك: ": "The numbers sent with your question: ",
+"لسه مفيش أرقام عنابر تتبعت. سجّل بيانات عنبر الأول عشان الرد يبقى مفيد.": "No house numbers to send yet. Record a house first so the answer is useful.",
+"اكتب سؤالك هنا": "Type your question here",
+"ابعت": "Send",
+"بيبعت…": "Sending…",
+"بيسأل… استنى شوية": "Asking… one moment",
+"إنت": "You",
+"المساعد": "Assistant",
+"ابعت للطبيب البيطري": "Send to the vet",
+"سؤال:": "Question:",
+"رد المساعد:": "Assistant answer:",
+"رأي مش تشخيص، والطبيب البيطري هو الفيصل.": "An opinion, not a diagnosis. The vet has the final word.",
+"مفيش نت أو السيرفر مش بيرد. اتأكد من الاتصال وجرّب تاني.": "No connection or the server is not answering. Check your connection and try again.",
+"الرد مش مفهوم. جرّب تاني.": "The reply was not readable. Try again.",
+"مش قادر أرد دلوقتي. جرّب تاني بعد شوية.": "Cannot answer right now. Try again in a little while.",
 "ربط درايف": "Link Drive",
 "درايف مربوط ✓": "Drive linked ✓",
 "لو عندك رابط سكربت درايف، الصقه هنا مرة واحدة. بيتحفظ على التليفون ده بس، ومش بيتبعت لحد.": "If you have a Drive script link, paste it here once. It stays on this phone only and is not sent anywhere.",
@@ -3782,6 +3817,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   <button class="farm-drawer-link" type="button" data-page="summary" data-en="House summary">ملخص العنابر</button>
   <button class="farm-drawer-link" type="button" data-page="archive" data-en="Archive">الأرشيف</button>
   <button class="farm-drawer-link" type="button" data-page="hay" data-en="Hay intake">استلام تبن</button>
+  <button class="farm-drawer-link" type="button" data-page="ask" data-en="Ask">اسأل</button>
   <button class="farm-drawer-link" type="button" data-page="settings" data-en="Settings">الإعدادات</button>
   <button class="farm-drawer-link" type="button" data-page="backup" data-en="Backup">النسخ الاحتياطي</button>
   <button class="farm-drawer-link" type="button" data-page="about" data-en="About the app">عن التطبيق</button>
@@ -4796,7 +4832,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v215';
+  var APP_VERSION = 'qatee3-v216';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -30246,6 +30282,145 @@ function LockSetting({ lock, onChanged }) {
       : null,
   );
 }
+/* v216: صفحة «اسأل» — المساعد بيبعت الأرقام لسكربت جوجل في حساب صاحب التطبيق، والمفتاح ما بيعدّيش من هنا */
+var ASK_ENDPOINT = "https://script.google.com/macros/s/AKfycbzsJ9_8j13aRgIjQea71sPzF6QlTE9Hiz1H0LUUAtYVIGd-gQQbj3pM2L_stl6gvT7k/exec";
+function askDeviceId() {
+  try {
+    var id = localStorage.getItem("farm.device");
+    if (id) return id;
+    var made = "q3-" + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem("farm.device", made);
+    return made;
+  } catch (e) {
+    return "q3-unknown";
+  }
+}
+function askHouses(barns) {
+  var out = [];
+  (Array.isArray(barns) ? barns : []).forEach(function (barn, index) {
+    var row = calcBarn(barn);
+    if (!row.hasData) return;
+    var name = String((barn && barn.name) || "").trim() || farmTF("عنبر {0}", [index + 1]);
+    var days = Array.isArray(barn && barn.days) ? barn.days : [];
+    var mort = [];
+    for (var i = 0; i < days.length && mort.length < 3; i += 1) {
+      mort.push(Math.round(Number(days[i] && days[i].deaths) || 0));
+    }
+    while (mort.length < 3) mort.push(0);
+    mort.reverse();
+    out.push({
+      n: name,
+      age: Math.round(row.ageToday || row.age || 0),
+      chicks: Math.round(row.alive || 0),
+      feed: row.remainingKg === null || row.remainingKg === undefined ? 0 : Math.max(0, Math.round(row.remainingKg * 10) / 10),
+      mort: mort,
+      w: Math.round(row.followW || 0),
+      fcr: row.fcr === null || row.fcr === undefined ? 0 : Math.round(row.fcr * 100) / 100,
+    });
+  });
+  return out;
+}
+function askPlain(text) {
+  return String(text || "").replace(/\*\*/g, "").replace(/^[ \t]*[*-][ \t]+/gm, "\u2022 ");
+}
+function Ask({ barns }) {
+  const h = react_shim_default.createElement;
+  const [q, setQ] = react_shim_default.useState("");
+  const [busy, setBusy] = react_shim_default.useState(false);
+  const [msgs, setMsgs] = react_shim_default.useState([]);
+  const houses = askHouses(barns);
+  const openWhatsApp = (text) => {
+    const url = "https://wa.me/?text=" + encodeURIComponent(text);
+    try {
+      const opened = window.open(url, "_blank", "noopener");
+      if (!opened) window.location.href = url;
+    } catch (e) {
+      window.location.href = url;
+    }
+  };
+  const sendVet = (answer, question) => {
+    const body =
+      farmT("سؤال:") + "\n" + question + "\n\n" +
+      farmT("رد المساعد:") + "\n" + askPlain(answer) + "\n\n" +
+      farmT("رأي مش تشخيص، والطبيب البيطري هو الفيصل.");
+    openWhatsApp(body);
+  };
+  const ask = async () => {
+    const text = String(q || "").trim();
+    if (!text || busy) return;
+    const question = text;
+    setQ("");
+    setMsgs((list) => list.concat([{ role: "user", text: question }]));
+    setBusy(true);
+    let timer = null;
+    try {
+      const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      if (ctrl) timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 30000);
+      const res = await fetch(ASK_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "ask", q: question, device: askDeviceId(), houses: houses }),
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      const raw = await res.text();
+      let data = null;
+      try { data = JSON.parse(raw); } catch (e) { data = null; }
+      if (!data) {
+        setMsgs((list) => list.concat([{ role: "err", text: farmT("الرد مش مفهوم. جرّب تاني.") }]));
+      } else if (data.ok && data.answer) {
+        setMsgs((list) => list.concat([{ role: "bot", text: String(data.answer), q: question }]));
+      } else if (data.ok === false) {
+        const shown = String(data.msg || "").trim();
+        setMsgs((list) => list.concat([{ role: "err", text: shown || farmT("مش قادر أرد دلوقتي. جرّب تاني بعد شوية.") }]));
+      } else {
+        setMsgs((list) => list.concat([{ role: "err", text: farmT("مش قادر أرد دلوقتي. جرّب تاني بعد شوية.") }]));
+      }
+    } catch (e) {
+      setMsgs((list) => list.concat([{ role: "err", text: farmT("مفيش نت أو السيرفر مش بيرد. اتأكد من الاتصال وجرّب تاني.") }]));
+    } finally {
+      if (timer) clearTimeout(timer);
+      setBusy(false);
+    }
+  };
+  const bubble = (m, i) => {
+    if (m.role === "user") {
+      return h("div", { className: "farm-ask-msg is-user", key: i },
+        h("span", { className: "farm-ask-who" }, farmT("إنت")),
+        h("p", { className: "farm-ask-text" }, m.text));
+    }
+    if (m.role === "err") {
+      return h("div", { className: "farm-ask-msg is-err", key: i },
+        h("p", { className: "farm-ask-text" }, m.text));
+    }
+    return h("div", { className: "farm-ask-msg is-bot", key: i },
+      h("span", { className: "farm-ask-who" }, farmT("المساعد")),
+      h("p", { className: "farm-ask-text" }, askPlain(m.text)),
+      h("div", { className: "farm-actions" },
+        h(FileButton, { variant: "secondary", compact: true, onClick: () => sendVet(m.text, m.q || "") },
+          farmT("ابعت للطبيب البيطري"))));
+  };
+  return h("div", { className: "farm-ask", dir: farmDir() },
+    h(Paragraph, null, farmT("اسأل عن أي حاجة في عنابرك: النافق، الكحة، العلف، الوزن، والدوا. الرد بيجي على مقاس أرقام عنبرك.")),
+    houses.length
+      ? h("p", { className: "farm-ask-note" }, farmT("الأرقام اللي بتتبعت مع سؤالك: "),
+          houses.map((x, i) => h(react_shim_default.Fragment, { key: i }, i ? " \u00B7 " : "", h("bdi", { dir: "auto" }, x.n))))
+      : h("p", { className: "farm-ask-note" }, farmT("لسه مفيش أرقام عنابر تتبعت. سجّل بيانات عنبر الأول عشان الرد يبقى مفيد.")),
+    msgs.length ? h("div", { className: "farm-ask-log" }, msgs.map(bubble)) : null,
+    busy ? h("div", { className: "farm-ask-msg is-bot" }, h("p", { className: "farm-ask-wait" }, farmT("بيسأل… استنى شوية"))) : null,
+    h("div", { className: "farm-ask-row" },
+      h("textarea", {
+        className: "farm-input farm-ask-input",
+        rows: 2,
+        value: q,
+        placeholder: farmT("اكتب سؤالك هنا"),
+        "aria-label": farmT("اكتب سؤالك هنا"),
+        onChange: (event) => setQ(event.target.value),
+      }),
+      h(FileButton, { variant: "primary", compact: true, onClick: ask, disabled: busy || String(q).trim() === "" },
+        busy ? farmT("بيبعت…") : farmT("ابعت"))),
+    h("p", { className: "farm-ask-note" }, farmT("رأي مش تشخيص، والطبيب البيطري هو الفيصل.")));
+}
+
 function App() {
   const [stored, setStored, saved] = useLocalState("farm.v1", initialData);
   const barns = readBarns(stored);
@@ -31647,6 +31822,16 @@ function App() {
             }),
       ),
       /* @__PURE__ */ react_shim_default.createElement(
+        Group,
+        {
+          label: "",
+          heading: farmT("اسأل"),
+          headClass: "farm-page-sub-head",
+          sectionClass: "farm-page-sub-group farm-ask-page",
+        },
+        /* @__PURE__ */ react_shim_default.createElement(Ask, { barns }),
+      ),
+      /* @__PURE__ */ react_shim_default.createElement(
         "section",
         { className: "farm-contact", dir: farmDir() },
         react_shim_default.createElement(
@@ -31848,7 +32033,7 @@ document.addEventListener('click', function (event) {
 </script>
 <script>
 (function () {
-  var PAGES = { daily: farmT("المتابعة اليومية"), quick: farmT("إدخال سريع"), summary: farmT("ملخص العنابر"), compare: farmT("ملخص العنابر"), archive: farmT("الأرشيف"), calc: farmT("طريقة الحساب"), settings: farmT("الإعدادات"), backup: farmT("النسخ الاحتياطي"), about: farmT("عن التطبيق"), hay: farmT("استلام تبن") };
+  var PAGES = { daily: farmT("المتابعة اليومية"), quick: farmT("إدخال سريع"), summary: farmT("ملخص العنابر"), compare: farmT("ملخص العنابر"), archive: farmT("الأرشيف"), calc: farmT("طريقة الحساب"), settings: farmT("الإعدادات"), backup: farmT("النسخ الاحتياطي"), about: farmT("عن التطبيق"), hay: farmT("استلام تبن"), ask: farmT("اسأل") };
   var PAGE_KEY = "farm.page";
   var STORE_KEY = "farm.v1";
   var html = document.documentElement;
