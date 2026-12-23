@@ -4779,7 +4779,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v212';
+  var APP_VERSION = 'qatee3-v213';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -28832,119 +28832,12 @@ function SettingsPage(props) {
             },
           }),
         }),
-        react_shim_default.createElement(LookRow, {
-          label: farmT("نسخة تلقائية"),
-          sub: farmT("كل أسبوع جوه التطبيق"),
-          ctl: yesNo("autoBak"),
-        }),
-      ),
-      note(
-        farmT("النسخة التلقائية بتتحفظ جوه التطبيق، فبتحميك من مسح عنبر بالغلط. عشان يبقى عندك ملف بره التطبيق، نزّلها من صفحة «النسخ الاحتياطي»."),
       ),
     ),
     react_shim_default.createElement(LockSetting, {
       lock: props.lock,
       onChanged: props.onLockChange,
     }),
-  );
-}
-function AutoBackupBlock(props) {
-  var pair = react_shim_default.useState(function () {
-    try {
-      var raw = localStorage.getItem("farm.autobak");
-      var parsed = raw ? JSON.parse(raw) : null;
-      return parsed && typeof parsed === "object" && typeof parsed.text === "string" ? parsed : null;
-    } catch (err) {
-      return null;
-    }
-  });
-  var snap = pair[0];
-  var setSnap = pair[1];
-  var notePair = react_shim_default.useState("");
-  var note = notePair[0];
-  var setNote = notePair[1];
-  react_shim_default.useEffect(function () {
-    if (typeof window.__farmAutoBackup === "function") window.__farmAutoBackup();
-    try {
-      var raw = localStorage.getItem("farm.autobak");
-      var parsed = raw ? JSON.parse(raw) : null;
-      setSnap(parsed && typeof parsed === "object" && typeof parsed.text === "string" ? parsed : null);
-    } catch (err) {}
-  }, []);
-  var when = snap && snap.at ? new Date(snap.at) : null;
-  var label = when
-    ? farmLang() === "en"
-      ? String(when.getDate()).padStart(2, "0") + "/" + String(when.getMonth() + 1).padStart(2, "0") + "/" + when.getFullYear()
-      : when.toLocaleDateString("ar-EG", { day: "2-digit", month: "long", year: "numeric" })
-    : "";
-  var download = function () {
-    if (!snap) return;
-    var name = "farm-auto-" + todayIso() + ".json";
-    try {
-      var blob = new Blob([snap.text], { type: "application/json" });
-      var url = URL.createObjectURL(blob);
-      var link = document.createElement("a");
-      link.href = url;
-      link.download = name;
-      link.rel = "noopener";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(function () {
-        URL.revokeObjectURL(url);
-      }, 5000);
-      setNote(farmT("جهزت الملف: ") + name + farmT("، دور عليه في التنزيلات."));
-    } catch (err) {
-      setNote(farmT("مقدرتش أنزّل الملف. جرّب تاني."));
-    }
-  };
-  var restore = function () {
-    if (!snap) return;
-    var result = readBackup(snap.text);
-    if (!result.ok) {
-      setNote(result.error);
-      return;
-    }
-    props.onRestore(result.barns, result.settings, result.archive, result.hay);
-    setNote(farmT("رجعت النسخة التلقائية: ") + fmtInt(result.summary.days) + farmT(" يوم في ") + fmtInt(result.summary.barnsWithData) + farmT(" عنبر.") +
-      (result.summary.hay ? farmT(" ومعاها ") + fmtInt(result.summary.hay) + farmT(" عربية تبن.") : ""));
-  };
-  return react_shim_default.createElement(
-    "div",
-    { className: "farm-auto" },
-    react_shim_default.createElement(
-      "p",
-      { className: "farm-auto-line" },
-      snap
-        ? react_shim_default.createElement(
-            react_shim_default.Fragment,
-            null,
-            farmT("نسخة تلقائية: "),
-            react_shim_default.createElement("b", null, label),
-            " · ",
-            sizeLabel(new TextEncoder().encode(snap.text).length),
-          )
-        : farmT("لسه مفيش نسخة تلقائية. التطبيق بيعملها أول ما يبقى فيه بيانات، وكل أسبوع بعد كده."),
-    ),
-    snap
-      ? react_shim_default.createElement(
-          "div",
-          { className: "farm-auto-actions" },
-          react_shim_default.createElement(
-            FileButton,
-            { variant: "secondary", compact: true, onClick: download },
-            farmT("نزّل النسخة التلقائية"),
-          ),
-          react_shim_default.createElement(
-            FileButton,
-            { variant: "secondary", compact: true, onClick: restore },
-            farmT("رجّعها"),
-          ),
-        )
-      : null,
-    note
-      ? react_shim_default.createElement("p", { className: "farm-auto-line" }, note)
-      : null,
   );
 }
 
@@ -33108,49 +33001,9 @@ function calcDayList(barns) {
       }
     }
   }
-  function autoBackup() {
-    var lk = look();
-    if (lk.autoBak === "off") return;
-    var stored = null;
-    try {
-      var raw = localStorage.getItem("farm.v1");
-      if (raw) stored = JSON.parse(raw);
-    } catch (e) { stored = null; }
-    var barns = stored && Array.isArray(stored.barns) ? stored.barns : [];
-    var hasData = false;
-    for (var i = 0; i < barns.length; i += 1) {
-      var barn = barns[i] || {};
-      if (Number(barn.placed) > 0 || (Array.isArray(barn.days) && barn.days.length > 0) || (Array.isArray(barn.received) && barn.received.length > 0)) hasData = true;
-    }
-    /* v183: سجل التبن لوحده كفاية عشان النسخة التلقائية تتحفظ */
-    var hayRows = [];
-    try {
-      var hayRaw = localStorage.getItem("qatee3.hay.v1");
-      if (hayRaw) {
-        var hayParsed = JSON.parse(hayRaw);
-        if (hayParsed && Array.isArray(hayParsed.deliveries)) hayRows = hayParsed.deliveries;
-      }
-    } catch (e) { hayRows = []; }
-    if (!hasData && hayRows.length === 0) return;
-    var snap = null;
-    try { snap = JSON.parse(localStorage.getItem("farm.autobak") || "null"); } catch (e) { snap = null; }
-    var now = Date.now();
-    if (snap && snap.at && now - Number(snap.at) < WEEK) return;
-    var text = JSON.stringify({
-      app: "farm-log",
-      version: 2,
-      savedAt: new Date().toISOString(),
-      settings: settingsForBackup(),
-      barns: barns,
-      hay: hayRows,
-    });
-    try { localStorage.setItem("farm.autobak", JSON.stringify({ at: now, text: text })); } catch (e) {}
-  }
   window.__farmLookChanged = function () {
     render();
-    autoBackup();
   };
-  window.__farmAutoBackup = autoBackup;
   window.__farmAskNotify = function () {
     try {
       if (typeof Notification === "undefined") return;
@@ -33159,9 +33012,7 @@ function calcDayList(barns) {
   };
   function start() {
     render();
-    autoBackup();
     setInterval(render, 60000);
-    setInterval(autoBackup, 6 * 3600 * 1000);
     document.addEventListener("visibilitychange", render);
     window.addEventListener("resize", render);
     window.addEventListener("orientationchange", render);
