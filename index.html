@@ -4955,7 +4955,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v228';
+  var APP_VERSION = 'qatee3-v229';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -26603,99 +26603,7 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
       }, 60);
     } catch (err) {}
   };
-  const renderDayRow = (row) =>
-            /* @__PURE__ */ react_shim_default.createElement(
-              "div",
-              {
-                className: `farm-days-row${row.date === shown ? " farm-days-row-active" : ""}`,
-                key: row.date,
-              },
-              row.date !== shown
-                ? /* @__PURE__ */ react_shim_default.createElement(
-                    "button",
-                    {
-                      type: "button",
-                      className: "farm-day-review-btn",
-                      onClick: () => look(row.date),
-                    },
-                    farmT("\u0631\u0627\u062C\u0639 \u0627\u0644\u064A\u0648\u0645"),
-                  )
-                : null,
-              /* @__PURE__ */ react_shim_default.createElement(
-                "button",
-                {
-                  type: "button",
-                  className: "farm-days-main",
-                  onClick: () => look(row.date),
-                },
-                /* @__PURE__ */ react_shim_default.createElement(
-                  "span",
-                  { className: "farm-days-date" },
-                  fmtDateMedium(row.date),
-                ),
-                /* @__PURE__ */ react_shim_default.createElement(
-                  "span",
-                  { className: "farm-days-values" },
-                  /* @__PURE__ */ react_shim_default.createElement(
-                    "bdi",
-                    { dir: "ltr" },
-                    fmtSacks(row.sacks),
-                  ),
-                  farmT(" \u0634\u064A\u0643\u0627\u0631\u0629 \xB7 \u0646\u0627\u0641\u0642 "),
-                  /* @__PURE__ */ react_shim_default.createElement(
-                    "bdi",
-                    { dir: "ltr" },
-                    fmtInt(row.deaths),
-                  ),
-                  row.meds.length > 0
-                    ? /* @__PURE__ */ react_shim_default.createElement(
-                        "span",
-                        {
-                          className: "farm-days-med",
-                          title: row.meds
-                            .map((med) => `${med.barn}: ${med.text}`)
-                            .join(" \xB7 "),
-                        },
-                        farmT(" \xB7 \u062F\u0648\u0627"),
-                      )
-                    : null,
-                ),
-                /* @__PURE__ */ react_shim_default.createElement(
-                  "span",
-                  { className: "farm-days-delta" },
-                  row.deltaSacks === null
-                    ? farmT("\u0623\u0648\u0644 \u064A\u0648\u0645")
-                    : farmTF("{0} شيكارة عن اللي قبله", [fmtSigned(row.deltaSacks)]),
-                ),
-              ),
-            );
-  const showTyped = () => {
-    const iso = isoDate(day, month, year);
-    if (!iso) {
-      setNote(
-        farmT("\u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0645\u0634 \u0645\u0638\u0628\u0648\u0637. \u0631\u0627\u062C\u0639 \u0627\u0644\u064A\u0648\u0645 \u0648\u0627\u0644\u0634\u0647\u0631 \u0648\u0627\u0644\u0633\u0646\u0629."),
-      );
-      return;
-    }
-    setShown(iso);
-    if (!calcDayList(barns).some((row) => row.date === iso)) {
-      setNote(
-        farmTF("مفيش تسجيل ليوم {0}. راجع التاريخ، أو سجله من سجل العنبر.", [fmtDate(iso)]),
-      );
-    } else {
-      setNote("");
-    }
-  };
-  return /* @__PURE__ */ react_shim_default.createElement(
-    "div",
-    { className: "farm-block" },
-    note
-      ? /* @__PURE__ */ react_shim_default.createElement(
-          "p",
-          { className: "farm-feed-note" },
-          note,
-        )
-      : null,
+  const renderDetail = (record) =>
     record && record.lines.length > 0
       ? /* @__PURE__ */ react_shim_default.createElement(
           "div",
@@ -26955,6 +26863,106 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
             ),
           ),
         )
+      : null;
+  const renderDayRow = (row) =>
+            /* @__PURE__ */ react_shim_default.createElement(
+              "div",
+              {
+                className: `farm-days-row${row.date === shown ? " farm-days-row-active" : ""}`,
+                key: row.date,
+              },
+              /* @__PURE__ */ react_shim_default.createElement(
+                "button",
+                {
+                  type: "button",
+                  className: "farm-days-main",
+                  onClick: () => look(row.date),
+                },
+                /* @__PURE__ */ react_shim_default.createElement(
+                  "span",
+                  { className: "farm-days-date" },
+                  fmtDateMedium(row.date),
+                ),
+                /* @__PURE__ */ react_shim_default.createElement(
+                  "span",
+                  { className: "farm-days-values" },
+                  /* @__PURE__ */ react_shim_default.createElement(
+                    "bdi",
+                    { dir: "ltr" },
+                    fmtSacks(row.sacks),
+                  ),
+                  farmT(" \u0634\u064A\u0643\u0627\u0631\u0629 \xB7 \u0646\u0627\u0641\u0642 "),
+                  /* @__PURE__ */ react_shim_default.createElement(
+                    "bdi",
+                    { dir: "ltr" },
+                    fmtInt(row.deaths),
+                  ),
+                  row.meds.length > 0
+                    ? /* @__PURE__ */ react_shim_default.createElement(
+                        "span",
+                        {
+                          className: "farm-days-med",
+                          title: row.meds
+                            .map((med) => `${med.barn}: ${med.text}`)
+                            .join(" \xB7 "),
+                        },
+                        farmT(" \xB7 \u062F\u0648\u0627"),
+                      )
+                    : null,
+                ),
+                /* @__PURE__ */ react_shim_default.createElement(
+                  "span",
+                  { className: "farm-days-delta" },
+                  row.deltaSacks === null
+                    ? farmT("\u0623\u0648\u0644 \u064A\u0648\u0645")
+                    : farmTF("{0} شيكارة عن اللي قبله", [fmtSigned(row.deltaSacks)]),
+                ),
+              ),
+              row.date !== shown
+                ? /* @__PURE__ */ react_shim_default.createElement(
+                    "button",
+                    {
+                      type: "button",
+                      className: "farm-day-review-btn",
+                      onClick: () => look(row.date),
+                    },
+                    farmT("\u0631\u0627\u062C\u0639 \u0627\u0644\u064A\u0648\u0645"),
+                  )
+                : null,
+            );
+  const renderRowWithDetail = (row) =>
+    react_shim_default.createElement(
+      react_shim_default.Fragment,
+      { key: row.date },
+      renderDayRow(row),
+      row.date === shown ? renderDetail(record) : null,
+    );
+  const showTyped = () => {
+    const iso = isoDate(day, month, year);
+    if (!iso) {
+      setNote(
+        farmT("\u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0645\u0634 \u0645\u0638\u0628\u0648\u0637. \u0631\u0627\u062C\u0639 \u0627\u0644\u064A\u0648\u0645 \u0648\u0627\u0644\u0634\u0647\u0631 \u0648\u0627\u0644\u0633\u0646\u0629."),
+      );
+      return;
+    }
+    setShown(iso);
+    if (!calcDayList(barns).some((row) => row.date === iso)) {
+      setNote(
+        farmTF("مفيش تسجيل ليوم {0}. راجع التاريخ، أو سجله من سجل العنبر.", [fmtDate(iso)]),
+      );
+    } else {
+      setNote("");
+    }
+  };
+  return /* @__PURE__ */ react_shim_default.createElement(
+    "div",
+    { className: "farm-block" },
+    note
+      ? /* @__PURE__ */ react_shim_default.createElement(
+          "p",
+          { className: "farm-feed-note" },
+          note,
+        )
       : null,
     days.length > 0
       ? /* @__PURE__ */ react_shim_default.createElement(
@@ -26965,7 +26973,7 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
             { className: "farm-day-lines-head" },
             farmT("\u0622\u062E\u0631 7 \u0623\u064A\u0627\u0645"),
           ),
-          recentDays.map(renderDayRow),
+          recentDays.map(renderRowWithDetail),
           weekGroups.map((group) =>
             /* @__PURE__ */ react_shim_default.createElement(
               BarnFold,
@@ -26988,7 +26996,7 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
               react_shim_default.createElement(
                 "div",
                 { className: "farm-days farm-days-week" },
-                group.rows.map(renderDayRow),
+                group.rows.map(renderRowWithDetail),
               ),
             ),
           ),
