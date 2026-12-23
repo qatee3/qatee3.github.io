@@ -2726,6 +2726,7 @@ FARM_STRINGS.en = {
 "مفيش نسخة محفوظة على درايف لسه.": "There is no saved backup in Drive yet.",
 "مقدرتش أجيب النسخة من درايف. جرّب تاني.": "Could not get the backup from Drive. Try again.",
 "داخل بحساب جوجل: ": "Signed in as: ",
+"تسجيل الدخول ما اكتملش. اضغط «تسجيل الدخول بجوجل» تاني لما تكون جاهز.": "Sign-in was not completed. Tap Sign in with Google again when you are ready.",
 "إغلاق بيانات العنبر": "Close house data",
 "تغيير اسم عنبر": "Rename house",
 "إجراءات خطيرة": "Dangerous actions",
@@ -5032,7 +5033,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v246';
+  var APP_VERSION = 'qatee3-v247';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27466,21 +27467,31 @@ function DriveAccount({ barns, onText }) {
     try {
       await driveLoadGis();
       const tok = await new Promise((resolve, reject) => {
+        /* v247: لو المستخدم قفل نافذة جوجل أو ما كملش التحقق، الزرار ما يفضلش مقفول للأبد */
+        let done = false;
+        const guard = setTimeout(() => { if (!done) { done = true; reject(new Error("timeout")); } }, 90000);
         try {
           const client = window.google.accounts.oauth2.initTokenClient({
             client_id: FARM_GOOGLE_CLIENT_ID,
             scope: FARM_DRIVE_SCOPE,
-            callback: (r) => { if (r && r.access_token) resolve(r); else reject(new Error((r && r.error) || "token")); },
+            callback: (r) => {
+              if (done) return;
+              done = true;
+              clearTimeout(guard);
+              if (r && r.access_token) resolve(r); else reject(new Error((r && r.error) || "token"));
+            },
           });
           client.requestAccessToken({ prompt: "" });
-        } catch (e) { reject(e); }
+        } catch (e) { done = true; clearTimeout(guard); reject(e); }
       });
       driveTokWrite(tok.access_token, tok.expires_in);
       const info = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + tok.access_token } }).then((r) => r.json());
       remember({ name: String((info && info.name) || ""), email: String((info && info.email) || "") });
       setNote("");
     } catch (e) {
-      setNote(farmT("مقدرتش أفتح حساب جوجل. جرّب تاني."));
+      setNote(String((e && e.message) || "") === "timeout"
+        ? farmT("تسجيل الدخول ما اكتملش. اضغط «تسجيل الدخول بجوجل» تاني لما تكون جاهز.")
+        : farmT("مقدرتش أفتح حساب جوجل. جرّب تاني."));
     } finally { setBusy(""); }
   };
   const signOut = () => {
