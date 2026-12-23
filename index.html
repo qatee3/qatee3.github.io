@@ -4955,7 +4955,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v227';
+  var APP_VERSION = 'qatee3-v228';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -33066,7 +33066,10 @@ function calcDayList(barns) {
         } else if (isDaily) {
           if (pageStep) {
             pageStep = false;
-            history.back();
+            /* v228: لو الاختيار جاي من القائمة، فوق الصفحة فيه خطوة القائمة كمان،
+               فلازم نرجع خطوتين عشان نوصل للمتابعة اليومية مش للصفحة اللي هو فيها. */
+            if (cameFromDrawer) { try { history.go(-2); } catch (err) { try { history.back(); } catch (err2) {} } }
+            else history.back();
           } else {
             history.replaceState({ qatee3Base: 1 }, "");
           }
