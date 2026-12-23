@@ -1447,9 +1447,6 @@ html[data-farm-page="ask"] .farm-ask-page > .file-group-head { display: none; }
   color: var(--ds-ink); box-shadow: var(--farm-sh-1, none);
 }
 .farm-ask-botico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-/* v238: روبوت جنب خانة الكتابة — للشكل بس، مش زرار */
-.farm-ask-buddy { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--farm-panel); border: 1px solid var(--ds-hairline); color: var(--ds-ink); box-shadow: var(--farm-sh-1, none); pointer-events: none; }
-.farm-ask-buddy .farm-ask-botico { width: 22px; height: 22px; }
 .farm-ask-bubble {
   max-width: 78%; border-radius: 16px; padding: 9px 12px;
   background: var(--farm-surface); border: 1px solid var(--ds-hairline);
@@ -5005,7 +5002,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v239';
+  var APP_VERSION = 'qatee3-v240';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -30846,7 +30843,6 @@ function Ask({ barns, onAct }) {
           }
         },
       }),
-      h("span", { className: "farm-ask-buddy", "aria-hidden": "true" }, ROBOT),
       h("button", {
         className: "farm-ask-send",
         type: "button",
