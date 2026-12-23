@@ -1480,6 +1480,7 @@ html[dir="rtl"] .farm-ask-send svg { transform: scaleX(-1); }
 .farm-ask-act { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--ds-hairline); display: flex; flex-direction: column; gap: 6px; }
 .farm-ask-act-title { margin: 0; font-size: calc(11px * var(--farm-zoom, 1)); font-weight: 700; color: var(--ds-ink-2); }
 .farm-ask-act-text { margin: 0; font-size: var(--farm-fs-sm); line-height: 1.7; color: var(--ds-ink); }
+.farm-ask-act-q { margin: 0; font-size: var(--farm-fs-sm); line-height: 1.7; font-weight: 800; color: var(--ds-ink); }
 .farm-ask-act-label { margin: 0; font-size: calc(10.5px * var(--farm-zoom, 1)); color: var(--ds-ink-2); }
 .farm-ask-act-input { height: 38px !important; font-size: var(--farm-fs-sm) !important; }
 .farm-ask-act-row { display: flex; gap: 6px; }
@@ -2858,6 +2859,10 @@ FARM_STRINGS.en = {
 "فضّي العنبر": "Empty the house",
 "اقفل الدورة": "Close the cycle",
 "امسح الكل": "Clear everything",
+"متأكد إنك عايز تحذف {0}؟": "Are you sure you want to delete {0}?",
+"متأكد إنك عايز تفضّي {0}؟": "Are you sure you want to empty {0}?",
+"متأكد إنك عايز تقفل دورة {0}؟": "Are you sure you want to close the cycle of {0}?",
+"متأكد إنك عايز تمسح كل العنابر؟": "Are you sure you want to clear every house?",
 "اكتب «مسح» عشان تتأكد": "Type مسح to confirm",
 "اكتب «{0}» عشان تتأكد": "Type {0} to confirm",
 "أيوه، نفّذ": "Yes, do it",
@@ -4987,7 +4992,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v233';
+  var APP_VERSION = 'qatee3-v234';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -30655,6 +30660,13 @@ var ASK_ACTION_LABEL = {
   closeCycle: "اقفل الدورة",
   clearAll: "امسح الكل",
 };
+/* v234: سؤال التأكيد جوه الكارت — من غير كتابة اسم العنبر */
+var ASK_ACTION_ASK = {
+  deleteBarn: "متأكد إنك عايز تحذف {0}؟",
+  clearBarn: "متأكد إنك عايز تفضّي {0}؟",
+  closeCycle: "متأكد إنك عايز تقفل دورة {0}؟",
+  clearAll: "متأكد إنك عايز تمسح كل العنابر؟",
+};
 function askActionWord(action) {
   if (!action || action.type === "clearAll") return farmT("مسح");
   return String(action.barn || "").trim();
@@ -30679,7 +30691,6 @@ function Ask({ barns, onAct }) {
     };
   }, []);
   const houses = askHouses(barns);
-  const [confirmText, setConfirmText] = react_shim_default.useState("");
   const inputRef = react_shim_default.useRef(null);
   const growInput = (el) => {
     if (!el) return;
@@ -30725,7 +30736,7 @@ function Ask({ barns, onAct }) {
       const res = await fetch(ASK_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(Object.assign({ action: "ask", q: question, device: askDeviceId(), houses: houses, settings: askSettings(barns) }, askFocus(barns, question))),
+        body: JSON.stringify(Object.assign({ action: "ask", q: question, device: askDeviceId(), lang: farmLang(), houses: houses, settings: askSettings(barns) }, askFocus(barns, question))),
         signal: ctrl ? ctrl.signal : undefined,
       });
       const raw = await res.text();
@@ -30756,36 +30767,28 @@ function Ask({ barns, onAct }) {
     h("path", { d: "M9.3 12.1v1.8M14.7 12.1v1.8" }),
     h("path", { d: "M2.8 11.4v3.2M21.2 11.4v3.2" }));
   const actionCard = (action) => {
-    const need = askActionWord(action);
-    const typed = String(confirmText || "").trim();
-    const ready = need === "" ? true : typed === need;
-    const title = farmTF(ASK_ACTION_TEXT[action.type] || "", [String(action.barn || "").trim()]);
+    const barnName = String(action.barn || "").trim();
+    /* v234: اسم العنبر معزول (RLI…PDI) عشان الرقم يفضل لازق فيه في النسخة الإنجليزي */
+    const barnShow = barnName ? "\u2067" + barnName + "\u2069" : "";
+    const effect = farmTF(ASK_ACTION_TEXT[action.type] || "", [barnShow]);
+    const sure = farmTF(ASK_ACTION_ASK[action.type] || "", [barnShow]);
     return h("div", { className: "farm-ask-act" },
       h("p", { className: "farm-ask-act-title" }, farmT("المساعد بيقترح: ") + farmT(ASK_ACTION_LABEL[action.type] || "")),
-      h("p", { className: "farm-ask-act-text" }, title),
-      h("label", { className: "farm-ask-act-label" }, need === "" ? farmT("اكتب «مسح» عشان تتأكد") : farmTF("اكتب «{0}» عشان تتأكد", [need])),
-      h("input", {
-        className: "farm-input farm-ask-act-input",
-        value: confirmText,
-        onChange: (event) => setConfirmText(event.target.value),
-        "aria-label": farmT("تأكيد"),
-      }),
+      h("p", { className: "farm-ask-act-text" }, effect),
+      sure ? h("p", { className: "farm-ask-act-q" }, sure) : null,
       h("div", { className: "farm-ask-act-row" },
         h("button", {
           className: "farm-ask-act-go",
           type: "button",
-          disabled: !ready,
           onClick: () => {
             const res = typeof onAct === "function" ? onAct(action) : { ok: false, error: farmT("مش قادر أنفذ دلوقتي.") };
-            setConfirmText("");
-            setMsgs((list) => list.concat([{ role: res && res.ok ? "bot" : "err", text: res && res.ok ? farmT("اتنفذ: ") + farmT(ASK_ACTION_LABEL[action.type] || "") + (action.barn ? " — " + String(action.barn).trim() : "") : String((res && res.error) || farmT("مش قادر أنفذ دلوقتي.")) }]));
+            setMsgs((list) => list.concat([{ role: res && res.ok ? "bot" : "err", text: res && res.ok ? farmT("اتنفذ: ") + farmT(ASK_ACTION_LABEL[action.type] || "") + (barnName ? " — " + barnShow : "") : String((res && res.error) || farmT("مش قادر أنفذ دلوقتي.")) }]));
           },
         }, farmT("أيوه، نفّذ")),
         h("button", {
           className: "farm-ask-act-no",
           type: "button",
           onClick: () => {
-            setConfirmText("");
             setMsgs((list) => list.concat([{ role: "bot", text: farmT("تمام، مش هنفّذ حاجة.") }]));
           },
         }, farmT("لا، بلاش"))));
