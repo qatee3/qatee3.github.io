@@ -4959,7 +4959,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v230';
+  var APP_VERSION = 'qatee3-v231';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -33038,7 +33038,8 @@ function calcDayList(barns) {
     drawer.setAttribute("aria-hidden", "false");
     navBtn.setAttribute("aria-expanded", "true");
     scrim.hidden = false;
-    if (!drawerHistory) {
+    /* v231: على صفحة تانية، خطوة الصفحة نفسها كفاية للرجوع، فالقائمة ما بتضيفش خطوة */
+    if (!drawerHistory && !pageStep) {
       drawerHistory = true;
       try { history.pushState({ qatee3Drawer: 1 }, ""); } catch (err) { drawerHistory = false; }
     }
@@ -33108,10 +33109,14 @@ function calcDayList(barns) {
       var cameFromDrawer = drawerHistory;
       drawerHistory = false;
       var isDaily = page === "daily";
+      var samePage = page === html.getAttribute("data-farm-page");
+      /* v231: اختيار صفحة من القائمة بيغيّر الصفحة على طول من غير أي رجوع خطوات.
+         الهيستوري بيفضل خطوتين بالكتير: خطوة الأساس (المتابعة اليومية) وخطوة الصفحة.
+         القائمة بتضيف خطوة بس وهي على المتابعة اليومية، وعشان كده الرجوع من أي صفحة
+         بيروح للمتابعة اليومية في ضغطة واحدة، ومنها بيخرج. */
       try {
         if (opts && opts.boot) {
-          if (pageStep && !isDaily) history.replaceState({ qatee3Page: page }, "");
-          else if (isDaily) {
+          if (isDaily) {
             history.replaceState({ qatee3Base: 1 }, "");
             pageStep = false;
           } else {
@@ -33119,21 +33124,18 @@ function calcDayList(barns) {
             history.pushState({ qatee3Page: page }, "");
             pageStep = true;
           }
+        } else if (samePage) {
+          /* نفس الصفحة: بنقفل القائمة بس. لو القائمة هي اللي ضافت خطوة، بنشيلها */
+          if (cameFromDrawer) { try { history.back(); } catch (err) {} }
         } else if (isDaily) {
           if (pageStep) {
             pageStep = false;
-            /* v228: لو الاختيار جاي من القائمة، فوق الصفحة فيه خطوة القائمة كمان،
-               فلازم نرجع خطوتين عشان نوصل للمتابعة اليومية مش للصفحة اللي هو فيها. */
-            if (cameFromDrawer) { try { history.go(-2); } catch (err) { try { history.back(); } catch (err2) {} } }
-            else history.back();
+            history.back();
           } else {
             history.replaceState({ qatee3Base: 1 }, "");
           }
-        } else if (pageStep || cameFromDrawer) {
-          /* v221: الصفحة اللي جاية من القائمة بتحل مكان خطوة القائمة في الهيستوري،
-             بدل ما تتحط فوقها، عشان ما يبقاش تحت كل صفحة خطوتين لازم ترجعهم. */
+        } else if (pageStep) {
           history.replaceState({ qatee3Page: page }, "");
-          pageStep = true;
         } else {
           history.pushState({ qatee3Page: page }, "");
           pageStep = true;
