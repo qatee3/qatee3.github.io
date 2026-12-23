@@ -3,8 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>قطيع</title>
-<meta name="description" content="سجل بيانات كل عنبر لوحده، وسجل كل يوم كام شيكارة أكل وكام نافق وإيه الدوا ووزن الطيور، وكل شحنة علف داخلة العنبر.">
+<title>قطيع — برنامج متابعة عنابر التسمين</title>
+<meta name="description" content="قطيع برنامج مجاني لمتابعة عنابر التسمين يوم بيوم: العلف والنافق والدوا والوزن واستلام التبن. عربي وإنجليزي، بيشتغل من غير إنترنت، وبياناتك على تليفونك.">
+<link rel="canonical" href="https://qatee3.github.io/">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="قطيع">
+<meta property="og:title" content="قطيع — برنامج متابعة عنابر التسمين">
+<meta property="og:description" content="قطيع برنامج مجاني لمتابعة عنابر التسمين يوم بيوم: العلف والنافق والدوا والوزن واستلام التبن. عربي وإنجليزي، بيشتغل من غير إنترنت، وبياناتك على تليفونك.">
+<meta property="og:url" content="https://qatee3.github.io/">
+<meta property="og:image" content="https://qatee3.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="قطيع — برنامج متابعة عنابر التسمين">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="قطيع — برنامج متابعة عنابر التسمين">
+<meta name="twitter:description" content="قطيع برنامج مجاني لمتابعة عنابر التسمين يوم بيوم: العلف والنافق والدوا والوزن واستلام التبن. عربي وإنجليزي، بيشتغل من غير إنترنت، وبياناتك على تليفونك.">
+<meta name="twitter:image" content="https://qatee3.github.io/og-image.png">
 <link rel="manifest" href="./manifest.webmanifest?v=2">
 <meta name="theme-color" content="#e9eee2">
 <link rel="icon" href="./favicon-32-v2.png" sizes="32x32" type="image/png">
@@ -3008,9 +3024,9 @@ function farmApplyStatic() {
       shell.setAttribute("dir", farmDir());
       shell.setAttribute("lang", "en");
     }
-    document.title = "Qatee3";
+    document.title = "Qatee3 — Broiler House Tracker";
     var desc = document.querySelector('meta[name="description"]');
-    if (desc) desc.setAttribute("content", "Record every house on its own: feed sacks, deaths, medication and bird weights, day by day.");
+    if (desc) desc.setAttribute("content", "Qatee3 is a free broiler house tracker: feed, deaths, medication, weights and hay deliveries, day by day. Arabic and English, works offline, your data stays on your phone.");
   } catch (err) {}
 }
 if (document.readyState === "loading") {
@@ -4779,7 +4795,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v213';
+  var APP_VERSION = 'qatee3-v214';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
