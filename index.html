@@ -2607,6 +2607,7 @@ FARM_STRINGS.en = {
 "أجهزة رجعت تستخدمه": "Devices that came back",
 "أجهزة فتحته في أكتر من يوم": "Devices that opened it on more than one day",
 "عدد الأجهزة اللي فتحت التطبيق": "Devices that opened the app",
+"عدد مرات زيارات التطبيق أو المتصفح": "Visits to the app or the browser",
 "آخر نشاط": "Last activity",
 "اللي بيعمله:": "What it does:",
 "«قطيع» تطبيق متابعة لمزارع التسمين، بيشتغل على تليفونك من غير إنترنت، وبيتعامل مع أي عدد عنابر.": "Qatee3 is a follow-up app for fattening farms. It runs on your phone without internet and handles any number of houses.",
@@ -4516,7 +4517,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
     { label: 'عدد الأجهزة المثبت عليها تطبيق قطيع', keys: ['عدد الأجهزة المثبت عليها تطبيق قطيع', 'عدد الأجهزة المثبّتة'] },
     { label: 'عدد التقييمات', keys: ['عدد التقييمات'] },
     { label: 'متوسط التقييم', keys: ['متوسط التقييم'] },
-    { label: 'عدد الأجهزة اللي فتحت التطبيق', keys: ['عدد الأجهزة اللي فتحت التطبيق', 'عدد زيارات المتصفح', 'عدد الأجهزة'] },
+    { label: 'عدد مرات زيارات التطبيق أو المتصفح', keys: ['عدد مرات زيارات التطبيق أو المتصفح', 'عدد الأجهزة اللي فتحت التطبيق', 'عدد زيارات المتصفح', 'عدد الأجهزة'] },
     { label: 'أجهزة فتحته في أكتر من يوم', keys: ['أجهزة فتحته في أكتر من يوم', 'أجهزة رجعت تستخدمه'] },
     { label: 'آخر نشاط', keys: ['آخر نشاط'] }
   ];
@@ -4763,7 +4764,7 @@ html[data-farm-page="daily"] .farm-page > .file-group + .file-group { margin-top
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v208';
+  var APP_VERSION = 'qatee3-v209';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
