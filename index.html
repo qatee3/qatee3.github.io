@@ -3818,10 +3818,10 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-med-list { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
 /* v273: كل يوم مجموعة لوحده، وتحتها كل أدويته */
 .farm-med-grid { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
-.farm-med-grid-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) 88px; gap: 4px; font-size: calc(9.5px * var(--farm-zoom, 1)); line-height: 1.3; color: var(--ds-ink-2); font-weight: 700; padding: 0 2px; align-items: end; }
+.farm-med-grid-head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 4px; font-size: calc(9.5px * var(--farm-zoom, 1)); line-height: 1.3; color: var(--ds-ink-2); font-weight: 700; padding: 0 2px; align-items: end; }
 .farm-med-grid-note { margin: 1px 2px 3px; font-size: calc(9px * var(--farm-zoom, 1)); line-height: 1.5; color: var(--ds-ink-2); }
 .farm-med-grid-head > span:last-child { text-align: center; }
-.farm-med-grid-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) 88px; gap: 4px; align-items: center; }
+.farm-med-grid-row { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 4px; align-items: center; }
 .farm-med-grid-row .farm-input { width: 100%; min-width: 0; }
 .farm-med-grid-row > .farm-input:last-child { text-align: center; font-size: calc(10px * var(--farm-zoom, 1)); padding-inline: 3px; }
 .farm-med-grid-foot { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
@@ -5257,7 +5257,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v278';
+  var APP_VERSION = 'qatee3-v279';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -22305,7 +22305,9 @@ function DailyLog({
 /* v135: سجل الدوا والتحصين — اسم الدوا، الجرعة، التاريخ، وفترة السحب */
 /* v275: الستة سطور ظاهرة من الأول، كل سطر دوا وجرعته، وكلهم سجل واحد مجمّع لليوم */
 const MED_ROWS = 6;
-function medRowEmpty() { return { name: "", dose: "", days: "" }; }
+/* v279: مفيش فترة سحب بتتدخل — التحذير قاعدة ثابتة 8 أيام من آخر دوا */
+const MED_HOLD_DAYS = 8;
+function medRowEmpty() { return { name: "", dose: "" }; }
 function medRecordItems(entry) {
   if (entry && Array.isArray(entry.items) && entry.items.length) return entry.items;
   if (entry && entry.name) return [{ name: entry.name, dose: entry.dose || "", days: Number(entry.days) || 0 }];
@@ -22349,7 +22351,7 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
     setMonth(parts.month);
     setYear(parts.year);
     const items = medRecordItems(entry);
-    const filled = items.map(function (it) { return { name: it.name || "", dose: it.dose || "", days: it.days > 0 ? String(it.days) : "" }; });
+    const filled = items.map(function (it) { return { name: it.name || "", dose: it.dose || "" }; });
     while (filled.length < MED_ROWS) filled.push(medRowEmpty());
     setRows(filled);
     setEditing(position);
@@ -22368,10 +22370,10 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
     const items = rows
       .filter(function (r) { return String(r.name || "").trim() !== ""; })
       .map(function (r) {
-        return { name: String(r.name).trim(), dose: String(r.dose || "").trim(), days: Math.max(Math.round(Number(r.days) || 0), 0) };
+        return { name: String(r.name).trim(), dose: String(r.dose || "").trim(), days: 0 };
       });
     if (items.length === 0) { setNote(farmT("اكتب اسم دوا واحد على الأقل في أول خانة.")); return; }
-    const wait = items.reduce(function (max, it) { return it.days > max ? it.days : max; }, 0);
+    const wait = MED_HOLD_DAYS;
     const entry = {
       date: date,
       name: items.map(function (it) { return it.name; }).join(" + "),
@@ -22390,13 +22392,12 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
     setRows(blankRows());
     setEditing(-1);
     setNote(
-      farmTF("اتحفظ سجل أدوية يوم {0}: {1} دوا", [fmtDate(date), fmtInt(items.length)]) +
-        (wait > 0 ? farmTF("، وأطول فترة سحب {0} يوم بتنتهي {1}.", [fmtInt(wait), fmtDate(end)]) : farmT("، ومفيش فترة سحب.")),
+      farmTF("اتحفظ سجل أدوية يوم {0}: {1} دوا، ومتبيعش قبل {2}.", [fmtDate(date), fmtInt(items.length), fmtDate(addDaysIso(end, 1))]),
     );
   };
   const recordRow = (entry, position) => {
-    const end = medWithdrawalEnd(entry);
-    const running = end !== "" && entry.date <= today && end >= today;
+    const end = addDaysIso(entry.date, MED_HOLD_DAYS);
+    const running = entry.date <= today && end >= today;
     const items = medRecordItems(entry);
     return react_shim_default.createElement(
       "div",
@@ -22411,15 +22412,15 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
             { className: "farm-med-item", key: i },
             react_shim_default.createElement("b", null, it.name),
             it.dose ? react_shim_default.createElement("span", { className: "farm-med-item-dose" }, " · " + it.dose) : null,
-            it.days > 0 ? react_shim_default.createElement("span", { className: "farm-med-item-days" }, farmTF(" · سحب {0} يوم", [fmtInt(it.days)])) : null,
+            null,
           );
         }),
         react_shim_default.createElement(
           "span",
           { className: "farm-med-with" + (running ? " is-running" : "") },
-          entry.days > 0
-            ? farmTF("أطول فترة سحب {0} يوم · تنتهي {1}{2}", [fmtInt(entry.days), fmtDate(end), running ? " · لسه شغال" : ""])
-            : farmT("مفيش فترة سحب"),
+          running
+            ? farmTF("متبيعش قبل {0} · لسه شغال", [fmtDate(addDaysIso(end, 1))])
+            : farmTF("متبيعش قبل {0}", [fmtDate(addDaysIso(end, 1))]),
         ),
       ),
       react_shim_default.createElement(
@@ -22450,12 +22451,6 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
           { className: "farm-med-grid-head" },
           react_shim_default.createElement("span", null, farmT("اسم الدوا")),
           react_shim_default.createElement("span", null, farmT("الجرعة")),
-          react_shim_default.createElement("span", null, farmT("فترة السحب (أيام)")),
-        ),
-        react_shim_default.createElement(
-          "p",
-          { className: "farm-med-grid-note" },
-          farmT("فترة السحب = عدد الأيام اللي لازم تستنى قبل البيع."),
         ),
         rows.map(function (r, i) {
           return react_shim_default.createElement(
@@ -22472,12 +22467,6 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
               placeholder: i === 0 ? farmT("مثال: 1 مل / لتر") : "",
               "aria-label": farmTF("جرعة الدوا {0}", [String(i + 1)]),
               onChange: function (e) { setRow(i, "dose", e.target.value); },
-            }),
-            react_shim_default.createElement("input", {
-              className: "farm-input", type: "text", inputMode: "numeric", value: r.days, disabled,
-              placeholder: i === 0 ? farmT("مثال: 3 أيام") : "0",
-              "aria-label": farmTF("فترة سحب الدوا {0}", [String(i + 1)]),
-              onChange: function (e) { setRow(i, "days", e.target.value); },
             }),
           );
         }),
@@ -22499,7 +22488,7 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
           ? react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: cancelEdit }, farmT("إلغاء التعديل"))
           : null,
       ),
-      react_shim_default.createElement("p", { className: "farm-feed-note" }, farmT("السطور الفاضية بتتجاهل. لو الدوا مالوش فترة سحب، سيبها 0.")),
+      react_shim_default.createElement("p", { className: "farm-feed-note" }, farmTF("السطور الفاضية بتتجاهل. التحذير {0} أيام من آخر دوا بيتسجل.", [fmtInt(MED_HOLD_DAYS)])),
       note ? react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null,
     ),
     groups.length === 0
@@ -26260,21 +26249,18 @@ function BarnCard({
                   )
                 : null,
               (() => {
-                const running = runningWithdrawal(barn);
-                if (!running) return null;
-                const entry = running.entry;
+                /* v279: قاعدة ثابتة — 8 أيام من تاريخ آخر سطر دوا اتسجل */
                 const day = todayIso();
-                /* v273: بنحسب أطول فترة سحب بين كل أدوية اليوم، وبنقول اسم الدوا اللي هو السبب */
-                const live = (Array.isArray(barn.meds) ? barn.meds : []).filter((item) => {
-                  const end = medWithdrawalEnd(item);
-                  return end !== "" && item.date <= day && end >= day;
-                });
-                const others = Math.max(live.length - 1, 0);
+                const recs = (Array.isArray(barn.meds) ? barn.meds : []).filter(function (item) { return item && item.date && item.date <= day; });
+                if (!recs.length) return null;
+                const last = recs[0];
+                const until = addDaysIso(last.date, MED_HOLD_DAYS);
+                if (day > until) return null;
+                const names = medRecordItems(last).map(function (it) { return it.name; }).join(" + ");
                 return react_shim_default.createElement(
                   Callout,
                   { title: farmT("فترة سحب شغالة"), tone: "warning" },
-                  farmTF("أطول فترة سحب شغالة في العنبر ده: {0}{1} يوم {2}، سحب {3} يوم وبتنتهي {4}. متبيعش فراخ من العنبر ده قبل {5}.", [entry.name, entry.dose ? " (" + entry.dose + ")" : "", fmtDate(entry.date), fmtInt(entry.days), fmtDate(running.end), fmtDate(addDaysIso(running.end, 1))]) +
-                    (others === 1 ? farmT(" وفيه دوا تاني شغال في نفس اليوم بفترة أقل.") : others > 1 ? farmTF(" وفيه {0} أدوية تانية شغالة في نفس اليوم بفترات أقل.", [fmtInt(others)]) : ""),
+                  farmTF("آخر دوا اتسجل في العنبر ده يوم {0}: {1}. القاعدة {2} أيام بعد آخر مضاد حيوي، فمتبيعش فراخ من العنبر ده قبل {3}.", [fmtDate(last.date), names, fmtInt(MED_HOLD_DAYS), fmtDate(addDaysIso(until, 1))]),
                 );
               })(),
               react_shim_default.createElement(SaleLog, {
