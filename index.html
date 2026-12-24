@@ -5088,7 +5088,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v259';
+  var APP_VERSION = 'qatee3-v260';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27647,8 +27647,10 @@ function Backup({
   const [profile] = react_shim_default.useState(driveProfileRead);
   const [driveNote, setDriveNote] = react_shim_default.useState("");
   const [driveBusy, setDriveBusy] = react_shim_default.useState("");
+  const [needAccount, setNeedAccount] = react_shim_default.useState(false);
   const driveSave = async () => {
-    if (!profile) { setDriveNote(farmT("سجّل بحساب جوجل من صفحة «حسابي» الأول، وبعدها تتحفظ نسختك على درايف.")); return; }
+    /* v260: الزرار مش ميت — بيطلّع تنبيه واضح مكانه تحت الصف على طول */
+    if (!profile) { setNeedAccount(true); setDriveNote(""); return; }
     const tok = await driveToken();
     if (!tok) { setDriveNote(farmT("جلستك مع جوجل انتهت. سجّل تاني من صفحة «حسابي».")); return; }
     setDriveBusy("save");
@@ -27663,7 +27665,7 @@ function Backup({
     } finally { setDriveBusy(""); }
   };
   const driveRestore = async () => {
-    if (!profile) { setDriveNote(farmT("سجّل بحساب جوجل من صفحة «حسابي» الأول، وبعدها ترجّع نسختك من درايف.")); return; }
+    if (!profile) { setNeedAccount(true); setDriveNote(""); return; }
     const tok = await driveToken();
     if (!tok) { setDriveNote(farmT("جلستك مع جوجل انتهت. سجّل تاني من صفحة «حسابي».")); return; }
     setDriveBusy("restore");
@@ -27779,9 +27781,12 @@ function Backup({
       el(FileButton, { variant: profile ? "primary" : "secondary", compact: true, onClick: driveSave, disabled: !farm.hasData || !!driveBusy }, farmT("احفظ على درايف")),
       el(FileButton, { variant: profile ? "secondary" : "primary", compact: true, onClick: download, disabled: !farm.hasData }, farmT("نزّل ملف النسخة")),
       el(CopyButton, { text: text, label: farmT("انسخ النص"), variant: "secondary", compact: true })),
+    needAccount && !profile
+      ? el(Callout, { title: farmT("درايف محتاج تسجيل دخول"), tone: "note" },
+          farmT("سجّل بحساب جوجل من صفحة «حسابي» في القائمة، وبعدها ارجع هنا واضغط الزرار تاني."))
+      : null,
     el("div", { className: "farm-actions farm-actions-line" },
       el(FileButton, { variant: "ghost", compact: true, onClick: () => setShowText(!showText) }, showText ? farmT("اخفي النص") : farmT("اعرض النص"))),
-    profile ? null : el("p", { className: "farm-feed-note" }, farmT("عشان تتحفظ على درايف كمان، سجّل بحساب جوجل من صفحة «حسابي».")),
     driveNote ? el("p", { className: "farm-feed-note" }, driveNote) : null,
     note ? el("p", { className: "farm-feed-note" }, note) : null,
     showText ? el("textarea", { className: "farm-backup-text", readOnly: true, rows: 5, value: text, dir: "ltr", "aria-label": farmT("نص النسخة الاحتياطية") }) : null,
