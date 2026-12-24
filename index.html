@@ -254,6 +254,9 @@ html[data-farm-theme=night] {
 }
 .farm-date {
   display: grid;
+  /* v299: التاريخ بيتقرا ويكتب يوم / شهر / سنة من الشمال لليمين، زي ما بيظهر
+     في كل القوايم (23/12/2026)، فالترتيب في الخانات هو نفسه ترتيب العرض. */
+  direction: ltr;
   grid-template-columns: 1fr 1fr 1.4fr;
   gap: 4px;
 }
@@ -4113,6 +4116,10 @@ html[data-farm-theme=night] #farmHayPage h1 { color:var(--ink); }
     font-family:inherit;font-size:calc(16px * var(--farm-zoom, 1));font-weight:600;
   }
   #farmHayPage .f input:focus{outline:2px solid var(--ink);outline-offset:1px}
+  /* v299: تاريخ التبن بقى ثلاث خانات زي باقي التطبيق، عشان ما يختلفش عن القوايم */
+  #farmHayPage .date3{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:4px;direction:ltr;
+    justify-content:end;max-width:230px;margin-left:auto}
+  #farmHayPage .date3 input{padding:8px 4px;text-align:center}
   #farmHayPage .hint{font-size:calc(11px * var(--farm-zoom, 1));color:var(--ink3);font-weight:500}
   #farmHayPage .calc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
   #farmHayPage .cell{background:var(--panel);border-radius:var(--radius-sm);padding:8px 10px}
@@ -4324,9 +4331,13 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
         <label for="truck">نمرة العربية</label>
         <input id="truck" type="text" autocomplete="off" inputmode="text" placeholder="مثال: 1234 أ ب ج">
       </div>
-      <div class="f">
-        <label for="date">التاريخ</label>
-        <input id="date" type="date">
+      <div class="f full">
+        <label for="hday">التاريخ (يوم / شهر / سنة)</label>
+        <div class="date3">
+          <input id="hday" type="text" inputmode="numeric" maxlength="2" placeholder="يوم" aria-label="يوم">
+          <input id="hmonth" type="text" inputmode="numeric" maxlength="2" placeholder="شهر" aria-label="شهر">
+          <input id="hyear" type="text" inputmode="numeric" maxlength="4" placeholder="سنة" aria-label="سنة">
+        </div>
       </div>
       <div class="f">
         <label for="gross">الوزن القائم (كجم)</label>
@@ -4440,6 +4451,29 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
     var p = String(iso).split("-");
     return p[2] + "/" + p[1] + "/" + p[0];
   };
+  /* v299: التاريخ بثلاث خانات يوم/شهر/سنة بدل حقل التقويم الجاهز، عشان التاريخ
+     اللي بيتكتب هو اللي بيتقري في القايمة بنفس الترتيب. */
+  var readDate = function () {
+    var d = String($("hday").value || "").replace(/\D/g, "");
+    var m = String($("hmonth").value || "").replace(/\D/g, "");
+    var y = String($("hyear").value || "").replace(/\D/g, "");
+    if (!d && !m && !y) return "";
+    if (y.length === 2) y = "20" + y;
+    if (d.length === 1) d = "0" + d;
+    if (m.length === 1) m = "0" + m;
+    if (!/^\d{2}$/.test(d) || !/^\d{2}$/.test(m) || !/^\d{4}$/.test(y)) return "";
+    var iso = y + "-" + m + "-" + d;
+    var at = new Date(iso + "T12:00:00");
+    if (isNaN(at.getTime()) || at.getFullYear() !== Number(y) || at.getMonth() + 1 !== Number(m) || at.getDate() !== Number(d)) return "";
+    return iso;
+  };
+  var writeDate = function (iso) {
+    var text = /^\d{4}-\d{2}-\d{2}$/.test(String(iso || "")) ? String(iso) : String(todayIso());
+    var p = text.split("-");
+    $("hday").value = String(Number(p[2]));
+    $("hmonth").value = String(Number(p[1]));
+    $("hyear").value = p[0];
+  };
 
   function load() {
     try {
@@ -4491,7 +4525,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
     return {
       supplier: $("supplier").value.trim(),
       truck: $("truck").value.trim(),
-      date: $("date").value || todayIso(),
+      date: readDate() || todayIso(),
       gross: num($("gross").value),
       tare: num($("tare").value),
       sacks: Math.round(num($("sacks").value)),
@@ -4532,7 +4566,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
     if (d) {
       $("supplier").value = d.supplier;
       $("truck").value = d.truck || "";
-      $("date").value = d.date || todayIso();
+      writeDate(d.date || todayIso());
       $("gross").value = d.gross || "";
       $("tare").value = d.tare || "";
       $("sacks").value = d.sacks || "";
@@ -4602,7 +4636,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
     $("tare").value = "";
     $("sacks").value = "";
     $("sackkg").value = "";
-    $("date").value = todayIso();
+    writeDate(todayIso());
     paintCalc();
     render();
   }
@@ -4896,7 +4930,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
     render();
   };
 
-  $("date").value = todayIso();
+  writeDate(todayIso());
   paintCalc();
   render();
 })();
@@ -5339,7 +5373,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v298';
+  var APP_VERSION = 'qatee3-v299';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
