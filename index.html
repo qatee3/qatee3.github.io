@@ -1306,11 +1306,10 @@ body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-botto
 .farm-nav-btn:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 2px; }
 /* v235: زر «اسألني» ثابت في الهيدر قصاد زر القائمة */
 /* v239: روبوت جنب زر «اسألني» في الهيدر — للشكل بس */
-.farm-nav-buddy { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--farm-panel); border: 1px solid var(--ds-hairline); color: var(--ds-ink); box-shadow: var(--farm-sh-1, none); pointer-events: none; margin-inline-start: auto; }
-.farm-nav-buddy svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-html[data-farm-page="ask"] .farm-nav-buddy { display: none; }
-.farm-nav-ask { margin-inline-start: 0; }
-.farm-nav-ask svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* v251: الروبوت نفسه بقى زر «اسألني» في الهيدر */
+.farm-nav-ask { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--farm-panel); border: 1px solid var(--ds-hairline); color: var(--ds-ink); box-shadow: var(--farm-sh-1, none); margin-inline-start: auto; padding: 0; cursor: pointer; }
+.farm-nav-ask svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.farm-nav-ask:active { transform: translateY(1px); }
 html[data-farm-page="ask"] .farm-nav-ask { display: none; }
 .farm-nav-title { font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
 /* ---------- v118: update bar ---------- */
@@ -1524,6 +1523,19 @@ html[data-farm-page="about"] .farm-page > section:nth-of-type(6) { display: none
 .farm-account-page { display: none; }
 html[data-farm-page="account"] .farm-page > :not(.farm-account-page):not(.farm-credit):not(.farm-dialog-scrim) { display: none !important; }
 html[data-farm-page="account"] .farm-page > .farm-account-page { display: block !important; }
+/* v253: كارت «حسابي» */
+.farm-acc { background: var(--farm-surface); border: 1px solid var(--ds-hairline); border-radius: 16px; padding: 16px 14px; display: flex; flex-direction: column; gap: 12px; }
+.farm-acc-head { display: flex; align-items: center; gap: 12px; }
+.farm-acc-avatar { width: 64px; height: 64px; border-radius: 50%; flex: 0 0 auto; object-fit: cover; background: var(--farm-panel); border: 1px solid var(--ds-hairline); }
+.farm-acc-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; font-size: calc(26px * var(--farm-zoom, 1)); font-weight: 800; color: var(--ds-ink-2); }
+.farm-acc-person { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.farm-acc-id { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+html body .farm-page .farm-acc-name { margin: 0; font-size: calc(17px * var(--farm-zoom, 1)) !important; line-height: 1.4; font-weight: 800; color: var(--ds-ink); overflow-wrap: anywhere; }
+html body .farm-page .farm-acc-mail { margin: 0; font-size: calc(12px * var(--farm-zoom, 1)) !important; line-height: 1.5; color: var(--ds-ink-2); overflow-wrap: anywhere; }
+.farm-acc-actions { display: flex; flex-direction: column; gap: 8px; }
+.farm-acc-actions > .farm-acc-main { width: 100%; }
+.farm-acc-signout { align-self: center; margin-top: 2px; padding: 6px 10px; border: 0; background: transparent; color: var(--ds-ink-2); font: inherit; font-size: var(--farm-fs-xs); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.farm-acc-note { margin: 0; font-size: var(--farm-fs-xs); line-height: 1.8; color: var(--ds-ink-2); }
 .farm-merge-page { display: none; }
 html[data-farm-page="summary"] .farm-page > :not(.farm-merge-page):not(.farm-credit):not(.farm-dialog-scrim),
 html[data-farm-page="compare"] .farm-page > :not(.farm-merge-page):not(.farm-credit):not(.farm-dialog-scrim) { display: none !important; }
@@ -2717,6 +2729,9 @@ FARM_STRINGS.en = {
 "+ عنبر": "+ House",
 "إظهار بيانات العنبر": "Show house data",
 "سياسة الخصوصية": "Privacy Policy",
+"حسابك": "Your account",
+"مش داخل بحساب": "Not signed in",
+"سجّل بحساب جوجل عشان تحفظ نسختك على درايف بتاعك، وترجعها على أي جهاز بإذن منك.": "Sign in with Google to keep your backup in your own Drive and bring it back on any device, with your permission.",
 "حسابي": "My account",
 "سجّل بحساب جوجل عشان تحفظ نسختك على درايف بتاعك، وترجّعها على أي جهاز بإذن منك.": "Sign in with Google to keep your backup in your own Drive and restore it on any device, with your permission.",
 "تسجيل الدخول بجوجل": "Sign in with Google",
@@ -4004,8 +4019,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
 <div class="farm-nav" role="banner">
   <button class="farm-nav-btn" id="farmNavBtn" type="button" aria-label="القائمة" aria-controls="farmDrawer" aria-expanded="false"><span aria-hidden="true">&#9776;</span></button>
   <span class="farm-nav-title" id="farmNavTitle">المتابعة اليومية</span>
-  <span class="farm-nav-buddy" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.2" y="7.6" width="15.6" height="10.8" rx="3.2"/><path d="M12 7.6V5.2"/><circle cx="12" cy="3.9" r="1.35" fill="currentColor" stroke="none"/><path d="M9.3 12.1v1.8M14.7 12.1v1.8"/><path d="M2.8 11.4v3.2M21.2 11.4v3.2"/></svg></span>
-  <button class="farm-nav-btn farm-nav-ask" id="farmAskBtn" type="button" aria-label="اسألني"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 12.3c0 3.9-3.8 7-8.5 7-1 0-2-.15-2.9-.42L4.5 20.5l1.2-3.3a6.6 6.6 0 0 1-2.2-4.9c0-3.9 3.8-7 8.5-7s8.5 3.1 8.5 7z"/><path d="M10.2 11.4c0-1.2 1-2.1 2.2-2.1 1.3 0 2.2.8 2.2 1.9 0 1.5-2.2 1.5-2.2 3"/><path d="M12.4 16.6h.01"/></svg></button>
+  <button class="farm-nav-ask" id="farmAskBtn" type="button" aria-label="اسألني"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.2" y="7.6" width="15.6" height="10.8" rx="3.2"/><path d="M12 7.6V5.2"/><circle cx="12" cy="3.9" r="1.35" fill="currentColor" stroke="none"/><path d="M9.3 12.1v1.8M14.7 12.1v1.8"/><path d="M2.8 11.4v3.2M21.2 11.4v3.2"/></svg></button>
 </div>
 <div class="farm-update" id="farmUpdate" role="status" aria-live="polite">
   <span class="farm-update-text" data-en="A new version is ready">في تحديث جديد للتطبيق</span>
@@ -5048,7 +5062,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v250';
+  var APP_VERSION = 'qatee3-v254';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27400,11 +27414,11 @@ function driveProfileRead() {
   try {
     var raw = localStorage.getItem("farm.gprofile");
     var o = raw ? JSON.parse(raw) : null;
-    if (o && (o.email || o.name)) return { name: String(o.name || ""), email: String(o.email || "") };
+    if (o && (o.email || o.name)) return { name: String(o.name || ""), email: String(o.email || ""), picture: String(o.picture || "") };
   } catch (e) {}
   return null;
 }
-function driveProfileWrite(p) { try { localStorage.setItem("farm.gprofile", JSON.stringify({ name: String(p.name || ""), email: String(p.email || "") })); } catch (e) {} }
+function driveProfileWrite(p) { try { localStorage.setItem("farm.gprofile", JSON.stringify({ name: String(p.name || ""), email: String(p.email || ""), picture: String(p.picture || "") })); } catch (e) {} }
 function driveProfileClear() { try { localStorage.removeItem("farm.gprofile"); } catch (e) {} }
 function driveLoadGis() {
   return new Promise(function (resolve, reject) {
@@ -27502,7 +27516,7 @@ function DriveAccount({ barns, onRestore }) {
       });
       driveTokWrite(tok.access_token, tok.expires_in);
       const info = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + tok.access_token } }).then((r) => r.json());
-      remember({ name: String((info && info.name) || ""), email: String((info && info.email) || "") });
+      remember({ name: String((info && info.name) || ""), email: String((info && info.email) || ""), picture: String((info && info.picture) || "") });
       setNote("");
     } catch (e) {
       setNote(String((e && e.message) || "") === "timeout"
@@ -27548,34 +27562,45 @@ function DriveAccount({ barns, onRestore }) {
       setNote(farmT("مقدرتش أجيب النسخة من درايف. جرّب تاني."));
     } finally { setBusy(""); }
   };
-  return h("div", { className: "farm-pc" },
+  const initial = (profile && (profile.name || profile.email) ? String(profile.name || profile.email).trim().charAt(0) : "").toUpperCase();
+  const avatar = profile && profile.picture
+    ? h("img", { className: "farm-acc-avatar", src: profile.picture, alt: "", referrerPolicy: "no-referrer" })
+    : h("span", { className: "farm-acc-avatar farm-acc-avatar-fallback", "aria-hidden": "true" },
+        profile && initial
+          ? initial
+          : h("svg", { viewBox: "0 0 24 24", className: "farm-acc-person" },
+              h("circle", { cx: "12", cy: "8.6", r: "3.6" }),
+              h("path", { d: "M5.2 20c.6-3.3 3.4-5.2 6.8-5.2s6.2 1.9 6.8 5.2" })));
+  return h("div", { className: "farm-acc" },
+    h("div", { className: "farm-acc-head" },
+      avatar,
+      h("div", { className: "farm-acc-id" },
+        h("p", { className: "farm-acc-name" }, profile ? (profile.name || profile.email) : farmT("حسابك")),
+        h("p", { className: "farm-acc-mail" }, profile ? (profile.name ? profile.email : "") : farmT("مش داخل بحساب"))),
+    ),
     profile
-      ? h("p", { className: "farm-pc-line" },
-          farmT("داخل بحساب جوجل: "),
-          h("bdi", { dir: "ltr" }, profile.name || profile.email || ""),
-          profile.name && profile.email ? h("span", null, " — ", h("bdi", { dir: "ltr" }, profile.email)) : null)
-      : h("p", { className: "farm-pc-line" }, farmT("سجّل بحساب جوجل عشان تحفظ نسختك على درايف بتاعك، وترجّعها على أي جهاز بإذن منك.")),
-    h("div", { className: "farm-actions" },
-      profile
-        ? h(FileButton, { variant: "primary", compact: true, onClick: save, disabled: !!busy }, farmT("احفظ نسختي على درايف"))
-        : h(FileButton, { variant: "primary", compact: true, onClick: signIn, disabled: !!busy }, farmT("تسجيل الدخول بجوجل")),
-      profile ? h(FileButton, { variant: "secondary", compact: true, onClick: restore, disabled: !!busy }, farmT("رجّع نسختي")) : null,
-      profile ? h(FileButton, { variant: "ghost", compact: true, onClick: signOut, disabled: !!busy }, farmT("خروج")) : null),
-    note ? h("p", { className: "farm-pc-line" }, note) : null,
+      ? h("div", { className: "farm-acc-actions" },
+          h(FileButton, { variant: "primary", onClick: save, disabled: !!busy, className: "farm-acc-main" }, farmT("احفظ نسختي على درايف")),
+          h(FileButton, { variant: "secondary", onClick: restore, disabled: !!busy, className: "farm-acc-main" }, farmT("رجّع نسختي")),
+          h("button", { type: "button", className: "farm-acc-signout", onClick: signOut, disabled: !!busy }, farmT("خروج")))
+      : h("div", { className: "farm-acc-actions" },
+          h(FileButton, { variant: "primary", onClick: signIn, disabled: !!busy, className: "farm-acc-main" }, farmT("تسجيل الدخول بجوجل"))),
+    profile ? null : h("p", { className: "farm-acc-note" }, farmT("سجّل بحساب جوجل عشان تحفظ نسختك على درايف بتاعك، وترجعها على أي جهاز بإذن منك.")),
+    note ? h("p", { className: "farm-acc-note" }, note) : null,
     pending
       ? h("div", { className: "farm-restore" },
           h("div", { className: "farm-restore-head" }, farmT("النسخة اللي في درايف: "), h("bdi", { dir: "ltr" }, pending.name)),
-          h("p", { className: "farm-pc-line" },
+          h("p", { className: "farm-acc-note" },
             farmTF("عنابر فيها بيانات {0} · أيام مسجلة {1} · حجم الملف {2}", [String(pending.summary.barnsWithData), String(pending.summary.days), sizeLabel(pending.bytes)])),
-          h("p", { className: "farm-pc-line" }, farmT("مفيش حاجة هتتغير غير لما توافق. على الصفحة دلوقتي الأرقام هتتبدل باللي في النسخة.")),
-          h("div", { className: "farm-actions" },
-            h(FileButton, { variant: "primary", compact: true, onClick: () => {
+          h("p", { className: "farm-acc-note" }, farmT("مفيش حاجة هتتغير غير لما توافق. على الصفحة دلوقتي الأرقام هتتبدل باللي في النسخة.")),
+          h("div", { className: "farm-acc-actions" },
+            h(FileButton, { variant: "primary", onClick: () => {
               const p2 = pending;
               setPending(null);
               if (typeof onRestore === "function") onRestore(p2.barns, p2.settings, p2.archive, p2.hay, p2.ask);
               setNote(farmT("اترجعّت النسخة من درايف."));
             } }, farmT("أيوه، رجّع النسخة")),
-            h(FileButton, { variant: "ghost", compact: true, onClick: () => { setPending(null); setNote(farmT("ألغيت الاسترجاع. مفيش أي حاجة اتغيرت.")); } }, farmT("لا، بلاش"))))
+            h(FileButton, { variant: "ghost", onClick: () => { setPending(null); setNote(farmT("ألغيت الاسترجاع. مفيش أي حاجة اتغيرت.")); } }, farmT("لا، بلاش"))))
       : null);
 }
 
@@ -33461,7 +33486,10 @@ function calcDayList(barns) {
       pendingPage = null;
       drawerHistory = false;
       if (isOpen()) closeDrawer(true);
-      try { history.replaceState({ qatee3Page: wanted }, ""); } catch (err) {}
+      try {
+        if (wanted === "daily") history.replaceState({ qatee3Base: 1 }, "");
+        else history.replaceState({ qatee3Page: wanted }, "");
+      } catch (err) {}
       pageStep = wanted !== "daily";
       return;
     }
@@ -33537,7 +33565,12 @@ function calcDayList(barns) {
           /* نفس الصفحة: بنقفل القائمة بس. لو القائمة هي اللي ضافت خطوة، بنشيلها */
           if (cameFromDrawer) { try { history.back(); } catch (err) {} }
         } else if (isDaily) {
-          if (pageStep) {
+          /* v252: «المتابعة اليومية» من القائمة وانت على صفحة — بنشيل خطوة القائمة وخطوة
+             الصفحة مع بعض، عشان الرجوع من اليومية يخرج على طول. */
+          if (cameFromDrawer && pageStep) {
+            pendingPage = "daily";
+            history.go(-2);
+          } else if (pageStep) {
             pageStep = false;
             history.back();
           } else {
