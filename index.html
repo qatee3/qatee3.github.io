@@ -5339,7 +5339,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v296';
+  var APP_VERSION = 'qatee3-v297';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27995,10 +27995,47 @@ function SearchPanel({ onClose, onPick }) {
           results.push({ kind: "يوم", text: bname + " · " + fmtDate(date) + (sacks ? " · " + sacks + " شيكارة" : ""), page: "daily", barn: bi });
         }
       });
+      if (/^\d+$/.test(String(query).trim()) && Number(query) === bi + 1) results.push({ kind: "عنبر", text: bname + " · " + farmTF("العنبر رقم {0}", [bi + 1]), page: "daily", barn: bi });
       const meds = Array.isArray(barn && barn.meds) ? barn.meds : [];
       meds.forEach(function (m) {
-        const mn = String((m && m.name) || "");
-        if (mn && norm(mn).indexOf(nq) >= 0) results.push({ kind: "دوا", text: bname + " · " + mn + (m.date ? " · " + fmtDate(m.date) : ""), page: "daily", barn: bi });
+        let mn = String((m && m.name) || "") + " " + String((m && m.dose) || "");
+        (Array.isArray(m && m.items) ? m.items : []).forEach(function (it) { if (it && it.name) mn += " " + it.name; });
+        if (norm(mn).indexOf(nq) >= 0) results.push({ kind: "دوا", text: bname + " · " + String((m && m.name) || "") + (m.date ? " · " + fmtDate(m.date) : ""), page: "daily", barn: bi });
+      });
+      (Array.isArray(barn && barn.received) ? barn.received : []).forEach(function (r) {
+        const txt = String((r && r.type) || "") + " " + String((r && r.kg) || "") + " " + fmtDate((r && r.date) || "");
+        if (norm(txt).indexOf(nq) >= 0 || (digits.length >= 2 && String((r && r.kg) || "").indexOf(digits) >= 0))
+          results.push({ kind: "شحنة علف", text: bname + " · " + fmtDate((r && r.date) || "") + " · " + fmtInt((r && r.kg) || 0) + farmT(" كيلو") + ((r && r.type) ? " · " + String(r.type) : ""), page: "daily", barn: bi });
+      });
+      (Array.isArray(barn && barn.sales) ? barn.sales : []).forEach(function (sl) {
+        const txt = fmtDate((sl && sl.date) || "") + " " + String((sl && sl.count) || "") + " " + String((sl && sl.kg) || "");
+        if (norm(txt).indexOf(nq) >= 0 || norm("بيع فرخ").indexOf(nq) >= 0 || (digits.length >= 2 && (String((sl && sl.count) || "").indexOf(digits) >= 0 || String((sl && sl.kg) || "").indexOf(digits) >= 0)))
+          results.push({ kind: "بيع", text: bname + " · " + fmtDate((sl && sl.date) || "") + " · " + fmtInt((sl && sl.count) || 0) + farmT(" فرخ"), page: "daily", barn: bi });
+      });
+      if (norm("شحنة علف").indexOf(nq) >= 0 && (Array.isArray(barn && barn.received) ? barn.received.length : 0) > 0)
+        (barn.received || []).forEach(function (r) {
+          results.push({ kind: "شحنة علف", text: bname + " · " + fmtDate((r && r.date) || "") + " · " + fmtInt((r && r.kg) || 0) + farmT(" كيلو") + ((r && r.type) ? " · " + String(r.type) : ""), page: "daily", barn: bi });
+        });
+      if (norm("دوا").indexOf(nq) >= 0 || norm("أدوية").indexOf(nq) >= 0)
+        (Array.isArray(barn && barn.meds) ? barn.meds : []).forEach(function (m) {
+          results.push({ kind: "دوا", text: bname + " · " + String((m && m.name) || "") + (m.date ? " · " + fmtDate(m.date) : ""), page: "daily", barn: bi });
+        });
+      if (norm("تبن").indexOf(nq) >= 0) {
+        try {
+          const hayRaw = JSON.parse(localStorage.getItem("qatee3.hay.ledger") || "{}");
+          (Array.isArray(hayRaw && hayRaw.deliveries) ? hayRaw.deliveries : []).forEach(function (d) {
+            results.push({ kind: "تبن", text: String((d && d.supplier) || farmT("تبن")) + (d && d.date ? " · " + fmtDate(d.date) : ""), page: "hay" });
+          });
+        } catch (e) {}
+      }
+      days.forEach(function (d) {
+        const sample = Array.isArray(d && d.sample) ? d.sample : [];
+        sample.forEach(function (sp) {
+          const avg = sp && sp.count ? Math.round((Number(sp.total) || 0) / Number(sp.count)) : 0;
+          const total = sp ? String(sp.total || "") : "";
+          if (avg && (String(avg).indexOf(String(query).trim()) >= 0 || total.indexOf(String(query).trim()) >= 0 || digits.length >= 2 && (String(avg).indexOf(digits) >= 0 || total.indexOf(digits) >= 0)))
+            results.push({ kind: "وزنة", text: bname + " · " + fmtDate((d && d.date) || "") + " · " + fmtInt(avg) + farmT(" جم"), page: "daily", barn: bi });
+        });
       });
     });
     try {
@@ -28006,9 +28043,22 @@ function SearchPanel({ onClose, onPick }) {
       const dels = Array.isArray(raw && raw.deliveries) ? raw.deliveries : [];
       dels.forEach(function (d) {
         const sup = String((d && d.supplier) || "");
-        if (sup && norm(sup).indexOf(nq) >= 0) results.push({ kind: "تبن", text: sup + (d.date ? " · " + fmtDate(d.date) : ""), page: "hay" });
+        const plate = String((d && (d.plate || d.car || d.truck)) || "");
+        const txt = sup + " " + plate + " " + fmtDate((d && d.date) || "");
+        if (norm(txt).indexOf(nq) >= 0)
+          results.push({ kind: "تبن", text: (sup || farmT("تبن")) + (plate ? " · " + plate : "") + (d.date ? " · " + fmtDate(d.date) : ""), page: "hay" });
       });
     } catch (e) {}
+    try {
+      readArchive().forEach(function (row) {
+        const txt = [row && row.name, row && row.barn, row && row.end, row && row.start, row && row.date].filter(Boolean).join(" ");
+        if (norm(txt).indexOf(nq) >= 0)
+          results.push({ kind: "دورة قديمة", text: String((row && (row.name || row.barn)) || farmT("دورة")) + ((row && (row.end || row.date)) ? " · " + fmtDate(row.end || row.date) : ""), page: "archive" });
+      });
+    } catch (e) {}
+    [["daily", "المتابعة اليومية"], ["quick", "إدخال سريع"], ["summary", "ملخص العنابر"], ["archive", "الأرشيف"], ["hay", "استلام تبن"], ["settings", "الإعدادات"], ["backup", "النسخ الاحتياطي"], ["about", "عن التطبيق"]].forEach(function (pg) {
+      if (norm(pg[1]).indexOf(nq) >= 0) results.push({ kind: "صفحة", text: pg[1], page: pg[0] });
+    });
   }
   const shown = results.slice(0, 40);
   return h("div", { className: "farm-pop", dir: "rtl", role: "dialog", "aria-modal": "false", "aria-label": "بحث" },
