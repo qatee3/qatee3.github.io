@@ -5088,7 +5088,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v261';
+  var APP_VERSION = 'qatee3-v262';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -33246,6 +33246,33 @@ function calcDayList(barns) {
     pageStep = target !== "daily";
     setPage(target, { silent: true, keepScroll: true });
   });
+  /* v262: «سياسة الخصوصية» صفحة لوحدها، فالتطبيق بيتحمّل من جديد لما ترجع من زرار الرجوع.
+     بنحفظ مكان الوقوف قبل ما نسيب الصفحة، وبنرجعه لو الرجوع كان بزرار الرجوع في المتصفح. */
+  /* v262: الصفحة بتتحرك جوه #root مش جوه window، فبنحفظ ونرجّع من هناك. */
+  function farmScroller() { return document.getElementById("root") || document.scrollingElement || document.documentElement; }
+  function farmScrollTop(y) {
+    try { farmScroller().scrollTop = y; } catch (err) {}
+    try { window.scrollTo(0, y); } catch (err) {}
+  }
+  window.addEventListener("pagehide", function () {
+    try {
+      sessionStorage.setItem("farm.scroll", JSON.stringify({
+        page: html.getAttribute("data-farm-page") || "daily",
+        y: Math.round((farmScroller() || {}).scrollTop || 0),
+      }));
+    } catch (err) {}
+  });
+  (function restoreScrollAfterBack() {
+    try {
+      var nav = window.performance && performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+      if (!nav || nav.type !== "back_forward") return;
+      var saved = JSON.parse(sessionStorage.getItem("farm.scroll") || "null");
+      if (!saved || typeof saved.y !== "number" || saved.y <= 0) return;
+      [220, 600, 1100].forEach(function (ms) {
+        setTimeout(function () { farmScrollTop(saved.y); }, ms);
+      });
+    } catch (err) {}
+  })();
   function isOpen() { return html.classList.contains("farm-drawer-open"); }
 
   function appSegButton(label) {
@@ -33347,7 +33374,9 @@ function calcDayList(barns) {
     }
     try { localStorage.setItem(PAGE_KEY, page); } catch (err) {}
     closeDrawer(true);
-    if (!opts || !opts.keepScroll) { try { window.scrollTo(0, 0); } catch (err) {} }
+    /* v262: كانت window.scrollTo ومبتعملش حاجة لأن الصفحة بتتحرك جوه #root، فالصفحة
+       الجديدة كانت بتفتح على نفس مكان الوقوف القديم. */
+    if (!opts || !opts.keepScroll) farmScrollTop(0);
   }
 
   navBtn.addEventListener("click", function () { if (isOpen()) closeDrawer(); else openDrawer(); });
