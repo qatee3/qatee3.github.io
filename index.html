@@ -5306,7 +5306,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v288';
+  var APP_VERSION = 'qatee3-v289';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27911,12 +27911,6 @@ function AccountPanel({ onClose }) {
                 h("span", { className: "farm-sheet-mail" }, a.email)));
           }),
           row({ label: busy === "add" ? farmT("بفتح حسابات جوجل…") : farmT("إضافة حساب آخر"), icon: plus, onClick: () => finish("select_account", "", "add") })),
-        h("div", { className: "farm-sheet-sec" },
-          row({
-            label: farmT("إدارة الحسابات على هذا الجهاز"),
-            icon: gear,
-            onClick: () => { setManage(true); setNote(""); },
-          })),
         h("div", { className: "farm-sheet-sec" },
           profile
             ? row({ label: busy === "out" ? farmT("بسجّل الخروج…") : farmT("تسجيل خروج"), icon: outIco, onClick: signOut, sub: farmT("هترجع لمساحة غير المسجلين، وبيانات كل حساب بتفضل مكانها") })
