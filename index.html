@@ -5257,7 +5257,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v281';
+  var APP_VERSION = 'qatee3-v282';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -23027,9 +23027,6 @@ function FeedStock({ barn, name, disabled, onAdd, onRemove, onType, onEdit }) {
     return da < db ? 1 : da > db ? -1 : a.position - b.position;
   });
   const shownShipments = newestShipments.slice(0, 3);
-  const feedMonths = groupByMonth(receivedView, function (item) {
-    return item.shipment.date;
-  });
   const renderShipment = ({ shipment, position }) =>
     editingShip === position
       ? react_shim_default.createElement(
@@ -23251,7 +23248,7 @@ function FeedStock({ barn, name, disabled, onAdd, onRemove, onType, onEdit }) {
       ? /* @__PURE__ */ react_shim_default.createElement(
           "div",
           { className: "farm-feed-list" },
-          shownShipments.map(renderShipment),
+          (showAllFeed ? newestShipments : shownShipments).map(renderShipment),
         )
       : null,
     received.length > 3
@@ -23263,9 +23260,23 @@ function FeedStock({ barn, name, disabled, onAdd, onRemove, onType, onEdit }) {
             {
               variant: "secondary",
               compact: true,
-              onClick: () => setShowAllFeed(true),
+              onClick: () => setShowAllFeed((prev) => !prev),
             },
-            farmTF("كل الشحنات ({0})", [received.length]),
+            showAllFeed ? farmT("اعرض أقل") : farmTF("كل الشحنات ({0})", [received.length]),
+            /* v282: الشحنات بتتفرد في مكانها زي السجل، والسهم بيتقلب مع الفرد والطوي */
+            react_shim_default.createElement(
+              "span",
+              {
+                className: "farm-collapse-chev",
+                "aria-hidden": "true",
+                style: { transform: showAllFeed ? "rotate(180deg)" : "none" },
+              },
+              react_shim_default.createElement(
+                "svg",
+                { viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" },
+                react_shim_default.createElement("path", { d: "M6 9l6 6 6-6" }),
+              ),
+            ),
           ),
         )
       : null,
@@ -23331,31 +23342,6 @@ function FeedStock({ barn, name, disabled, onAdd, onRemove, onType, onEdit }) {
             tone: "warning",
           },
           farmT("\u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643 \u0641\u064A \u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645\u064A \u0623\u0643\u0628\u0631 \u0645\u0646 \u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0648\u0627\u0631\u062F \u0627\u0644\u0645\u0633\u062C\u0644\u060C \u0641\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0637\u0627\u0644\u0639 \u0628\u0627\u0644\u0633\u0627\u0644\u0628. \u0631\u0627\u062C\u0639 \u0627\u0644\u0634\u062D\u0646\u0627\u062A \u0627\u0644\u0648\u0627\u0631\u062F\u0629 \u0623\u0648 \u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645\u064A."),
-        )
-      : null,
-    showAllFeed
-      ? /* @__PURE__ */ react_shim_default.createElement(
-          FullList,
-          {
-            title: farmTF("كل الشحنات ({0})", [received.length]),
-            onClose: () => setShowAllFeed(false),
-          },
-          feedMonths.map((group) =>
-            /* @__PURE__ */ react_shim_default.createElement(
-              react_shim_default.Fragment,
-              { key: group.key },
-              /* @__PURE__ */ react_shim_default.createElement(
-                "h4",
-                { className: "farm-month-head" },
-                group.label,
-              ),
-              /* @__PURE__ */ react_shim_default.createElement(
-                "div",
-                { className: "farm-feed-list" },
-                group.items.map(renderShipment),
-              ),
-            ),
-          ),
         )
       : null,
   );
