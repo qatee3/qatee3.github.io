@@ -5325,7 +5325,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v294';
+  var APP_VERSION = 'qatee3-v295';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -34126,6 +34126,8 @@ function calcDayList(barns) {
   var edgeActive = false, edgeX = 0, edgeY = 0, edgeDx = 0;
   function drawerOpen() { return document.documentElement.classList.contains("farm-drawer-open"); }
   var closeActive = false, closeX = 0, closeY = 0, closeDx = 0, CLOSE_BAND = 110;
+  /* v295: سحب من حرف الشمال لليمين بيفتح قايمة الحساب، زي قائمة اليمين بالظبط */
+  var acctActive = false, acctX = 0, acctY = 0, acctDx = 0;
   function onEdgeStart(event) {
     edgeActive = false;
     closeActive = false;
@@ -34147,6 +34149,13 @@ function calcDayList(barns) {
     if (pageNow === "summary" || pageNow === "compare") return;
     var hit = event.target;
     if (hit && hit.closest && hit.closest(".farm-compare-scroll")) return;
+    if (!edgeIsLeft() && t.clientX <= EDGE_BAND) {
+      acctActive = true;
+      acctX = t.clientX;
+      acctY = t.clientY;
+      acctDx = 0;
+      return;
+    }
     if (edgeIsLeft()) {
       if (t.clientX < EDGE_GAP) return;
       if (t.clientX > EDGE_BAND) return;
@@ -34160,6 +34169,16 @@ function calcDayList(barns) {
     edgeDx = 0;
   }
   function onEdgeMove(event) {
+    if (acctActive && event.touches.length === 1) {
+      var ta = event.touches[0];
+      var adx = ta.clientX - acctX;
+      var ady = Math.abs(ta.clientY - acctY);
+      if (ady > Math.abs(adx) + 6) { acctActive = false; return; }
+      if (adx <= 0) { acctDx = 0; return; }
+      if (event.cancelable) event.preventDefault();
+      acctDx = adx;
+      return;
+    }
     if (closeActive && event.touches.length === 1) {
       var tc = event.touches[0];
       var cdx = edgeIsLeft() ? closeX - tc.clientX : tc.clientX - closeX;
@@ -34184,6 +34203,12 @@ function calcDayList(barns) {
     edgeDx = dx;
   }
   function onEdgeEnd() {
+    if (acctActive) {
+      acctActive = false;
+      if (acctDx < EDGE_DIST) return;
+      try { if (window.__qatee3Sheet) window.__qatee3Sheet("account"); } catch (err) {}
+      return;
+    }
     if (closeActive) {
       closeActive = false;
       try {
