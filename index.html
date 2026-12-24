@@ -2672,6 +2672,11 @@ FARM_STRINGS.en = {
 "معامل التحويل {0} أعلى من الطبيعي (بين 1.2 و2.5). غالبًا وزن مسجل بالكيلو بدل الجرام، أو شيكارة علف مش مسجلة.": "Feed conversion {0} is higher than normal (1.2 to 2.5). Most likely a weight logged in kg instead of grams, or a feed sack not logged.",
 "معامل التحويل {0} أقل من الطبيعي (بين 1.2 و2.5). غالبًا الوزن المسجل أكبر من الحقيقة، أو في علف مش مسجل.": "Feed conversion {0} is lower than normal (1.2 to 2.5). Most likely the logged weight is higher than real, or some feed is not logged.",
 "معامل التحويل: {0}": "Feed conversion: {0}",
+"للعمر {0} يوم · {1} · وزنك {2} جم{3}": "Day {0} · {1} · your weight {2} g{3}",
+"منحنى عام": "generic curve",
+" · الجدول بينتهي عند {0} يوم": " · table ends at day {0}",
+"روص 308": "Ross 308",
+"كوب 500": "Cobb 500",
 "معدل النمو: {0}": "Growth rate: {0}",
 "مفيش أرقام": "No numbers",
 "مفيش أرقام جديدة. المسجل في يوم {0}: {1}.": "No new numbers. What is logged on {0}: {1}.",
@@ -5403,7 +5408,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v304';
+  var APP_VERSION = 'qatee3-v305';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -25847,21 +25852,84 @@ var BENCH_WEIGHT = [
   1717, 1833, 1948, 2053, 2136, 2198, 2250, 2300, 2351, 2404, 2462, 2516,
   2570,
 ];
-function benchFor(age) {
+/* v305: منحنى الوزن القياسي لكل ساللة، من كتالوجات 2022 (as-hatched).
+   اليوم 1 = أول يوم في العنبر. الأرقام الأسبوعية هي نقاط الكتالوج، والأيام بينها
+   بتتحسب على خط مستقيم بين النقطتين. السلالات اللي مفيش لها جدول متأكد بتاخد
+   المنحنى العام القديم، ومكتوب جنبها إنه عام. */
+var BENCH_CURVES = {
+  ross308: {
+    label: "روص 308",
+    weekly: { 0: 44, 7: 213, 14: 533, 21: 1012, 28: 1616, 35: 2296, 42: 2998, 49: 3681, 56: 4318 },
+    daily: [44, 62, 81, 102, 125, 151, 181, 213, 249, 288, 330, 376, 425, 477, 533],
+  },
+  cobb500: {
+    label: "كوب 500",
+    weekly: { 0: 42, 7: 202, 14: 570, 21: 1116, 28: 1783, 35: 2521, 42: 3278, 49: 4001, 56: 4641 },
+    daily: null,
+  },
+};
+function curveGrams(spec) {
+  const points = Object.keys(spec.weekly)
+    .map(Number)
+    .sort((a, b) => a - b);
+  const last = points[points.length - 1];
+  const out = [];
+  for (let day = 1; day <= last; day += 1) {
+    if (spec.daily && day < spec.daily.length) {
+      out.push(spec.daily[day]);
+      continue;
+    }
+    let lo = points[0];
+    let hi = points[0];
+    for (let i = 0; i < points.length - 1; i += 1) {
+      if (points[i] <= day && day <= points[i + 1]) {
+        lo = points[i];
+        hi = points[i + 1];
+        break;
+      }
+    }
+    if (day <= lo) {
+      out.push(spec.weekly[lo]);
+      continue;
+    }
+    const from = spec.weekly[lo];
+    const to = spec.weekly[hi];
+    const t = hi > lo ? (day - lo) / (hi - lo) : 0;
+    out.push(Math.round(from + (to - from) * t));
+  }
+  return out;
+}
+function breedKeyOf(barn) {
+  const text = String((barn && barn.chick) || "").toLowerCase();
+  if (!text) return "";
+  if (/308|روس|روص/.test(text)) return "ross308";
+  if (/500|كوب|cobb/.test(text)) return "cobb500";
+  return "";
+}
+function benchCurveFor(barn) {
+  const key = breedKeyOf(barn);
+  const spec = key ? BENCH_CURVES[key] : null;
+  if (!spec) return { key: "", label: "", grams: BENCH_WEIGHT };
+  if (!spec.grams) spec.grams = curveGrams(spec);
+  return { key: key, label: spec.label, grams: spec.grams };
+}
+function benchFor(age, barn) {
   const day = Math.round(Number(age) || 0);
   if (day < 1) return null;
-  const last = BENCH_WEIGHT.length;
+  const curve = benchCurveFor(barn);
+  const grams = curve.grams;
+  const last = grams.length;
   if (day > last)
-    return { day: last, grams: BENCH_WEIGHT[last - 1], capped: true };
-  return { day: day, grams: BENCH_WEIGHT[day - 1], capped: false };
+    return { day: last, grams: grams[last - 1], capped: true, curve: curve };
+  return { day: day, grams: grams[day - 1], capped: false, curve: curve };
 }
-function benchCompare(weight, age) {
-  const bench = benchFor(age);
+function benchCompare(weight, age, barn) {
+  const bench = benchFor(age, barn);
   if (!bench || !(weight > 0)) return null;
   const diff = weight - bench.grams;
   let nearest = bench.day;
   let bestGap = Infinity;
-  BENCH_WEIGHT.forEach((grams, position) => {
+  bench.curve.grams.forEach((grams, position) => {
     const gap = Math.abs(grams - weight);
     if (gap < bestGap) {
       bestGap = gap;
@@ -25877,6 +25945,8 @@ function benchCompare(weight, age) {
     pct: (diff / bench.grams) * 100,
     dayShift: nearest - bench.day,
     nearestDay: nearest,
+    curveLabel: bench.curve.label,
+    curveGeneric: !bench.curve.key,
   };
 }
 function latestWeightOf(barn) {
@@ -25904,7 +25974,7 @@ function benchForBarn(barn) {
   const age = barnAgeAt(barn, latest.date);
   if (!(age > 0))
     return { weight: latest.weight, date: latest.date, missingAge: true };
-  const result = benchCompare(latest.weight, age);
+  const result = benchCompare(latest.weight, age, barn);
   if (!result)
     return { weight: latest.weight, date: latest.date, missingAge: true };
   return Object.assign({ weight: latest.weight, date: latest.date }, result);
@@ -26060,7 +26130,7 @@ function BarnTrend({ barn }) {
   });
   const standards = weights.map((point) => {
     const age = barnAgeAt(barn, point.date);
-    const bench = age > 0 ? benchFor(age) : null;
+    const bench = age > 0 ? benchFor(age, barn) : null;
     return bench ? { date: point.date, value: bench.grams } : null;
   });
   const weightMax = weights.reduce((top, point) => Math.max(top, point.value), 0);
@@ -26660,7 +26730,12 @@ function BarnCard({
                         ? farmT("سجل وزن عشان المقارنة تتحسب")
                         : benchInfo.missingAge
                           ? farmT("سجل عمر العنبر في السجل اليومي عشان المقارنة تتحسب")
-                          : farmTF("للعمر {0} يوم{1} · وزنك {2} جم", [fmtInt(benchInfo.age), benchInfo.capped ? " · الجدول بينتهي عند 42 يوم" : "", fmtWeightG(benchInfo.weight)]),
+                          : farmTF("للعمر {0} يوم · {1} · وزنك {2} جم{3}", [
+                              fmtInt(benchInfo.age),
+                              benchInfo.curveLabel ? benchInfo.curveLabel : farmT("منحنى عام"),
+                              fmtWeightG(benchInfo.weight),
+                              benchInfo.capped ? farmTF(" · الجدول بينتهي عند {0} يوم", [fmtInt(benchInfo.day)]) : "",
+                            ]),
                       formula:
                         !benchInfo || benchInfo.missingAge
                           ? void 0
