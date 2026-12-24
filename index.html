@@ -1524,7 +1524,7 @@ html[data-farm-page="about"] .farm-page > section:nth-of-type(6) { display: none
 html[data-farm-page="account"] .farm-page > :not(.farm-account-page):not(.farm-credit):not(.farm-dialog-scrim) { display: none !important; }
 html[data-farm-page="account"] .farm-page > .farm-account-page { display: block !important; }
 /* v253: كارت «حسابي» */
-.farm-acc { background: var(--farm-surface); border: 1px solid var(--ds-hairline); border-radius: 16px; padding: 16px 14px; display: flex; flex-direction: column; gap: 12px; }
+.farm-acc { background: var(--farm-surface); border: 1px solid var(--ds-hairline); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .farm-acc-head { display: flex; align-items: center; gap: 12px; }
 .farm-acc-avatar { width: 64px; height: 64px; border-radius: 50%; flex: 0 0 auto; object-fit: cover; background: var(--farm-panel); border: 1px solid var(--ds-hairline); }
 .farm-acc-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; font-size: calc(26px * var(--farm-zoom, 1)); font-weight: 800; color: var(--ds-ink-2); }
@@ -1536,6 +1536,11 @@ html body .farm-page .farm-acc-mail { margin: 0; font-size: calc(12px * var(--fa
 .farm-acc-actions > .farm-acc-main { width: 100%; }
 .farm-acc-signout { align-self: center; margin-top: 2px; padding: 6px 10px; border: 0; background: transparent; color: var(--ds-ink-2); font: inherit; font-size: var(--farm-fs-xs); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .farm-acc-note { margin: 0; font-size: var(--farm-fs-xs); line-height: 1.8; color: var(--ds-ink-2); }
+/* v264: الإيميل و«تسجيل خروج» على سطر واحد، والخروج في أقصى الشمال */
+.farm-acc-mailrow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.farm-acc-mailrow .farm-acc-signout { align-self: baseline; margin: 0; padding: 0; flex: none; }
+.farm-acc-switch { align-self: flex-start; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ds-ink-2); font: inherit; font-size: var(--farm-fs-xs); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.farm-acc-switch:disabled { opacity: .55; }
 .farm-merge-page { display: none; }
 html[data-farm-page="summary"] .farm-page > :not(.farm-merge-page):not(.farm-credit):not(.farm-dialog-scrim),
 html[data-farm-page="compare"] .farm-page > :not(.farm-merge-page):not(.farm-credit):not(.farm-dialog-scrim) { display: none !important; }
@@ -2738,6 +2743,8 @@ FARM_STRINGS.en = {
 "احفظ نسختي على درايف": "Save my backup to Drive",
 "رجّع نسختي": "Restore my backup",
 "خروج": "Sign out",
+"تسجيل خروج": "Sign out",
+"تسجيل بحساب آخر": "Use another account",
 "بفتح حساب جوجل…": "Opening Google sign-in…",
 "مقدرتش أفتح حساب جوجل. جرّب تاني.": "Could not open Google sign-in. Try again.",
 "خرجت من الحساب. بياناتك على التليفون زي ما هي.": "Signed out. Your data on the phone is untouched.",
@@ -5088,7 +5095,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v263';
+  var APP_VERSION = 'qatee3-v264';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27560,29 +27567,32 @@ function DriveAccount({}) {
       }
     } catch (e) {}
   };
+  /* v247: لو المستخدم قفل نافذة جوجل أو ما كملش التحقق، الزرار ما يفضلش مقفول للأبد */
+  const requestToken = async (promptValue) => {
+    await driveLoadGis();
+    return new Promise((resolve, reject) => {
+      let done = false;
+      const guard = setTimeout(() => { if (!done) { done = true; reject(new Error("timeout")); } }, 90000);
+      try {
+        const client = window.google.accounts.oauth2.initTokenClient({
+          client_id: FARM_GOOGLE_CLIENT_ID,
+          scope: FARM_DRIVE_SCOPE,
+          callback: (r) => {
+            if (done) return;
+            done = true;
+            clearTimeout(guard);
+            if (r && r.access_token) resolve(r); else reject(new Error((r && r.error) || "token"));
+          },
+        });
+        client.requestAccessToken({ prompt: promptValue });
+      } catch (e) { done = true; clearTimeout(guard); reject(e); }
+    });
+  };
   const signIn = async () => {
     setBusy("in");
     setNote(farmT("بفتح حساب جوجل…"));
     try {
-      await driveLoadGis();
-      const tok = await new Promise((resolve, reject) => {
-        /* v247: لو المستخدم قفل نافذة جوجل أو ما كملش التحقق، الزرار ما يفضلش مقفول للأبد */
-        let done = false;
-        const guard = setTimeout(() => { if (!done) { done = true; reject(new Error("timeout")); } }, 90000);
-        try {
-          const client = window.google.accounts.oauth2.initTokenClient({
-            client_id: FARM_GOOGLE_CLIENT_ID,
-            scope: FARM_DRIVE_SCOPE,
-            callback: (r) => {
-              if (done) return;
-              done = true;
-              clearTimeout(guard);
-              if (r && r.access_token) resolve(r); else reject(new Error((r && r.error) || "token"));
-            },
-          });
-          client.requestAccessToken({ prompt: "" });
-        } catch (e) { done = true; clearTimeout(guard); reject(e); }
-      });
+      const tok = await requestToken("");
       driveTokWrite(tok.access_token, tok.expires_in);
       const info = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + tok.access_token } }).then((r) => r.json());
       remember({ name: String((info && info.name) || ""), email: String((info && info.email) || ""), picture: String((info && info.picture) || "") });
@@ -27598,7 +27608,25 @@ function DriveAccount({}) {
     driveTokClear();
     driveProfileClear();
     setProfile(null);
-    setNote(farmT("خرجت من الحساب. بياناتك على التليفون زي ما هي."));
+    setNote("");
+  };
+  /* v264: «تسجيل بحساب آخر» بيفتح قايمة حسابات جوجل. لو قفلها، الجلسة القديمة تفضل زي ما هي. */
+  const switchAccount = async () => {
+    const prevProfile = profile;
+    const prevTok = driveTokRead();
+    setBusy("switch");
+    setNote("");
+    try {
+      const tok = await requestToken("select_account");
+      driveTokWrite(tok.access_token, tok.expires_in);
+      const info = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + tok.access_token } }).then((r) => r.json());
+      remember({ name: String((info && info.name) || ""), email: String((info && info.email) || ""), picture: String((info && info.picture) || "") });
+      setPicBroken(false);
+    } catch (e) {
+      if (prevTok) driveTokWrite(prevTok.token, Math.max(1, Math.round((prevTok.exp - Date.now()) / 1000)));
+      if (prevProfile) { driveProfileWrite(prevProfile); setProfile(prevProfile); }
+      setNote("");
+    } finally { setBusy(""); }
   };
   const initial = (profile && (profile.name || profile.email) ? String(profile.name || profile.email).trim().charAt(0) : "").toUpperCase();
   const avatar = profile && profile.picture && !picBroken
@@ -27614,10 +27642,13 @@ function DriveAccount({}) {
       avatar,
       h("div", { className: "farm-acc-id" },
         h("p", { className: "farm-acc-name" }, profile ? (profile.name || profile.email) : farmT("حسابك")),
-        h("p", { className: "farm-acc-mail" }, profile ? (profile.name ? profile.email : "") : farmT("مش داخل بحساب")))),
+        profile
+          ? h("div", { className: "farm-acc-mailrow" },
+              h("p", { className: "farm-acc-mail" }, profile.email || profile.name),
+              h("button", { type: "button", className: "farm-acc-signout", onClick: signOut, disabled: !!busy }, farmT("تسجيل خروج")))
+          : h("p", { className: "farm-acc-mail" }, farmT("مش داخل بحساب")))),
     profile
-      ? h("div", { className: "farm-acc-actions" },
-          h("button", { type: "button", className: "farm-acc-signout", onClick: signOut, disabled: !!busy }, farmT("خروج")))
+      ? h("button", { type: "button", className: "farm-acc-switch", onClick: switchAccount, disabled: !!busy }, farmT("تسجيل بحساب آخر"))
       : h("div", { className: "farm-acc-actions" },
           h(FileButton, { variant: "primary", onClick: signIn, disabled: !!busy, className: "farm-acc-main" }, farmT("تسجيل الدخول بجوجل"))),
     profile ? null : h("p", { className: "farm-acc-note" }, farmT("سجّل بحساب جوجل عشان بياناتك تتحفظ على درايفك وترجعها على أي جهاز.")),
@@ -31324,11 +31355,7 @@ function App() {
       /* @__PURE__ */ react_shim_default.createElement(
         "div",
         { className: "farm-account-page", dir: farmDir() },
-        /* @__PURE__ */ react_shim_default.createElement(
-          "h2",
-          { className: "farm-compare-title" },
-          farmT("حسابي"),
-        ),
+        /* v264: شيلنا عنوان «حسابي» المكرر، الشريط اللي فوق بيقولها خلاص */
         /* @__PURE__ */ react_shim_default.createElement(DriveAccount, { barns, onRestore: restore }),
       ),
       react_shim_default.createElement(
