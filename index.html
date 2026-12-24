@@ -2672,6 +2672,22 @@ FARM_STRINGS.en = {
 "معامل التحويل {0} أعلى من الطبيعي (بين 1.2 و2.5). غالبًا وزن مسجل بالكيلو بدل الجرام، أو شيكارة علف مش مسجلة.": "Feed conversion {0} is higher than normal (1.2 to 2.5). Most likely a weight logged in kg instead of grams, or a feed sack not logged.",
 "معامل التحويل {0} أقل من الطبيعي (بين 1.2 و2.5). غالبًا الوزن المسجل أكبر من الحقيقة، أو في علف مش مسجل.": "Feed conversion {0} is lower than normal (1.2 to 2.5). Most likely the logged weight is higher than real, or some feed is not logged.",
 "معامل التحويل: {0}": "Feed conversion: {0}",
+"التحصين الاسترشادي": "Advisory vaccination plan",
+"التحصين مستحق": "Vaccination due",
+"ماريك (في المعمل)": "Marek (at the hatchery)",
+"نيوكاسل + التهاب شعبي (H120)": "Newcastle + IB (H120)",
+"جامبرو (IBD)": "Gumboro (IBD)",
+"نيوكاسل لاسوتا": "Newcastle LaSota",
+"جامبرو جرعة تانية": "Gumboro second dose",
+"نيوكاسل لاسوتا (جرعة تالتة)": "Newcastle LaSota (third dose)",
+"سجل عمر العنبر في السجل اليومي عشان الجدول يتحسب من تاريخ التسكين.": "Log the house age in the daily log so the plan can be counted from the stocking date.",
+"الجدول استرشادي، والطبيب هو الفيصل. بيتحسب من تاريخ التسكين {0}.": "The plan is advisory and the vet decides. Counted from the stocking date {0}.",
+"مستحق النهارده": "due today",
+"فات بقاله {0} يوم": "{0} days overdue",
+"باقي {0} يوم": "{0} days left",
+"بعد {0} يوم": "in {0} days",
+"التحصين النهارده: {0}": "Vaccination today: {0}",
+"التحصين مستحق بقاله {0} يوم: {1}": "Vaccination {0} days overdue: {1}",
 "للعمر {0} يوم · {1} · وزنك {2} جم{3}": "Day {0} · {1} · your weight {2} g{3}",
 "منحنى عام": "generic curve",
 " · الجدول بينتهي عند {0} يوم": " · table ends at day {0}",
@@ -5408,7 +5424,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v305';
+  var APP_VERSION = 'qatee3-v306';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -25629,6 +25645,76 @@ function fcrNotice(row, barn) {
   }
   return null;
 }
+/* v306: جدول تحصين استرشادي بيتولد من تاريخ التسكين. تاريخ التسكين بيتحسب من
+   أول يوم مسجل وعمره (مش محتاج خانة جديدة)، والجدول استرشادي — الطبيب هو الفيصل. */
+var VACCINE_PLAN = [
+  { day: 1, name: "ماريك (في المعمل)" },
+  { day: 7, name: "نيوكاسل + التهاب شعبي (H120)" },
+  { day: 14, name: "جامبرو (IBD)" },
+  { day: 18, name: "نيوكاسل لاسوتا" },
+  { day: 21, name: "جامبرو جرعة تانية" },
+  { day: 28, name: "نيوكاسل لاسوتا (جرعة تالتة)" },
+];
+function isoPlusDays(iso, days) {
+  const at = new Date(dayMs(iso));
+  at.setUTCDate(at.getUTCDate() + Math.round(Number(days) || 0));
+  return at.toISOString().slice(0, 10);
+}
+function stockingDateOf(barn) {
+  const anchor = barnAgeAnchor(barn);
+  if (!anchor || !anchor.date || !(anchor.age > 0)) return null;
+  return isoPlusDays(anchor.date, -(anchor.age - 1));
+}
+function vaccineItems(barn) {
+  const stock = stockingDateOf(barn);
+  if (!stock) return [];
+  const today = todayIso();
+  return VACCINE_PLAN.map(function (item) {
+    const date = isoPlusDays(stock, item.day - 1);
+    const left = Math.round((dayMs(date) - dayMs(today)) / 86400000);
+    return {
+      day: item.day,
+      name: item.name,
+      date: date,
+      left: left,
+      status: left === 0 ? "today" : left < 0 ? "late" : left <= 2 ? "soon" : "later",
+    };
+  });
+}
+function VaccinePlan({ barn }) {
+  const items = vaccineItems(barn);
+  if (!items.length)
+    return react_shim_default.createElement(
+      "p",
+      { className: "farm-feed-note" },
+      farmT("سجل عمر العنبر في السجل اليومي عشان الجدول يتحسب من تاريخ التسكين."),
+    );
+  return react_shim_default.createElement(
+    "div",
+    null,
+    react_shim_default.createElement(
+      "p",
+      { className: "farm-feed-note" },
+      farmTF("الجدول استرشادي، والطبيب هو الفيصل. بيتحسب من تاريخ التسكين {0}.", [fmtDate(stockingDateOf(barn))]),
+    ),
+    items.map(function (item) {
+      return react_shim_default.createElement(Row, {
+        key: "vac-" + item.day,
+        tone: item.status === "late" ? "danger" : item.status === "today" ? "warning" : "plain",
+        label: farmT(item.name),
+        value: fmtDate(item.date),
+        note:
+          item.status === "today"
+            ? farmT("مستحق النهارده")
+            : item.status === "late"
+              ? farmTF("فات بقاله {0} يوم", [fmtInt(-item.left)])
+              : item.status === "soon"
+                ? farmTF("باقي {0} يوم", [fmtInt(item.left)])
+                : farmTF("بعد {0} يوم", [fmtInt(item.left)]),
+      });
+    }),
+  );
+}
 function buildAlerts(barns, look) {
   const out = [];
   const weightDays =
@@ -25701,6 +25787,25 @@ function buildAlerts(barns, look) {
             .join(" \u2192 ")]),
         });
     }
+    const stock = stockingDateOf(barn);
+    if (stock) {
+      const today = todayIso();
+      VACCINE_PLAN.forEach(function (item) {
+        /* اليوم الأول (ماريك) بيتم في المعمل، مش شغل في العنبر */
+        if (item.day <= 1) return;
+        const due = isoPlusDays(stock, item.day - 1);
+        const left = Math.round((dayMs(due) - dayMs(today)) / 86400000);
+        if (left > 0 || left < -5) return;
+        out.push({
+          key: `${index}|vaccine|${due}|${item.day}`,
+          barn: name,
+          text:
+            left === 0
+              ? farmTF("التحصين النهارده: {0}", [farmT(item.name)])
+              : farmTF("التحصين مستحق بقاله {0} يوم: {1}", [fmtInt(-left), farmT(item.name)]),
+        });
+      });
+    }
   });
   return out;
 }
@@ -25710,6 +25815,7 @@ var ALERT_KINDS = [
   { key: "weight", label: "محتاج وزن" },
   { key: "feed", label: "العلف قرب يخلص" },
   { key: "mort", label: "النافق بيزيد" },
+  { key: "vaccine", label: "التحصين مستحق" },
 ];
 function alertKindOf(alert) {
   const parts = String((alert && alert.key) || "").split("|");
@@ -26487,6 +26593,16 @@ function BarnCard({
               onRemove: (position) => onRemoveMed(position),
               onEdit: (position, entry) => onEditMed(position, entry),
             }),
+          ),
+          /* @__PURE__ */ react_shim_default.createElement(
+            BarnFold,
+            {
+              index: index,
+              id: "vaccine",
+              title: farmT("التحصين الاسترشادي"),
+              peek: foldPeek.vaccine,
+            },
+            react_shim_default.createElement(VaccinePlan, { barn }),
           ),
           /* @__PURE__ */ react_shim_default.createElement(
             BarnFold,
