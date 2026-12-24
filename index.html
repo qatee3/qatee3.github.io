@@ -1546,9 +1546,22 @@ html body .farm-page .farm-acc-mail { margin: 0; font-size: calc(11px * var(--fa
 /* v271: قائمة الحساب من صورة الحساب في الهيدر، وقائمة البحث — بشكل نظيف زي مرجع جيميل بألوان التطبيق */
 .farm-pop-scrim { position: fixed; inset: 0; z-index: 150; background: rgba(12,14,10,.18); }
 .farm-pop-wrap { position: fixed; inset: 0; pointer-events: none; }
-.farm-pop { pointer-events: auto; position: absolute; top: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px) + 6px); left: 10px; right: auto; width: min(320px, calc(100vw - 20px)); max-height: calc(100vh - var(--farm-nav-h) - env(safe-area-inset-top, 0px) - 26px); overflow-y: auto; background: var(--farm-surface); border: 1px solid var(--farm-card-line); border-radius: 16px; padding: 8px 8px 12px; box-shadow: 0 16px 40px rgba(0,0,0,.22); }
+.farm-pop { pointer-events: auto; position: absolute; top: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px) + 6px); left: 10px; right: auto; width: min(82vw, 330px); max-height: calc(100vh - var(--farm-nav-h) - env(safe-area-inset-top, 0px) - 26px); overflow-y: auto; background: var(--farm-surface); border: 1px solid var(--farm-card-line); border-radius: 16px; padding: 8px 8px 12px; box-shadow: 0 16px 40px rgba(0,0,0,.22); }
 html.farm-update-on .farm-pop { top: calc(var(--farm-update-h) + var(--farm-nav-h) + env(safe-area-inset-top, 0px) + 6px); max-height: calc(100vh - var(--farm-update-h) - var(--farm-nav-h) - env(safe-area-inset-top, 0px) - 26px); }
 .farm-pop-head { display: flex; align-items: center; gap: 6px; padding: 2px 2px 8px; }
+/* v275: القايمة بنفس مقاس وشكل قائمة اليمين بالظبط */
+.farm-pop .farm-sheet-sec { background: transparent; border: 0; border-radius: 0; margin-bottom: 2px; overflow: visible; }
+.farm-pop .farm-sheet-sec + .farm-sheet-sec { border-top: 1px solid var(--ds-hairline); padding-top: 6px; margin-top: 6px; }
+.farm-pop .farm-sheet-row { padding: 12px; border: 0; border-radius: 10px; gap: 10px; font-size: calc(16px * var(--farm-zoom, 1)); font-weight: 700; color: var(--ds-ink); }
+.farm-pop .farm-sheet-row:active { background: var(--farm-panel); }
+.farm-pop .farm-sheet-label { font-size: calc(16px * var(--farm-zoom, 1)); font-weight: 700; }
+.farm-pop .farm-sheet-name { font-size: calc(16px * var(--farm-zoom, 1)); font-weight: 700; }
+.farm-pop .farm-sheet-mail { font-size: calc(11px * var(--farm-zoom, 1)); font-weight: 400; color: var(--ds-ink-2); }
+.farm-pop .farm-sheet-ico { width: 18px; height: 18px; border: 0; background: transparent; border-radius: 0; color: var(--ds-ink); opacity: .85; }
+.farm-pop .farm-sheet-ico svg { width: 18px; height: 18px; stroke-width: 1.7; }
+.farm-pop .farm-sheet-ava { width: 28px; height: 28px; font-size: 12px; }
+.farm-pop .farm-sheet-row-main { gap: 0; }
+.farm-pop .farm-sheet-hint { font-size: calc(11px * var(--farm-zoom, 1)); }
 .farm-pop-back { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--ds-hairline); background: transparent; color: var(--ds-ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; flex: none; }
 .farm-pop-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .farm-pop-title { font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
@@ -3804,6 +3817,17 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-med-more { margin: 6px 0 2px !important; }
 .farm-med-list { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
 /* v273: كل يوم مجموعة لوحده، وتحتها كل أدويته */
+.farm-med-grid { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.farm-med-grid-head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 54px; gap: 4px; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); font-weight: 700; padding: 0 2px; }
+.farm-med-grid-head > span:last-child { text-align: center; }
+.farm-med-grid-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 54px; gap: 4px; align-items: center; }
+.farm-med-grid-row .farm-input { width: 100%; min-width: 0; }
+.farm-med-grid-row > .farm-input:last-child { text-align: center; }
+.farm-med-grid-foot { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.farm-med-item { display: block; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
+.farm-med-item b { color: var(--ds-ink); font-weight: 700; }
+.farm-med-item-dose, .farm-med-item-days { color: var(--ds-ink-2); }
+.farm-med-legacy { display: flex; flex-direction: column; }
 .farm-med-groups { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
 .farm-med-group { border: 1px solid var(--farm-card-line); border-radius: 10px; background: var(--farm-panel); overflow: hidden; }
 .farm-med-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 9px; border-bottom: 1px solid var(--farm-card-line); font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
@@ -5222,7 +5246,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v274';
+  var APP_VERSION = 'qatee3-v276';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -20145,7 +20169,13 @@ function compactBarns(barns) {
         : [shipment.date, shipment.kg],
     ),
     sales: (barn.sales || []).map((sale) => [sale.date, sale.count, sale.kg]),
-    meds: (barn.meds || []).map((entry) => [entry.date, entry.name, entry.dose, entry.days]),
+    meds: (barn.meds || []).map((entry) => {
+      const out = [entry.date, entry.name, entry.dose, entry.days];
+      /* v275: بنحفظ سطور السجل المجمّع كمان عشان الجرعات ما تضيعش */
+      if (Array.isArray(entry.items) && entry.items.length)
+        out.push(entry.items.map(function (it) { return [String(it.name || ""), String(it.dose || ""), Math.max(Math.round(Number(it.days) || 0), 0)]; }));
+      return out;
+    }),
   }));
 }
 function dayMs(iso) {
@@ -22262,25 +22292,29 @@ function DailyLog({
   );
 }
 /* v135: سجل الدوا والتحصين — اسم الدوا، الجرعة، التاريخ، وفترة السحب */
-/* v273: أكتر من دواء في نفس اليوم، وكل دوا بجرعته، والليستة متجمعة تحت اليوم */
+/* v275: الستة سطور ظاهرة من الأول، كل سطر دوا وجرعته، وكلهم سجل واحد مجمّع لليوم */
+const MED_ROWS = 6;
+function medRowEmpty() { return { name: "", dose: "", days: "" }; }
+function medRecordItems(entry) {
+  if (entry && Array.isArray(entry.items) && entry.items.length) return entry.items;
+  if (entry && entry.name) return [{ name: entry.name, dose: entry.dose || "", days: Number(entry.days) || 0 }];
+  return [];
+}
 function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
   const today = todayIso();
   const start = splitIso(today);
   const [day, setDay] = react_shim_default.useState(start.day);
   const [month, setMonth] = react_shim_default.useState(start.month);
   const [year, setYear] = react_shim_default.useState(start.year);
-  const [name, setName] = react_shim_default.useState("");
-  const [dose, setDose] = react_shim_default.useState("");
-  const [days, setDays] = react_shim_default.useState("");
+  const [rows, setRows] = react_shim_default.useState(function () {
+    return Array.from({ length: MED_ROWS }, medRowEmpty);
+  });
   const [note, setNote] = react_shim_default.useState("");
   const [editing, setEditing] = react_shim_default.useState(-1);
   const [showAll, setShowAll] = react_shim_default.useState(false);
   const [askDel, setAskDel] = react_shim_default.useState(null);
-  const nameRef = react_shim_default.useRef(null);
   const list = Array.isArray(barn.meds) ? barn.meds : [];
   const picked = isoDate(day, month, year);
-  const onDay = picked ? list.filter((entry) => entry.date === picked) : [];
-  /* الليستة متجمعة تحت كل يوم: يوم واحد، وتحته كل أدويته */
   const groups = [];
   list.forEach((entry, position) => {
     const last = groups[groups.length - 1];
@@ -22288,13 +22322,14 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
     else groups.push({ date: entry.date, items: [{ entry, position }] });
   });
   const shownGroups = showAll ? groups : groups.slice(0, 3);
-  const focusName = () => {
-    try {
-      const host = nameRef.current;
-      const input = host && host.querySelector ? host.querySelector("input") : null;
-      if (input) input.focus();
-    } catch (err) {}
+  const setRow = (at, key, value) => {
+    setRows(function (prev) {
+      const next = prev.slice();
+      next[at] = { ...next[at], [key]: value };
+      return next;
+    });
   };
+  const blankRows = function () { return Array.from({ length: MED_ROWS }, medRowEmpty); };
   const beginEdit = (position) => {
     const entry = list[position];
     if (!entry) return;
@@ -22302,102 +22337,85 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
     setDay(parts.day);
     setMonth(parts.month);
     setYear(parts.year);
-    setName(entry.name);
-    setDose(entry.dose || "");
-    setDays(entry.days > 0 ? String(entry.days) : "");
+    const items = medRecordItems(entry);
+    const filled = items.map(function (it) { return { name: it.name || "", dose: it.dose || "", days: it.days > 0 ? String(it.days) : "" }; });
+    while (filled.length < MED_ROWS) filled.push(medRowEmpty());
+    setRows(filled);
     setEditing(position);
     setNote("");
   };
   const cancelEdit = () => {
     setEditing(-1);
-    setName("");
-    setDose("");
-    setDays("");
+    setRows(blankRows());
     setNote("");
-  };
-  /* v273: «+ دوا تاني» بيثبت نفس اليوم ويفضّي الخانات عشان يكتب الدوا الجديد */
-  const addAnother = (date) => {
-    const parts = splitIso(date || picked || today);
-    setDay(parts.day);
-    setMonth(parts.month);
-    setYear(parts.year);
-    setEditing(-1);
-    setName("");
-    setDose("");
-    setDays("");
-    setNote(farmTF("اكتب الدوا التاني ليوم {0}، وكل دوا بجرعته.", [fmtDate(date || picked)]));
-    focusName();
   };
   const save = () => {
     if (disabled) return;
     const date = isoDate(day, month, year);
-    if (name.trim() === "") {
-      setNote(farmT("اكتب اسم الدوا أو التحصين الأول."));
-      return;
+    if (!date) { setNote(farmT("التاريخ مش مظبوط. راجع اليوم والشهر والسنة.")); return; }
+    if (date > today) { setNote(farmTF("التاريخ {0} لسه في المستقبل. اكتب تاريخ النهاردة ({1}) أو أي يوم قبله.", [fmtDate(date), fmtDate(today)])); return; }
+    const items = rows
+      .filter(function (r) { return String(r.name || "").trim() !== ""; })
+      .map(function (r) {
+        return { name: String(r.name).trim(), dose: String(r.dose || "").trim(), days: Math.max(Math.round(Number(r.days) || 0), 0) };
+      });
+    if (items.length === 0) { setNote(farmT("اكتب اسم دوا واحد على الأقل في أول خانة.")); return; }
+    const wait = items.reduce(function (max, it) { return it.days > max ? it.days : max; }, 0);
+    const entry = {
+      date: date,
+      name: items.map(function (it) { return it.name; }).join(" + "),
+      dose: items.map(function (it) { return it.dose; }).filter(Boolean).join(" · "),
+      days: wait,
+      items: items,
+    };
+    let wasEditing = editing;
+    if (wasEditing < 0) {
+      const same = list.findIndex(function (it) { return it.date === date; });
+      if (same >= 0) wasEditing = same;
     }
-    if (!date) {
-      setNote(farmT("التاريخ مش مظبوط. راجع اليوم والشهر والسنة."));
-      return;
-    }
-    if (date > today) {
-      setNote(farmTF("التاريخ {0} لسه في المستقبل. اكتب تاريخ النهاردة ({1}) أو أي يوم قبله.", [fmtDate(date), fmtDate(today)]));
-      return;
-    }
-    const wait = Math.max(Math.round(Number(days) || 0), 0);
-    const entry = { date, name: name.trim(), dose: dose.trim(), days: wait };
-    const wasEditing = editing;
     if (wasEditing >= 0 && onEdit) onEdit(wasEditing, entry);
     else onAdd(entry);
     const end = wait > 0 ? addDaysIso(date, wait) : "";
-    const count = onDay.length + (wasEditing >= 0 ? 0 : 1);
-    setName("");
-    setDose("");
-    setDays("");
+    setRows(blankRows());
     setEditing(-1);
     setNote(
-      (wasEditing >= 0
-        ? farmTF("اتعدل {0} يوم {1}", [entry.name, fmtDate(date)])
-        : farmTF("اتسجل {0} يوم {1}", [entry.name, fmtDate(date)])) +
-        (wait > 0 ? farmTF("، وفترة السحب {0} يوم بتنتهي {1}.", [fmtInt(wait), fmtDate(end)]) : farmT("، ومفيش فترة سحب.")) +
-        (count > 1 ? farmTF(" في اليوم ده {0} أدوية، كل واحد بجرعته.", [fmtInt(count)]) : ""),
+      farmTF("اتحفظ سجل أدوية يوم {0}: {1} دوا", [fmtDate(date), fmtInt(items.length)]) +
+        (wait > 0 ? farmTF("، وأطول فترة سحب {0} يوم بتنتهي {1}.", [fmtInt(wait), fmtDate(end)]) : farmT("، ومفيش فترة سحب.")),
     );
   };
-  const rowOf = (entry, position) => {
+  const recordRow = (entry, position) => {
     const end = medWithdrawalEnd(entry);
     const running = end !== "" && entry.date <= today && end >= today;
+    const items = medRecordItems(entry);
     return react_shim_default.createElement(
       "div",
-      { className: "farm-med-row", key: entry.date + "|" + entry.name + "|" + position },
+      { className: "farm-med-row", key: entry.date + "|" + position },
       react_shim_default.createElement(
         "div",
         { className: "farm-med-main" },
-        react_shim_default.createElement("span", { className: "farm-med-name" }, entry.name),
-        react_shim_default.createElement(
-          "span",
-          { className: "farm-med-sub" },
-          entry.dose ? farmTF("الجرعة: {0}", [entry.dose]) : farmT("من غير جرعة مكتوبة"),
-        ),
+        react_shim_default.createElement("span", { className: "farm-med-name" }, farmTF("{0} أدوية · {1}", [fmtInt(items.length), fmtDate(entry.date)])),
+        items.map(function (it, i) {
+          return react_shim_default.createElement(
+            "span",
+            { className: "farm-med-item", key: i },
+            react_shim_default.createElement("b", null, it.name),
+            it.dose ? react_shim_default.createElement("span", { className: "farm-med-item-dose" }, " · " + it.dose) : null,
+            it.days > 0 ? react_shim_default.createElement("span", { className: "farm-med-item-days" }, farmTF(" · سحب {0} يوم", [fmtInt(it.days)])) : null,
+          );
+        }),
         react_shim_default.createElement(
           "span",
           { className: "farm-med-with" + (running ? " is-running" : "") },
           entry.days > 0
-            ? farmTF("سحب {0} يوم · ينتهي {1}{2}", [fmtInt(entry.days), fmtDate(end), running ? " · لسه شغال" : ""])
+            ? farmTF("أطول فترة سحب {0} يوم · تنتهي {1}{2}", [fmtInt(entry.days), fmtDate(end), running ? " · لسه شغال" : ""])
             : farmT("مفيش فترة سحب"),
         ),
       ),
       react_shim_default.createElement(
         "div",
         { className: "farm-med-actions" },
-        react_shim_default.createElement(
-          FileButton,
-          { variant: "secondary", compact: true, className: "farm-tone-neutral", disabled, onClick: () => beginEdit(position) },
-          farmT("تعديل"),
-        ),
-        react_shim_default.createElement(
-          FileButton,
-          { variant: "secondary", compact: true, className: "farm-tone-neutral", disabled, onClick: () => setAskDel({ entry, position }) },
-          farmT("حذف"),
-        ),
+        react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, className: "farm-tone-neutral", disabled, onClick: () => beginEdit(position) }, farmT("تعديل")),
+        react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, className: "farm-tone-neutral", disabled, onClick: () => setAskDel({ entry, position }) }, farmT("حذف")),
       ),
     );
   };
@@ -22409,96 +22427,73 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
       { className: "farm-feed-form is-tight" },
       react_shim_default.createElement(DateFields, {
         label: farmT("التاريخ (يوم / شهر / سنة)"),
-        day,
-        month,
-        year,
-        onDay: setDay,
-        onMonth: setMonth,
-        onYear: setYear,
+        day, month, year,
+        onDay: setDay, onMonth: setMonth, onYear: setYear,
         disabled,
       }),
-      onDay.length > 0
-        ? react_shim_default.createElement(
-            "p",
-            { className: "farm-feed-note" },
-            farmTF("اليوم ده فيه {0} أدوية مسجلة تحت. تقدر تضيف دوا تاني بنفس اليوم، وكل دوا بجرعته.", [fmtInt(onDay.length)]),
-          )
-        : null,
       react_shim_default.createElement(
         "div",
-        { className: "farm-pair" },
+        { className: "farm-med-grid" },
         react_shim_default.createElement(
           "div",
-          { ref: nameRef },
-          react_shim_default.createElement(Field, {
-            label: farmT("اسم الدوا أو التحصين"),
-            kind: "text",
-            value: name,
-            placeholder: farmT("مثال: تايلوزين"),
-            onChange: setName,
-            disabled,
-          }),
+          { className: "farm-med-grid-head" },
+          react_shim_default.createElement("span", null, farmT("اسم الدوا")),
+          react_shim_default.createElement("span", null, farmT("الجرعة")),
+          react_shim_default.createElement("span", null, farmT("سحب")),
         ),
-        react_shim_default.createElement(Field, {
-          label: farmT("الجرعة"),
-          kind: "text",
-          value: dose,
-          placeholder: farmT("مثال: 1 مل / لتر"),
-          onChange: setDose,
-          disabled,
+        rows.map(function (r, i) {
+          return react_shim_default.createElement(
+            "div",
+            { className: "farm-med-grid-row", key: i },
+            react_shim_default.createElement("input", {
+              className: "farm-input", type: "text", dir: farmDir(), value: r.name, disabled,
+              placeholder: i === 0 ? farmT("مثال: تايلوزين") : "",
+              "aria-label": farmTF("اسم الدوا {0}", [String(i + 1)]),
+              onChange: function (e) { setRow(i, "name", e.target.value); },
+            }),
+            react_shim_default.createElement("input", {
+              className: "farm-input", type: "text", dir: farmDir(), value: r.dose, disabled,
+              placeholder: i === 0 ? farmT("مثال: 1 مل / لتر") : "",
+              "aria-label": farmTF("جرعة الدوا {0}", [String(i + 1)]),
+              onChange: function (e) { setRow(i, "dose", e.target.value); },
+            }),
+            react_shim_default.createElement("input", {
+              className: "farm-input", type: "text", inputMode: "numeric", value: r.days, disabled,
+              placeholder: "0",
+              "aria-label": farmTF("فترة سحب الدوا {0}", [String(i + 1)]),
+              onChange: function (e) { setRow(i, "days", e.target.value); },
+            }),
+          );
         }),
       ),
       react_shim_default.createElement(
         "div",
-        { className: "farm-pair" },
-        react_shim_default.createElement(Field, {
-          label: farmT("فترة السحب (أيام)"),
-          value: days,
-          placeholder: "0",
-          onChange: setDays,
-          disabled,
-        }),
+        { className: "farm-med-grid-foot" },
         react_shim_default.createElement(
-          "div",
-          { className: "farm-feed-save" },
-          react_shim_default.createElement(
-            FileButton,
-            { variant: "primary", compact: true, onClick: save, disabled },
-            editing >= 0 ? farmT("حفظ التعديل") : farmT("أضف الدواء"),
-          ),
-          editing >= 0
-            ? react_shim_default.createElement(
-                FileButton,
-                { variant: "ghost", compact: true, onClick: cancelEdit },
-                farmT("إلغاء التعديل"),
-              )
-            : onDay.length > 0
-              ? react_shim_default.createElement(
-                  FileButton,
-                  { variant: "secondary", compact: true, className: "farm-tone-neutral", onClick: () => addAnother(picked), disabled },
-                  farmT("+ دوا تاني"),
-                )
-              : null,
+          FileButton,
+          { variant: "ghost", compact: true, disabled, onClick: function () { setRows(function (prev) { return prev.concat([medRowEmpty()]); }); } },
+          farmT("+ سطر"),
         ),
+        react_shim_default.createElement(
+          FileButton,
+          { variant: "primary", compact: true, onClick: save, disabled },
+          editing >= 0 ? farmT("حفظ التعديل") : farmT("احفظ أدوية اليوم"),
+        ),
+        editing >= 0
+          ? react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: cancelEdit }, farmT("إلغاء التعديل"))
+          : null,
       ),
-      react_shim_default.createElement(
-        "p",
-        { className: "farm-feed-note" },
-        farmT("لو الدوا مالوش فترة سحب، سيبها 0."),
-      ),
+      react_shim_default.createElement("p", { className: "farm-feed-note" }, farmT("السطور الفاضية بتتجاهل. لو الدوا مالوش فترة سحب، سيبها 0.")),
       note ? react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null,
     ),
     groups.length === 0
-      ? react_shim_default.createElement(
-          "p",
-          { className: "farm-feed-note" },
-          farmT("لسه مفيش دوا أو تحصين مسجل في العنبر ده."),
-        )
+      ? react_shim_default.createElement("p", { className: "farm-feed-note" }, farmT("لسه مفيش دوا أو تحصين مسجل في العنبر ده."))
       : react_shim_default.createElement(
           "div",
           { className: "farm-med-groups" },
-          shownGroups.map((group) =>
-            react_shim_default.createElement(
+          shownGroups.map(function (group) {
+            const single = group.items.length === 1 ? group.items[0] : null;
+            return react_shim_default.createElement(
               "div",
               { className: "farm-med-group", key: group.date },
               react_shim_default.createElement(
@@ -22508,48 +22503,45 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
                 react_shim_default.createElement(
                   "span",
                   { className: "farm-med-group-count" },
-                  group.items.length === 1 ? farmT("دوا واحد") : farmTF("{0} أدوية", [fmtInt(group.items.length)]),
+                  (function () {
+                    const total = group.items.reduce(function (n, it) { return n + medRecordItems(it.entry).length; }, 0);
+                    return total === 1 ? farmT("دوا واحد") : farmTF("{0} أدوية", [fmtInt(total)]);
+                  })(),
                 ),
               ),
-              group.items.map((item) => rowOf(item.entry, item.position)),
-              react_shim_default.createElement(
-                "div",
-                { className: "farm-med-group-add" },
-                react_shim_default.createElement(
-                  FileButton,
-                  { variant: "ghost", compact: true, onClick: () => addAnother(group.date), disabled },
-                  farmT("+ دوا تاني في نفس اليوم"),
-                ),
-              ),
-            ),
-          ),
+              single
+                ? recordRow(single.entry, single.position)
+                : react_shim_default.createElement(
+                    "div",
+                    { className: "farm-med-legacy" },
+                    group.items.map(function (it) { return recordRow(it.entry, it.position); }),
+                  ),
+            );
+          }),
           groups.length > 3
             ? react_shim_default.createElement(
                 "div",
                 { className: "farm-actions farm-med-more" },
-                react_shim_default.createElement(
-                  FileButton,
-                  { variant: "ghost", compact: true, onClick: () => setShowAll(!showAll) },
-                  showAll ? farmT("اعرض أقل") : farmTF("اعرض الكل ({0})", [fmtInt(groups.length)]),
-                ),
+                react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: function () { setShowAll(!showAll); } },
+                  showAll ? farmT("اعرض أقل") : farmTF("اعرض الكل ({0})", [fmtInt(groups.length)])),
               )
             : null,
         ),
     askDel
       ? react_shim_default.createElement(ConfirmDialog, {
-          title: farmT("تحذف الدوا ده؟"),
-          text: farmTF("هيتشال {0} من يوم {1}. باقي أدوية اليوم وأرقام العنبر مش هتتأثر.", [askDel.entry.name, fmtDate(askDel.entry.date)]),
+          title: farmT("تحذف سجل أدوية اليوم؟"),
+          text: farmTF("هيتشال سجل يوم {0} بكل أدويته ({1}). باقي أيام العنبر وأرقامه مش هتتأثر.", [fmtDate(askDel.entry.date), fmtInt(medRecordItems(askDel.entry).length)]),
           yesLabel: farmT("احذف"),
           noLabel: farmT("ارجع"),
           yesTone: "farm-tone-delete",
-          onYes: () => {
+          onYes: function () {
             const position = askDel.position;
             setAskDel(null);
             if (editing === position) cancelEdit();
-            setNote(farmTF("اتحذف {0} من يوم {1}.", [askDel.entry.name, fmtDate(askDel.entry.date)]));
+            setNote(farmTF("اتحذف سجل أدوية يوم {0}.", [fmtDate(askDel.entry.date)]));
             onRemove(position);
           },
-          onNo: () => setAskDel(null),
+          onNo: function () { setAskDel(null); },
         })
       : null,
   );
@@ -29808,21 +29800,34 @@ function readMeds(value) {
     let name = "";
     let dose = "";
     let days = 0;
+    let items = [];
     if (Array.isArray(item)) {
       date = typeof item[0] === "string" ? item[0] : "";
       name = typeof item[1] === "string" ? item[1].trim() : "";
       dose = typeof item[2] === "string" ? item[2].trim() : "";
       days = Math.max(Math.round(Number(item[3]) || 0), 0);
+      items = Array.isArray(item[4]) ? item[4] : [];
     } else if (item && typeof item === "object") {
       date = typeof item.date === "string" ? item.date : "";
       name = typeof item.name === "string" ? item.name.trim() : "";
       dose = typeof item.dose === "string" ? item.dose.trim() : "";
       days = Math.max(Math.round(Number(item.days) || 0), 0);
+      items = Array.isArray(item.items) ? item.items : [];
     } else {
       continue;
     }
     if (!ISO_DAY.test(date) || name === "") continue;
-    rows.push({ date, name, dose, days });
+    /* v275: السجل المجمّع بيحمل سطوره وجرعاته */
+    const clean = (Array.isArray(items) ? items : [])
+      .map(function (it) {
+        if (Array.isArray(it)) return { name: String(it[0] == null ? "" : it[0]).trim(), dose: String(it[1] == null ? "" : it[1]).trim(), days: Math.max(Math.round(Number(it[2]) || 0), 0) };
+        if (it && typeof it === "object") return { name: String(it.name == null ? "" : it.name).trim(), dose: String(it.dose == null ? "" : it.dose).trim(), days: Math.max(Math.round(Number(it.days) || 0), 0) };
+        return null;
+      })
+      .filter(function (it) { return it && it.name !== ""; });
+    const row = { date, name, dose, days };
+    if (clean.length) row.items = clean;
+    rows.push(row);
   }
   return rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
