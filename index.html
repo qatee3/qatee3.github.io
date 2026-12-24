@@ -3452,6 +3452,30 @@ html[data-farm-theme="night"] body .farm-page .farm-barn-add > .file-button {
   border-color: rgba(190, 214, 232, 0.55) !important;
   color: #12222e !important;
 }
+/* v258: «تصفير كل العنابر» جنب «+ عنبر» في المتابعة اليومية — زرار خطر، مش زرار إضافة */
+html body .farm-page .farm-barn-add {
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px;
+}
+html body .farm-page .farm-barn-add > .file-button.farm-clear-inline {
+  background: transparent !important;
+  border-color: var(--farm-tone-delete-soft-line) !important;
+  color: var(--farm-tone-delete-soft-bg) !important;
+  font-weight: 800 !important;
+}
+html[data-farm-theme="night"] body .farm-page .farm-barn-add > .file-button.farm-clear-inline {
+  background: transparent !important;
+  border-color: #d9786a !important;
+  color: #f0a89c !important;
+}
+html body .farm-page .farm-barn-add > .farm-clear-confirm {
+  flex-basis: 100%;
+  width: 100%;
+  margin-top: 4px;
+}
 /* v200: طريقة الحساب جوه صفحة «عن التطبيق» قبل «شارك التطبيق» */
 .farm-about-calc {
   display: flex; flex-direction: column; gap: 8px;
@@ -5062,7 +5086,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v257';
+  var APP_VERSION = 'qatee3-v258';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27472,12 +27496,38 @@ function driveRead(token, id) {
   return fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?alt=media", { headers: { Authorization: "Bearer " + token } })
     .then(function (res) { if (!res.ok) throw new Error("drive " + res.status); return res.text(); });
 }
-function DriveAccount({ barns, onRestore }) {
+/* v258: التوكن بيعيش حوالي ساعة. بنجيبه هنا عشان صفحة النسخ الاحتياطي وصفحة الحساب يستخدموه. */
+async function driveToken() {
+  const cached = driveTokRead();
+  if (cached) return cached.token;
+  try {
+    await driveLoadGis();
+    const fresh = await new Promise((resolve, reject) => {
+      let done = false;
+      const guard = setTimeout(() => { if (!done) { done = true; reject(new Error("timeout")); } }, 90000);
+      try {
+        const client = window.google.accounts.oauth2.initTokenClient({
+          client_id: FARM_GOOGLE_CLIENT_ID,
+          scope: FARM_DRIVE_SCOPE,
+          callback: (r) => {
+            if (done) return;
+            done = true;
+            clearTimeout(guard);
+            if (r && r.access_token) resolve(r); else reject(new Error((r && r.error) || "token"));
+          },
+        });
+        client.requestAccessToken({ prompt: "" });
+      } catch (e) { done = true; clearTimeout(guard); reject(e); }
+    });
+    driveTokWrite(fresh.access_token, fresh.expires_in);
+    return fresh.access_token;
+  } catch (e) { return ""; }
+}
+function DriveAccount({}) {
   const h = react_shim_default.createElement;
   const [profile, setProfile] = react_shim_default.useState(driveProfileRead);
   const [busy, setBusy] = react_shim_default.useState("");
   const [note, setNote] = react_shim_default.useState("");
-  const [pending, setPending] = react_shim_default.useState(null);
   const [picBroken, setPicBroken] = react_shim_default.useState(false);
   if (!FARM_GOOGLE_CLIENT_ID) return null;
   /* v255: لو الحساب محفوظ من نسخة قديمة من غير صورة، بنجيبها من جوجل تاني لو التوكن لسه شغال */
@@ -27548,68 +27598,6 @@ function DriveAccount({ barns, onRestore }) {
     setProfile(null);
     setNote(farmT("خرجت من الحساب. بياناتك على التليفون زي ما هي."));
   };
-  /* v257: التوكن بيعيش حوالي ساعة. بدل ما نقول «سجّل الأول» وهو داخل بالفعل، بنجيب توكن جديد بهدوء
-     لأن الضغط على الزرار نفسه إيماءة مستخدم، وجوجل بترجّع توكن من غير أي نافذة لو الموافقة محفوظة. */
-  const token = async () => {
-    const cached = driveTokRead();
-    if (cached) return cached.token;
-    try {
-      await driveLoadGis();
-      const fresh = await new Promise((resolve, reject) => {
-        let done = false;
-        const guard = setTimeout(() => { if (!done) { done = true; reject(new Error("timeout")); } }, 90000);
-        try {
-          const client = window.google.accounts.oauth2.initTokenClient({
-            client_id: FARM_GOOGLE_CLIENT_ID,
-            scope: FARM_DRIVE_SCOPE,
-            callback: (r) => {
-              if (done) return;
-              done = true;
-              clearTimeout(guard);
-              if (r && r.access_token) resolve(r); else reject(new Error((r && r.error) || "token"));
-            },
-          });
-          client.requestAccessToken({ prompt: "" });
-        } catch (e) { done = true; clearTimeout(guard); reject(e); }
-      });
-      driveTokWrite(fresh.access_token, fresh.expires_in);
-      return fresh.access_token;
-    } catch (e) { return ""; }
-  };
-  const save = async () => {
-    const tok = await token();
-    if (!tok) { setNote(farmT("جلستك مع جوجل انتهت. اضغط «خروج» وبعدين «تسجيل الدخول بجوجل» تاني.")); return; }
-    setBusy("save");
-    setNote(farmT("برفع نسختك على درايف…"));
-    try {
-      const body = farmBackupText(barns);
-      const found = await driveFind(tok);
-      if (found) await driveUpdate(tok, found.id, body);
-      else await driveCreate(tok, body);
-      setNote(farmT("اتحفظت نسختك على درايف بتاعك."));
-    } catch (e) {
-      setNote(farmT("مقدرتش أحفظ على درايف. جرّب تاني."));
-    } finally { setBusy(""); }
-  };
-  const restore = async () => {
-    const tok = await token();
-    if (!tok) { setNote(farmT("جلستك مع جوجل انتهت. اضغط «خروج» وبعدين «تسجيل الدخول بجوجل» تاني.")); return; }
-    setBusy("restore");
-    setNote(farmT("بجيب نسختك من درايف…"));
-    try {
-      const found = await driveFind(tok);
-      if (!found) { setNote(farmT("مفيش نسخة محفوظة على درايف لسه.")); return; }
-      const body = await driveRead(tok, found.id);
-      /* v257: ملف فاضي على درايف كان بيطلع رسالة «اختار الملف اللي نزلته» وهي مش مكانها هنا. */
-      if (!String(body || "").trim()) { setNote(farmT("النسخة اللي على درايف فاضية. جرّب تحفظ نسختك من التطبيق تاني.")); return; }
-      const result = readBackup(body);
-      if (!result.ok) { setNote(result.error); return; }
-      setNote("");
-      setPending({ barns: result.barns, settings: result.settings, archive: result.archive, hay: result.hay, ask: result.ask, summary: result.summary, name: FARM_DRIVE_FILE, bytes: body.length });
-    } catch (e) {
-      setNote(farmT("مقدرتش أجيب النسخة من درايف. جرّب تاني."));
-    } finally { setBusy(""); }
-  };
   const initial = (profile && (profile.name || profile.email) ? String(profile.name || profile.email).trim().charAt(0) : "").toUpperCase();
   const avatar = profile && profile.picture && !picBroken
     ? h("img", { className: "farm-acc-avatar", src: profile.picture, alt: "", referrerPolicy: "no-referrer", onError: () => setPicBroken(true) })
@@ -27624,32 +27612,15 @@ function DriveAccount({ barns, onRestore }) {
       avatar,
       h("div", { className: "farm-acc-id" },
         h("p", { className: "farm-acc-name" }, profile ? (profile.name || profile.email) : farmT("حسابك")),
-        h("p", { className: "farm-acc-mail" }, profile ? (profile.name ? profile.email : "") : farmT("مش داخل بحساب"))),
-    ),
+        h("p", { className: "farm-acc-mail" }, profile ? (profile.name ? profile.email : "") : farmT("مش داخل بحساب")))),
     profile
       ? h("div", { className: "farm-acc-actions" },
-          h(FileButton, { variant: "primary", onClick: save, disabled: !!busy, className: "farm-acc-main" }, farmT("احفظ نسختي على درايف")),
-          h(FileButton, { variant: "secondary", onClick: restore, disabled: !!busy, className: "farm-acc-main" }, farmT("رجّع نسختي")),
           h("button", { type: "button", className: "farm-acc-signout", onClick: signOut, disabled: !!busy }, farmT("خروج")))
       : h("div", { className: "farm-acc-actions" },
           h(FileButton, { variant: "primary", onClick: signIn, disabled: !!busy, className: "farm-acc-main" }, farmT("تسجيل الدخول بجوجل"))),
-    profile ? null : h("p", { className: "farm-acc-note" }, farmT("سجّل بحساب جوجل عشان تحفظ نسختك على درايف بتاعك، وترجعها على أي جهاز بإذن منك.")),
-    note ? h("p", { className: "farm-acc-note" }, note) : null,
-    pending
-      ? h("div", { className: "farm-restore" },
-          h("div", { className: "farm-restore-head" }, farmT("النسخة اللي في درايف: "), h("bdi", { dir: "ltr" }, pending.name)),
-          h("p", { className: "farm-acc-note" },
-            farmTF("عنابر فيها بيانات {0} · أيام مسجلة {1} · حجم الملف {2}", [String(pending.summary.barnsWithData), String(pending.summary.days), sizeLabel(pending.bytes)])),
-          h("p", { className: "farm-acc-note" }, farmT("مفيش حاجة هتتغير غير لما توافق. على الصفحة دلوقتي الأرقام هتتبدل باللي في النسخة.")),
-          h("div", { className: "farm-acc-actions" },
-            h(FileButton, { variant: "primary", onClick: () => {
-              const p2 = pending;
-              setPending(null);
-              if (typeof onRestore === "function") onRestore(p2.barns, p2.settings, p2.archive, p2.hay, p2.ask);
-              setNote(farmT("اترجعّت النسخة من درايف."));
-            } }, farmT("أيوه، رجّع النسخة")),
-            h(FileButton, { variant: "ghost", onClick: () => { setPending(null); setNote(farmT("ألغيت الاسترجاع. مفيش أي حاجة اتغيرت.")); } }, farmT("لا، بلاش"))))
-      : null);
+    profile ? null : h("p", { className: "farm-acc-note" }, farmT("سجّل بحساب جوجل عشان بياناتك تتحفظ على درايفك وترجعها على أي جهاز.")),
+    profile ? h("p", { className: "farm-acc-note" }, farmT("الحفظ والاسترجاع بقوا في صفحة «النسخة الاحتياطية».")) : null,
+    note ? h("p", { className: "farm-acc-note" }, note) : null);
 }
 
 function Backup({
@@ -27667,7 +27638,6 @@ function Backup({
   const [paste, setPaste] = react_shim_default.useState("");
   const [showPaste, setShowPaste] = react_shim_default.useState(false);
   const [pending, setPending] = react_shim_default.useState(null);
-  const [confirmReset, setConfirmReset] = react_shim_default.useState(false);
   const [driveField, setDriveField] = react_shim_default.useState(false);
   const [driveInput, setDriveInput] = react_shim_default.useState("");
   const [driveUrl, setDriveUrl] = react_shim_default.useState(() => {
@@ -27678,14 +27648,42 @@ function Backup({
     }
   });
   const fileInput = react_shim_default.useRef(null);
-  react_shim_default.useEffect(() => {
-    if (!confirmReset) return void 0;
-    const timer = setTimeout(() => setConfirmReset(false), 6e3);
-    return () => clearTimeout(timer);
-  }, [confirmReset]);
   const text = farmBackupText(barns);
   const bytes = new TextEncoder().encode(text).length;
   const fileName = `farm-backup-${todayIso()}.json`;
+  const [profile] = react_shim_default.useState(driveProfileRead);
+  const [driveNote, setDriveNote] = react_shim_default.useState("");
+  const [driveBusy, setDriveBusy] = react_shim_default.useState("");
+  const driveSave = async () => {
+    const tok = await driveToken();
+    if (!tok) { setDriveNote(farmT("جلستك مع جوجل انتهت. سجّل تاني من صفحة «حسابي».")); return; }
+    setDriveBusy("save");
+    setDriveNote(farmT("برفع نسختك على درايف…"));
+    try {
+      const found = await driveFind(tok);
+      if (found) await driveUpdate(tok, found.id, text);
+      else await driveCreate(tok, text);
+      setDriveNote(farmT("اتحفظت نسختك على درايف بتاعك."));
+    } catch (e) {
+      setDriveNote(farmT("مقدرتش أحفظ على درايف. جرّب تاني."));
+    } finally { setDriveBusy(""); }
+  };
+  const driveRestore = async () => {
+    const tok = await driveToken();
+    if (!tok) { setDriveNote(farmT("جلستك مع جوجل انتهت. سجّل تاني من صفحة «حسابي».")); return; }
+    setDriveBusy("restore");
+    setDriveNote(farmT("بجيب نسختك من درايف…"));
+    try {
+      const found = await driveFind(tok);
+      if (!found) { setDriveNote(farmT("مفيش نسخة محفوظة على درايف لسه.")); return; }
+      const body = await driveRead(tok, found.id);
+      if (!String(body || "").trim()) { setDriveNote(farmT("النسخة اللي على درايف فاضية. جرّب تحفظ نسختك تاني.")); return; }
+      setDriveNote("");
+      accept(body, FARM_DRIVE_FILE, body.length);
+    } catch (e) {
+      setDriveNote(farmT("مقدرتش أجيب النسخة من درايف. جرّب تاني."));
+    } finally { setDriveBusy(""); }
+  };
   const download = async () => {
     const file = new File([text], fileName, { type: "application/json" });
     let canShare = false;
@@ -27809,284 +27807,37 @@ function Backup({
     setPending(null);
     setPaste("");
   };
-  return /* @__PURE__ */ react_shim_default.createElement(
+  const el = react_shim_default.createElement;
+  return el(
     "div",
     { className: "farm-block" },
-    savedReady
-      ? null
-      : /* @__PURE__ */ react_shim_default.createElement(
-          "p",
-          { className: "farm-feed-note" },
-          farmT("\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u062A\u0623\u0643\u062F \u0625\u0646 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0628\u064A\u062D\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u0641\u0627\u0644\u0646\u0633\u062E\u0629 \u0647\u062A\u0627\u062E\u062F \u0627\u0644\u0644\u064A \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0632\u064A \u0645\u0627 \u0647\u0648."),
-        ),
-    /* @__PURE__ */ react_shim_default.createElement(
-      Paragraph,
-      null,
-      farmT("\u0627\u0644\u0646\u0633\u062E\u0629 \u0641\u064A\u0647\u0627 \u0643\u0644 \u0639\u0646\u0628\u0631 \u0628\u0628\u064A\u0627\u0646\u0627\u062A\u0647\u060C \u0648\u0643\u0644 \u064A\u0648\u0645 \u0645\u0633\u062C\u0644\u060C \u0648\u0643\u0644 \u0634\u062D\u0646\u0629 \u0639\u0644\u0641\u060C \u0648\u0643\u0645\u0627\u0646 \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064A \u0627\u0646\u062A \u0638\u0627\u0628\u0637\u0647. \u0628\u062A\u0646\u0632\u0644 \u0645\u0644\u0641 \u0639\u0644\u0649 \u0627\u0644\u062A\u0644\u064A\u0641\u0648\u0646\u060C \u0648\u062A\u0642\u062F\u0631 \u062A\u062D\u062A\u0641\u0638 \u0628\u064A\u0647 \u0623\u0648 \u062A\u0628\u0639\u062A\u0647 \u0644\u0646\u0641\u0633\u0643. \u0648\u0645\u0639\u0627\u0647\u0627 \u0643\u0645\u0627\u0646 \u0633\u062C\u0644 \u0627\u0633\u062A\u0644\u0627\u0645 \u0627\u0644\u062A\u0628\u0646\u060C \u0648\u0647\u0648 \u0645\u0641\u0635\u0648\u0644 \u062E\u0627\u0644\u0635 \u0639\u0646 \u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0639\u0646\u0627\u0628\u0631."),
-    ),
-    /* @__PURE__ */ react_shim_default.createElement(
-      "div",
-      { className: "farm-actions" },
-      /* @__PURE__ */ react_shim_default.createElement(
-        FileButton,
-        {
-          variant: "primary",
-          compact: true,
-          onClick: download,
-          disabled: !farm.hasData,
-        },
-        farmT("\u0646\u0632\u0651\u0644 \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629"),
-      ),
-      /* @__PURE__ */ react_shim_default.createElement(
-        FileButton,
-        {
-          variant: "secondary",
-          compact: true,
-          onClick: saveToDrive,
-          disabled: !farm.hasData,
-        },
-        farmT("حفظ نسخة على درايف"),
-      ),
-      /* @__PURE__ */ react_shim_default.createElement(CopyButton, {
-        text,
-        label:
-          farmT("\u0627\u0646\u0633\u062E \u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629"),
-        variant: "secondary",
-        compact: true,
-      }),
-      /* @__PURE__ */ react_shim_default.createElement(
-        FileButton,
-        {
-          variant: "secondary",
-          compact: true,
-          onClick: () => setShowText(!showText),
-        },
-        showText
-          ? farmT("\u0627\u062E\u0641\u064A \u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629")
-          : farmT("\u0627\u0639\u0631\u0636 \u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629"),
-        react_shim_default.createElement(
-          "svg",
-          {
-            viewBox: "0 0 24 24",
-            width: "16",
-            height: "16",
-            fill: "none",
-            stroke: "currentColor",
-            strokeWidth: "2",
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            "aria-hidden": "true",
-          },
-          react_shim_default.createElement("path", {
-            d: showText ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6",
-          }),
-        ),
-      ),
-      /* @__PURE__ */ react_shim_default.createElement(
-        FileButton,
-        {
-          variant: "secondary",
-          compact: true,
-          onClick: () => setDriveField(!driveField),
-        },
-        driveUrl
-          ? farmT("درايف مربوط ✓")
-          : farmT("ربط درايف"),
-      ),
-    ),
-    /* @__PURE__ */ react_shim_default.createElement(
-      Caption,
-      null,
-      farmT("\u0644\u0648 \u0627\u0644\u0645\u0644\u0641 \u0645\u0634 \u0646\u0627\u0632\u0644 \u0639\u0644\u0649 \u062A\u0644\u064A\u0641\u0648\u0646\u0643\u060C \u0627\u0636\u063A\u0637 \xAB\u0627\u0646\u0633\u062E \u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629\xBB \u0648\u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u0631\u0633\u0627\u0644\u0629 \u0644\u0646\u0641\u0633\u0643. \u0627\u0644\u0631\u062C\u0648\u0639 \u0645\u0646 \u0627\u0644\u0646\u0635 \u0628\u064A\u0634\u062A\u063A\u0644 \u0632\u064A \u0627\u0644\u0645\u0644\u0641 \u0628\u0627\u0644\u0638\u0628\u0637."),
-    ),
-    note
-      ? /* @__PURE__ */ react_shim_default.createElement(
-          "p",
-          { className: "farm-feed-note" },
-          note,
-        )
-      : null,
-    driveField
-      ? /* @__PURE__ */ react_shim_default.createElement(
-          "div",
-          { className: "farm-backup-paste" },
-          /* @__PURE__ */ react_shim_default.createElement(
-            Paragraph,
-            null,
-            farmT("لو عندك رابط سكربت درايف، الصقه هنا مرة واحدة. بيتحفظ على التليفون ده بس، ومش بيتبعت لحد."),
-          ),
-          /* @__PURE__ */ react_shim_default.createElement("input", {
-            className: "farm-owner-input",
-            type: "url",
-            dir: "ltr",
-            inputMode: "url",
-            autoComplete: "off",
-            spellCheck: false,
-            value: driveInput,
-            placeholder: "https://script.google.com/macros/s/\u2026/exec",
-            onChange: (event) => setDriveInput(event.target.value),
-            "aria-label": farmT("رابط درايف"),
-          }),
-          /* @__PURE__ */ react_shim_default.createElement(
-            "div",
-            { className: "farm-actions" },
-            /* @__PURE__ */ react_shim_default.createElement(
-              FileButton,
-              {
-                variant: "primary",
-                compact: true,
-                onClick: () => {
-                  const value = driveInput.trim();
-                  if (!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(value)) {
-                    setNote(farmT("الرابط مش شكله صح. لازم يبدأ بـ https://script.google.com/macros/s/ وينتهي بـ /exec."));
-                    return;
-                  }
-                  try {
-                    localStorage.setItem("farm.drive", value);
-                  } catch (e) {}
-                  setDriveUrl(value);
-                  setDriveInput("");
-                  setDriveField(false);
-                  setNote(farmT("تمام، الزرار بقى بيرفع النسخة على درايف على طول."));
-                },
-                disabled: driveInput.trim() === "",
-              },
-              farmT("احفظ الرابط"),
-            ),
-            driveUrl
-              ? /* @__PURE__ */ react_shim_default.createElement(
-                  FileButton,
-                  {
-                    variant: "secondary",
-                    compact: true,
-                    onClick: () => {
-                      try {
-                        localStorage.removeItem("farm.drive");
-                      } catch (e) {}
-                      setDriveUrl("");
-                      setDriveField(false);
-                      setNote(farmT("اتمسح الرابط. الزرار رجع لقائمة المشاركة."));
-                    },
-                  },
-                  farmT("امسح الرابط"),
-                )
-              : null,
-          ),
-        )
-      : null,
-    showText
-      ? /* @__PURE__ */ react_shim_default.createElement("textarea", {
-          className: "farm-backup-text",
-          readOnly: true,
-          rows: 5,
-          value: text,
-          dir: "ltr",
-          "aria-label":
-            farmT("\u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629"),
-        })
-      : null,
-    /* @__PURE__ */ react_shim_default.createElement(
-      "div",
-      { className: "farm-pc" },
-      /* @__PURE__ */ react_shim_default.createElement(
-        "p",
-        { className: "farm-pc-title" },
-        farmT("تنقل بياناتك على الكمبيوتر"),
-      ),
-      /* @__PURE__ */ react_shim_default.createElement(
-        "p",
-        { className: "farm-pc-line" },
-        farmT("افتح نفس اللينك على الكمبيوتر، ونزّل النسخة من التليفون، وبعدين اضغط «اختار ملف النسخة» هنا في الكمبيوتر واختار الملف. نفس الملف بيرجّع العنابر وسجل التبن مع بعض."),
-      ),
-      /* @__PURE__ */ react_shim_default.createElement(
-        "p",
-        { className: "farm-pc-line" },
-        farmT("النسخة بتتنزّل على الجهاز اللي إنت عليه، وملف النسخة مابيتبعتش لأي سيرفر. ومفيش حاجة بتتستبدل على الكمبيوتر غير لما توافق على المعاينة."),
-      ),
-    ),
-    /* @__PURE__ */ react_shim_default.createElement(
-      "h4",
-      { className: "farm-sub" },
-      farmT("\u0631\u062C\u0651\u0639 \u0646\u0633\u062E\u0629"),
-    ),
-    /* @__PURE__ */ react_shim_default.createElement(
-      Paragraph,
-      null,
-      farmT("\u0627\u062E\u062A\u0627\u0631 \u0645\u0644\u0641 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0644\u064A \u062D\u0641\u0638\u062A\u0647\u060C \u0648\u0627\u0644\u0635\u0641\u062D\u0629 \u0647\u062A\u0642\u0631\u0627\u0647 \u0648\u062A\u0642\u0648\u0644\u0643 \u0641\u064A\u0647 \u0625\u064A\u0647 \u0642\u0628\u0644 \u0645\u0627 \u062A\u063A\u064A\u0631 \u0623\u064A \u062D\u0627\u062C\u0629. \u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0628\u062A\u062A\u0633\u062A\u0628\u062F\u0644 \u063A\u064A\u0631 \u0644\u0645\u0627 \u062A\u0648\u0627\u0641\u0642."),
-    ),
-    /* @__PURE__ */ react_shim_default.createElement(
-      "div",
-      { className: "farm-actions" },
-      /* @__PURE__ */ react_shim_default.createElement(
-        FileButton,
-        {
-          variant: "secondary",
-          compact: true,
-          onClick: () => fileInput.current?.click(),
-          disabled,
-        },
-        farmT("\u0627\u062E\u062A\u0627\u0631 \u0645\u0644\u0641 \u0627\u0644\u0646\u0633\u062E\u0629"),
-      ),
-      /* @__PURE__ */ react_shim_default.createElement("input", {
-        ref: fileInput,
-        className: "farm-file-input",
-        type: "file",
-        accept: ".json,application/json,text/plain",
-        onChange: onPick,
-        "aria-label":
-          farmT("\u0645\u0644\u0641 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629"),
-      }),
-      react_shim_default.createElement(
-        FileButton,
-        {
-          variant: "secondary",
-          compact: true,
-          onClick: () => setShowPaste(!showPaste),
-        },
-        farmT("\u0627\u0644\u0635\u0642 \u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629"),
-      ),
-    ),
-    restoreNote
-      ? /* @__PURE__ */ react_shim_default.createElement(
-          "p",
-          { className: "farm-feed-note" },
-          restoreNote,
-        )
-      : null,
+    savedReady ? null : el("p", { className: "farm-feed-note" }, farmT("مقدرتش أتأكد إن المتصفح بيحفظ على الجهاز، فخد نسخة قبل ما تقفل الصفحة.")),
+    el("h4", { className: "farm-sub" }, farmT("احفظ نسختك")),
+    el("p", { className: "farm-feed-note" }, farmTF("ملف واحد فيه كل حاجة: {0} عنبر · {1} يوم · {2}", [fmtInt(farm.barnsWithData), fmtInt(farm.loggedDays), sizeLabel(bytes)])),
+    el("div", { className: "farm-actions" },
+      profile
+        ? el(FileButton, { variant: "primary", compact: true, onClick: driveSave, disabled: !farm.hasData || !!driveBusy }, farmT("احفظ على درايف"))
+        : el(FileButton, { variant: "primary", compact: true, onClick: download, disabled: !farm.hasData }, farmT("نزّل ملف النسخة")),
+      profile ? el(FileButton, { variant: "secondary", compact: true, onClick: download, disabled: !farm.hasData }, farmT("نزّل ملف النسخة")) : null,
+      el(CopyButton, { text: text, label: farmT("انسخ النص"), variant: "secondary", compact: true }),
+      el(FileButton, { variant: "ghost", compact: true, onClick: () => setShowText(!showText) }, showText ? farmT("اخفي النص") : farmT("اعرض النص"))),
+    profile ? null : el("p", { className: "farm-feed-note" }, farmT("عشان تتحفظ على درايف كمان، سجّل بحساب جوجل من صفحة «حسابي».")),
+    driveNote ? el("p", { className: "farm-feed-note" }, driveNote) : null,
+    note ? el("p", { className: "farm-feed-note" }, note) : null,
+    showText ? el("textarea", { className: "farm-backup-text", readOnly: true, rows: 5, value: text, dir: "ltr", "aria-label": farmT("نص النسخة الاحتياطية") }) : null,
+    el("h4", { className: "farm-sub" }, farmT("رجّع نسختك")),
+    el("p", { className: "farm-feed-note" }, farmT("الاسترجاع بيستبدل أرقام الصفحة بأرقام النسخة، ومفيش حاجة هتتغير غير لما توافق.")),
+    el("div", { className: "farm-actions" },
+      profile ? el(FileButton, { variant: "secondary", compact: true, onClick: driveRestore, disabled: !!driveBusy }, farmT("رجّع من درايف")) : null,
+      el(FileButton, { variant: "secondary", compact: true, onClick: () => fileInput.current?.click(), disabled }, farmT("اختار ملف")),
+      el("input", { ref: fileInput, className: "farm-file-input", type: "file", accept: ".json,application/json,text/plain", onChange: onPick, "aria-label": farmT("ملف النسخة الاحتياطية") }),
+      el(FileButton, { variant: "secondary", compact: true, onClick: () => setShowPaste(!showPaste) }, farmT("الصق نص"))),
+    restoreNote ? el("p", { className: "farm-feed-note" }, restoreNote) : null,
     showPaste
-      ? /* @__PURE__ */ react_shim_default.createElement(
-          "div",
-          { className: "farm-backup-paste" },
-          /* @__PURE__ */ react_shim_default.createElement("textarea", {
-            className: "farm-backup-text",
-            rows: 4,
-            value: paste,
-            dir: "ltr",
-            placeholder: '{"app":"farm-log",\u2026}',
-            onChange: (event) => setPaste(event.target.value),
-            "aria-label":
-              farmT("\u0646\u0635 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0645\u0644\u0635\u0648\u0642"),
-          }),
-          /* @__PURE__ */ react_shim_default.createElement(
-            "div",
-            { className: "farm-actions" },
-            /* @__PURE__ */ react_shim_default.createElement(
-              FileButton,
-              {
-                variant: "secondary",
-                compact: true,
-                onClick: () =>
-                  accept(
-                    paste,
-                    farmT("\u0646\u0635 \u0645\u0644\u0635\u0648\u0642"),
-                    new TextEncoder().encode(paste).length,
-                  ),
-                disabled: paste.trim() === "",
-              },
-              farmT("\u0627\u0641\u062D\u0635 \u0627\u0644\u0646\u0635"),
-            ),
-          ),
-        )
+      ? el("div", { className: "farm-backup-paste" },
+          el("textarea", { className: "farm-backup-text", rows: 4, value: paste, dir: "ltr", placeholder: '{"app":"farm-log",…}', onChange: (event) => setPaste(event.target.value), "aria-label": farmT("نص النسخة الملصوق") }),
+          el("div", { className: "farm-actions" },
+            el(FileButton, { variant: "secondary", compact: true, onClick: () => accept(paste, farmT("نص ملصوق"), new TextEncoder().encode(paste).length), disabled: paste.trim() === "" }, farmT("افحص النص"))))
       : null,
     pending
       ? /* @__PURE__ */ react_shim_default.createElement(
@@ -28360,66 +28111,43 @@ function Backup({
           ),
         )
       : null,
-    /* @__PURE__ */ react_shim_default.createElement(
-      "h4",
-      { className: "farm-sub" },
-      farmT("\u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632"),
-    ),
-    /* @__PURE__ */ react_shim_default.createElement(
-      Paragraph,
-      null,
-      farmT("\u0643\u0644 \u0627\u0644\u0644\u064A \u0628\u062A\u0643\u062A\u0628\u0647 \u0628\u064A\u062A\u0633\u062C\u0644 \u0641\u064A \u0627\u0644\u0635\u0641\u062D\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u0627\u0644\u0644\u064A \u0641\u0627\u062A\u062D\u0647\u0627\u060C \u0648\u064A\u0641\u0636\u0644 \u0645\u0648\u062C\u0648\u062F \u0628\u0639\u062F \u0645\u0627 \u062A\u0642\u0641\u0644\u0647\u0627 \u0648\u062A\u0631\u062C\u0639 \u062A\u0641\u062A\u062D\u0647\u0627. \u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0628\u062A\u062A\u0628\u0639\u062A \u0644\u0623\u064A \u062D\u062F."),
-    ),
-    !savedReady
-      ? /* @__PURE__ */ react_shim_default.createElement(
-          Caption,
-          null,
-          farmT("\u0628\u0646\u062C\u0647\u0632 \u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632\u2026"),
-        )
-      : savedMessage
-        ? /* @__PURE__ */ react_shim_default.createElement(
-            Caption,
-            null,
-            savedMessage,
-          )
-        : null,
-    onReset
-      ? /* @__PURE__ */ react_shim_default.createElement(
-          react_shim_default.Fragment,
-          null,
-          /* @__PURE__ */ react_shim_default.createElement(
-            "div",
-            { className: "farm-actions" },
-            /* @__PURE__ */ react_shim_default.createElement(
-              FileButton,
-              {
-                variant: "secondary",
-                className: confirmReset ? "farm-tone-delete" : void 0,
-                compact: true,
-                onClick: () => {
-                  if (confirmReset) {
-                    onReset?.();
-                    setConfirmReset(false);
-                    setNote(
-                      farmT("\u0627\u062A\u0635\u0641\u0651\u0631\u062A \u0643\u0644 \u0627\u0644\u0639\u0646\u0627\u0628\u0631. \u0644\u0648 \u0643\u0646\u062A \u0646\u0632\u0651\u0644\u062A \u0646\u0633\u062E\u0629\u060C \u062A\u0642\u062F\u0631 \u062A\u0631\u062C\u0639\u0647\u0627 \u0645\u0646 \u0641\u0648\u0642."),
-                    );
-                  } else {
-                    setConfirmReset(true);
-                  }
-                },
-              },
-              confirmReset
-                ? farmT("\u0645\u062A\u0623\u0643\u062F\u061F \u0627\u0636\u063A\u0637 \u062A\u0627\u0646\u064A \u0644\u062A\u0635\u0641\u064A\u0631 \u0643\u0644 \u0627\u0644\u0639\u0646\u0627\u0628\u0631")
-                : farmT("\u062A\u0635\u0641\u064A\u0631 \u0643\u0644 \u0627\u0644\u0639\u0646\u0627\u0628\u0631"),
-            ),
-          ),
-        )
-      : null,
+    el("h4", { className: "farm-sub" }, farmT("بياناتك على الجهاز")),
+    el("p", { className: "farm-feed-note" }, farmT("كل اللي بتكتبه بيتسجل على التليفون اللي فاتح الصفحة، ويفضل موجود بعد ما تقفله وتفتحه. ملف النسخة مابيتبعتش لأي سيرفر.")),
+    savedMessage ? el(Caption, null, savedMessage) : null,
+    el("div", { className: "farm-pc" },
+      el("p", { className: "farm-pc-title" }, farmT("تنقل بياناتك على الكمبيوتر")),
+      el("p", { className: "farm-pc-line" }, farmT("افتح نفس اللينك على الكمبيوتر، ونزّل النسخة من التليفون، وبعدين اختار الملف هنا."))),
+    el("div", { className: "farm-actions" },
+      el(FileButton, { variant: "ghost", compact: true, onClick: () => setDriveField(!driveField) }, driveUrl ? farmT("درايف مربوط ✓") : farmT("ربط درايف"))),
+    driveField
+      ? el("div", { className: "farm-backup-paste" },
+          el("p", { className: "farm-feed-note" }, farmT("لو عندك رابط سكربت درايف، الصقه هنا مرة واحدة. بيتحفظ على التليفون ده بس.")),
+          el("input", { className: "farm-owner-input", type: "url", dir: "ltr", inputMode: "url", autoComplete: "off", spellCheck: false, value: driveInput, placeholder: "https://script.google.com/macros/s/…/exec", onChange: (event) => setDriveInput(event.target.value), "aria-label": farmT("رابط درايف") }),
+          el("div", { className: "farm-actions" },
+            el(FileButton, { variant: "primary", compact: true, disabled: driveInput.trim() === "", onClick: () => {
+                const value = driveInput.trim();
+                if (!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(value)) {
+                  setNote(farmT("الرابط مش شكله صح. لازم يبدأ بـ https://script.google.com/macros/s/ وينتهي بـ /exec."));
+                  return;
+                }
+                try { localStorage.setItem("farm.drive", value); } catch (e) {}
+                setDriveUrl(value);
+                setDriveInput("");
+                setDriveField(false);
+                setNote(farmT("تمام، الزرار بقى بيرفع النسخة على درايف على طول."));
+              } }, farmT("احفظ الرابط")),
+            driveUrl ? el(FileButton, { variant: "secondary", compact: true, onClick: () => {
+                try { localStorage.removeItem("farm.drive"); } catch (e) {}
+                setDriveUrl("");
+                setDriveField(false);
+                setNote(farmT("اتمسح الرابط."));
+              } }, farmT("امسح الرابط")) : null))
+      : null
   );
 }
 
 // ../../downloads/farm-app/src/clear.tsx
-function ClearBarns({ barns, disabled, onClear }) {
+function ClearBarns({ barns, disabled, onClear, inline }) {
   const farm = calcFarm(barns);
   const days = barns.reduce((total, barn) => total + barn.days.length, 0);
   const shipments = barns.reduce(
@@ -28465,6 +28193,20 @@ function ClearBarns({ barns, disabled, onClear }) {
         },
         farmTF("اتمسحت بيانات {0} من الجهاز. لو نزّلت نسخة قبل التصفير، ترجّعها من «النسخة الاحتياطية».", [barnCountWord(barns.length)]),
       ),
+    );
+  }
+  /* v258: في المتابعة اليومية الزرار بيقف جنب «+ عنبر»، والتأكيد بيفتح تحته زي ما هو. */
+  if (step === "idle" && inline) {
+    return react_shim_default.createElement(
+      FileButton,
+      {
+        variant: "secondary",
+        compact: true,
+        className: "farm-tone-delete-soft farm-clear-inline",
+        onClick: () => setStep("confirm"),
+        disabled,
+      },
+      farmT("تصفير كل العنابر"),
     );
   }
   if (step === "idle") {
@@ -28532,7 +28274,7 @@ function ClearBarns({ barns, disabled, onClear }) {
   }
   return /* @__PURE__ */ react_shim_default.createElement(
     "div",
-    { className: "farm-block" },
+    { className: inline ? "farm-block farm-clear-confirm" : "farm-block" },
     /* @__PURE__ */ react_shim_default.createElement(
       Callout,
       {
@@ -32122,6 +31864,12 @@ function App() {
             },
             farmT("+ \u0639\u0646\u0628\u0631"),
           ),
+          /* @__PURE__ */ react_shim_default.createElement(ClearBarns, {
+            barns,
+            inline: true,
+            disabled: !saved.ready,
+            onClear: clearAll,
+          }),
         ),
       ),
       /* @__PURE__ */ react_shim_default.createElement(
@@ -32451,21 +32199,6 @@ function App() {
           savedReady: saved.ready,
           savedMessage: saved.message ?? "",
           onRestore: restore,
-        }),
-      ),
-      /* @__PURE__ */ react_shim_default.createElement(
-        Group,
-        {
-          label: "",
-          heading:
-            farmT("\u062a\u0635\u0641\u064a\u0631 \u0643\u0644 \u0627\u0644\u0639\u0646\u0627\u0628\u0631"),
-          headClass: "farm-page-sub-head",
-          sectionClass: "farm-page-sub-group",
-        },
-        /* @__PURE__ */ react_shim_default.createElement(ClearBarns, {
-          barns,
-          disabled: !saved.ready,
-          onClear: clearAll,
         }),
       ),
       /* @__PURE__ */ react_shim_default.createElement(SettingsPage, {
