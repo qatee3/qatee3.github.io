@@ -5325,7 +5325,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v293';
+  var APP_VERSION = 'qatee3-v294';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -28020,7 +28020,16 @@ function SheetHost() {
   const startX = react_shim_default.useRef(0);
   const [dragX, setDragX] = react_shim_default.useState(0);
   react_shim_default.useEffect(function () {
-    window.__qatee3Sheet = setSheet;
+    window.__qatee3Sheet = function (which) {
+      /* v294: فتح قايمة الحساب بيقفل قائمة اليمين لو مفتوحة */
+      if (which) {
+        try {
+          var closeBtn = document.getElementById("farmDrawerClose");
+          if (closeBtn && document.documentElement.classList.contains("farm-drawer-open")) closeBtn.click();
+        } catch (err) {}
+      }
+      setSheet(which);
+    };
     return function () { try { delete window.__qatee3Sheet; } catch (e) {} };
   }, []);
   react_shim_default.useEffect(function () {
@@ -33774,6 +33783,8 @@ function calcDayList(barns) {
   var pageStep = false;
   function openDrawer() {
     if (isOpen()) return;
+    /* v294: قايمة واحدة مفتوحة في نفس الوقت */
+    try { if (window.__qatee3Sheet) window.__qatee3Sheet(null); } catch (err) {}
     html.classList.add("farm-drawer-open");
     drawer.setAttribute("aria-hidden", "false");
     navBtn.setAttribute("aria-expanded", "true");
