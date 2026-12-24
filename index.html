@@ -2083,12 +2083,6 @@ html[data-farm-owner-open] .farm-owner {
 .farm-owner-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 2px solid var(--farm-rule); }
 .farm-owner-title { margin: 0; font-size: calc(var(--farm-fs) + 3px); font-weight: 700; color: var(--ds-ink); }
 /* ---------- v123: full lists (all days / all shipments) ---------- */
-.farm-full-scrim { position: fixed; inset: 0; z-index: 110; background: var(--ds-page); display: flex; flex-direction: column; }
-.farm-full { display: flex; flex-direction: column; height: 100%; width: 100%; max-width: 960px; margin: 0 auto; background: var(--ds-page); }
-.farm-full-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(8px + var(--farm-nav-h) + env(safe-area-inset-top, 0px)) 12px 8px; background: var(--farm-surface); border-bottom: 1px solid var(--ds-hairline); }
-.farm-full-title { font-size: var(--farm-fs); font-weight: 700; color: var(--ds-ink); }
-.farm-full-close { width: 40px; height: 40px; border: 1px solid var(--ds-hairline); border-radius: 10px; background: transparent; color: var(--ds-ink); font-size:calc(16px * var(--farm-zoom, 1)); line-height: 1; }
-.farm-full-body { flex: 1 1 auto; overflow-y: auto; padding: 10px 12px calc(20px + env(safe-area-inset-bottom, 0px)); -webkit-overflow-scrolling: touch; }
 .farm-month-head { margin: 12px 0 6px; padding: 6px 0 5px; border-top: 2px solid var(--farm-rule); border-bottom: 2px solid var(--farm-rule); font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
 .farm-month-head:first-child { margin-top: 0; }
 .farm-stats-rows { display: flex; flex-direction: column; margin-top: 6px; }
@@ -5260,7 +5254,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v283';
+  var APP_VERSION = 'qatee3-v284';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -21908,45 +21902,6 @@ function groupByMonth(list, dateOf) {
   });
   return groups;
 }
-function FullList({ title, onClose, children }) {
-  return react_shim_default.createElement(
-    "div",
-    {
-      className: "farm-full-scrim",
-      role: "dialog",
-      "aria-modal": "true",
-      "aria-label": title,
-    },
-    react_shim_default.createElement(
-      "div",
-      { className: "farm-full" },
-      react_shim_default.createElement(
-        "div",
-        { className: "farm-full-head" },
-        react_shim_default.createElement(
-          "span",
-          { className: "farm-full-title" },
-          title,
-        ),
-        react_shim_default.createElement(
-          "button",
-          {
-            className: "farm-full-close",
-            type: "button",
-            onClick: onClose,
-            "aria-label": farmT("إغلاق"),
-          },
-          "\u2715",
-        ),
-      ),
-      react_shim_default.createElement(
-        "div",
-        { className: "farm-full-body" },
-        children,
-      ),
-    ),
-  );
-}
 function DailyLog({
   index,
   barn,
@@ -21982,7 +21937,6 @@ function DailyLog({
   const baselineW = log.startW;
   const showStartW = !(baselineW > 0);
   const shown = barn.days.slice(0, 3);
-  const dayMonths = groupByMonth(barn.days, (entry) => entry.date);
   const renderDay = (entry) =>
     editing === entry.date
       ? /* @__PURE__ */ react_shim_default.createElement(DayEditor, {
@@ -22244,7 +22198,7 @@ function DailyLog({
       ? /* @__PURE__ */ react_shim_default.createElement(
           "div",
           { className: "farm-feed-list farm-day-folds" },
-          shown.map(renderDay),
+          (showAllDays ? barn.days : shown).map(renderDay),
           barn.days.length > 3
             ? /* @__PURE__ */ react_shim_default.createElement(
                 "div",
@@ -22254,37 +22208,26 @@ function DailyLog({
                   {
                     variant: "secondary",
                     compact: true,
-                    onClick: () => setShowAllDays(true),
+                    onClick: () => setShowAllDays((prev) => !prev),
                   },
-                  farmTF("كل الأيام ({0})", [barn.days.length]),
+                  showAllDays ? farmT("اعرض أقل") : farmTF("كل الأيام ({0})", [barn.days.length]),
+            /* v284: نفس سهم باقي السجلات، بيتقلب لما القايمة تتطوي */
+            react_shim_default.createElement(
+              "span",
+              {
+                className: "farm-collapse-chev",
+                "aria-hidden": "true",
+                style: { transform: showAllDays ? "rotate(180deg)" : "none" },
+              },
+              react_shim_default.createElement(
+                "svg",
+                { viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" },
+                react_shim_default.createElement("path", { d: "M6 9l6 6 6-6" }),
+              ),
+            ),
                 ),
               )
             : null,
-        )
-      : null,
-    showAllDays
-      ? /* @__PURE__ */ react_shim_default.createElement(
-          FullList,
-          {
-            title: farmTF("كل الأيام ({0})", [barn.days.length]),
-            onClose: () => setShowAllDays(false),
-          },
-          dayMonths.map((group) =>
-            /* @__PURE__ */ react_shim_default.createElement(
-              react_shim_default.Fragment,
-              { key: group.key },
-              /* @__PURE__ */ react_shim_default.createElement(
-                "h4",
-                { className: "farm-month-head" },
-                group.label,
-              ),
-              /* @__PURE__ */ react_shim_default.createElement(
-                "div",
-                { className: "farm-feed-list farm-day-folds" },
-                group.items.map(renderDay),
-              ),
-            ),
-          ),
         )
       : null,
     dupAsk
@@ -22519,8 +22462,23 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
             ? react_shim_default.createElement(
                 "div",
                 { className: "farm-actions farm-med-more" },
-                react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: function () { setShowAll(!showAll); } },
-                  showAll ? farmT("اعرض أقل") : farmTF("اعرض الكل ({0})", [fmtInt(groups.length)])),
+                react_shim_default.createElement(FileButton, { variant: "secondary", compact: true, onClick: function () { setShowAll(!showAll); } },
+                  showAll ? farmT("اعرض أقل") : farmTF("اعرض الكل ({0})", [fmtInt(groups.length)]),
+            /* v284: نفس سهم باقي السجلات، بيتقلب لما القايمة تتطوي */
+            react_shim_default.createElement(
+              "span",
+              {
+                className: "farm-collapse-chev",
+                "aria-hidden": "true",
+                style: { transform: showAll ? "rotate(180deg)" : "none" },
+              },
+              react_shim_default.createElement(
+                "svg",
+                { viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" },
+                react_shim_default.createElement("path", { d: "M6 9l6 6 6-6" }),
+              ),
+            ),
+                ),
               )
             : null,
         ),
