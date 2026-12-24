@@ -2930,6 +2930,15 @@ FARM_STRINGS.en = {
 "لسه مفيش شحنات": "No shipments yet",
 "لسه مفيش بيع": "No sales yet",
 "انتبه": "Heads up",
+"تنبيه واحد": "1 alert",
+"تنبيهين": "2 alerts",
+"{0} تنبيهات": "{0} alerts",
+"{0} تنبيه": "{0} alerts",
+"محتاج وزن": "Needs weighing",
+"العلف قرب يخلص": "Feed running out",
+"النافق بيزيد": "Mortality rising",
+"تنبيه": "Alert",
+"تم على الكل": "Done for all",
 "مسح الكل": "Clear all",
 "تم": "Done",
 "أضف عنبر": "Add house",
@@ -3992,6 +4001,23 @@ html[data-farm-page="daily"] .farm-alerts { display: block; }
 .farm-alert-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .farm-alert-barn { font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
 .farm-alert-text { font-size: var(--farm-fs-xs); line-height: 1.5; color: var(--ds-ink-2); }
+/* v302: كارت تنبيهات واحد — سطر لكل نوع، بيتفتح على عنابره */
+.farm-alerts-lead { margin: 0 0 6px; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
+.farm-alert-group { margin-bottom: 5px; }
+.farm-alert-group-head {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px;
+  border: 1px solid var(--ds-hairline); border-radius: 9px; background: var(--farm-panel);
+  color: var(--ds-ink); font-family: inherit; font-size: var(--farm-fs-sm); font-weight: 700;
+  text-align: start; cursor: pointer;
+}
+.farm-alert-group-label { flex: 1 1 auto; min-width: 0; }
+.farm-alert-group-count {
+  flex: 0 0 auto; min-width: 20px; padding: 0 6px; border-radius: 8px;
+  background: var(--ds-ink); color: #fffdfa; font-size: var(--farm-fs-xs); font-weight: 700;
+  text-align: center; line-height: 18px;
+}
+.farm-alert-group.is-open .farm-collapse-chev { transform: rotate(180deg); }
+.farm-alert-group.is-open .farm-alert { margin-top: 5px; }
 
 /* v141: تقرير للواتساب */
 .farm-report-row { margin: 8px 0 10px !important; }
@@ -5375,7 +5401,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v301';
+  var APP_VERSION = 'qatee3-v302';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -25676,59 +25702,143 @@ function buildAlerts(barns, look) {
   });
   return out;
 }
-function AlertStrip({ alerts, onDismiss, onClearAll }) {
-  /* v187: مفيش تنبيهات = مفيش سطر ولا مساحة فاضية، العنابر تبدأ على طول */
-  if (!alerts || alerts.length === 0) return null;
+/* v302: كارت تنبيهات واحد بدل كارت لكل عنبر. العنوان بيقول العدد، وكل نوع
+   (وزن / علف / نافق) سطر بيتفتح على عنابره، عشان أول شاشة تفضل فيها أرقام اليوم. */
+var ALERT_KINDS = [
+  { key: "weight", label: "محتاج وزن" },
+  { key: "feed", label: "العلف قرب يخلص" },
+  { key: "mort", label: "النافق بيزيد" },
+];
+function alertKindOf(alert) {
+  const parts = String((alert && alert.key) || "").split("|");
+  return parts[1] || "other";
+}
+function alertCountWord(count) {
+  if (count === 1) return farmT("تنبيه واحد");
+  if (count === 2) return farmT("تنبيهين");
+  if (count <= 10) return farmTF("{0} تنبيهات", [fmtInt(count)]);
+  return farmTF("{0} تنبيه", [fmtInt(count)]);
+}
+function AlertStrip(props) {
+  if (!props.alerts || props.alerts.length === 0) return null;
+  return react_shim_default.createElement(AlertCard, props);
+}
+function AlertCard({ alerts, onDismiss, onClearAll }) {
+  const [openKinds, setOpenKinds] = react_shim_default.useState(function () {
+    try {
+      const raw = window.localStorage.getItem("farm.alerts.open");
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (err) {
+      return [];
+    }
+  });
+  function toggleKind(kind) {
+    setOpenKinds(function (current) {
+      const next = current.indexOf(kind) === -1
+        ? current.concat([kind])
+        : current.filter((item) => item !== kind);
+      try {
+        window.localStorage.setItem("farm.alerts.open", JSON.stringify(next));
+      } catch (err) {}
+      return next;
+    });
+  }
+  const groups = [];
+  ALERT_KINDS.forEach(function (kind) {
+    const items = alerts.filter((alert) => alertKindOf(alert) === kind.key);
+    if (items.length) groups.push({ kind: kind.key, label: kind.label, items: items });
+  });
+  alerts.forEach(function (alert) {
+    const kind = alertKindOf(alert);
+    if (ALERT_KINDS.some((known) => known.key === kind)) return;
+    groups.push({ kind: kind, label: "تنبيه", items: [alert] });
+  });
+  const chev = react_shim_default.createElement(
+    "span",
+    { className: "farm-collapse-chev", "aria-hidden": "true" },
+    react_shim_default.createElement(
+      "svg",
+      { viewBox: "0 0 24 24", width: "16", height: "16", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" },
+      react_shim_default.createElement("path", { d: "M6 9l6 6 6-6" }),
+    ),
+  );
   return react_shim_default.createElement(
     "div",
     { className: "farm-alerts", dir: farmDir() },
     react_shim_default.createElement(
-          react_shim_default.Fragment,
-          null,
+      "div",
+      { className: "farm-alerts-head" },
+      react_shim_default.createElement(
+        "span",
+        { className: "farm-alerts-title" },
+        farmT("انتبه"),
+      ),
+      react_shim_default.createElement(
+        FileButton,
+        { variant: "ghost", compact: true, onClick: onClearAll },
+        farmT("تم على الكل"),
+      ),
+    ),
+    react_shim_default.createElement(
+      "p",
+      { className: "farm-alerts-lead" },
+      alertCountWord(alerts.length),
+    ),
+    groups.map(function (group) {
+      const open = openKinds.indexOf(group.kind) !== -1;
+      return react_shim_default.createElement(
+        "div",
+        { className: "farm-alert-group" + (open ? " is-open" : ""), key: group.kind },
+        react_shim_default.createElement(
+          "button",
+          {
+            type: "button",
+            className: "farm-alert-group-head",
+            "aria-expanded": open ? "true" : "false",
+            onClick: function () { toggleKind(group.kind); },
+          },
           react_shim_default.createElement(
-            "div",
-            { className: "farm-alerts-head" },
-            react_shim_default.createElement(
-              "span",
-              { className: "farm-alerts-title" },
-              farmT("انتبه"),
-            ),
-            react_shim_default.createElement(
-              FileButton,
-              { variant: "ghost", compact: true, onClick: onClearAll },
-              farmT("مسح الكل"),
-            ),
+            "span",
+            { className: "farm-alert-group-label" },
+            farmT(group.label),
           ),
-          alerts.map((alert) =>
-            react_shim_default.createElement(
-              "div",
-              { className: "farm-alert", key: alert.key },
-              react_shim_default.createElement(
-                "div",
-                { className: "farm-alert-body" },
-                react_shim_default.createElement(
-                  "span",
-                  { className: "farm-alert-barn" },
-                  alert.barn,
-                ),
-                react_shim_default.createElement(
-                  "span",
-                  { className: "farm-alert-text" },
-                  alert.text,
-                ),
-              ),
-              react_shim_default.createElement(
-                FileButton,
-                {
-                  variant: "ghost",
-                  compact: true,
-                  onClick: () => onDismiss(alert.key),
-                },
-                farmT("تم"),
-              ),
-            ),
+          react_shim_default.createElement(
+            "span",
+            { className: "farm-alert-group-count" },
+            fmtInt(group.items.length),
           ),
+          chev,
         ),
+        open
+          ? group.items.map(function (alert) {
+              return react_shim_default.createElement(
+                "div",
+                { className: "farm-alert", key: alert.key },
+                react_shim_default.createElement(
+                  "div",
+                  { className: "farm-alert-body" },
+                  react_shim_default.createElement(
+                    "span",
+                    { className: "farm-alert-barn" },
+                    alert.barn,
+                  ),
+                  react_shim_default.createElement(
+                    "span",
+                    { className: "farm-alert-text" },
+                    alert.text,
+                  ),
+                ),
+                react_shim_default.createElement(
+                  FileButton,
+                  { variant: "ghost", compact: true, onClick: function () { onDismiss(alert.key); } },
+                  farmT("تم"),
+                ),
+              );
+            })
+          : null,
+      );
+    }),
   );
 }
 
