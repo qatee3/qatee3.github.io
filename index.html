@@ -5257,7 +5257,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v279';
+  var APP_VERSION = 'qatee3-v280';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -22392,12 +22392,12 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
     setRows(blankRows());
     setEditing(-1);
     setNote(
-      farmTF("اتحفظ سجل أدوية يوم {0}: {1} دوا، ومتبيعش قبل {2}.", [fmtDate(date), fmtInt(items.length), fmtDate(addDaysIso(end, 1))]),
+      farmTF("اتحفظ سجل أدوية يوم {0}: {1} دوا.", [fmtDate(date), fmtInt(items.length)]),
     );
   };
   const recordRow = (entry, position) => {
     const end = addDaysIso(entry.date, MED_HOLD_DAYS);
-    const running = entry.date <= today && end >= today;
+    const running = false;
     const items = medRecordItems(entry);
     return react_shim_default.createElement(
       "div",
@@ -22415,13 +22415,7 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
             null,
           );
         }),
-        react_shim_default.createElement(
-          "span",
-          { className: "farm-med-with" + (running ? " is-running" : "") },
-          running
-            ? farmTF("متبيعش قبل {0} · لسه شغال", [fmtDate(addDaysIso(end, 1))])
-            : farmTF("متبيعش قبل {0}", [fmtDate(addDaysIso(end, 1))]),
-        ),
+        /* v280: مفيش أي كلام عن فترة السحب على كارت الدوا */
       ),
       react_shim_default.createElement(
         "div",
@@ -22488,7 +22482,7 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
           ? react_shim_default.createElement(FileButton, { variant: "ghost", compact: true, onClick: cancelEdit }, farmT("إلغاء التعديل"))
           : null,
       ),
-      react_shim_default.createElement("p", { className: "farm-feed-note" }, farmTF("السطور الفاضية بتتجاهل. التحذير {0} أيام من آخر دوا بيتسجل.", [fmtInt(MED_HOLD_DAYS)])),
+      react_shim_default.createElement("p", { className: "farm-feed-note" }, farmT("السطور الفاضية بتتجاهل.")),
       note ? react_shim_default.createElement("p", { className: "farm-feed-note" }, note) : null,
     ),
     groups.length === 0
@@ -26080,8 +26074,7 @@ function BarnCard({
     meds: (() => {
       const list = Array.isArray(barn.meds) ? barn.meds : [];
       if (list.length === 0) return [foldItem("", farmT("مفيش دوا مسجل"), "")];
-      const running = runningWithdrawal(barn);
-      if (running) return [foldItem(farmT("سحب شغال · "), running.entry.name, farmT(" · لحد ") + fmtDate(running.end))];
+      /* v280: مفيش كلام عن السحب في الملخص */
       return [foldItem(farmT("آخر دوا · "), list[0].name, " · " + fmtDate(list[0].date))];
     })(),
     cycle:
@@ -26249,19 +26242,8 @@ function BarnCard({
                   )
                 : null,
               (() => {
-                /* v279: قاعدة ثابتة — 8 أيام من تاريخ آخر سطر دوا اتسجل */
-                const day = todayIso();
-                const recs = (Array.isArray(barn.meds) ? barn.meds : []).filter(function (item) { return item && item.date && item.date <= day; });
-                if (!recs.length) return null;
-                const last = recs[0];
-                const until = addDaysIso(last.date, MED_HOLD_DAYS);
-                if (day > until) return null;
-                const names = medRecordItems(last).map(function (it) { return it.name; }).join(" + ");
-                return react_shim_default.createElement(
-                  Callout,
-                  { title: farmT("فترة سحب شغالة"), tone: "warning" },
-                  farmTF("آخر دوا اتسجل في العنبر ده يوم {0}: {1}. القاعدة {2} أيام بعد آخر مضاد حيوي، فمتبيعش فراخ من العنبر ده قبل {3}.", [fmtDate(last.date), names, fmtInt(MED_HOLD_DAYS), fmtDate(addDaysIso(until, 1))]),
-                );
+                /* v280: شيلنا تحذير فترة السحب قبل البيع خالص */
+                return null;
               })(),
               react_shim_default.createElement(SaleLog, {
                 barn,
