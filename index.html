@@ -2669,6 +2669,8 @@ FARM_STRINGS.en = {
 "مش مهم المسافات ولا الهمزات ولا الحروف الكبيرة والصغيرة، بنساويهم وقت التحقق.": "Spaces, hamzas and letter case do not matter, we even them out when checking.",
 "مشكلة في الحفظ على الجهاز": "Problem saving on the phone",
 "معامل التحويل طلع أكبر من أي رقم معقول. اتأكد إن العلف بالشيكارة (50 كيلو) والوزن بالجرام للكتكوت، مش بالكيلو.": "The conversion came out higher than any sensible number. Check that feed is in sacks (50 kg) and weight in grams per chick, not kg.",
+"معامل التحويل {0} أعلى من الطبيعي (بين 1.2 و2.5). غالبًا وزن مسجل بالكيلو بدل الجرام، أو شيكارة علف مش مسجلة.": "Feed conversion {0} is higher than normal (1.2 to 2.5). Most likely a weight logged in kg instead of grams, or a feed sack not logged.",
+"معامل التحويل {0} أقل من الطبيعي (بين 1.2 و2.5). غالبًا الوزن المسجل أكبر من الحقيقة، أو في علف مش مسجل.": "Feed conversion {0} is lower than normal (1.2 to 2.5). Most likely the logged weight is higher than real, or some feed is not logged.",
 "معامل التحويل: {0}": "Feed conversion: {0}",
 "معدل النمو: {0}": "Growth rate: {0}",
 "مفيش أرقام": "No numbers",
@@ -5373,7 +5375,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v300';
+  var APP_VERSION = 'qatee3-v301';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -25554,6 +25556,51 @@ function readAlertsOff() {
     return [];
   }
 }
+/* v301: تحذير معامل التحويل — أقل من 1.2 أو أكبر من 2.5، ومعه السبب المحتمل في سطر.
+   مش بيطلع على أرقام سليمة: المعامل في أول أسبوعين بيكون واطي بطبيعته، فالحكم
+   بيبدأ من 14 يوم للعالي ومن 21 يوم للواطي. */
+function lastWeightGapDays(barn) {
+  const days = (barn && barn.days ? barn.days : [])
+    .slice()
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  if (!days.length) return null;
+  const weighted = days.filter((entry) => entry.followW > 0);
+  if (!weighted.length) return null;
+  return Math.round(
+    (dayMs(days[days.length - 1].date) - dayMs(weighted[weighted.length - 1].date)) / 86400000,
+  );
+}
+function fcrNotice(row, barn) {
+  const fcr = row ? row.fcr : null;
+  if (fcr === null || fcr === void 0 || !isFinite(fcr) || fcr <= 0) return null;
+  const age = Math.round(Number(row.age) || 0);
+  const value = fmtTwo(fcr);
+  const weightGap = lastWeightGapDays(barn);
+  /* وزن قديم بيخلي المعامل يطلع عالي وهو مش عالي، فمش بنحكم عليه */
+  const fresh = weightGap !== null && weightGap <= 7;
+  if (fcr > 6) {
+    return react_shim_default.createElement(
+      Callout,
+      { title: farmT("راجع الوحدات"), tone: "warning" },
+      farmT("معامل التحويل طلع أكبر من أي رقم معقول. اتأكد إن العلف بالشيكارة (50 كيلو) والوزن بالجرام للكتكوت، مش بالكيلو."),
+    );
+  }
+  if (fresh && age >= 14 && fcr > 2.5) {
+    return react_shim_default.createElement(
+      Callout,
+      { title: farmT("راجع الأرقام"), tone: "warning" },
+      farmTF("معامل التحويل {0} أعلى من الطبيعي (بين 1.2 و2.5). غالبًا وزن مسجل بالكيلو بدل الجرام، أو شيكارة علف مش مسجلة.", [value]),
+    );
+  }
+  if (fresh && age >= 21 && fcr < 1.2) {
+    return react_shim_default.createElement(
+      Callout,
+      { title: farmT("راجع الأرقام"), tone: "warning" },
+      farmTF("معامل التحويل {0} أقل من الطبيعي (بين 1.2 و2.5). غالبًا الوزن المسجل أكبر من الحقيقة، أو في علف مش مسجل.", [value]),
+    );
+  }
+  return null;
+}
 function buildAlerts(barns, look) {
   const out = [];
   const weightDays =
@@ -26712,17 +26759,7 @@ react_shim_default.createElement(Row, {
                 farmT("\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u0645\u0633\u062A\u0644\u0645\u0629\u060C \u0641\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629 \u0628\u062A\u0637\u0644\u0639 \u0635\u0641\u0631. \u0631\u0627\u062C\u0639 \u0627\u0644\u0646\u0627\u0641\u0642 \u0627\u0644\u0645\u0633\u062C\u0644 \u0641\u064A \u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645\u064A."),
               )
             : null,
-          row.fcr !== null && row.fcr > 6
-            ? /* @__PURE__ */ react_shim_default.createElement(
-                Callout,
-                {
-                  title:
-                    farmT("\u0631\u0627\u062C\u0639 \u0627\u0644\u0648\u062D\u062F\u0627\u062A"),
-                  tone: "warning",
-                },
-                farmT("\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 \u0637\u0644\u0639 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0623\u064A \u0631\u0642\u0645 \u0645\u0639\u0642\u0648\u0644. \u0627\u062A\u0623\u0643\u062F \u0625\u0646 \u0627\u0644\u0639\u0644\u0641 \u0628\u0627\u0644\u0634\u064A\u0643\u0627\u0631\u0629 (50 \u0643\u064A\u0644\u0648) \u0648\u0627\u0644\u0648\u0632\u0646 \u0628\u0627\u0644\u062C\u0631\u0627\u0645 \u0644\u0644\u0643\u062A\u0643\u0648\u062A\u060C \u0645\u0634 \u0628\u0627\u0644\u0643\u064A\u0644\u0648."),
-              )
-            : null,
+          fcrNotice(row, barn),
           followW > 0 && startW > 0 && followW <= startW
             ? /* @__PURE__ */ react_shim_default.createElement(
                 Callout,
