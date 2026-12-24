@@ -1517,6 +1517,10 @@ html[data-farm-page="about"] .farm-page > section:nth-of-type(4),
 html[data-farm-page="about"] .farm-page > section:nth-of-type(5),
 html[data-farm-page="about"] .farm-page > section:nth-of-type(6) { display: none !important; }
 /* v173: ملخص العنابر ومقارنة العنابر بقوا صفحة واحدة — كروت أو جدول */
+/* v249: صفحة «حسابي» — بند في القائمة، وصفحة لوحدها */
+.farm-account-page { display: none; }
+html[data-farm-page="account"] .farm-page > :not(.farm-account-page):not(.farm-credit):not(.farm-dialog-scrim) { display: none !important; }
+html[data-farm-page="account"] .farm-page > .farm-account-page { display: block !important; }
 .farm-merge-page { display: none; }
 html[data-farm-page="summary"] .farm-page > :not(.farm-merge-page):not(.farm-credit):not(.farm-dialog-scrim),
 html[data-farm-page="compare"] .farm-page > :not(.farm-merge-page):not(.farm-credit):not(.farm-dialog-scrim) { display: none !important; }
@@ -2727,6 +2731,11 @@ FARM_STRINGS.en = {
 "مقدرتش أجيب النسخة من درايف. جرّب تاني.": "Could not get the backup from Drive. Try again.",
 "داخل بحساب جوجل: ": "Signed in as: ",
 "تسجيل الدخول ما اكتملش. اضغط «تسجيل الدخول بجوجل» تاني لما تكون جاهز.": "Sign-in was not completed. Tap Sign in with Google again when you are ready.",
+"النسخة اللي في درايف: ": "The backup in your Drive: ",
+"عنابر فيها بيانات {0} · أيام مسجلة {1} · حجم الملف {2}": "{0} houses with data · {1} days logged · file size {2}",
+"مفيش حاجة هتتغير غير لما توافق. على الصفحة دلوقتي الأرقام هتتبدل باللي في النسخة.": "Nothing changes until you confirm. The figures on this page will be replaced by the ones in the backup.",
+"أيوه، رجّع النسخة": "Yes, restore it",
+"اترجعّت النسخة من درايف.": "The backup was restored from your Drive.",
 "إغلاق بيانات العنبر": "Close house data",
 "تغيير اسم عنبر": "Rename house",
 "إجراءات خطيرة": "Dangerous actions",
@@ -4001,6 +4010,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
 <div class="farm-scrim" id="farmScrim" hidden></div>
 <aside class="farm-drawer" id="farmDrawer" aria-label="صفحات التطبيق" aria-hidden="true">
   <div class="farm-drawer-head"><span class="farm-drawer-title" data-en="Qatee3">قطيع</span><button class="farm-drawer-close" id="farmDrawerClose" type="button" aria-label="إغلاق القائمة"><span aria-hidden="true">&#10005;</span></button></div>
+  <button class="farm-drawer-link" type="button" data-page="account"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20.2c0-3.4 3.2-5.4 7.2-5.4s7.2 2 7.2 5.4"/></svg><span class="farm-drawer-text" data-en="My account">حسابي</span></button>
   <button class="farm-drawer-link" type="button" data-page="daily"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17"/><path d="M9 15l2 2 4-4"/></svg><span class="farm-drawer-text" data-en="Daily follow-up">المتابعة اليومية</span></button>
   <button class="farm-drawer-link" type="button" data-page="quick"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3 5 13.5h5.5L10 21l8-10.5h-5.5z"/></svg><span class="farm-drawer-text" data-en="Quick entry">إدخال سريع</span></button>
   <button class="farm-drawer-link" type="button" data-page="summary"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 20v-6M11 20V8M17 20v-9"/><path d="M3.5 20h17"/></svg><span class="farm-drawer-text" data-en="House summary">ملخص العنابر</span></button>
@@ -5033,7 +5043,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v248';
+  var APP_VERSION = 'qatee3-v249';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27443,11 +27453,12 @@ function driveRead(token, id) {
   return fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?alt=media", { headers: { Authorization: "Bearer " + token } })
     .then(function (res) { if (!res.ok) throw new Error("drive " + res.status); return res.text(); });
 }
-function DriveAccount({ barns, onText }) {
+function DriveAccount({ barns, onRestore }) {
   const h = react_shim_default.createElement;
   const [profile, setProfile] = react_shim_default.useState(driveProfileRead);
   const [busy, setBusy] = react_shim_default.useState("");
   const [note, setNote] = react_shim_default.useState("");
+  const [pending, setPending] = react_shim_default.useState(null);
   if (!FARM_GOOGLE_CLIENT_ID) return null;
   const remember = (p) => {
     driveProfileWrite(p);
@@ -27524,14 +27535,15 @@ function DriveAccount({ barns, onText }) {
       const found = await driveFind(tok.token);
       if (!found) { setNote(farmT("مفيش نسخة محفوظة على درايف لسه.")); return; }
       const body = await driveRead(tok.token, found.id);
+      const result = readBackup(body);
+      if (!result.ok) { setNote(result.error); return; }
       setNote("");
-      onText(body, FARM_DRIVE_FILE, body.length);
+      setPending({ barns: result.barns, settings: result.settings, archive: result.archive, hay: result.hay, ask: result.ask, summary: result.summary, name: FARM_DRIVE_FILE, bytes: body.length });
     } catch (e) {
       setNote(farmT("مقدرتش أجيب النسخة من درايف. جرّب تاني."));
     } finally { setBusy(""); }
   };
   return h("div", { className: "farm-pc" },
-    h("p", { className: "farm-pc-title" }, farmT("حسابي")),
     profile
       ? h("p", { className: "farm-pc-line" },
           farmT("داخل بحساب جوجل: "),
@@ -27544,7 +27556,22 @@ function DriveAccount({ barns, onText }) {
         : h(FileButton, { variant: "primary", compact: true, onClick: signIn, disabled: !!busy }, farmT("تسجيل الدخول بجوجل")),
       profile ? h(FileButton, { variant: "secondary", compact: true, onClick: restore, disabled: !!busy }, farmT("رجّع نسختي")) : null,
       profile ? h(FileButton, { variant: "ghost", compact: true, onClick: signOut, disabled: !!busy }, farmT("خروج")) : null),
-    note ? h("p", { className: "farm-pc-line" }, note) : null);
+    note ? h("p", { className: "farm-pc-line" }, note) : null,
+    pending
+      ? h("div", { className: "farm-restore" },
+          h("div", { className: "farm-restore-head" }, farmT("النسخة اللي في درايف: "), h("bdi", { dir: "ltr" }, pending.name)),
+          h("p", { className: "farm-pc-line" },
+            farmTF("عنابر فيها بيانات {0} · أيام مسجلة {1} · حجم الملف {2}", [String(pending.summary.barnsWithData), String(pending.summary.days), sizeLabel(pending.bytes)])),
+          h("p", { className: "farm-pc-line" }, farmT("مفيش حاجة هتتغير غير لما توافق. على الصفحة دلوقتي الأرقام هتتبدل باللي في النسخة.")),
+          h("div", { className: "farm-actions" },
+            h(FileButton, { variant: "primary", compact: true, onClick: () => {
+              const p2 = pending;
+              setPending(null);
+              if (typeof onRestore === "function") onRestore(p2.barns, p2.settings, p2.archive, p2.hay, p2.ask);
+              setNote(farmT("اترجعّت النسخة من درايف."));
+            } }, farmT("أيوه، رجّع النسخة")),
+            h(FileButton, { variant: "ghost", compact: true, onClick: () => { setPending(null); setNote(farmT("ألغيت الاسترجاع. مفيش أي حاجة اتغيرت.")); } }, farmT("لا، بلاش"))))
+      : null);
 }
 
 function Backup({
@@ -27707,9 +27734,6 @@ function Backup({
   return /* @__PURE__ */ react_shim_default.createElement(
     "div",
     { className: "farm-block" },
-    FARM_GOOGLE_CLIENT_ID
-      ? /* @__PURE__ */ react_shim_default.createElement(DriveAccount, { barns, onText: accept })
-      : null,
     savedReady
       ? null
       : /* @__PURE__ */ react_shim_default.createElement(
@@ -31515,6 +31539,16 @@ function App() {
     /* @__PURE__ */ react_shim_default.createElement(
       "div",
       { className: "farm-page" },
+      /* @__PURE__ */ react_shim_default.createElement(
+        "div",
+        { className: "farm-account-page", dir: farmDir() },
+        /* @__PURE__ */ react_shim_default.createElement(
+          "h2",
+          { className: "farm-compare-title" },
+          farmT("حسابي"),
+        ),
+        /* @__PURE__ */ react_shim_default.createElement(DriveAccount, { barns, onRestore: restore }),
+      ),
       react_shim_default.createElement(
         "div",
         { className: "farm-about-intro", dir: farmDir() },
@@ -32705,7 +32739,7 @@ document.addEventListener('click', function (event) {
 </script>
 <script>
 (function () {
-  var PAGES = { daily: farmT("المتابعة اليومية"), quick: farmT("إدخال سريع"), summary: farmT("ملخص العنابر"), compare: farmT("ملخص العنابر"), archive: farmT("الأرشيف"), calc: farmT("طريقة الحساب"), settings: farmT("الإعدادات"), backup: farmT("النسخ الاحتياطي"), about: farmT("عن التطبيق"), hay: farmT("استلام تبن"), ask: farmT("اسألني") };
+  var PAGES = { account: farmT("حسابي"), daily: farmT("المتابعة اليومية"), quick: farmT("إدخال سريع"), summary: farmT("ملخص العنابر"), compare: farmT("ملخص العنابر"), archive: farmT("الأرشيف"), calc: farmT("طريقة الحساب"), settings: farmT("الإعدادات"), backup: farmT("النسخ الاحتياطي"), about: farmT("عن التطبيق"), hay: farmT("استلام تبن"), ask: farmT("اسألني") };
   var PAGE_KEY = "farm.page";
   var STORE_KEY = "farm.v1";
   var html = document.documentElement;
