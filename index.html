@@ -5301,7 +5301,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v286';
+  var APP_VERSION = 'qatee3-v287';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -28009,6 +28009,19 @@ function SheetHost() {
     document.addEventListener("keydown", onKey);
     return function () { document.removeEventListener("keydown", onKey); };
   }, [sheet]);
+  /* v287: زرار الرجوع في التليفون يقفل القايمة، من غير ما الصفحة تتغير */
+  react_shim_default.useEffect(function () {
+    if (!sheet) return undefined;
+    let closedByBack = false;
+    let pushed = false;
+    const onPop = function () { closedByBack = true; setSheet(null); };
+    window.addEventListener("popstate", onPop);
+    try { history.pushState({ qatee3Sheet: 1 }, ""); pushed = true; } catch (err) { pushed = false; }
+    return function () {
+      window.removeEventListener("popstate", onPop);
+      if (pushed && !closedByBack) { try { history.back(); } catch (err) {} }
+    };
+  }, [sheet]);
   if (!sheet) return null;
   const close = function () { setDrag(0); setSheet(null); };
   const onPick = function (r) {
@@ -33783,6 +33796,8 @@ function calcDayList(barns) {
       pageStep = wanted !== "daily";
       return;
     }
+    /* v287: خطوة الرجوع بتاعة قايمة الحساب/البحث — القايمة نفسها اللي بتقفلها */
+    if (came.qatee3Sheet) return;
     /* v237: الرجوع والقائمة مفتوحة يقفل القائمة بس ويفضل على نفس الصفحة */
     if (came.qatee3Drawer) {
       drawerHistory = false;
