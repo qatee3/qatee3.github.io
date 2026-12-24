@@ -1307,7 +1307,14 @@ body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-botto
 /* v235: زر «اسألني» ثابت في الهيدر قصاد زر القائمة */
 /* v239: روبوت جنب زر «اسألني» في الهيدر — للشكل بس */
 /* v251: الروبوت نفسه بقى زر «اسألني» في الهيدر */
-.farm-nav-ask { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--farm-panel); border: 1px solid var(--ds-hairline); color: var(--ds-ink); box-shadow: var(--farm-sh-1, none); margin-inline-start: auto; padding: 0; cursor: pointer; }
+.farm-nav-tools { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+.farm-nav-ico { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; color: var(--ds-ink); padding: 0; cursor: pointer; }
+.farm-nav-ico svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.farm-nav-ico:active { transform: translateY(1px); }
+.farm-nav-avatar { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; padding: 0; border: 1px solid var(--ds-hairline); background: var(--farm-panel); color: var(--ds-ink-2); display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.farm-nav-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html[data-farm-page="ask"] #farmSearchBtn { display: none; }
+.farm-nav-ask { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--farm-panel); border: 1px solid var(--ds-hairline); color: var(--ds-ink); box-shadow: var(--farm-sh-1, none); padding: 0; cursor: pointer; }
 .farm-nav-ask svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .farm-nav-ask:active { transform: translateY(1px); }
 html[data-farm-page="ask"] .farm-nav-ask { display: none; }
@@ -1536,6 +1543,30 @@ html body .farm-page .farm-acc-mail { margin: 0; font-size: calc(11px * var(--fa
 .farm-acc-actions > .farm-acc-main { width: 100%; }
 .farm-acc-signout { flex: none; margin: 0; cursor: pointer; }
 .farm-acc-note { margin: 0; font-size: var(--farm-fs-xs); line-height: 1.8; color: var(--ds-ink-2); }
+/* v271: قائمة الحساب من صورة الحساب في الهيدر، وقائمة البحث — بشكل نظيف زي مرجع جيميل بألوان التطبيق */
+.farm-sheet-scrim { position: fixed; inset: 0; z-index: 150; background: rgba(12,14,10,.48); display: flex; align-items: flex-end; justify-content: center; }
+.farm-sheet { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; background: var(--farm-surface); border: 1px solid var(--farm-card-line); border-radius: 18px 18px 0 0; padding: 8px 10px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -18px 44px rgba(0,0,0,.28); }
+.farm-sheet-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--ds-hairline); margin: 4px auto 10px; }
+.farm-sheet-sec { background: var(--farm-field); border: 1px solid var(--farm-card-line); border-radius: 14px; overflow: hidden; margin-bottom: 8px; }
+.farm-sheet-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 12px; border: 0; border-top: 1px solid var(--farm-card-line); background: transparent; font: inherit; color: var(--ds-ink); text-align: start; cursor: pointer; }
+.farm-sheet-sec > .farm-sheet-row:first-child { border-top: 0; }
+.farm-sheet-row:active { background: var(--farm-card); }
+.farm-sheet-row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.farm-sheet-name { font-size: calc(14px * var(--farm-zoom, 1)); font-weight: 800; color: var(--ds-ink); }
+.farm-sheet-mail { font-size: calc(11.5px * var(--farm-zoom, 1)); color: var(--ds-ink-2); overflow-wrap: anywhere; }
+.farm-sheet-ava { width: 36px; height: 36px; border-radius: 50%; flex: none; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: var(--farm-panel); border: 1px solid var(--ds-hairline); font-size: 14px; font-weight: 800; color: var(--ds-ink-2); }
+.farm-sheet-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.farm-sheet-ico { width: 34px; height: 34px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; background: var(--farm-card); border: 1px solid var(--ds-hairline); color: var(--ds-ink-2); }
+.farm-sheet-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.farm-sheet-label { font-size: calc(13.5px * var(--farm-zoom, 1)); font-weight: 700; }
+.farm-sheet-input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--farm-field-line); background: var(--farm-field); color: var(--ds-ink); font: inherit; font-size: calc(14px * var(--farm-zoom, 1)); }
+html body .farm-sheet-input:focus, html body .farm-sheet-input:focus-visible { outline: none !important; outline-width: 0 !important; border-color: var(--farm-field-line); box-shadow: 0 0 0 2px rgba(127,127,127,.22); }
+.farm-sheet-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; background: transparent; }
+.farm-sheet-hint { margin: 8px 4px 0; font-size: calc(11.5px * var(--farm-zoom, 1)); color: var(--ds-ink-2); }
+.farm-sheet-res { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-top: 1px solid var(--farm-card-line); background: transparent; border-inline: 0; border-bottom: 0; width: 100%; font: inherit; text-align: start; color: var(--ds-ink); cursor: pointer; }
+.farm-sheet-res:first-child { border-top: 0; }
+.farm-sheet-res-kind { font-size: calc(11px * var(--farm-zoom, 1)); color: var(--ds-ink-2); }
+.farm-sheet-res-text { font-size: calc(13.5px * var(--farm-zoom, 1)); font-weight: 700; }
 /* v264: الإيميل و«تسجيل خروج» على سطر واحد، والخروج في أقصى الشمال */
 /* v266: «تسجيل خروج» زرار ثانوي في آخر صف الهوية على الشمال، والإيميل سطر واحد */
 html body .farm-page .farm-acc-head > .farm-acc-signout {
@@ -4131,7 +4162,11 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
 <div class="farm-nav" role="banner">
   <button class="farm-nav-btn" id="farmNavBtn" type="button" aria-label="القائمة" aria-controls="farmDrawer" aria-expanded="false"><span aria-hidden="true">&#9776;</span></button>
   <span class="farm-nav-title" id="farmNavTitle">المتابعة اليومية</span>
+  <div class="farm-nav-tools">
+  <button class="farm-nav-ico" id="farmSearchBtn" type="button" aria-label="بحث"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.6"/><path d="M16 16l4.2 4.2"/></svg></button>
   <button class="farm-nav-ask" id="farmAskBtn" type="button" aria-label="اسألني"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.2" y="7.6" width="15.6" height="10.8" rx="3.2"/><path d="M12 7.6V5.2"/><circle cx="12" cy="3.9" r="1.35" fill="currentColor" stroke="none"/><path d="M9.3 12.1v1.8M14.7 12.1v1.8"/><path d="M2.8 11.4v3.2M21.2 11.4v3.2"/></svg></button>
+  <button class="farm-nav-avatar" id="farmAvatarBtn" type="button" aria-label="الحساب"><span id="farmAvatarIn" aria-hidden="true">؟</span></button>
+  </div>
 </div>
 <div class="farm-update" id="farmUpdate" role="status" aria-live="polite">
   <span class="farm-update-text" data-en="A new version is ready">في تحديث جديد للتطبيق</span>
@@ -4140,7 +4175,6 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
 <div class="farm-scrim" id="farmScrim" hidden></div>
 <aside class="farm-drawer" id="farmDrawer" aria-label="صفحات التطبيق" aria-hidden="true">
   <div class="farm-drawer-head"><span class="farm-drawer-title" data-en="Qatee3">قطيع</span><button class="farm-drawer-close" id="farmDrawerClose" type="button" aria-label="إغلاق القائمة"><span aria-hidden="true">&#10005;</span></button></div>
-  <button class="farm-drawer-link" type="button" data-page="account"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20.2c0-3.4 3.2-5.4 7.2-5.4s7.2 2 7.2 5.4"/></svg><span class="farm-drawer-text" data-en="My account">حسابي</span></button>
   <button class="farm-drawer-link" type="button" data-page="daily"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17"/><path d="M9 15l2 2 4-4"/></svg><span class="farm-drawer-text" data-en="Daily follow-up">المتابعة اليومية</span></button>
   <button class="farm-drawer-link" type="button" data-page="quick"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3 5 13.5h5.5L10 21l8-10.5h-5.5z"/></svg><span class="farm-drawer-text" data-en="Quick entry">إدخال سريع</span></button>
   <button class="farm-drawer-link" type="button" data-page="summary"><svg class="farm-drawer-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 20v-6M11 20V8M17 20v-9"/><path d="M3.5 20h17"/></svg><span class="farm-drawer-text" data-en="House summary">ملخص العنابر</span></button>
@@ -5174,7 +5208,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v270';
+  var APP_VERSION = 'qatee3-v271';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27610,6 +27644,248 @@ async function driveToken() {
     return fresh.access_token;
   } catch (e) { return ""; }
 }
+/* v271: قايمة الحساب (من صورة الحساب في الهيدر) وقايمة البحث — بدل صفحة «حسابي» */
+function farmAccountList() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("farm.accounts") || "[]");
+    return Array.isArray(raw) ? raw.filter(function (a) { return a && a.email; }) : [];
+  } catch (e) { return []; }
+}
+function farmAccountRemember(p) {
+  if (!p || !p.email) return;
+  try {
+    const email = String(p.email).toLowerCase();
+    const list = farmAccountList().filter(function (a) { return String(a.email || "").toLowerCase() !== email; });
+    list.unshift({ sub: String(p.sub || ""), name: String(p.name || ""), email: String(p.email || ""), picture: String(p.picture || "") });
+    localStorage.setItem("farm.accounts", JSON.stringify(list.slice(0, 6)));
+  } catch (e) {}
+}
+function farmAccountForget(email) {
+  try {
+    const e = String(email || "").toLowerCase();
+    const list = farmAccountList().filter(function (a) { return String(a.email || "").toLowerCase() !== e; });
+    localStorage.setItem("farm.accounts", JSON.stringify(list));
+  } catch (e) {}
+}
+function farmGoPage(page) {
+  try {
+    if (typeof window.setPage === "function") { window.setPage(page); return; }
+    const btn = document.querySelector('.farm-drawer-link[data-page="' + page + '"]');
+    if (btn) btn.click();
+  } catch (e) {}
+}
+
+function SheetAva({ person, size }) {
+  const h = react_shim_default.createElement;
+  const [broken, setBroken] = react_shim_default.useState(false);
+  const name = person ? String(person.name || person.email || "").trim() : "";
+  const letter = name ? name.charAt(0).toUpperCase() : "؟";
+  const cls = size === "lg" ? "farm-sheet-ava" : "farm-sheet-ava";
+  if (person && person.picture && !broken) {
+    return h("span", { className: cls }, h("img", { src: person.picture, alt: "", referrerPolicy: "no-referrer", onError: function () { setBroken(true); } }));
+  }
+  return h("span", { className: cls, "aria-hidden": "true" }, letter);
+}
+
+function AccountSheet({ onClose }) {
+  const h = react_shim_default.createElement;
+  const [profile, setProfile] = react_shim_default.useState(driveProfileRead);
+  const [busy, setBusy] = react_shim_default.useState("");
+  const [note, setNote] = react_shim_default.useState("");
+  const [manage, setManage] = react_shim_default.useState(false);
+  const [others, setOthers] = react_shim_default.useState(farmAccountList);
+  if (!FARM_GOOGLE_CLIENT_ID) return null;
+
+  const requestToken = async (promptValue, loginHint) => {
+    await driveLoadGis();
+    return new Promise((resolve, reject) => {
+      let done = false;
+      const guard = setTimeout(() => { if (!done) { done = true; reject(new Error("timeout")); } }, 90000);
+      try {
+        const opts = { client_id: FARM_GOOGLE_CLIENT_ID, scope: FARM_DRIVE_SCOPE, callback: (r) => {
+          if (done) return;
+          done = true; clearTimeout(guard);
+          if (r && r.access_token) resolve(r); else reject(new Error((r && r.error) || "token"));
+        } };
+        if (loginHint) opts.login_hint = loginHint;
+        const client = window.google.accounts.oauth2.initTokenClient(opts);
+        client.requestAccessToken({ prompt: promptValue });
+      } catch (e) { done = true; clearTimeout(guard); reject(e); }
+    });
+  };
+  const remember = (p) => {
+    driveProfileWrite(p);
+    farmAccountRemember(p);
+    setProfile(p);
+    setOthers(farmAccountList());
+    try { window.location.reload(); } catch (e) {}
+  };
+  const finish = async (promptValue, loginHint, tag) => {
+    setBusy(tag); setNote("");
+    const prevProfile = profile;
+    const prevTok = driveTokRead();
+    try {
+      const tok = await requestToken(promptValue, loginHint);
+      driveTokWrite(tok.access_token, tok.expires_in);
+      const info = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + tok.access_token } }).then((r) => r.json());
+      remember({ name: String((info && info.name) || ""), email: String((info && info.email) || ""), picture: String((info && info.picture) || ""), sub: String((info && info.sub) || "") });
+      setNote("");
+    } catch (e) {
+      if (prevTok) driveTokWrite(prevTok.token, Math.max(1, Math.round((prevTok.exp - Date.now()) / 1000)));
+      if (prevProfile) driveProfileWrite(prevProfile);
+      setNote(String((e && e.message) || "") === "timeout" ? farmT("تسجيل الدخول ما اكتملش. جرّب تاني لما تكون جاهز.") : "");
+    } finally { setBusy(""); }
+  };
+  const signOut = () => {
+    driveTokClear();
+    driveProfileClear();
+    setProfile(null);
+    setNote("");
+    try { window.location.reload(); } catch (e) {}
+  };
+
+  const row = (opts) => h("button", { className: "farm-sheet-row", type: "button", onClick: opts.onClick, disabled: !!busy },
+    opts.icon ? h("span", { className: "farm-sheet-ico", "aria-hidden": "true" }, opts.icon) : null,
+    h("span", { className: "farm-sheet-row-main" },
+      h("span", { className: "farm-sheet-label" }, opts.label),
+      opts.sub ? h("span", { className: "farm-sheet-mail" }, opts.sub) : null),
+    opts.tail || null);
+
+  const ico = (d) => h("svg", { viewBox: "0 0 24 24" }, d);
+
+  const current = profile
+    ? h("div", { className: "farm-sheet-sec" },
+        h("div", { className: "farm-sheet-row", style: { cursor: "default" } },
+          h(SheetAva, { person: profile }),
+          h("span", { className: "farm-sheet-row-main" },
+            h("span", { className: "farm-sheet-name" }, profile.name || profile.email),
+            h("span", { className: "farm-sheet-mail" }, profile.email || "")),
+          h("button", { className: "farm-sheet-ico", type: "button", "aria-label": "تغيير الحساب", disabled: !!busy, onClick: () => finish("select_account", profile.email, "switch") },
+            h("svg", { viewBox: "0 0 24 24" }, h("path", { d: "M4 20h4.2L19 9.2 14.8 5 4 15.8z" }), h("path", { d: "M13.4 6.4 17.6 10.6" })))),
+        h("a", { className: "farm-sheet-row", href: "https://myaccount.google.com/", target: "_blank", rel: "noopener", style: { textDecoration: "none" } },
+          h("span", { className: "farm-sheet-ico", "aria-hidden": "true" }, ico([h("circle", { cx: "12", cy: "12", r: "8.4", key: 1 }), h("path", { d: "M3.8 12h16.4M12 3.6c2.2 2.4 3.4 5.3 3.4 8.4s-1.2 6-3.4 8.4c-2.2-2.4-3.4-5.3-3.4-8.4S9.8 6 12 3.6z", key: 2 })])),
+          h("span", { className: "farm-sheet-row-main" }, h("span", { className: "farm-sheet-label" }, "إدارة حسابك على Google"))))
+    : null;
+
+  const list = others.filter(function (a) { return !profile || String(a.email).toLowerCase() !== String(profile.email || "").toLowerCase(); });
+
+  const addRow = row({
+    label: busy === "add" ? "بفتح حسابات جوجل…" : "إضافة حساب آخر",
+    icon: ico([h("path", { d: "M12 5.5v13M5.5 12h13", key: 1 })]),
+    onClick: () => finish("select_account", "", "add"),
+  });
+
+  const manageRow = row({
+    label: "إدارة الحسابات على هذا الجهاز",
+    icon: ico([h("circle", { cx: "12", cy: "12", r: "3", key: 1 }), h("path", { d: "M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z", key: 2 })]),
+    onClick: () => setManage(!manage),
+    tail: h("span", { className: "farm-sheet-mail" }, manage ? "إخفاء" : String(others.length) + " محفوظ"),
+  });
+
+  const manageList = manage
+    ? h("div", { className: "farm-sheet-sec" },
+        (others.length ? others : []).map(function (a) {
+          return h("div", { className: "farm-sheet-row", key: a.email, style: { cursor: "default" } },
+            h(SheetAva, { person: a }),
+            h("span", { className: "farm-sheet-row-main" },
+              h("span", { className: "farm-sheet-name" }, a.name || a.email),
+              h("span", { className: "farm-sheet-mail" }, a.email)),
+            h("button", { className: "farm-sheet-ico", type: "button", "aria-label": "مسح من الجهاز", onClick: function () { farmAccountForget(a.email); setOthers(farmAccountList()); } },
+              h("svg", { viewBox: "0 0 24 24" }, h("path", { d: "M6 7h12M9.5 7V5.5h5V7M8 7l.8 12.5h6.4L16 7" }))));
+        }),
+        others.length ? null : h("div", { className: "farm-sheet-row", style: { cursor: "default" } }, h("span", { className: "farm-sheet-mail" }, "مفيش حسابات محفوظة على الجهاز.")))
+    : null;
+
+  const outRow = profile
+    ? row({
+        label: busy === "out" ? "بسجّل الخروج…" : "تسجيل خروج",
+        icon: ico([h("path", { d: "M15 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H15", key: 1 }), h("path", { d: "M12 12h9m0 0-3.2-3.2M21 12l-3.2 3.2", key: 2 })]),
+        onClick: signOut,
+        sub: "هترجع لمساحة غير المسجلين، وبيانات كل حساب بتفضل مكانها",
+      })
+    : row({
+        label: busy === "in" ? "بفتح حساب جوجل…" : "تسجيل الدخول بجوجل",
+        icon: ico([h("path", { d: "M15 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H15", key: 1 }), h("path", { d: "M12 12h9m0 0-3.2-3.2M21 12l-3.2 3.2", key: 2 })]),
+        onClick: () => finish("", "", "in"),
+      });
+
+  return h("div", { className: "farm-sheet-scrim", onClick: onClose },
+    h("div", { className: "farm-sheet", dir: "rtl", role: "dialog", "aria-modal": "true", "aria-label": "الحساب", onClick: (e) => e.stopPropagation() },
+      h("div", { className: "farm-sheet-grip" }),
+      current,
+      h("div", { className: "farm-sheet-sec" },
+        list.map(function (a) {
+          return h("button", { className: "farm-sheet-row", type: "button", key: a.email, disabled: !!busy, onClick: () => finish("select_account", a.email, "switch") },
+            h(SheetAva, { person: a }),
+            h("span", { className: "farm-sheet-row-main" },
+              h("span", { className: "farm-sheet-name" }, a.name || a.email),
+              h("span", { className: "farm-sheet-mail" }, a.email)));
+        }),
+        addRow),
+      h("div", { className: "farm-sheet-sec" }, manageRow),
+      manageList,
+      h("div", { className: "farm-sheet-sec" }, outRow),
+      note ? h("p", { className: "farm-sheet-hint" }, note) : null));
+}
+
+function SearchSheet({ onClose, onPick, barns }) {
+  const h = react_shim_default.createElement;
+  const [q, setQ] = react_shim_default.useState("");
+  const ref = react_shim_default.useRef(null);
+  react_shim_default.useEffect(function () { if (ref.current) { try { ref.current.focus(); } catch (e) {} } }, []);
+  const query = q.trim();
+  const results = [];
+  if (query) {
+    const norm = function (s) { return String(s == null ? "" : s).toLowerCase().replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه"); };
+    const nq = norm(query);
+    const digits = query.replace(/[^\d]/g, "");
+    const fmtDate = function (d) {
+      const parts = String(d || "").split("-");
+      return parts.length === 3 ? parts[2] + "/" + parts[1] + "/" + parts[0] : String(d || "");
+    };
+    (barns || []).forEach(function (barn, bi) {
+      const bname = String((barn && barn.name) || "");
+      if (norm(bname).indexOf(nq) >= 0) results.push({ kind: "عنبر", text: bname, page: "daily", barn: bi });
+      const days = Array.isArray(barn && barn.days) ? barn.days : [];
+      days.forEach(function (d) {
+        const date = String((d && d.date) || "");
+        const sacks = d && d.sacks != null ? String(d.sacks) : "";
+        if (norm(fmtDate(date)).indexOf(nq) >= 0 || (digits.length >= 2 && sacks === digits)) {
+          results.push({ kind: "يوم", text: bname + " · " + fmtDate(date) + (sacks ? " · " + sacks + " شيكارة" : ""), page: "daily", barn: bi });
+        }
+      });
+      const meds = Array.isArray(barn && barn.meds) ? barn.meds : [];
+      meds.forEach(function (m) {
+        const mn = String((m && m.name) || "");
+        if (mn && norm(mn).indexOf(nq) >= 0) results.push({ kind: "دوا", text: bname + " · " + mn + (m.date ? " · " + fmtDate(m.date) : ""), page: "daily", barn: bi });
+      });
+    });
+    try {
+      const raw = JSON.parse(localStorage.getItem("qatee3.hay.ledger") || "{}");
+      const dels = Array.isArray(raw && raw.deliveries) ? raw.deliveries : [];
+      dels.forEach(function (d) {
+        const sup = String((d && d.supplier) || "");
+        if (sup && norm(sup).indexOf(nq) >= 0) results.push({ kind: "تبن", text: sup + (d.date ? " · " + fmtDate(d.date) : ""), page: "hay" });
+      });
+    } catch (e) {}
+  }
+  const shown = results.slice(0, 40);
+  return h("div", { className: "farm-sheet-scrim", onClick: onClose },
+    h("div", { className: "farm-sheet", dir: "rtl", role: "dialog", "aria-modal": "true", "aria-label": "بحث", onClick: (e) => e.stopPropagation() },
+      h("div", { className: "farm-sheet-grip" }),
+      h("input", { ref: ref, className: "farm-sheet-input", type: "search", value: q, placeholder: "ابحث في العنابر، الأيام، الأدوية، التبن…", onChange: function (e) { setQ(e.target.value); } }),
+      query
+        ? h("div", { className: "farm-sheet-sec", style: { marginTop: "8px" } },
+            shown.length
+              ? shown.map(function (r, i) {
+                  return h("button", { className: "farm-sheet-res", type: "button", key: i, onClick: function () { onClose(); onPick(r); } },
+                    h("span", { className: "farm-sheet-res-kind" }, r.kind),
+                    h("span", { className: "farm-sheet-res-text" }, r.text));
+                })
+              : h("div", { className: "farm-sheet-row", style: { cursor: "default" } }, h("span", { className: "farm-sheet-mail" }, "مفيش نتائج.")))
+        : h("p", { className: "farm-sheet-hint" }, "اكتب اسم عنبر، تاريخ يوم، اسم دوا، أو اسم مورد تبن.")));
+}
+
 function DriveAccount({}) {
   const h = react_shim_default.createElement;
   const [profile, setProfile] = react_shim_default.useState(driveProfileRead);
@@ -31004,6 +31280,17 @@ function App() {
   const before = dayList[1] ?? null;
   const farmFeedUp = newest && before ? newest.sacks - before.sacks : null;
   const [open, setOpen] = react_shim_default.useState({ 0: true });
+  /* v271: قايمة الحساب وقايمة البحث من الهيدر */
+  const [sheet, setSheet] = react_shim_default.useState(null);
+  react_shim_default.useEffect(function () {
+    window.__qatee3Sheet = setSheet;
+    return function () { try { delete window.__qatee3Sheet; } catch (e) {} };
+  }, []);
+  const sheetPick = function (r) {
+    setSheet(null);
+    if (r && r.barn != null) setOpen({ [r.barn]: true });
+    if (r && r.page) farmGoPage(r.page);
+  };
   const [theme, setTheme] = react_shim_default.useState(() => {
     try {
       return localStorage.getItem("farm.theme") === "night" ? "night" : "light";
@@ -31434,6 +31721,8 @@ function App() {
     /* @__PURE__ */ react_shim_default.createElement(
       "div",
       { className: "farm-page" },
+      sheet === "account" ? react_shim_default.createElement(AccountSheet, { onClose: function () { setSheet(null); } }) : null,
+      sheet === "search" ? react_shim_default.createElement(SearchSheet, { onClose: function () { setSheet(null); }, onPick: sheetPick, barns }) : null,
       /* @__PURE__ */ react_shim_default.createElement(
         "div",
         { className: "farm-account-page", dir: farmDir() },
@@ -33902,5 +34191,37 @@ function calcDayList(barns) {
 })();
 </script>
 
+<script>
+/* v271: صورة الحساب في الهيدر + فتح قايمة الحساب وقايمة البحث */
+(function () {
+  function paintAvatar() {
+    var host = document.getElementById("farmAvatarIn");
+    if (!host) return;
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem("farm.gprofile") || "null"); } catch (e) { p = null; }
+    if (p && p.picture) {
+      var img = document.createElement("img");
+      img.src = p.picture; img.alt = ""; img.referrerPolicy = "no-referrer";
+      img.onerror = function () { host.textContent = String(p.name || p.email || "؟").trim().charAt(0).toUpperCase(); };
+      host.textContent = ""; host.appendChild(img);
+    } else if (p) {
+      host.textContent = String(p.name || p.email || "؟").trim().charAt(0).toUpperCase();
+    } else {
+      host.textContent = "؟";
+    }
+  }
+  function open(name) {
+    if (typeof window.__qatee3Sheet === "function") window.__qatee3Sheet(name);
+  }
+  function boot() {
+    paintAvatar();
+    var s = document.getElementById("farmSearchBtn");
+    if (s) s.addEventListener("click", function () { open("search"); });
+    var a = document.getElementById("farmAvatarBtn");
+    if (a) a.addEventListener("click", function () { open("account"); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+</script>
 </body>
 </html>
