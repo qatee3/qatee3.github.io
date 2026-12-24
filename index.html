@@ -2052,6 +2052,73 @@ html[data-farm-owner-open] .farm-owner {
 .farm-owner-dialog[hidden] { display: none !important; }
 </style>
 <script>
+/* v269: كل حساب جوجل ليه مساحة بياناته لوحده على الجهاز.
+   المفاتيح اللي تحت دي بتتبدّل لما الحساب يتغير، وبيانات كل حساب بتتحفظ في دلو مستقل
+   (farm.acct.<scope>) — بنخبي مش بنمسح، فأي حساب يرجع يلاقي شغله زي ما هو. */
+var FARM_SCOPE_KEYS = ["farm.v1", "farm.archive", "qatee3.ask.v1", "qatee3.hay.ledger", "qatee3.hay.v1"];
+var FARM_SCOPE_ACTIVE = "farm.scope.active";
+function farmScopeProfile() {
+  try { return JSON.parse(localStorage.getItem("farm.gprofile") || "null"); } catch (e) { return null; }
+}
+function farmScopeId() {
+  var p = farmScopeProfile();
+  if (!p) return "guest";
+  var sub = String(p.sub || "").trim();
+  var email = String(p.email || "").trim().toLowerCase();
+  var id = sub || email;
+  return id ? "u:" + id : "guest";
+}
+/* البروفايل القديم كان من غير sub: لو بقى فيه sub، بننقل دلو الإيميل لاسمه الثابت */
+function farmScopeAlias() {
+  var p = farmScopeProfile();
+  if (!p || !p.sub || !p.email) return;
+  var bySub = "u:" + String(p.sub).trim();
+  var byMail = "u:" + String(p.email).trim().toLowerCase();
+  if (bySub === byMail) return;
+  try {
+    var hasSub = localStorage.getItem("farm.acct." + bySub);
+    var hasMail = localStorage.getItem("farm.acct." + byMail);
+    var active = localStorage.getItem(FARM_SCOPE_ACTIVE);
+    if (!hasSub && hasMail) localStorage.setItem("farm.acct." + bySub, hasMail);
+    if (active === byMail) localStorage.setItem(FARM_SCOPE_ACTIVE, bySub);
+  } catch (e) {}
+}
+function farmScopeSnapshot() {
+  var out = {};
+  for (var i = 0; i < FARM_SCOPE_KEYS.length; i += 1) {
+    var k = FARM_SCOPE_KEYS[i];
+    try {
+      var v = localStorage.getItem(k);
+      if (v !== null) out[k] = v;
+    } catch (e) {}
+  }
+  return out;
+}
+function farmScopeRestore(bucket) {
+  for (var i = 0; i < FARM_SCOPE_KEYS.length; i += 1) {
+    var k = FARM_SCOPE_KEYS[i];
+    try {
+      if (bucket && Object.prototype.hasOwnProperty.call(bucket, k)) localStorage.setItem(k, bucket[k]);
+      else localStorage.removeItem(k);
+    } catch (e) {}
+  }
+}
+function farmScopeBoot() {
+  farmScopeAlias();
+  var scope = farmScopeId();
+  var active = null;
+  try { active = localStorage.getItem(FARM_SCOPE_ACTIVE); } catch (e) {}
+  if (active === scope) return scope;
+  var current = farmScopeSnapshot();
+  var target = active === null ? scope : active;
+  try { localStorage.setItem("farm.acct." + target, JSON.stringify(current)); } catch (e) {}
+  var next = null;
+  try { next = JSON.parse(localStorage.getItem("farm.acct." + scope) || "null"); } catch (e) { next = null; }
+  farmScopeRestore(next);
+  try { localStorage.setItem(FARM_SCOPE_ACTIVE, scope); } catch (e) {}
+  return scope;
+}
+farmScopeBoot();
 /* ===== v158: اللغة — عربي (الأساس) وإنجليزي، والاختيار بيتحفظ على الجهاز ===== */
 var FARM_LANG_KEY = "farm.lang";
 var FARM_STRINGS = { ar: {}, en: {} };
@@ -5107,7 +5174,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v268';
+  var APP_VERSION = 'qatee3-v269';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27458,11 +27525,11 @@ function driveProfileRead() {
   try {
     var raw = localStorage.getItem("farm.gprofile");
     var o = raw ? JSON.parse(raw) : null;
-    if (o && (o.email || o.name)) return { name: String(o.name || ""), email: String(o.email || ""), picture: String(o.picture || "") };
+    if (o && (o.email || o.name)) return { name: String(o.name || ""), email: String(o.email || ""), picture: String(o.picture || ""), sub: String(o.sub || "") };
   } catch (e) {}
   return null;
 }
-function driveProfileWrite(p) { try { localStorage.setItem("farm.gprofile", JSON.stringify({ name: String(p.name || ""), email: String(p.email || ""), picture: String(p.picture || "") })); } catch (e) {} }
+function driveProfileWrite(p) { try { localStorage.setItem("farm.gprofile", JSON.stringify({ name: String(p.name || ""), email: String(p.email || ""), picture: String(p.picture || ""), sub: String(p.sub || "") })); } catch (e) {} }
 function driveProfileClear() { try { localStorage.removeItem("farm.gprofile"); } catch (e) {} }
 function driveLoadGis() {
   return new Promise(function (resolve, reject) {
@@ -27560,7 +27627,7 @@ function DriveAccount({}) {
       .then((r) => (r.ok ? r.json() : null))
       .then((info) => {
         if (!alive || !info) return;
-        const next = { name: String(info.name || profile.name || ""), email: String(info.email || profile.email || ""), picture: String(info.picture || "") };
+        const next = { name: String(info.name || profile.name || ""), email: String(info.email || profile.email || ""), picture: String(info.picture || ""), sub: String(info.sub || profile.sub || "") };
         if (next.picture) { driveProfileWrite(next); setProfile(next); setPicBroken(false); }
       })
       .catch(() => {});
@@ -27577,6 +27644,8 @@ function DriveAccount({}) {
         window.farmSendAccount(p.name, p.email);
       }
     } catch (e) {}
+    /* v269: مساحة البيانات بتاعة الحساب بتتبدّل، فبنعيد تحميل الصفحة عشان تبدأ من مساحته */
+    try { window.location.reload(); } catch (e) {}
   };
   /* v247: لو المستخدم قفل نافذة جوجل أو ما كملش التحقق، الزرار ما يفضلش مقفول للأبد */
   const requestToken = async (promptValue) => {
@@ -27606,7 +27675,7 @@ function DriveAccount({}) {
       const tok = await requestToken("");
       driveTokWrite(tok.access_token, tok.expires_in);
       const info = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + tok.access_token } }).then((r) => r.json());
-      remember({ name: String((info && info.name) || ""), email: String((info && info.email) || ""), picture: String((info && info.picture) || "") });
+      remember({ name: String((info && info.name) || ""), email: String((info && info.email) || ""), picture: String((info && info.picture) || ""), sub: String((info && info.sub) || "") });
       setPicBroken(false);
       setNote("");
     } catch (e) {
@@ -27620,6 +27689,8 @@ function DriveAccount({}) {
     driveProfileClear();
     setProfile(null);
     setNote("");
+    /* v269: بعد الخروج بنرجع لمساحة غير المسجلين، وبيانات الحساب بتفضل محفوظة مكانها */
+    try { window.location.reload(); } catch (e) {}
   };
   /* v264: «تسجيل بحساب آخر» بيفتح قايمة حسابات جوجل. لو قفلها، الجلسة القديمة تفضل زي ما هي. */
   const switchAccount = async () => {
@@ -27631,7 +27702,7 @@ function DriveAccount({}) {
       const tok = await requestToken("select_account");
       driveTokWrite(tok.access_token, tok.expires_in);
       const info = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + tok.access_token } }).then((r) => r.json());
-      remember({ name: String((info && info.name) || ""), email: String((info && info.email) || ""), picture: String((info && info.picture) || "") });
+      remember({ name: String((info && info.name) || ""), email: String((info && info.email) || ""), picture: String((info && info.picture) || ""), sub: String((info && info.sub) || "") });
       setPicBroken(false);
     } catch (e) {
       if (prevTok) driveTokWrite(prevTok.token, Math.max(1, Math.round((prevTok.exp - Date.now()) / 1000)));
