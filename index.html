@@ -1954,8 +1954,8 @@ html, body { overflow-x: clip; }
 .farm-type-btn.is-open { border-color: var(--ds-ink-2); background: var(--farm-panel); }
 .farm-type-btn:disabled { color: var(--ds-ink-4); }
 .farm-type-caret { font-size:calc(8px * var(--farm-zoom, 1)); line-height: 1; opacity: 0.65; }
-.farm-type-menu { position: absolute; bottom: calc(100% + 5px); inset-inline-end: 0; z-index: 40; display: flex; flex-direction: column; gap: 2px; padding: 4px; border: 1px solid var(--ds-hairline); border-radius: 10px; background: var(--farm-surface); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34); }
-/* v152: في الإدخال السريع القايمة بتفتح تحت الخانة، مش فوقها */
+.farm-type-menu { position: absolute; top: calc(100% + 5px); bottom: auto; inset-inline-end: 0; max-height: 44vh; overflow-y: auto; z-index: 40; display: flex; flex-direction: column; gap: 2px; padding: 4px; border: 1px solid var(--ds-hairline); border-radius: 10px; background: var(--farm-surface); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34); }
+/* v272: كل قوايم نوع العلف بتفتح تحت الخانة في كل الصفحات (كانت بتفتح فوق) */
 .farm-qall-row .farm-type-menu { bottom: auto; top: calc(100% + 5px); }
 .farm-type-opt { display: block; min-height: 34px; padding: 7px 12px; border: 0; border-radius: 7px; background: transparent; color: var(--ds-ink); font: inherit; font-size: var(--farm-fs-sm); text-align: right; white-space: nowrap; cursor: pointer; }
 .farm-type-opt.is-on { background: var(--farm-panel); font-weight: 700; }
@@ -5208,7 +5208,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v271';
+  var APP_VERSION = 'qatee3-v272';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -19753,6 +19753,26 @@ function FeedTypeSelect(props) {
   var open = pair[0];
   var setOpen = pair[1];
   var options = FEED_TYPES.slice();
+  /* v272: القايمة بقت بتفتح لتحت، فلازم نتأكد إنها ظاهرة بالكامل جوه الشاشة */
+  var menuRef = react_shim_default.useRef(null);
+  react_shim_default.useEffect(function () {
+    if (!open || !menuRef.current) return;
+    var el = menuRef.current;
+    var box = el.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    var over = box.bottom - (vh - 10);
+    if (over > 0) {
+      var host = document.getElementById("root");
+      if (host && host.scrollHeight > host.clientHeight) host.scrollTop += over;
+      else window.scrollBy(0, over);
+    }
+    var after = el.getBoundingClientRect();
+    if (after.top < 10) {
+      var host2 = document.getElementById("root");
+      if (host2 && host2.scrollHeight > host2.clientHeight) host2.scrollTop -= (10 - after.top);
+      else window.scrollBy(0, after.top - 10);
+    }
+  }, [open]);
   return react_shim_default.createElement(
     "div",
     { className: "farm-type-chip" },
@@ -19779,7 +19799,7 @@ function FeedTypeSelect(props) {
     open
       ? react_shim_default.createElement(
           "div",
-          { className: "farm-type-menu", role: "listbox" },
+          { className: "farm-type-menu", role: "listbox", ref: menuRef },
           options.map(function (t) {
             return react_shim_default.createElement(
               "button",
