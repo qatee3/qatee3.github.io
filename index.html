@@ -5062,7 +5062,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v256';
+  var APP_VERSION = 'qatee3-v257';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27548,30 +27548,60 @@ function DriveAccount({ barns, onRestore }) {
     setProfile(null);
     setNote(farmT("خرجت من الحساب. بياناتك على التليفون زي ما هي."));
   };
+  /* v257: التوكن بيعيش حوالي ساعة. بدل ما نقول «سجّل الأول» وهو داخل بالفعل، بنجيب توكن جديد بهدوء
+     لأن الضغط على الزرار نفسه إيماءة مستخدم، وجوجل بترجّع توكن من غير أي نافذة لو الموافقة محفوظة. */
+  const token = async () => {
+    const cached = driveTokRead();
+    if (cached) return cached.token;
+    try {
+      await driveLoadGis();
+      const fresh = await new Promise((resolve, reject) => {
+        let done = false;
+        const guard = setTimeout(() => { if (!done) { done = true; reject(new Error("timeout")); } }, 90000);
+        try {
+          const client = window.google.accounts.oauth2.initTokenClient({
+            client_id: FARM_GOOGLE_CLIENT_ID,
+            scope: FARM_DRIVE_SCOPE,
+            callback: (r) => {
+              if (done) return;
+              done = true;
+              clearTimeout(guard);
+              if (r && r.access_token) resolve(r); else reject(new Error((r && r.error) || "token"));
+            },
+          });
+          client.requestAccessToken({ prompt: "" });
+        } catch (e) { done = true; clearTimeout(guard); reject(e); }
+      });
+      driveTokWrite(fresh.access_token, fresh.expires_in);
+      return fresh.access_token;
+    } catch (e) { return ""; }
+  };
   const save = async () => {
-    const tok = driveTokRead();
-    if (!tok) { setNote(farmT("سجّل بحساب جوجل الأول.")); return; }
+    const tok = await token();
+    if (!tok) { setNote(farmT("جلستك مع جوجل انتهت. اضغط «خروج» وبعدين «تسجيل الدخول بجوجل» تاني.")); return; }
     setBusy("save");
     setNote(farmT("برفع نسختك على درايف…"));
     try {
       const body = farmBackupText(barns);
-      const found = await driveFind(tok.token);
-      if (found) await driveUpdate(tok.token, found.id, body);
-      else await driveCreate(tok.token, body);
+      const found = await driveFind(tok);
+      if (found) await driveUpdate(tok, found.id, body);
+      else await driveCreate(tok, body);
       setNote(farmT("اتحفظت نسختك على درايف بتاعك."));
     } catch (e) {
       setNote(farmT("مقدرتش أحفظ على درايف. جرّب تاني."));
     } finally { setBusy(""); }
   };
   const restore = async () => {
-    const tok = driveTokRead();
-    if (!tok) { setNote(farmT("سجّل بحساب جوجل الأول.")); return; }
+    const tok = await token();
+    if (!tok) { setNote(farmT("جلستك مع جوجل انتهت. اضغط «خروج» وبعدين «تسجيل الدخول بجوجل» تاني.")); return; }
     setBusy("restore");
     setNote(farmT("بجيب نسختك من درايف…"));
     try {
-      const found = await driveFind(tok.token);
+      const found = await driveFind(tok);
       if (!found) { setNote(farmT("مفيش نسخة محفوظة على درايف لسه.")); return; }
-      const body = await driveRead(tok.token, found.id);
+      const body = await driveRead(tok, found.id);
+      /* v257: ملف فاضي على درايف كان بيطلع رسالة «اختار الملف اللي نزلته» وهي مش مكانها هنا. */
+      if (!String(body || "").trim()) { setNote(farmT("النسخة اللي على درايف فاضية. جرّب تحفظ نسختك من التطبيق تاني.")); return; }
       const result = readBackup(body);
       if (!result.ok) { setNote(result.error); return; }
       setNote("");
