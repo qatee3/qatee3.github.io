@@ -5325,7 +5325,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v292';
+  var APP_VERSION = 'qatee3-v293';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -28051,15 +28051,13 @@ function SheetHost() {
   };
   const touchStart = function (e) { startY.current = e.touches[0].clientY; startX.current = e.touches[0].clientX; };
   const touchMove = function (e) {
-    const dy = e.touches[0].clientY - startY.current;
     const dx = e.touches[0].clientX - startX.current;
-    /* v290: القايمة بتتبع الصباع — فوق/تحت تقفل، والشمال تقفل كمان */
-    if (Math.abs(dx) > Math.abs(dy)) { setDragX(Math.min(0, dx)); setDrag(0); }
-    else { setDrag(Math.max(0, dy)); setDragX(0); }
+    /* v293: القايمة بتتبع الصباع أفقي بس زي قائمة اليمين — مفيش سحب لتحت */
+    setDragX(Math.min(0, dx));
   };
   const touchEnd = function () {
-    if (drag > 70 || dragX < -60) close();
-    else { setDrag(0); setDragX(0); }
+    if (dragX < -60) close();
+    else setDragX(0);
   };
   return h("div", { className: "farm-pop-scrim", onClick: close },
     h("div", {
