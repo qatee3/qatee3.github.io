@@ -3368,7 +3368,8 @@ FARM_STRINGS.en = {
 " (من {0} وزنة)": " (of {0} weighings)",
 "نافق اليوم في {0}": "Deaths today in {0}",
 "شكاير العلف في {0}": "Feed sacks in {0}",
-"إجمالي اليوم: ({0} شيكارة) ({1} كجم) (نافق {2})": "Today's total: ({0} sacks) ({1} kg) (deaths {2})",
+"إجمالي اليوم: {0} {1}": "Today's total: {0} {1}",
+" · نافق {0}": " · deaths {0}",
 "{0} بايت": "{0} bytes",
 "عندك {0} في الصفحة. فيها دلوقتي ": "You have {0} on the page. It currently holds ",
 " قطيع · كل الحقوق محفوظة": " Qatee3 · All rights reserved",
@@ -3869,6 +3870,7 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-qall .farm-field-wide .farm-field-label { flex: 0 0 auto; }
 .farm-qall .farm-field-wide .farm-date { flex: 0 0 auto; grid-template-columns: 52px 52px 72px; }
 .farm-qall-list { display: flex; flex-direction: column; }
+.farm-qall-total-alt { font-size: var(--farm-fs-xs); color: var(--ds-ink-3); font-weight: 600; }
 .farm-qall-row { padding: 4px 0; border-top: 1px solid var(--ds-hairline); }
 .farm-qall-list > .farm-qall-row:first-child { border-top: 0; }
 .farm-qall-name {
@@ -5401,7 +5403,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v302';
+  var APP_VERSION = 'qatee3-v303';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -20923,8 +20925,9 @@ function unitChipText(kg) {
   }
   return sacksChipText(kg);
 }
+var tonsFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 function fmtTons(kg) {
-  return twoFormat.format(kg / 1e3);
+  return tonsFormat.format(kg / 1e3);
 }
 function fmtSigned(value) {
   const text = sacksFormat.format(Math.abs(value));
@@ -21499,19 +21502,13 @@ function Row({ tone, label, value, unit, note, formula, strong, extra }) {
             : null,
         ),
       ),
-      note || formula
+      /* v303: المعادلة تحت كل رقم اتشالت — الحساب كله في صفحة «طريقة الحساب»،
+         والسطر الصغير تحت الرقم بقى للتحويل بس. */
+      note
         ? /* @__PURE__ */ react_shim_default.createElement(
             "span",
             { className: "farm-row-sub" },
             note,
-            note && formula ? " \xB7 " : null,
-            formula
-              ? /* @__PURE__ */ react_shim_default.createElement(
-                  "bdi",
-                  { dir: "ltr" },
-                  formula,
-                )
-              : null,
           )
         : null,
     ),
@@ -26495,12 +26492,10 @@ function BarnCard({
                           : void 0,
                       note:
                         row.receivedKg > 0
-                          ? (farmTruckTons() > 0 ? farmTF("{0} طن · {1} عربية", [fmtTons(row.receivedKg), fmtTwo(row.receivedKg / (farmTruckSacks() * sackKg()))]) : farmTF("{0} طن", [fmtTons(row.receivedKg)]))
+                          ? (farmTruckTons() > 0
+                              ? farmTF("{0} عربية · {1}", [fmtInt(row.receivedKg / (farmTruckSacks() * sackKg())), feedAltText(row.receivedKg)])
+                              : feedAltText(row.receivedKg))
                           : farmT("سجل شحنة"),
-                      formula:
-                        row.receivedKg > 0
-                          ? `= ${fmtTons(row.receivedKg)} \xD7 1000`
-                          : void 0,
                     }),
                     /* @__PURE__ */ react_shim_default.createElement(Row, {
                       tone: "eaten",
@@ -26510,14 +26505,8 @@ function BarnCard({
                       unit: log.kg > 0 ? feedUnitText() : void 0,
                       note:
                         log.kg > 0
-                          ? farmTF("{0} طن", [fmtTons(log.kg)])
+                          ? feedAltText(log.kg)
                           : farmT("\u0645\u0646 \u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u064A\u0648\u0645\u064A"),
-                      formula:
-                        log.kg > 0
-                          ? feedUnitKind() === "sack"
-                            ? farmTF("= {0} كيلو ÷ 50", [fmtInt(log.kg)])
-                            : `= ${fmtSacks(log.sacks)} \xD7 50`
-                          : void 0,
                     }),
                     /* @__PURE__ */ react_shim_default.createElement(Row, {
                       tone: "eaten",
@@ -26526,12 +26515,7 @@ function BarnCard({
                       value:
                         log.days > 0 ? feedVal(log.kg / log.days) : "\u2014",
                       unit: log.days > 0 ? feedUnitText() : void 0,
-                      formula:
-                        log.days > 0
-                          ? feedUnitKind() === "sack"
-                            ? farmTF("= {0} شيكارة ÷ {1} يوم", [feedVal(log.kg), log.days])
-                            : farmTF("= {0} كيلو ÷ {1} يوم", [fmtInt(log.kg), log.days])
-                          : void 0,
+                      note: log.days > 0 ? feedAltText(log.kg / log.days) : void 0,
                     }),
                     /* @__PURE__ */ react_shim_default.createElement(Row, {
                       tone: "left",
@@ -26545,18 +26529,10 @@ function BarnCard({
                         row.remainingKg === null
                           ? void 0
                           : feedUnitText(),
-                      extra:
-                        row.remainingKg === null
-                          ? void 0
-                          : unitChipText(row.remainingKg),
                       note:
                         row.remainingKg === null
                           ? farmT("\u0645\u062D\u062A\u0627\u062C \u0634\u062D\u0646\u0629")
-                          : farmTF("{0} طن", [fmtTons(row.remainingKg)]),
-                      formula:
-                        row.remainingKg === null
-                          ? void 0
-                          : `= ${feedVal(row.receivedKg)} \u2212 ${feedVal(log.kg)}`,
+                          : feedAltText(row.remainingKg),
                     }),
                     /* @__PURE__ */ react_shim_default.createElement(Row, {
                       tone: "left",
@@ -26810,7 +26786,7 @@ react_shim_default.createElement(Row, {
                       tone: "plain",
                       label:
                         farmT("\u0645\u0624\u0634\u0631 \u0627\u0644\u0643\u0641\u0627\u0621\u0629 \u0627\u0644\u0623\u0648\u0631\u0648\u0628\u064A (EPEF)"),
-                      value: row.epef === null ? "\u2014" : fmtOne(row.epef),
+                      value: row.epef === null ? "\u2014" : fmtInt(row.epef),
                       formula:
                         row.epef === null
                           ? void 0
@@ -29540,6 +29516,11 @@ function feedVal(kg) {
 function feedUnitText() {
   return feedUnitKind() === "sack" ? farmT("شيكارة") : farmT("كيلو");
 }
+/* v303: التحويل الوحيد اللي بيتكتب تحت الرقم — بالشيكارة لو الوحدة كيلو، وبالطن لو شيكارة */
+function feedAltText(kg) {
+  if (feedUnitKind() === "sack") return farmTF("{0} طن", [fmtTons(kg)]);
+  return farmTF("{0} شيكارة", [fmtSacks(kg / sackKg())]);
+}
 function weightVal(grams) {
   return weightUnitKind() === "kg" ? fmtTwo(grams / 1000) : fmtWeightG(grams);
 }
@@ -30371,7 +30352,13 @@ function QuickEntry({ barns, onSaveDays, onAddFeeds, disabled }) {
       ? react_shim_default.createElement(
           "p",
           { className: "farm-qall-total" },
-          farmTF("إجمالي اليوم: ({0} شيكارة) ({1} كجم) (نافق {2})", [fmtSacks(totalSacks), fmtInt(totalSacks * sackKg()), fmtInt(totalDeaths)]),
+          farmTF("إجمالي اليوم: {0} {1}", [feedVal(totalSacks * sackKg()), feedUnitText()]),
+          react_shim_default.createElement(
+            "span",
+            { className: "farm-qall-total-alt" },
+            " · " + feedAltText(totalSacks * sackKg()),
+          ),
+          totalDeaths > 0 ? farmTF(" · نافق {0}", [fmtInt(totalDeaths)]) : null,
         )
       : null,
     react_shim_default.createElement(
