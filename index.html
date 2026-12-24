@@ -5174,7 +5174,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v269';
+  var APP_VERSION = 'qatee3-v270';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -31054,7 +31054,7 @@ function App() {
     applyLookAttrs(next);
     try { localStorage.setItem("farm.look", JSON.stringify(next)); } catch (err) {}
     setLook(next);
-    if (key === "remind" && value === "on" && typeof window.__farmAskNotify === "function") window.__farmAskNotify();
+    /* v270: مفيش طلب إذن إشعارات لما التذكير يتفتح — التنبيه بيظهر جوه التطبيق بس */
     if (typeof window.__farmLookChanged === "function") window.__farmLookChanged(next);
   };
   const applyLookFromBackup = (settings) => {
@@ -33877,27 +33877,16 @@ function calcDayList(barns) {
       root.classList.remove("farm-notice-on");
       root.style.setProperty("--farm-notice-h", "0px");
     }
-    var lk = look();
-    if (lk.remind === "on" && items.length && document.hidden && !dismissed("remindpush")) {
-      var hasRemind = false;
-      for (var i = 0; i < items.length; i += 1) if (items[i].id === "remind") hasRemind = true;
-      if (hasRemind && typeof Notification !== "undefined" && Notification.permission === "granted") {
-        try {
-          new Notification(farmT("قطيع"), { body: farmT("لسه ما سجلتش يوم النهاردة. افتح التطبيق وسجّل بيانات اليوم."), tag: "qatee3-remind" });
-          markSeen("remindpush");
-        } catch (e) {}
-      }
-    }
+    /* v270: مفيش إشعارات نظام خالص دلوقتي — كل التنبيهات بتظهر جوه التطبيق وهو مفتوح،
+       عشان مفيش حاجة تطلع على شاشة القفل أو في شريط الإشعارات قبل النشر على جوجل بلاي.
+       للرجوع بعد النشر: نرجّع هنا بلوك Notification اللي كان بيبعت «لسه ما سجلتش يوم النهاردة»،
+       ونرجّع طلب الإذن اللي كان في __farmAskNotify تحت. */
   }
   window.__farmLookChanged = function () {
     render();
   };
-  window.__farmAskNotify = function () {
-    try {
-      if (typeof Notification === "undefined") return;
-      if (Notification.permission === "default") Notification.requestPermission().catch(function () {});
-    } catch (e) {}
-  };
+  /* v270: طلب إذن الإشعارات اتشال — التطبيق مابيطلبش إذن إشعارات خالص دلوقتي.
+     الرجوع بعد النشر على جوجل بلاي: نرجّع هنا Notification.requestPermission(). */
   function start() {
     render();
     setInterval(render, 60000);
