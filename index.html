@@ -1524,32 +1524,31 @@ html[data-farm-page="about"] .farm-page > section:nth-of-type(6) { display: none
 html[data-farm-page="account"] .farm-page > :not(.farm-account-page):not(.farm-credit):not(.farm-dialog-scrim) { display: none !important; }
 html[data-farm-page="account"] .farm-page > .farm-account-page { display: block !important; }
 /* v253: كارت «حسابي» */
-.farm-acc { background: var(--farm-surface); border: 1px solid var(--ds-hairline); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.farm-acc-head { display: flex; align-items: center; gap: 12px; }
+.farm-acc { background: var(--farm-surface); border: 1px solid var(--ds-hairline); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.farm-acc-head { display: flex; align-items: center; gap: 8px; }
 .farm-acc-avatar { width: 64px; height: 64px; border-radius: 50%; flex: 0 0 auto; object-fit: cover; background: var(--farm-panel); border: 1px solid var(--ds-hairline); }
 .farm-acc-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; font-size: calc(26px * var(--farm-zoom, 1)); font-weight: 800; color: var(--ds-ink-2); }
 .farm-acc-person { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.farm-acc-id { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.farm-acc-id { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
 html body .farm-page .farm-acc-name { margin: 0; font-size: calc(17px * var(--farm-zoom, 1)) !important; line-height: 1.4; font-weight: 800; color: var(--ds-ink); overflow-wrap: anywhere; }
-html body .farm-page .farm-acc-mail { margin: 0; font-size: calc(12px * var(--farm-zoom, 1)) !important; line-height: 1.5; color: var(--ds-ink-2); overflow-wrap: anywhere; }
+html body .farm-page .farm-acc-mail { margin: 0; font-size: calc(11px * var(--farm-zoom, 1)) !important; line-height: 1.5; color: var(--ds-ink-2); overflow-wrap: anywhere; }
 .farm-acc-actions { display: flex; flex-direction: column; gap: 8px; }
 .farm-acc-actions > .farm-acc-main { width: 100%; }
 .farm-acc-signout { flex: none; margin: 0; cursor: pointer; }
 .farm-acc-note { margin: 0; font-size: var(--farm-fs-xs); line-height: 1.8; color: var(--ds-ink-2); }
 /* v264: الإيميل و«تسجيل خروج» على سطر واحد، والخروج في أقصى الشمال */
-.farm-acc-mailrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
-/* v265: «تسجيل خروج» زرار حقيقي بلون التطبيق الثانوي، في أقصى شمال سطر الإيميل وعلى نفس مستواه */
-html body .farm-page .farm-acc-mailrow .farm-acc-mail { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-html body .farm-page .farm-acc-mailrow > .farm-acc-signout {
+/* v266: «تسجيل خروج» زرار ثانوي في آخر صف الهوية على الشمال، والإيميل سطر واحد */
+html body .farm-page .farm-acc-head > .farm-acc-signout {
   flex: none; margin: 0;
   height: 28px !important; min-height: 28px !important;
-  padding: 0 12px !important;
+  padding: 0 8px !important;
   border-radius: 9px !important;
-  font-size: calc(11.5px * var(--farm-zoom, 1)) !important;
+  font-size: calc(10.5px * var(--farm-zoom, 1)) !important;
   font-weight: 700 !important;
   text-decoration: none !important;
   white-space: nowrap;
 }
+html body .farm-page .farm-acc-mail { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .farm-acc-switch { align-self: flex-start; margin: 0; padding: 0; border: 0; background: transparent; color: var(--ds-ink-2); font: inherit; font-size: var(--farm-fs-xs); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .farm-acc-switch:disabled { opacity: .55; }
 .farm-merge-page { display: none; }
@@ -5106,7 +5105,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v265';
+  var APP_VERSION = 'qatee3-v266';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27653,13 +27652,11 @@ function DriveAccount({}) {
       avatar,
       h("div", { className: "farm-acc-id" },
         h("p", { className: "farm-acc-name" }, profile ? (profile.name || profile.email) : farmT("حسابك")),
-        profile ? null : h("p", { className: "farm-acc-mail" }, farmT("مش داخل بحساب")))),
-    /* v265: سطر الإيميل بعرض الكارت كله، عشان الإيميل مايتقسمش على سطرين والزرار يقف قصاده على الشمال */
-    profile
-      ? h("div", { className: "farm-acc-mailrow" },
-          h("p", { className: "farm-acc-mail" }, profile.email || profile.name),
-          h(FileButton, { variant: "secondary", compact: true, className: "farm-acc-signout", onClick: signOut, disabled: !!busy }, farmT("تسجيل خروج")))
-      : null,
+        h("p", { className: "farm-acc-mail" }, profile ? (profile.email || "") : farmT("مش داخل بحساب"))),
+      /* v266: الزرار قصاد الاسم والإيميل على الشمال، وعلى نفس مستواهم */
+      profile
+        ? h(FileButton, { variant: "secondary", compact: true, className: "farm-acc-signout", onClick: signOut, disabled: !!busy }, farmT("تسجيل خروج"))
+        : null),
     profile
       ? h("button", { type: "button", className: "farm-acc-switch", onClick: switchAccount, disabled: !!busy }, farmT("تسجيل بحساب آخر"))
       : h("div", { className: "farm-acc-actions" },
