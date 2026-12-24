@@ -2150,6 +2150,39 @@ function farmScopeRestore(bucket) {
     } catch (e) {}
   }
 }
+/* v286: قبل ما نبدّل مساحة الحساب، بنتأكد إن اللي هيظهر مش أقدم من اللي على الجهاز */
+function farmScopeHasData(bucket) {
+  try {
+    var raw = bucket && bucket["farm.v1"];
+    if (!raw) return false;
+    var parsed = JSON.parse(raw);
+    var barns = (parsed && parsed.barns) || [];
+    if (!Array.isArray(barns) || !barns.length) return false;
+    for (var i = 0; i < barns.length; i += 1) {
+      var b = barns[i] || {};
+      if ((b.days && b.days.length) || (b.received && b.received.length) || (b.sales && b.sales.length) || (b.meds && b.meds.length)) return true;
+    }
+    return false;
+  } catch (e) { return false; }
+}
+function farmScopeNewestDay(bucket) {
+  try {
+    var raw = bucket && bucket["farm.v1"];
+    if (!raw) return "";
+    var parsed = JSON.parse(raw);
+    var barns = (parsed && parsed.barns) || [];
+    var best = "";
+    for (var i = 0; i < barns.length; i += 1) {
+      var days = (barns[i] && barns[i].days) || [];
+      for (var j = 0; j < days.length; j += 1) {
+        var row = days[j];
+        var iso = Array.isArray(row) ? row[0] : (row && row.date);
+        if (typeof iso === "string" && iso > best) best = iso;
+      }
+    }
+    return best;
+  } catch (e) { return ""; }
+}
 function farmScopeBoot() {
   farmScopeAlias();
   var scope = farmScopeId();
@@ -2161,7 +2194,21 @@ function farmScopeBoot() {
   try { localStorage.setItem("farm.acct." + target, JSON.stringify(current)); } catch (e) {}
   var next = null;
   try { next = JSON.parse(localStorage.getItem("farm.acct." + scope) || "null"); } catch (e) { next = null; }
+  /* v286: أول تسجيل دخول — الحساب ملوش دلو، فبناخد بيانات الجهاز زي ما هي بدل ما التطبيق يفضل فاضي */
+  if (!farmScopeHasData(next)) {
+    next = current;
+  } else {
+    /* v286: الدلو بتاع الحساب فيه بيانات أقدم من اللي على الجهاز (أيام متسجلة بعد كده)
+       بنعرض الأحدث، وبنحفظ نسخة الدلو القديمة في .bak عشان مفيش حاجة تضيع */
+    var curDay = farmScopeNewestDay(current);
+    var nextDay = farmScopeNewestDay(next);
+    if (curDay && (!nextDay || curDay > nextDay)) {
+      try { localStorage.setItem("farm.acct." + scope + ".bak", JSON.stringify(next)); } catch (e) {}
+      next = current;
+    }
+  }
   farmScopeRestore(next);
+  try { localStorage.setItem("farm.acct." + scope, JSON.stringify(next)); } catch (e) {}
   try { localStorage.setItem(FARM_SCOPE_ACTIVE, scope); } catch (e) {}
   return scope;
 }
@@ -5254,7 +5301,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v285';
+  var APP_VERSION = 'qatee3-v286';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
