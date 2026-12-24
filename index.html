@@ -2216,7 +2216,9 @@ function farmScopeBoot() {
   try { next = JSON.parse(localStorage.getItem("farm.acct." + scope) || "null"); } catch (e) { next = null; }
   /* v286: أول تسجيل دخول — الحساب ملوش دلو، فبناخد بيانات الجهاز زي ما هي بدل ما التطبيق يفضل فاضي */
   if (!farmScopeHasData(next)) {
-    next = current;
+    /* v291: لو رايحين لمساحة الضيف، بنعرض مساحة الضيف زي ما هي (وممكن تكون فاضية).
+       نسخ بيانات الحساب للضيف كان بيخلي بياناته تفضل ظاهرة بعد تسجيل الخروج. */
+    next = scope === "guest" ? null : current;
   } else {
     /* v286: الدلو بتاع الحساب فيه بيانات أقدم من اللي على الجهاز (أيام متسجلة بعد كده)
        بنعرض الأحدث، وبنحفظ نسخة الدلو القديمة في .bak عشان مفيش حاجة تضيع */
@@ -5321,7 +5323,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v290';
+  var APP_VERSION = 'qatee3-v291';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
