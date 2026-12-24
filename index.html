@@ -1548,6 +1548,9 @@ html body .farm-page .farm-acc-mail { margin: 0; font-size: calc(11px * var(--fa
 .farm-pop-wrap { position: fixed; inset: 0; pointer-events: none; }
 .farm-pop { pointer-events: auto; position: absolute; top: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px) + 6px); left: 10px; right: auto; width: min(82vw, 330px); max-height: calc(100vh - var(--farm-nav-h) - env(safe-area-inset-top, 0px) - 26px); overflow-y: auto; background: var(--farm-surface); border: 1px solid var(--farm-card-line); border-radius: 16px; padding: 8px 8px 12px; box-shadow: 0 16px 40px rgba(0,0,0,.22); }
 html.farm-update-on .farm-pop { top: calc(var(--farm-update-h) + var(--farm-nav-h) + env(safe-area-inset-top, 0px) + 6px); max-height: calc(100vh - var(--farm-update-h) - var(--farm-nav-h) - env(safe-area-inset-top, 0px) - 26px); }
+/* v283: قايمة الحساب بقت أطول لتحت (نص الشاشة وشوية) وأوسع حبة، ونفس مكانها تحت الصورة */
+.farm-pop-acct { top: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px) + 2px); width: min(85vw, 336px); min-height: min(54vh, calc(100vh - var(--farm-nav-h) - env(safe-area-inset-top, 0px) - 26px)); }
+html.farm-update-on .farm-pop-acct { top: calc(var(--farm-update-h) + var(--farm-nav-h) + env(safe-area-inset-top, 0px) + 2px); min-height: min(54vh, calc(100vh - var(--farm-update-h) - var(--farm-nav-h) - env(safe-area-inset-top, 0px) - 26px)); }
 .farm-pop-head { display: flex; align-items: center; gap: 6px; padding: 2px 2px 8px; }
 /* v275: القايمة بنفس مقاس وشكل قائمة اليمين بالظبط */
 .farm-pop .farm-sheet-sec { background: transparent; border: 0; border-radius: 0; margin-bottom: 2px; overflow: visible; }
@@ -5257,7 +5260,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v282';
+  var APP_VERSION = 'qatee3-v283';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27909,7 +27912,7 @@ function AccountPanel({ onClose }) {
             ? row({ label: busy === "out" ? farmT("بسجّل الخروج…") : farmT("تسجيل خروج"), icon: outIco, onClick: signOut, sub: farmT("هترجع لمساحة غير المسجلين، وبيانات كل حساب بتفضل مكانها") })
             : row({ label: busy === "in" ? farmT("بفتح حساب جوجل…") : farmT("تسجيل الدخول بجوجل"), icon: outIco, onClick: () => finish("", "", "in") })));
 
-  return h("div", { className: "farm-pop", dir: "rtl", role: "dialog", "aria-modal": "false", "aria-label": "الحساب" },
+  return h("div", { className: "farm-pop farm-pop-acct", dir: "rtl", role: "dialog", "aria-modal": "false", "aria-label": "الحساب" },
     head,
     note ? h("p", { className: "farm-pop-note" }, note) : null,
     mainBody,
