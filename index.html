@@ -5062,7 +5062,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v254';
+  var APP_VERSION = 'qatee3-v255';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27478,7 +27478,24 @@ function DriveAccount({ barns, onRestore }) {
   const [busy, setBusy] = react_shim_default.useState("");
   const [note, setNote] = react_shim_default.useState("");
   const [pending, setPending] = react_shim_default.useState(null);
+  const [picBroken, setPicBroken] = react_shim_default.useState(false);
   if (!FARM_GOOGLE_CLIENT_ID) return null;
+  /* v255: لو الحساب محفوظ من نسخة قديمة من غير صورة، بنجيبها من جوجل تاني لو التوكن لسه شغال */
+  react_shim_default.useEffect(function () {
+    if (!profile || profile.picture) return;
+    const tok = driveTokRead();
+    if (!tok) return;
+    let alive = true;
+    fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + tok.token } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((info) => {
+        if (!alive || !info) return;
+        const next = { name: String(info.name || profile.name || ""), email: String(info.email || profile.email || ""), picture: String(info.picture || "") };
+        if (next.picture) { driveProfileWrite(next); setProfile(next); setPicBroken(false); }
+      })
+      .catch(() => {});
+    return function () { alive = false; };
+  }, []);
   const remember = (p) => {
     driveProfileWrite(p);
     setProfile(p);
@@ -27517,6 +27534,7 @@ function DriveAccount({ barns, onRestore }) {
       driveTokWrite(tok.access_token, tok.expires_in);
       const info = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + tok.access_token } }).then((r) => r.json());
       remember({ name: String((info && info.name) || ""), email: String((info && info.email) || ""), picture: String((info && info.picture) || "") });
+      setPicBroken(false);
       setNote("");
     } catch (e) {
       setNote(String((e && e.message) || "") === "timeout"
@@ -27563,8 +27581,8 @@ function DriveAccount({ barns, onRestore }) {
     } finally { setBusy(""); }
   };
   const initial = (profile && (profile.name || profile.email) ? String(profile.name || profile.email).trim().charAt(0) : "").toUpperCase();
-  const avatar = profile && profile.picture
-    ? h("img", { className: "farm-acc-avatar", src: profile.picture, alt: "", referrerPolicy: "no-referrer" })
+  const avatar = profile && profile.picture && !picBroken
+    ? h("img", { className: "farm-acc-avatar", src: profile.picture, alt: "", referrerPolicy: "no-referrer", onError: () => setPicBroken(true) })
     : h("span", { className: "farm-acc-avatar farm-acc-avatar-fallback", "aria-hidden": "true" },
         profile && initial
           ? initial
