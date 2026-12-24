@@ -3828,7 +3828,17 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-med-item b { color: var(--ds-ink); font-weight: 700; }
 .farm-med-item-dose, .farm-med-item-days { color: var(--ds-ink-2); }
 .farm-med-legacy { display: flex; flex-direction: column; }
-.farm-med-groups { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
+/* v277: كارت سجل الدوا مضغوط على قد البيانات */
+.farm-med-groups { display: flex; flex-direction: column; gap: 5px; margin-top: 5px; }
+html body .farm-med-group { border-radius: 9px; }
+html body .farm-med-group-head { padding: 3px 8px; font-size: var(--farm-fs-xs); }
+html body .farm-med-row { padding: 2px 0; gap: 6px; }
+html body .farm-med-name { font-size: var(--farm-fs-sm) !important; }
+html body .farm-med-item { font-size: calc(9.5px * var(--farm-zoom, 1)); line-height: 1.45; }
+html body .farm-med-with { font-size: calc(9.5px * var(--farm-zoom, 1)); }
+html body .farm-med-actions { gap: 3px; }
+html body .farm-med-actions .file-button { min-height: 26px !important; padding: 2px 7px !important; font-size: calc(10.5px * var(--farm-zoom, 1)) !important; }
+html body .farm-med-group .farm-med-row { padding-inline: 8px; }
 .farm-med-group { border: 1px solid var(--farm-card-line); border-radius: 10px; background: var(--farm-panel); overflow: hidden; }
 .farm-med-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 9px; border-bottom: 1px solid var(--farm-card-line); font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
 .farm-med-group-day { font-variant-numeric: tabular-nums; }
@@ -5246,7 +5256,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v276';
+  var APP_VERSION = 'qatee3-v277';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -22393,7 +22403,7 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
       react_shim_default.createElement(
         "div",
         { className: "farm-med-main" },
-        react_shim_default.createElement("span", { className: "farm-med-name" }, farmTF("{0} أدوية · {1}", [fmtInt(items.length), fmtDate(entry.date)])),
+        /* v277: عنوان اليوم فوق السجل فيه التاريخ والعدد، فمفيش تكرار جوه الكارت */
         items.map(function (it, i) {
           return react_shim_default.createElement(
             "span",
@@ -22538,7 +22548,7 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
             const position = askDel.position;
             setAskDel(null);
             if (editing === position) cancelEdit();
-            setNote(farmTF("اتحذف سجل أدوية يوم {0}.", [fmtDate(askDel.entry.date)]));
+            /* v277: الحذف بيشيل السطر من غير أي رسالة نجاح */
             onRemove(position);
           },
           onNo: function () { setAskDel(null); },
