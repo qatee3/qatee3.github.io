@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>سياسة الخصوصية — قطيع</title>
+<meta name="description" content="سياسة الخصوصية لتطبيق قطيع: إيه اللي بيتخزن على تليفونك، وإيه اللي بيتبعت للمساعد، ومين بيشوفه، وإزاي تمسحه.">
+<link rel="canonical" href="https://qatee3.github.io/privacy.html">
+<meta name="robots" content="index, follow">
+<style>
+  :root{
+    --page:#f7f5f1; --card:#ffffff; --ink:#3f342c; --ink2:#6d5f55;
+    --line:rgba(36,26,24,.14); --accent:#4a3b31; --soft:#efe9e0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--page); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;
+    font-size:16px; line-height:1.9; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:6px 0 12px;border-bottom:1px solid var(--line);margin-bottom:14px;
+  }
+  .brand{display:flex;align-items:baseline;gap:8px}
+  .brand b{font-size:20px;font-weight:800}
+  .brand span{font-size:12px;color:var(--ink2)}
+  .lang{display:flex;gap:6px}
+  .lang button{
+    font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:9px;
+    border:1.5px solid var(--ink2);background:transparent;color:var(--ink);cursor:pointer;
+  }
+  .lang button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  h1{font-size:22px;line-height:1.5;margin:6px 0 4px}
+  .meta{font-size:13px;color:var(--ink2);margin:0 0 18px}
+  h2{font-size:17px;margin:22px 0 6px}
+  p,li{font-size:15.5px}
+  p{margin:0 0 10px}
+  ul{margin:0 0 12px;padding-inline-start:20px}
+  li{margin:0 0 6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+  .lead{background:var(--soft);border:0}
+  a{color:var(--accent);word-break:break-word}
+  .small{font-size:13px;color:var(--ink2)}
+  hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+  [hidden]{display:none !important}
+  @media (max-width:400px){
+    #brandSub{display:none}
+    .wrap{padding:12px 12px 32px}
+    h1{font-size:20px}
+    p,li{font-size:15px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><b>قطيع</b><span id="brandSub">برنامج متابعة عنابر التسمين</span></div>
+    <div class="lang" role="group" aria-label="اللغة / Language">
+      <button type="button" id="btnAr" aria-pressed="true">عربي</button>
+      <button type="button" id="btnEn" aria-pressed="false">English</button>
+    </div>
+  </header>
+
+  <main id="ar" lang="ar" dir="rtl">
+    <h1>سياسة الخصوصية</h1>
+    <p class="meta">آخر تحديث: 24 ديسمبر 2026 · المطور: م/عبدالرحمن محمد جمعة — مصر</p>
+
+    <div class="card lead">
+      <p><b>الخلاصة:</b> أرقام عنابرك محفوظة على تليفونك. مفيش حساب عندنا، ومفيش بيع بيانات، ومفيش إعلانات، ومفيش تتبع ليك في مواقع تانية.</p>
+      <p>الحاجات اللي بتطلع من تليفونك خمسة بس، وكلها مكتوبة تحت بالتفصيل: سؤالك للمساعد مع ملخص عنابرك، واسمك وإيميلك لو سجلت بجوجل، وإحصائيات استخدام من غير اسم، وتقييمك لو كتبته، ونسختك لو اخترت تحفظها على درايف بتاعك.</p>
+    </div>
+
+    <h2>١. بياناتك على تليفونك</h2>
+    <p>كل اللي بتكتبه في قطيع بيتخزن في مساحة المتصفح على تليفونك: العنابر، واليوميات، والعلف، والنافق، والأوزان، والدوا، واستلام التبن، والإعدادات. البرنامج بيشتغل من غير إنترنت بعد أول فتحة.</p>
+    <p>مفيش نسخة من الأرقام دي عندنا. لو مسحت بيانات الموقع من إعدادات المتصفح، أو مسحت التطبيق، الأرقام دي بتتمسح ومحدش يقدر يرجّعها غيرك من نسخة احتياطية.</p>
+
+    <h2>٢. النسخة الاحتياطية</h2>
+    <ul>
+      <li>«نزّل نسخة احتياطية» بينزّل ملف على تليفونك فيه كل بياناتك.</li>
+      <li>«احفظ نسختي على درايف» اختياري: بيكتب ملف واحد في مجلد التطبيق المخفي في درايف بتاعك إنت، بعد ما تسجل بجوجل وتوافق على الإذن.</li>
+      <li>الرجوع من نسخة مابيغيّرش أي حاجة غير لما تشوف معاينة فيها الأرقام وتوافق عليها.</li>
+    </ul>
+
+    <h2>٣. الدخول بحساب جوجل (اختياري)</h2>
+    <p>لو سجلت بجوجل، بنطلب أربع أذونات، ولكل واحدة سبب:</p>
+    <ul>
+      <li><b>openid</b> و<b>profile</b> و<b>email</b>: عشان نعرف اسمك وإيميلك ونعرضهم في بلوك «حسابي».</li>
+      <li><b>drive.appdata</b>: عشان نكتب ونقرا ملف النسخة في مجلد التطبيق بس. مش بنشوف أي ملف تاني في درايف بتاعك.</li>
+    </ul>
+    <p>اسمك وإيميلك بيتخزنوا على تليفونك، وبيتبعتوا مرة واحدة لشيت إحصائيات خاص بالمطور عشان يعرف مين بيستخدم البرنامج وكام حساب مسجل. مفيش حاجة تانية بتتبعت، وتقدر تخرج من الحساب في أي وقت من نفس البلوك.</p>
+
+    <h2>٤. المساعد «اسألني»</h2>
+    <p>لما تسأل المساعد، الطلب بياخد معاه: نص سؤالك، ولغة التطبيق، وملخص عنابر الجهاز اللي بيسأل (أسماء العنابر، العمر، عدد الكتاكيت الحية، العلف الباقي، نافق آخر ٣ أيام، آخر وزن، معامل التحويل)، وإعدادات التطبيق.</p>
+    <p>الطلب بيروح لسكربت جوجل (Apps Script) خاص بالمطور، والسكربت بيبعته لـ Google Gemini عشان يكتب الرد.</p>
+    <ul>
+      <li>مفيش حساب بيتعمل، ومفيش تخزين للسؤال.</li>
+      <li>السكربت مابيسجلش أي سؤال ولا أي أرقام عنابر.</li>
+      <li>اللي بيتحفظ: عدّاد أسئلة يومي، وكاش ٦ ساعات لنص الرد عشان نفس السؤال يرد بسرعة. الكاش نص رد، مش بيانات.</li>
+      <li>Gemini بيتنادى وخاصية تخزين الطلب مقفولة.</li>
+      <li>بيانات جهاز تاني مابتوصلش ليك، وبياناتك مابتظهرش لحد تاني.</li>
+    </ul>
+
+    <h2>٥. إحصائيات الاستخدام</h2>
+    <ul>
+      <li>رقم عشوائي مجهول للجهاز بيتعمل أول مرة، وبيستخدم لعدّ الأجهزة اللي نزلت التطبيق وعدد الفتحات. الرقم ده مش مربوط باسمك.</li>
+      <li>التقييمات بتتبعت من خلال Google Form لشيت جوجل في حساب المطور.</li>
+      <li>مفيش أي خدمة تحليلات من شركة تانية.</li>
+    </ul>
+
+    <h2>٦. اللي إحنا مابنعملهوش</h2>
+    <ul>
+      <li>مابنبيعش بيانات ولا بنشاركها مع أي حد.</li>
+      <li>مفيش إعلانات ولا ملفات تتبع.</li>
+      <li>مفيش تتبع ليك في مواقع تانية.</li>
+    </ul>
+
+    <h2>٧. التواصل والمسح</h2>
+    <p>أي سؤال أو طلب مسح: واتساب <a href="https://wa.me/201112561033">201112561033</a>.</p>
+    <p>عشان تمسح كل حاجة: امسح بيانات الموقع من إعدادات المتصفح (أو امسح التطبيق)، امسح ملف النسخة من درايف بتاعك لو حفظت واحدة، ولو عايز صف اسمك في شيت الإحصائيات يتمسح ابعت رسالة وهنمسحه.</p>
+    <p class="small">بنرد في أقرب وقت ممكن.</p>
+
+    <h2>٨. الأطفال</h2>
+    <p>البرنامج مش موجه للأطفال تحت ١٣ سنة، ومابنطلبش بيانات منهم.</p>
+
+    <h2>٩. تغييرات على السياسة</h2>
+    <p>لو حصل تغيير في الصفحة دي بنحدّث التاريخ اللي فوق. استمرارك في استخدام البرنامج بعد التحديث معناه إنك موافق على النسخة الجديدة.</p>
+  </main>
+
+  <main id="en" lang="en" dir="ltr" hidden>
+    <h1>Privacy Policy</h1>
+    <p class="meta">Last updated: 24 December 2026 · Developer: Eng. Abdalrhman Mohamed Gomaa — Egypt</p>
+
+    <div class="card lead">
+      <p><b>In short:</b> your farm numbers stay on your phone. There is no account with us, no selling of data, no advertising, and no tracking of you on other sites.</p>
+      <p>Only five things leave your phone, and each one is described below: your question to the assistant with your barn summary, your name and email if you sign in with Google, anonymous usage counts, your rating if you write one, and your backup if you choose to save it to your own Drive.</p>
+    </div>
+
+    <h2>1. Data on your phone</h2>
+    <p>Everything you type into Qatee3 is stored in your phone's browser storage: houses, daily logs, feed, deaths, weights, medicine, hay deliveries and settings. The app works offline after the first open.</p>
+    <p>We keep no copy of those numbers. If you clear the site data in your browser, or uninstall the app, that data is gone unless you have a backup.</p>
+
+    <h2>2. Backup</h2>
+    <ul>
+      <li>"Download a backup" saves a file with all your data to your phone.</li>
+      <li>"Save my backup to Drive" is optional: it writes one file into the app's hidden folder in your own Drive, after you sign in with Google and accept the permission.</li>
+      <li>A restore changes nothing until you see a preview with the numbers and confirm it.</li>
+    </ul>
+
+    <h2>3. Google sign-in (optional)</h2>
+    <p>If you sign in with Google we ask for four permissions, each with a reason:</p>
+    <ul>
+      <li><b>openid</b>, <b>profile</b> and <b>email</b>: so we can show your name and email in the "My account" block.</li>
+      <li><b>drive.appdata</b>: so we can write and read the backup file in the app folder only. We cannot see any other file in your Drive.</li>
+    </ul>
+    <p>Your name and email are stored on your phone, and sent once to a private stats sheet owned by the developer, so he can see who uses the app and how many accounts there are. Nothing else is sent, and you can sign out at any time from the same block.</p>
+
+    <h2>4. The "Ask me" assistant</h2>
+    <p>When you ask the assistant, the request carries: your question text, the app language, that device's barn summary (barn names, age, live chick count, feed remaining, last three days of deaths, last weight, feed conversion) and the app settings.</p>
+    <p>The request goes to a Google Apps Script owned by the developer, which passes it to Google's Gemini API to write the answer.</p>
+    <ul>
+      <li>No account is created, and your question is not stored.</li>
+      <li>The script keeps no log of questions and no farm data.</li>
+      <li>What is kept: a daily question counter, and a six-hour cache of the answer text so the same question answers quickly. The cache holds answer text, not your data.</li>
+      <li>Gemini is called with storage turned off.</li>
+      <li>Another device's data never reaches you, and your data never reaches anyone else.</li>
+    </ul>
+
+    <h2>5. Usage counts</h2>
+    <ul>
+      <li>A random anonymous device identifier is created on first open and used to count installed devices and opens. It is not linked to your name.</li>
+      <li>Ratings are sent through a Google Form into a Google Sheet in the developer's account.</li>
+      <li>No third-party analytics service is used.</li>
+    </ul>
+
+    <h2>6. What we never do</h2>
+    <ul>
+      <li>We do not sell or share your data with anyone.</li>
+      <li>There are no ads and no tracking files.</li>
+      <li>We do not track you on other websites.</li>
+    </ul>
+
+    <h2>7. Contact and deletion</h2>
+    <p>Any question or deletion request: WhatsApp <a href="https://wa.me/201112561033">201112561033</a>.</p>
+    <p>To delete everything: clear the site data in your browser (or uninstall the app), delete the backup file from your Drive if you saved one, and if you want the row with your name removed from the stats sheet, send a message and it will be removed.</p>
+    <p class="small">We answer as soon as we can.</p>
+
+    <h2>8. Children</h2>
+    <p>The app is not aimed at children under 13, and we do not ask them for data.</p>
+
+    <h2>9. Changes to this policy</h2>
+    <p>If this page changes, the date at the top changes with it. Continuing to use the app after an update means you accept the new version.</p>
+  </main>
+</div>
+<script>
+(function () {
+  var ar = document.getElementById("ar"), en = document.getElementById("en");
+  var bAr = document.getElementById("btnAr"), bEn = document.getElementById("btnEn");
+  var sub = document.getElementById("brandSub");
+  function show(lang) {
+    var isEn = lang === "en";
+    ar.hidden = isEn; en.hidden = !isEn;
+    bAr.setAttribute("aria-pressed", isEn ? "false" : "true");
+    bEn.setAttribute("aria-pressed", isEn ? "true" : "false");
+    document.documentElement.lang = isEn ? "en" : "ar";
+    document.documentElement.dir = isEn ? "ltr" : "rtl";
+    document.title = isEn ? "Privacy Policy — Qatee3" : "سياسة الخصوصية — قطيع";
+    if (sub) sub.textContent = isEn ? "Broiler house tracker" : "برنامج متابعة عنابر التسمين";
+    try { localStorage.setItem("farm.privacy.lang", isEn ? "en" : "ar"); } catch (e) {}
+  }
+  bAr.addEventListener("click", function () { show("ar"); });
+  bEn.addEventListener("click", function () { show("en"); });
+  var saved = "ar";
+  try { saved = localStorage.getItem("farm.privacy.lang") === "en" ? "en" : "ar"; } catch (e) {}
+  show(saved);
+})();
+</script>
+</body>
+</html>
