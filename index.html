@@ -1344,14 +1344,19 @@ html[data-farm-stopped].farm-update-on #root { padding-top: 0; }
 }
 html.farm-drawer-open .farm-scrim { opacity: 1; }
 .farm-drawer {
-  position: fixed; top: 0; bottom: 0; right: 0; z-index: 80;
-  width: min(82vw, 330px);
-  padding: calc(16px + env(safe-area-inset-top, 0px)) 12px 20px;
+  /* v288: قائمة اليمين بقت بنفس مقاس قايمة الحساب: نفس العرض، وبتنزل لآخر الشاشة، وبحدود مدوّرة */
+  position: fixed; top: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px) + 2px); bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  right: 10px; left: auto; z-index: 80;
+  width: min(78vw, 300px);
+  padding: 8px 8px 12px;
   background: var(--farm-surface);
-  border-left: 1px solid var(--ds-hairline);
+  border: 1px solid var(--farm-card-line);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0,0,0,.22);
   display: none; flex-direction: column; gap: 2px;
   overflow-y: auto;
 }
+html.farm-update-on .farm-drawer { top: calc(var(--farm-update-h) + var(--farm-nav-h) + env(safe-area-inset-top, 0px) + 2px); }
 html.farm-drawer-open .farm-drawer { display: flex; animation: farm-drawer-in .18s ease; }
 @keyframes farm-drawer-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
 .farm-drawer-head {
@@ -1367,7 +1372,7 @@ html.farm-drawer-open .farm-drawer { display: flex; animation: farm-drawer-in .1
 a.farm-drawer-link { display: block; text-decoration: none; box-sizing: border-box; }
 .farm-drawer-link:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: -2px; }
 /* v217: القائمة بتقلب مع اللغة — يمين في العربي وشمال في الإنجليزي */
-html[data-farm-lang="en"] .farm-drawer { left: 0; right: auto; border-left: 0; border-right: 1px solid var(--ds-hairline); }
+html[data-farm-lang="en"] .farm-drawer { left: 10px; right: auto; }
 html[data-farm-lang="en"].farm-drawer-open .farm-drawer { animation: farm-drawer-in-en .18s ease; }
 @keyframes farm-drawer-in-en { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 html[data-farm-lang="en"] .farm-drawer-link { text-align: left; }
@@ -5301,7 +5306,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v287';
+  var APP_VERSION = 'qatee3-v288';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
