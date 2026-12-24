@@ -1544,9 +1544,15 @@ html body .farm-page .farm-acc-mail { margin: 0; font-size: calc(11px * var(--fa
 .farm-acc-signout { flex: none; margin: 0; cursor: pointer; }
 .farm-acc-note { margin: 0; font-size: var(--farm-fs-xs); line-height: 1.8; color: var(--ds-ink-2); }
 /* v271: قائمة الحساب من صورة الحساب في الهيدر، وقائمة البحث — بشكل نظيف زي مرجع جيميل بألوان التطبيق */
-.farm-sheet-scrim { position: fixed; inset: 0; z-index: 150; background: rgba(12,14,10,.48); display: flex; align-items: flex-end; justify-content: center; }
-.farm-sheet { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; background: var(--farm-surface); border: 1px solid var(--farm-card-line); border-radius: 18px 18px 0 0; padding: 8px 10px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -18px 44px rgba(0,0,0,.28); }
-.farm-sheet-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--ds-hairline); margin: 4px auto 10px; }
+.farm-pop-scrim { position: fixed; inset: 0; z-index: 150; background: rgba(12,14,10,.18); }
+.farm-pop-wrap { position: fixed; inset: 0; pointer-events: none; }
+.farm-pop { pointer-events: auto; position: absolute; top: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px) + 6px); left: 10px; right: auto; width: min(320px, calc(100vw - 20px)); max-height: calc(100vh - var(--farm-nav-h) - env(safe-area-inset-top, 0px) - 26px); overflow-y: auto; background: var(--farm-surface); border: 1px solid var(--farm-card-line); border-radius: 16px; padding: 8px 8px 12px; box-shadow: 0 16px 40px rgba(0,0,0,.22); }
+html.farm-update-on .farm-pop { top: calc(var(--farm-update-h) + var(--farm-nav-h) + env(safe-area-inset-top, 0px) + 6px); max-height: calc(100vh - var(--farm-update-h) - var(--farm-nav-h) - env(safe-area-inset-top, 0px) - 26px); }
+.farm-pop-head { display: flex; align-items: center; gap: 6px; padding: 2px 2px 8px; }
+.farm-pop-back { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--ds-hairline); background: transparent; color: var(--ds-ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; flex: none; }
+.farm-pop-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.farm-pop-title { font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
+.farm-pop-note { margin: 2px 4px 8px; padding: 7px 9px; border-radius: 9px; background: var(--farm-panel); border: 1px solid var(--farm-card-line); font-size: var(--farm-fs-xs); color: var(--ds-ink); line-height: 1.7; }
 .farm-sheet-sec { background: var(--farm-field); border: 1px solid var(--farm-card-line); border-radius: 14px; overflow: hidden; margin-bottom: 8px; }
 .farm-sheet-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 12px; border: 0; border-top: 1px solid var(--farm-card-line); background: transparent; font: inherit; color: var(--ds-ink); text-align: start; cursor: pointer; }
 .farm-sheet-sec > .farm-sheet-row:first-child { border-top: 0; }
@@ -5216,7 +5222,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v273';
+  var APP_VERSION = 'qatee3-v274';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27757,6 +27763,7 @@ async function driveToken() {
   } catch (e) { return ""; }
 }
 /* v271: قايمة الحساب (من صورة الحساب في الهيدر) وقايمة البحث — بدل صفحة «حسابي» */
+/* v274: القايمة بقت بانل بينزل من الشمال تحت صورة الحساب زي جيميل، والأزرار بقت شغالة فعلاً */
 function farmAccountList() {
   try {
     const raw = JSON.parse(localStorage.getItem("farm.accounts") || "[]");
@@ -27787,42 +27794,48 @@ function farmGoPage(page) {
   } catch (e) {}
 }
 
-function SheetAva({ person, size }) {
+function SheetAva({ person }) {
   const h = react_shim_default.createElement;
   const [broken, setBroken] = react_shim_default.useState(false);
   const name = person ? String(person.name || person.email || "").trim() : "";
   const letter = name ? name.charAt(0).toUpperCase() : "؟";
-  const cls = size === "lg" ? "farm-sheet-ava" : "farm-sheet-ava";
   if (person && person.picture && !broken) {
-    return h("span", { className: cls }, h("img", { src: person.picture, alt: "", referrerPolicy: "no-referrer", onError: function () { setBroken(true); } }));
+    return h("span", { className: "farm-sheet-ava" }, h("img", { src: person.picture, alt: "", referrerPolicy: "no-referrer", onError: function () { setBroken(true); } }));
   }
-  return h("span", { className: cls, "aria-hidden": "true" }, letter);
+  return h("span", { className: "farm-sheet-ava", "aria-hidden": "true" }, letter);
 }
 
-function AccountSheet({ onClose }) {
+function AccountPanel({ onClose }) {
   const h = react_shim_default.createElement;
   const [profile, setProfile] = react_shim_default.useState(driveProfileRead);
   const [busy, setBusy] = react_shim_default.useState("");
   const [note, setNote] = react_shim_default.useState("");
   const [manage, setManage] = react_shim_default.useState(false);
+  const [askForget, setAskForget] = react_shim_default.useState(null);
   const [others, setOthers] = react_shim_default.useState(farmAccountList);
   if (!FARM_GOOGLE_CLIENT_ID) return null;
 
-  const requestToken = async (promptValue, loginHint) => {
-    await driveLoadGis();
-    return new Promise((resolve, reject) => {
+  /* v274: بنجهز سكربت جوجل بدري، وبنفتح النافذة في نفس لحظة الضغط عشان المتصفح ما يمنعهاش */
+  react_shim_default.useEffect(function () { try { driveLoadGis().catch(function () {}); } catch (e) {} }, []);
+  const gisReady = function () {
+    return !!(window.google && window.google.accounts && window.google.accounts.oauth2);
+  };
+  const requestToken = (promptValue, loginHint) => {
+    return new Promise(function (resolve, reject) {
+      if (!gisReady()) { reject(new Error("gis")); return; }
       let done = false;
-      const guard = setTimeout(() => { if (!done) { done = true; reject(new Error("timeout")); } }, 90000);
+      const guard = setTimeout(function () { if (!done) { done = true; reject(new Error("timeout")); } }, 90000);
+      const soft = setTimeout(function () { if (!done) { try { setNote(farmT("لو نافذة جوجل ما فتحتش، يبقى المتصفح منعها. افتح التطبيق في كروم أو سفاري وجرّب تاني.")); } catch (e) {} } }, 2500);
       try {
-        const opts = { client_id: FARM_GOOGLE_CLIENT_ID, scope: FARM_DRIVE_SCOPE, callback: (r) => {
+        const opts = { client_id: FARM_GOOGLE_CLIENT_ID, scope: FARM_DRIVE_SCOPE, callback: function (r) {
           if (done) return;
-          done = true; clearTimeout(guard);
+          done = true; clearTimeout(guard); clearTimeout(soft);
           if (r && r.access_token) resolve(r); else reject(new Error((r && r.error) || "token"));
         } };
         if (loginHint) opts.login_hint = loginHint;
         const client = window.google.accounts.oauth2.initTokenClient(opts);
         client.requestAccessToken({ prompt: promptValue });
-      } catch (e) { done = true; clearTimeout(guard); reject(e); }
+      } catch (e) { done = true; clearTimeout(guard); clearTimeout(soft); reject(e); }
     });
   };
   const remember = (p) => {
@@ -27833,19 +27846,30 @@ function AccountSheet({ onClose }) {
     try { window.location.reload(); } catch (e) {}
   };
   const finish = async (promptValue, loginHint, tag) => {
-    setBusy(tag); setNote("");
+    setBusy(tag);
+    setNote("");
     const prevProfile = profile;
     const prevTok = driveTokRead();
     try {
       const tok = await requestToken(promptValue, loginHint);
       driveTokWrite(tok.access_token, tok.expires_in);
       const info = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + tok.access_token } }).then((r) => r.json());
-      remember({ name: String((info && info.name) || ""), email: String((info && info.email) || ""), picture: String((info && info.picture) || ""), sub: String((info && info.sub) || "") });
+      if (!info || !info.email) throw new Error("userinfo");
+      remember({ name: String(info.name || ""), email: String(info.email || ""), picture: String(info.picture || ""), sub: String(info.sub || "") });
       setNote("");
     } catch (e) {
       if (prevTok) driveTokWrite(prevTok.token, Math.max(1, Math.round((prevTok.exp - Date.now()) / 1000)));
       if (prevProfile) driveProfileWrite(prevProfile);
-      setNote(String((e && e.message) || "") === "timeout" ? farmT("تسجيل الدخول ما اكتملش. جرّب تاني لما تكون جاهز.") : "");
+      const msg = String((e && e.message) || "");
+      setNote(
+        msg === "timeout"
+          ? farmT("نافذة جوجل اتقفلت قبل ما تخلص. اضغط الزرار تاني لما تكون جاهز.")
+          : msg === "gis"
+            ? farmT("مقدرتش أوصل لجوجل. اتأكد من الإنترنت وجرّب تاني.")
+            : msg === "userinfo"
+              ? farmT("جوجل ما رجّعتش بيانات الحساب. جرّب تاني.")
+              : farmT("مقدرتش أفتح نافذة جوجل. لو المتصفح منع النافذة، افتح التطبيق في كروم أو سفاري وجرّب تاني.")
+      );
     } finally { setBusy(""); }
   };
   const signOut = () => {
@@ -27864,87 +27888,95 @@ function AccountSheet({ onClose }) {
     opts.tail || null);
 
   const ico = (d) => h("svg", { viewBox: "0 0 24 24" }, d);
+  const globe = ico([h("circle", { cx: "12", cy: "12", r: "8.4", key: 1 }), h("path", { d: "M3.8 12h16.4M12 3.6c2.2 2.4 3.4 5.3 3.4 8.4s-1.2 6-3.4 8.4c-2.2-2.4-3.4-5.3-3.4-8.4S9.8 6 12 3.6z", key: 2 })]);
+  const plus = ico([h("path", { d: "M12 5.5v13M5.5 12h13", key: 1 })]);
+  const gear = ico([h("circle", { cx: "12", cy: "12", r: "3", key: 1 }), h("path", { d: "M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z", key: 2 })]);
+  const outIco = ico([h("path", { d: "M15 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H15", key: 1 }), h("path", { d: "M12 12h9m0 0-3.2-3.2M21 12l-3.2 3.2", key: 2 })]);
 
-  const current = profile
-    ? h("div", { className: "farm-sheet-sec" },
-        h("div", { className: "farm-sheet-row", style: { cursor: "default" } },
-          h(SheetAva, { person: profile }),
-          h("span", { className: "farm-sheet-row-main" },
-            h("span", { className: "farm-sheet-name" }, profile.name || profile.email),
-            h("span", { className: "farm-sheet-mail" }, profile.email || "")),
-          h("button", { className: "farm-sheet-ico", type: "button", "aria-label": "تغيير الحساب", disabled: !!busy, onClick: () => finish("select_account", profile.email, "switch") },
-            h("svg", { viewBox: "0 0 24 24" }, h("path", { d: "M4 20h4.2L19 9.2 14.8 5 4 15.8z" }), h("path", { d: "M13.4 6.4 17.6 10.6" })))),
-        h("a", { className: "farm-sheet-row", href: "https://myaccount.google.com/", target: "_blank", rel: "noopener", style: { textDecoration: "none" } },
-          h("span", { className: "farm-sheet-ico", "aria-hidden": "true" }, ico([h("circle", { cx: "12", cy: "12", r: "8.4", key: 1 }), h("path", { d: "M3.8 12h16.4M12 3.6c2.2 2.4 3.4 5.3 3.4 8.4s-1.2 6-3.4 8.4c-2.2-2.4-3.4-5.3-3.4-8.4S9.8 6 12 3.6z", key: 2 })])),
-          h("span", { className: "farm-sheet-row-main" }, h("span", { className: "farm-sheet-label" }, "إدارة حسابك على Google"))))
+  const head = manage
+    ? h("div", { className: "farm-pop-head" },
+        h("button", { className: "farm-pop-back", type: "button", "aria-label": "رجوع", onClick: () => setManage(false) }, h("svg", { viewBox: "0 0 24 24" }, h("path", { d: "M15 5l-7 7 7 7" }))),
+        h("span", { className: "farm-pop-title" }, farmT("الحسابات على هذا الجهاز")))
     : null;
 
-  const list = others.filter(function (a) { return !profile || String(a.email).toLowerCase() !== String(profile.email || "").toLowerCase(); });
-
-  const addRow = row({
-    label: busy === "add" ? "بفتح حسابات جوجل…" : "إضافة حساب آخر",
-    icon: ico([h("path", { d: "M12 5.5v13M5.5 12h13", key: 1 })]),
-    onClick: () => finish("select_account", "", "add"),
-  });
-
-  const manageRow = row({
-    label: "إدارة الحسابات على هذا الجهاز",
-    icon: ico([h("circle", { cx: "12", cy: "12", r: "3", key: 1 }), h("path", { d: "M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z", key: 2 })]),
-    onClick: () => setManage(!manage),
-    tail: h("span", { className: "farm-sheet-mail" }, manage ? "إخفاء" : String(others.length) + " محفوظ"),
-  });
-
-  const manageList = manage
-    ? h("div", { className: "farm-sheet-sec" },
-        (others.length ? others : []).map(function (a) {
-          return h("div", { className: "farm-sheet-row", key: a.email, style: { cursor: "default" } },
-            h(SheetAva, { person: a }),
-            h("span", { className: "farm-sheet-row-main" },
-              h("span", { className: "farm-sheet-name" }, a.name || a.email),
-              h("span", { className: "farm-sheet-mail" }, a.email)),
-            h("button", { className: "farm-sheet-ico", type: "button", "aria-label": "مسح من الجهاز", onClick: function () { farmAccountForget(a.email); setOthers(farmAccountList()); } },
-              h("svg", { viewBox: "0 0 24 24" }, h("path", { d: "M6 7h12M9.5 7V5.5h5V7M8 7l.8 12.5h6.4L16 7" }))));
-        }),
-        others.length ? null : h("div", { className: "farm-sheet-row", style: { cursor: "default" } }, h("span", { className: "farm-sheet-mail" }, "مفيش حسابات محفوظة على الجهاز.")))
+  const manageBody = manage
+    ? h("div", null,
+        h("div", { className: "farm-sheet-sec" },
+          others.length
+            ? others.map(function (a) {
+                return h("div", { className: "farm-sheet-row", key: a.email, style: { cursor: "default" } },
+                  h(SheetAva, { person: a }),
+                  h("span", { className: "farm-sheet-row-main" },
+                    h("span", { className: "farm-sheet-name" }, a.name || a.email),
+                    h("span", { className: "farm-sheet-mail" }, a.email)),
+                  h("button", { className: "farm-sheet-ico", type: "button", "aria-label": "شيل من الجهاز", onClick: function () { setAskForget(a); } },
+                    h("svg", { viewBox: "0 0 24 24" }, h("path", { d: "M6 7h12M9.5 7V5.5h5V7M8 7l.8 12.5h6.4L16 7" }))));
+              })
+            : h("div", { className: "farm-sheet-row", style: { cursor: "default" } }, h("span", { className: "farm-sheet-mail" }, farmT("مفيش حسابات محفوظة على الجهاز.")))),
+        h("p", { className: "farm-sheet-hint" }, farmT("الشيل بيشيل الحساب من القايمة على الجهاز بس. بياناته اللي محفوظة مش بتتمسح.")))
     : null;
 
-  const outRow = profile
-    ? row({
-        label: busy === "out" ? "بسجّل الخروج…" : "تسجيل خروج",
-        icon: ico([h("path", { d: "M15 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H15", key: 1 }), h("path", { d: "M12 12h9m0 0-3.2-3.2M21 12l-3.2 3.2", key: 2 })]),
-        onClick: signOut,
-        sub: "هترجع لمساحة غير المسجلين، وبيانات كل حساب بتفضل مكانها",
-      })
-    : row({
-        label: busy === "in" ? "بفتح حساب جوجل…" : "تسجيل الدخول بجوجل",
-        icon: ico([h("path", { d: "M15 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H15", key: 1 }), h("path", { d: "M12 12h9m0 0-3.2-3.2M21 12l-3.2 3.2", key: 2 })]),
-        onClick: () => finish("", "", "in"),
-      });
+  const mainBody = manage
+    ? null
+    : h("div", null,
+        profile
+          ? h("div", { className: "farm-sheet-sec" },
+              h("div", { className: "farm-sheet-row", style: { cursor: "default" } },
+                h(SheetAva, { person: profile }),
+                h("span", { className: "farm-sheet-row-main" },
+                  h("span", { className: "farm-sheet-name" }, profile.name || profile.email),
+                  h("span", { className: "farm-sheet-mail" }, profile.email || "")),
+                h("button", { className: "farm-sheet-ico", type: "button", "aria-label": "تغيير الحساب", disabled: !!busy, onClick: () => finish("select_account", profile.email, "switch") },
+                  h("svg", { viewBox: "0 0 24 24" }, h("path", { d: "M4 20h4.2L19 9.2 14.8 5 4 15.8z" }), h("path", { d: "M13.4 6.4 17.6 10.6" })))),
+              h("a", { className: "farm-sheet-row", href: "https://myaccount.google.com/", target: "_blank", rel: "noopener", style: { textDecoration: "none" } },
+                h("span", { className: "farm-sheet-ico", "aria-hidden": "true" }, globe),
+                h("span", { className: "farm-sheet-row-main" }, h("span", { className: "farm-sheet-label" }, farmT("إدارة حسابك على Google")))))
+          : null,
+        h("div", { className: "farm-sheet-sec" },
+          others.filter(function (a) { return !profile || String(a.email).toLowerCase() !== String(profile.email || "").toLowerCase(); }).map(function (a) {
+            return h("button", { className: "farm-sheet-row", type: "button", key: a.email, disabled: !!busy, onClick: () => finish("select_account", a.email, "switch") },
+              h(SheetAva, { person: a }),
+              h("span", { className: "farm-sheet-row-main" },
+                h("span", { className: "farm-sheet-name" }, a.name || a.email),
+                h("span", { className: "farm-sheet-mail" }, a.email)));
+          }),
+          row({ label: busy === "add" ? farmT("بفتح حسابات جوجل…") : farmT("إضافة حساب آخر"), icon: plus, onClick: () => finish("select_account", "", "add") })),
+        h("div", { className: "farm-sheet-sec" },
+          row({
+            label: farmT("إدارة الحسابات على هذا الجهاز"),
+            icon: gear,
+            onClick: () => { setManage(true); setNote(""); },
+          })),
+        h("div", { className: "farm-sheet-sec" },
+          profile
+            ? row({ label: busy === "out" ? farmT("بسجّل الخروج…") : farmT("تسجيل خروج"), icon: outIco, onClick: signOut, sub: farmT("هترجع لمساحة غير المسجلين، وبيانات كل حساب بتفضل مكانها") })
+            : row({ label: busy === "in" ? farmT("بفتح حساب جوجل…") : farmT("تسجيل الدخول بجوجل"), icon: outIco, onClick: () => finish("", "", "in") })));
 
-  return h("div", { className: "farm-sheet-scrim", onClick: onClose },
-    h("div", { className: "farm-sheet", dir: "rtl", role: "dialog", "aria-modal": "true", "aria-label": "الحساب", onClick: (e) => e.stopPropagation() },
-      h("div", { className: "farm-sheet-grip" }),
-      current,
-      h("div", { className: "farm-sheet-sec" },
-        list.map(function (a) {
-          return h("button", { className: "farm-sheet-row", type: "button", key: a.email, disabled: !!busy, onClick: () => finish("select_account", a.email, "switch") },
-            h(SheetAva, { person: a }),
-            h("span", { className: "farm-sheet-row-main" },
-              h("span", { className: "farm-sheet-name" }, a.name || a.email),
-              h("span", { className: "farm-sheet-mail" }, a.email)));
-        }),
-        addRow),
-      h("div", { className: "farm-sheet-sec" }, manageRow),
-      manageList,
-      h("div", { className: "farm-sheet-sec" }, outRow),
-      note ? h("p", { className: "farm-sheet-hint" }, note) : null));
+  return h("div", { className: "farm-pop", dir: "rtl", role: "dialog", "aria-modal": "false", "aria-label": "الحساب" },
+    head,
+    note ? h("p", { className: "farm-pop-note" }, note) : null,
+    mainBody,
+    manageBody,
+    askForget
+      ? h(ConfirmDialog, {
+          title: farmT("تشيل الحساب من الجهاز؟"),
+          text: farmTF("هيتشال {0} من قايمة الحسابات على الجهاز. بياناته المحفوظة مش هتتمسح، وتقدر ترجع تسجل بيه في أي وقت.", [askForget.email]),
+          yesLabel: farmT("شيله"),
+          noLabel: farmT("ارجع"),
+          yesTone: "farm-tone-delete",
+          onYes: () => { const email = askForget.email; setAskForget(null); farmAccountForget(email); setOthers(farmAccountList()); setNote(farmTF("اتشال {0} من الجهاز. بياناته لسه محفوظة.", [email])); },
+          onNo: () => setAskForget(null),
+        })
+      : null);
 }
 
-function SearchSheet({ onClose, onPick, barns }) {
+function SearchPanel({ onClose, onPick }) {
   const h = react_shim_default.createElement;
   const [q, setQ] = react_shim_default.useState("");
   const ref = react_shim_default.useRef(null);
   react_shim_default.useEffect(function () { if (ref.current) { try { ref.current.focus(); } catch (e) {} } }, []);
+  let barns = [];
+  try { barns = readBarns(JSON.parse(localStorage.getItem("farm.v1") || "{}")); } catch (e) { barns = []; }
   const query = q.trim();
   const results = [];
   if (query) {
@@ -27982,21 +28014,72 @@ function SearchSheet({ onClose, onPick, barns }) {
     } catch (e) {}
   }
   const shown = results.slice(0, 40);
-  return h("div", { className: "farm-sheet-scrim", onClick: onClose },
-    h("div", { className: "farm-sheet", dir: "rtl", role: "dialog", "aria-modal": "true", "aria-label": "بحث", onClick: (e) => e.stopPropagation() },
-      h("div", { className: "farm-sheet-grip" }),
-      h("input", { ref: ref, className: "farm-sheet-input", type: "search", value: q, placeholder: "ابحث في العنابر، الأيام، الأدوية، التبن…", onChange: function (e) { setQ(e.target.value); } }),
-      query
-        ? h("div", { className: "farm-sheet-sec", style: { marginTop: "8px" } },
-            shown.length
-              ? shown.map(function (r, i) {
-                  return h("button", { className: "farm-sheet-res", type: "button", key: i, onClick: function () { onClose(); onPick(r); } },
-                    h("span", { className: "farm-sheet-res-kind" }, r.kind),
-                    h("span", { className: "farm-sheet-res-text" }, r.text));
-                })
-              : h("div", { className: "farm-sheet-row", style: { cursor: "default" } }, h("span", { className: "farm-sheet-mail" }, "مفيش نتائج.")))
-        : h("p", { className: "farm-sheet-hint" }, "اكتب اسم عنبر، تاريخ يوم، اسم دوا، أو اسم مورد تبن.")));
+  return h("div", { className: "farm-pop", dir: "rtl", role: "dialog", "aria-modal": "false", "aria-label": "بحث" },
+    h("input", { ref: ref, className: "farm-sheet-input", type: "search", value: q, placeholder: farmT("ابحث في العنابر، الأيام، الأدوية، التبن…"), onChange: function (e) { setQ(e.target.value); } }),
+    query
+      ? h("div", { className: "farm-sheet-sec", style: { marginTop: "8px" } },
+          shown.length
+            ? shown.map(function (r, i) {
+                return h("button", { className: "farm-sheet-res", type: "button", key: i, onClick: function () { onPick(r); } },
+                  h("span", { className: "farm-sheet-res-kind" }, farmT(r.kind)),
+                  h("span", { className: "farm-sheet-res-text" }, r.text));
+              })
+            : h("div", { className: "farm-sheet-row", style: { cursor: "default" } }, h("span", { className: "farm-sheet-mail" }, farmT("مفيش نتائج."))))
+      : h("p", { className: "farm-sheet-hint" }, farmT("اكتب اسم عنبر، تاريخ يوم، اسم دوا، أو اسم مورد تبن.")));
 }
+
+/* v274: القايمة في روت لوحدها، عشان فتحها ما يعيدش رسم التطبيق كله (أداء أخف) */
+function SheetHost() {
+  const h = react_shim_default.createElement;
+  const [sheet, setSheet] = react_shim_default.useState(null);
+  const [drag, setDrag] = react_shim_default.useState(0);
+  const startY = react_shim_default.useRef(0);
+  react_shim_default.useEffect(function () {
+    window.__qatee3Sheet = setSheet;
+    return function () { try { delete window.__qatee3Sheet; } catch (e) {} };
+  }, []);
+  react_shim_default.useEffect(function () {
+    if (!sheet) return undefined;
+    const onKey = function (e) { if (e.key === "Escape") setSheet(null); };
+    document.addEventListener("keydown", onKey);
+    return function () { document.removeEventListener("keydown", onKey); };
+  }, [sheet]);
+  if (!sheet) return null;
+  const close = function () { setDrag(0); setSheet(null); };
+  const onPick = function (r) {
+    setSheet(null);
+    if (r && r.barn != null) { try { window.__qatee3OpenBarn && window.__qatee3OpenBarn(r.barn); } catch (e) {} }
+    if (r && r.page) farmGoPage(r.page);
+  };
+  const touchStart = function (e) { startY.current = e.touches[0].clientY; };
+  const touchMove = function (e) {
+    const dy = e.touches[0].clientY - startY.current;
+    if (dy > 0) setDrag(dy);
+  };
+  const touchEnd = function () {
+    if (drag > 70) close();
+    else setDrag(0);
+  };
+  return h("div", { className: "farm-pop-scrim", onClick: close },
+    h("div", {
+      className: "farm-pop-wrap",
+      style: drag ? { transform: "translateY(" + drag + "px)", transition: "none" } : { transition: "transform .16s ease" },
+      onClick: (e) => e.stopPropagation(),
+      onTouchStart: touchStart,
+      onTouchMove: touchMove,
+      onTouchEnd: touchEnd,
+    },
+      sheet === "account"
+        ? h(AccountPanel, { onClose: close })
+        : h(SearchPanel, { onClose: close, onPick: onPick })));
+}
+(function mountFarmSheet() {
+  try {
+    const host = document.getElementById("farmSheetHost");
+    if (!host) return;
+    createRoot(host).render(react_shim_default.createElement(SheetHost));
+  } catch (e) {}
+})();
 
 function DriveAccount({}) {
   const h = react_shim_default.createElement;
@@ -31392,17 +31475,11 @@ function App() {
   const before = dayList[1] ?? null;
   const farmFeedUp = newest && before ? newest.sacks - before.sacks : null;
   const [open, setOpen] = react_shim_default.useState({ 0: true });
-  /* v271: قايمة الحساب وقايمة البحث من الهيدر */
-  const [sheet, setSheet] = react_shim_default.useState(null);
+  /* v274: القايمة بقت في روت لوحدها (SheetHost) عشان فتحها ما يعيدش رسم الصفحة */
   react_shim_default.useEffect(function () {
-    window.__qatee3Sheet = setSheet;
-    return function () { try { delete window.__qatee3Sheet; } catch (e) {} };
+    window.__qatee3OpenBarn = function (index) { setOpen({ [index]: true }); };
+    return function () { try { delete window.__qatee3OpenBarn; } catch (e) {} };
   }, []);
-  const sheetPick = function (r) {
-    setSheet(null);
-    if (r && r.barn != null) setOpen({ [r.barn]: true });
-    if (r && r.page) farmGoPage(r.page);
-  };
   const [theme, setTheme] = react_shim_default.useState(() => {
     try {
       return localStorage.getItem("farm.theme") === "night" ? "night" : "light";
@@ -31833,8 +31910,6 @@ function App() {
     /* @__PURE__ */ react_shim_default.createElement(
       "div",
       { className: "farm-page" },
-      sheet === "account" ? react_shim_default.createElement(AccountSheet, { onClose: function () { setSheet(null); } }) : null,
-      sheet === "search" ? react_shim_default.createElement(SearchSheet, { onClose: function () { setSheet(null); }, onPick: sheetPick, barns }) : null,
       /* @__PURE__ */ react_shim_default.createElement(
         "div",
         { className: "farm-account-page", dir: farmDir() },
@@ -34303,6 +34378,7 @@ function calcDayList(barns) {
 })();
 </script>
 
+<div id="farmSheetHost"></div>
 <script>
 /* v271: صورة الحساب في الهيدر + فتح قايمة الحساب وقايمة البحث */
 (function () {
