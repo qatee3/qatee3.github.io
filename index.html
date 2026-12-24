@@ -5204,13 +5204,27 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
     try { localStorage.setItem(DEVICE_KEY, made); } catch (e) {}
     return made;
   }
+  /* v296: موديل الجهاز بقى الأساسي في الشيت، والرقم القصير جنبه عشان يتفرّق بين الأجهزة اللي نفس الموديل */
+  function deviceModel() {
+    try {
+      var ua = String(navigator.userAgent || "");
+      var m = ua.match(/Android[^;]*;\s*([^;)]+?)\s*(?:Build\/|\))/i);
+      if (m && m[1]) {
+        var v = m[1].trim();
+        if (v && !/^Android$/i.test(v) && !/^wv$/i.test(v)) return v;
+      }
+    } catch (e) {}
+    return "";
+  }
   /* v153: في الشيت بندخل اسم جهاز قصير مقروء بدل الرقم الطويل */
   function deviceLabel() {
     const raw = String(deviceId())
       .replace(/^q3-/, "")
       .replace(/[^0-9a-zA-Z]/g, "");
     /* v204: اسم الجهاز ثابت عربي مهما كانت لغة الواجهة، عشان الشيت ما يعدّش نفس التليفون مرتين */
-    return "\u062C\u0647\u0627\u0632 " + (raw.slice(0, 6).toUpperCase() || "000000");
+    var tag = raw.slice(0, 6).toUpperCase() || "000000";
+    var model = deviceModel();
+    return model ? model + " \u00B7 " + tag : "\u062C\u0647\u0627\u0632 " + tag;
   }
   function appInstalled() {
     try {
@@ -5325,7 +5339,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v295';
+  var APP_VERSION = 'qatee3-v296';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
