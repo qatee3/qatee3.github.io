@@ -5107,7 +5107,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v267';
+  var APP_VERSION = 'qatee3-v268';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27439,22 +27439,21 @@ var FARM_GOOGLE_CLIENT_ID = "872513049866-j9vfmpj5ieehtgf1f5mq1aluj27oqj2i.apps.
 var FARM_DRIVE_SCOPE = "openid https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/drive.appdata";
 var FARM_DRIVE_FILE = "qatee3-backup.json";
 var FARM_GIS_SRC = "https://accounts.google.com/gsi/client";
+/* v268: توكن جوجل بقى في الذاكرة بس — مش بيتكتب في أي تخزين على الجهاز.
+   كل ما نحتاجه بنجيبه من جديد بهدوء (driveToken) من غير ما المستخدم يسجل تاني. */
+var FARM_DRIVE_TOK = null;
+/* توكن قديم من نسخة سابقة كان متحفظ على الجهاز: بنمسحه أول ما التطبيق يفتح */
+try { localStorage.removeItem("farm.gtoken"); } catch (e) {}
 function driveTokRead() {
-  try {
-    var raw = localStorage.getItem("farm.gtoken");
-    if (!raw) return null;
-    var o = JSON.parse(raw);
-    if (!o || !o.token) return null;
-    if (o.exp && Date.now() > Number(o.exp) - 60000) return null;
-    return o;
-  } catch (e) { return null; }
+  var o = FARM_DRIVE_TOK;
+  if (!o || !o.token) return null;
+  if (o.exp && Date.now() > Number(o.exp) - 60000) return null;
+  return o;
 }
 function driveTokWrite(token, seconds) {
-  try {
-    localStorage.setItem("farm.gtoken", JSON.stringify({ token: String(token), exp: Date.now() + (Number(seconds) || 3600) * 1000 }));
-  } catch (e) {}
+  FARM_DRIVE_TOK = { token: String(token), exp: Date.now() + (Number(seconds) || 3600) * 1000 };
 }
-function driveTokClear() { try { localStorage.removeItem("farm.gtoken"); } catch (e) {} }
+function driveTokClear() { FARM_DRIVE_TOK = null; }
 function driveProfileRead() {
   try {
     var raw = localStorage.getItem("farm.gprofile");
