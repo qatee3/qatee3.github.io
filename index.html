@@ -2932,7 +2932,7 @@ FARM_STRINGS.en = {
 "تم": "Done",
 "أضف عنبر": "Add house",
 "إضافة عنبر": "Add house",
-"إظهار بيانات العنبر": "Show house data",
+"اعرض العنبر": "Show the house",
 "سياسة الخصوصية": "Privacy Policy",
 "حسابك": "Your account",
 "مش داخل بحساب": "Not signed in",
@@ -2962,7 +2962,7 @@ FARM_STRINGS.en = {
 "مفيش حاجة هتتغير غير لما توافق. على الصفحة دلوقتي الأرقام هتتبدل باللي في النسخة.": "Nothing changes until you confirm. The figures on this page will be replaced by the ones in the backup.",
 "أيوه، رجّع النسخة": "Yes, restore it",
 "اترجعّت النسخة من درايف.": "The backup was restored from your Drive.",
-"إغلاق بيانات العنبر": "Close house data",
+"اطوي العنبر": "Fold the house",
 "تغيير اسم عنبر": "Rename house",
 "إجراءات خطيرة": "Dangerous actions",
 "تقرير للواتساب": "WhatsApp report",
@@ -5373,7 +5373,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v299';
+  var APP_VERSION = 'qatee3-v300';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -26193,8 +26193,8 @@ function BarnCard({
         FileButton,
         { variant: "secondary", compact: true, onClick: onToggle },
         open
-          ? farmT("\u0625\u063A\u0644\u0627\u0642 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0646\u0628\u0631")
-          : farmT("\u0625\u0638\u0647\u0627\u0631 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0646\u0628\u0631"),
+          ? farmT("اطوي العنبر")
+          : farmT("اعرض العنبر"),
       ),
     ),
     open
