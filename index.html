@@ -809,6 +809,9 @@ html[data-farm-theme=night] {
   font-size: var(--farm-fs-xs);
   color: var(--ds-ink-2);
 }
+/* v250: رابط سياسة الخصوصية */
+.farm-credit-link { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); text-decoration: underline; text-underline-offset: 2px; }
+.farm-credit-link:active { color: var(--ds-ink); }
 .farm-credit-brand {
   font-size:calc(18px * var(--farm-zoom, 1));
   font-weight: 700;
@@ -2713,6 +2716,7 @@ FARM_STRINGS.en = {
 "أضف عنبر": "Add house",
 "+ عنبر": "+ House",
 "إظهار بيانات العنبر": "Show house data",
+"سياسة الخصوصية": "Privacy Policy",
 "حسابي": "My account",
 "سجّل بحساب جوجل عشان تحفظ نسختك على درايف بتاعك، وترجّعها على أي جهاز بإذن منك.": "Sign in with Google to keep your backup in your own Drive and restore it on any device, with your permission.",
 "تسجيل الدخول بجوجل": "Sign in with Google",
@@ -3069,7 +3073,7 @@ FARM_STRINGS.en = {
 "حفظ العلف الوارد لكل العنابر": "Save incoming feed for all houses",
 "تنقل بياناتك على الكمبيوتر": "Move your data to a computer",
 "افتح نفس اللينك على الكمبيوتر، ونزّل النسخة من التليفون، وبعدين اضغط «اختار ملف النسخة» هنا في الكمبيوتر واختار الملف. نفس الملف بيرجّع العنابر وسجل التبن مع بعض.": "Open the same link on the computer, download the backup from the phone, then tap «Choose the backup file» here on the computer and pick the file. The same file brings back the houses and the hay log together.",
-"النسخة بتتنزّل على الجهاز اللي إنت عليه، ومفيش حاجة بتتبعت لأي سيرفر. ومفيش حاجة بتتستبدل على الكمبيوتر غير لما توافق على المعاينة.": "The backup is downloaded on the device you are using, and nothing is sent to any server. Nothing is replaced on the computer until you approve the preview.",
+"النسخة بتتنزّل على الجهاز اللي إنت عليه، وملف النسخة مابيتبعتش لأي سيرفر. ومفيش حاجة بتتستبدل على الكمبيوتر غير لما توافق على المعاينة.": "The backup is downloaded on the device you are using, and the backup file is not sent to any server. Nothing is replaced on the computer until you approve the preview.",
 "نزّل نسخة احتياطية": "Download a backup",
 "انسخ نص النسخة": "Copy the backup text",
 "اعرض نص النسخة": "Show the backup text",
@@ -4098,6 +4102,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   </section>
 
   <p class="foot">البيانات محفوظة على التليفون ده بس، والصفحة شغالة من غير نت.</p>
+  <p class="foot"><a href="./privacy.html" data-en="Privacy Policy" style="color:inherit;text-decoration:underline;text-underline-offset:2px">سياسة الخصوصية</a></p>
 </div>
 
 <div class="dialog" id="confirm" hidden>
@@ -5043,7 +5048,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v249';
+  var APP_VERSION = 'qatee3-v250';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27923,7 +27928,7 @@ function Backup({
       /* @__PURE__ */ react_shim_default.createElement(
         "p",
         { className: "farm-pc-line" },
-        farmT("النسخة بتتنزّل على الجهاز اللي إنت عليه، ومفيش حاجة بتتبعت لأي سيرفر. ومفيش حاجة بتتستبدل على الكمبيوتر غير لما توافق على المعاينة."),
+        farmT("النسخة بتتنزّل على الجهاز اللي إنت عليه، وملف النسخة مابيتبعتش لأي سيرفر. ومفيش حاجة بتتستبدل على الكمبيوتر غير لما توافق على المعاينة."),
       ),
     ),
     /* @__PURE__ */ react_shim_default.createElement(
@@ -32606,6 +32611,12 @@ function App() {
             copyrightYear,
           ),
           farmT(" \u0642\u0637\u064A\u0639 \xB7 \u0643\u0644 \u0627\u0644\u062D\u0642\u0648\u0642 \u0645\u062D\u0641\u0648\u0638\u0629"),
+        ),
+        /* v250: رابط سياسة الخصوصية — صغير جنب حقوق النشر، في كل الصفحات */
+        /* @__PURE__ */ react_shim_default.createElement(
+          "a",
+          { className: "farm-credit-link", href: "./privacy.html" },
+          farmT("\u0633\u064A\u0627\u0633\u0629 \u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629"),
         ),
       ),
     ),
