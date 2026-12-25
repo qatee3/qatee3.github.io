@@ -5486,8 +5486,23 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   }
   window.addEventListener('online', function () { outboxFlush(); });
 
+  /* v319: صفحة التحكم مش بتسجل مقياس جديد. أول ما تتفتح بتتأكد إن صف زيارة النهاردة
+     لكل جهاز موجود (نفس logOpen اللي بيشتغل وقت الفتح العادي) وبتفضّي الكيونة،
+     فالشيت يبقى محدّث وقت ما المالك يفتح صفحة التحكم. مفيش أي بيانات عن المزرعة. */
+  (function watchOwnerPage() {
+    function ensure() {
+      if (!document.documentElement.hasAttribute('data-farm-owner-open')) return;
+      try { logOpen(); } catch (e) {}
+      try { outboxFlush(); } catch (e) {}
+    }
+    try {
+      new MutationObserver(ensure).observe(document.documentElement, { attributes: true, attributeFilter: ['data-farm-owner-open'] });
+    } catch (e) {}
+    ensure();
+  })();
+
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v318';
+  var APP_VERSION = 'qatee3-v319';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
