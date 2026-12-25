@@ -1849,12 +1849,24 @@ html[data-farm-page="daily"] .farm-page > section:nth-of-type(3) {
 /* ---- each logged day opens and closes on its own, same bar as the barn sections ---- */
 .farm-day-folds { display: flex; flex-direction: column; gap: 6px; }
 .farm-day-folds > .farm-fold { margin-top: 0; }
-.farm-day-fold-inner { display: flex; align-items: flex-start; gap: 8px; }
-.farm-day-facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; flex: 1 1 auto; min-width: 0; }
-.farm-day-fact { font-size: var(--farm-fs-xs); line-height: 1.7; color: var(--ds-ink-2); white-space: nowrap; }
+/* v336: بيانات اليوم المفتوح كانت بخط رفيع وطالعة فوق شوية عن زراير تعديل/حذف.
+   بقت في نفس السطر معاهم، بخط أوضح وأكبر شوية، والأرقام أغمق من الكلام. */
+.farm-day-fold-inner { display: flex; align-items: center; gap: 8px; }
+.farm-day-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; flex: 1 1 0; min-width: 0; }
+.farm-day-fact {
+  font-size: calc(11.5px * var(--farm-zoom, 1));
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ds-ink-2);
+  white-space: nowrap;
+}
+.farm-day-fact bdi { font-weight: 700; color: var(--ds-ink); }
 .farm-day-fact.farm-feed-meds { display: inline-flex; align-items: center; gap: 4px; margin-top: 0; }
 .farm-day-fold-actions { display: flex; gap: 4px; align-items: center; margin-top: 0; flex: 0 0 auto; }
-html body .farm-day-fold-actions .file-button { min-height: 30px !important; padding: 3px 10px !important; font-size:calc(12px * var(--farm-zoom, 1)) !important; }
+/* v336: زراير تعديل/حذف في سطر اليوم بقت قد الزراير الصغيرة في باقي السجلات،
+   عشان تسيب مساحة للبيانات تبقى قصادها مش تحت منها */
+html body .farm-day-fold-actions .file-button { height: 26px !important; min-height: 26px !important; padding: 2px 8px !important; line-height: 1.15 !important; font-size:calc(10.5px * var(--farm-zoom, 1)) !important; }
+html body .farm-day-fold-actions { gap: 3px; }
 /* ---- barn actions: three long labelled buttons, one per row ---- */
 .farm-actions-barn { flex-direction: column; align-items: stretch; }
 .farm-actions-barn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; align-items: stretch; }
@@ -3294,6 +3306,8 @@ FARM_STRINGS.en = {
 "نوع العلف": "Feed type",
 "نافق اليوم": "Deaths today",
 "+ نوع تاني": "+ second type",
+"إضافة نوع علف آخر": "+ another feed type",
+"إضافة دواء آخر": "+ another medicine",
 "الوزن الحالي (جرام)": "Current weight (g)",
 "وزن البداية من أول يوم: ": "Starting weight from day one: ",
 "شهر": "month",
@@ -4279,6 +4293,7 @@ html[data-farm-page="archive"] .farm-page > section { display: none !important; 
 .farm-sample-stats.is-empty { color: var(--ds-ink-2); }
 .farm-sample-stats b { color: var(--ds-ink); }
 .farm-day-sample { order: 3; flex: 1 0 100%; margin: 4px 0 0; font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink-2); }
+/* v336: البيانات والزراير في سطر واحد، وسطر العينة بينزل تحت لوحده */
 .farm-day-fold-inner { flex-wrap: wrap; }
 </style>
 <style>
@@ -5618,7 +5633,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v335';
+  var APP_VERSION = 'qatee3-v337';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -21995,7 +22010,7 @@ function DayEditor({
             },
             disabled,
           },
-          showType2 ? farmT("شيل النوع التاني") : farmT("+ نوع تاني"),
+          showType2 ? farmT("شيل النوع التاني") : farmT("إضافة نوع علف آخر"),
         ),
       ),
       react_shim_default.createElement(Field, {
@@ -22497,7 +22512,7 @@ function DailyLog({
             },
             disabled,
           },
-          showType2 ? farmT("شيل النوع التاني") : farmT("+ نوع تاني"),
+          showType2 ? farmT("شيل النوع التاني") : farmT("إضافة نوع علف آخر"),
         ),
       ),
       react_shim_default.createElement(Field, {
@@ -22771,8 +22786,9 @@ function MedLog({ barn, disabled, onAdd, onRemove, onEdit }) {
         { className: "farm-med-grid-foot" },
         react_shim_default.createElement(
           FileButton,
-          { variant: "ghost", compact: true, disabled, onClick: function () { setRows(function (prev) { return prev.concat([medRowEmpty()]); }); } },
-          farmT("+ سطر"),
+          /* v337: نفس شكل مربع «إضافة نوع علف آخر» بالظبط (كان ghost من غير حدود) */
+          { variant: "secondary", compact: true, disabled, onClick: function () { setRows(function (prev) { return prev.concat([medRowEmpty()]); }); } },
+          farmT("إضافة دواء آخر"),
         ),
         react_shim_default.createElement(
           FileButton,
