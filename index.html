@@ -5483,7 +5483,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v314';
+  var APP_VERSION = 'qatee3-v315';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -25719,13 +25719,14 @@ function fcrNotice(row, barn) {
 }
 /* v306: جدول تحصين استرشادي بيتولد من تاريخ التسكين. تاريخ التسكين بيتحسب من
    أول يوم مسجل وعمره (مش محتاج خانة جديدة)، والجدول استرشادي — الطبيب هو الفيصل. */
+/* v315: جدول التحصين بقى برنامج الشركة بتاع المستخدم زي ما هو في ورقهم */
 var VACCINE_PLAN = [
-  { day: 1, name: "ماريك (في المعمل)" },
-  { day: 7, name: "نيوكاسل + التهاب شعبي (H120)" },
-  { day: 14, name: "جامبرو (IBD)" },
-  { day: 18, name: "نيوكاسل لاسوتا" },
-  { day: 21, name: "جامبرو جرعة تانية" },
-  { day: 28, name: "نيوكاسل لاسوتا (جرعة تالتة)" },
+  { day: 1, name: "يوم بالمعمل · Transmune IBD (جمبورو) + Vectormune ND (نيوكاسل) — حفن 0.2 مللي، و IB Ma5-Clone 30 + IB 4/91 — رش خشن" },
+  { day: 4, name: "4 أيام · H9ND حفن 0.5 مللي + الانفلونزا الطيور + نيوكاسل" },
+  { day: 8, name: "8–9 أيام · نيوكاسل Clone 30 + الانفلونزا الطيور H5ND حفن 0.5 مللي، ونيوكاسل 1.2 جرعة تقطير" },
+  { day: 10, name: "10–11 يوم · Bursine 2 (جمبورو) — جرعة ونص في ماء الشرب" },
+  { day: 15, name: "15–16 يوم · Avinew (نيوكاسل) — جرعة 1.7 في ماء الشرب" },
+  { day: 24, name: "24 يوم · Vaxsafe ND أو Vitapest L (حسب الحاجة) — جرعة ونص في ماء الشرب" },
 ];
 function isoPlusDays(iso, days) {
   const at = new Date(dayMs(iso));
@@ -25742,14 +25743,15 @@ function vaccineItems(barn) {
   if (!stock) return [];
   const today = todayIso();
   return VACCINE_PLAN.map(function (item) {
-    const date = isoPlusDays(stock, item.day - 1);
+    /* v315: يوم الاستلام مش بيتحسب — الشغل بيبدأ من اليوم اللي بعده */
+    const date = isoPlusDays(stock, item.day === 1 ? 0 : item.day);
     const left = Math.round((dayMs(date) - dayMs(today)) / 86400000);
     return {
       day: item.day,
       name: item.name,
       date: date,
       left: left,
-      status: left === 0 ? "today" : left < 0 ? "late" : left <= 2 ? "soon" : "later",
+      status: item.day === 1 ? "lab" : left === 0 ? "today" : left < 0 ? "late" : left <= 2 ? "soon" : "later",
     };
   });
 }
@@ -25767,7 +25769,7 @@ function VaccinePlan({ barn }) {
     react_shim_default.createElement(
       "p",
       { className: "farm-feed-note" },
-      farmTF("الجدول استرشادي، والطبيب هو الفيصل. بيتحسب من تاريخ التسكين {0}.", [fmtDate(stockingDateOf(barn))]),
+      farmTF("ده برنامج التحصين المعتمد لدورة التسمين عندك، وبيتحسب من تاريخ التسكين {0}. والطبيب هو الفيصل.", [fmtDate(stockingDateOf(barn))]),
     ),
     items.map(function (item) {
       return react_shim_default.createElement(Row, {
@@ -25776,7 +25778,9 @@ function VaccinePlan({ barn }) {
         label: farmT(item.name),
         value: fmtDate(item.date),
         note:
-          item.status === "today"
+          item.status === "lab"
+            ? farmT("اتعمل في المعمل قبل التسكين")
+            : item.status === "today"
             ? farmT("مستحق النهارده")
             : item.status === "late"
               ? farmTF("فات بقاله {0} يوم", [fmtInt(-item.left)])
