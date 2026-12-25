@@ -1,17 +1,31 @@
 /* قطيع: كاش بسيط للشل كله، فيشتغل التطبيق من غير نت بعد أول فتحة. */
-const CACHE = 'qatee3-v337';
+const CACHE = 'qatee3-v338';
 /* نسخة واحدة بس من الصفحة (مش نسختين)، والأيقونات الكبيرة بتتحفظ وقت ما تتطلب
    بدل ما تنزل كلها مع أول فتحة، عشان أول فتحة ما تشيلش داتا ومساحة على الفاضي. */
 const ASSETS = ['./index.html', './hay.html', './privacy.html', './manifest.webmanifest', './favicon-32-v3.png'];
+/* v338: الخطوط في كاش مستقل عمره ما بيتمسح مع نسخة جديدة، فالخطوط بتتنزل مرة واحدة بس
+   على الجهاز مهما نزلت نسخ بعد كده. لو الخط نفسه اتغيّر، غيّر الاسم هنا (v2). */
+const FONT_CACHE = 'qatee3-fonts-v1';
+const FONTS = ['./fonts/FarmNaskh.woff2', './fonts/FarmKufi.woff2', './fonts/FarmBism.woff2', './fonts/FarmTitle.woff2'];
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+    event.waitUntil((async () => {
+        const shell = await caches.open(CACHE);
+        await shell.addAll(ASSETS);
+        const fonts = await caches.open(FONT_CACHE);
+        await Promise.all(FONTS.map(async (url) => {
+            const hit = await fonts.match(url);
+            if (hit) return;
+            try { await fonts.add(url); } catch (err) {}
+        }));
+        await self.skipWaiting();
+    })());
 });
 
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys()
-            .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+            .then((keys) => Promise.all(keys.filter((key) => key !== CACHE && key !== FONT_CACHE).map((key) => caches.delete(key))))
             .then(() => self.clients.claim())
     );
 });
@@ -19,6 +33,22 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const request = event.request;
     if (request.method !== 'GET') return;
+    /* v338: الخطوط بتتخدم من كاش الخطوط اللي بيفضل بين النسخ، فمش بتتنزل تاني */
+    if (request.destination === 'font' || /\.woff2(\?|$)/.test(request.url)) {
+        event.respondWith(
+            caches.open(FONT_CACHE).then((cache) => cache.match(request, { ignoreSearch: true }).then((hit) => {
+                if (hit) return hit;
+                return fetch(request).then((response) => {
+                    if (response && response.ok) {
+                        const copy = response.clone();
+                        cache.put(request, copy);
+                    }
+                    return response;
+                });
+            }))
+        );
+        return;
+    }
     // ملف حالة التطبيق: من النت على طول، عمره ما يتحفظ في الكاش
     if (request.url.indexOf('status.json') !== -1) {
         event.respondWith(
