@@ -3925,7 +3925,8 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-qall-row {
   display: grid;
   /* v308: عمود الشكاير وسّع شوية عشان يستحمل زر − والرقم وزر + */
-  grid-template-columns: minmax(0, 1fr) 46px 84px 78px;
+  /* v322: الترتيب بقى العنبر | نوع العلف | شكاير | نافق — النافق راح آخر عمود */
+  grid-template-columns: minmax(0, 1fr) 78px 84px 46px;
   gap: 4px;
   align-items: center;
 }
@@ -3950,6 +3951,18 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 }
 .farm-qall-cols > span:nth-child(2),
 .farm-qall-cols > span:nth-child(4) { text-align: center; }
+/* v322: تبديل العمودين البرانيين — نوع العلف قبل شكاير، والنافق آخر حاجة.
+   بنستخدم order فالترتيب البصري بيتغير والتحكم نفسه بيفضل هو هو، والعناوين بتفضل فوق
+   تحكمها بالظبط. قسم العلف الوارد (.is-in) مش داخل في التبديل ده. */
+.farm-qall-cols:not(.is-in) > span:nth-child(1) { order: 1; }
+.farm-qall-cols:not(.is-in) > span:nth-child(4) { order: 2; }
+.farm-qall-cols:not(.is-in) > span:nth-child(3) { order: 3; }
+.farm-qall-cols:not(.is-in) > span:nth-child(2) { order: 4; }
+.farm-qall-row:not(.is-in) > .farm-qall-name { order: 1; }
+.farm-qall-row:not(.is-in) > .farm-type-chip,
+.farm-qall-row:not(.is-in) > .farm-qall-type { order: 2; }
+.farm-qall-row:not(.is-in) > .farm-qall-step { order: 3; }
+.farm-qall-row:not(.is-in) > .farm-qall-input { order: 4; }
 .farm-qall .farm-field-wide { flex-direction: row; align-items: center; gap: 8px; }
 .farm-qall .farm-field-wide .farm-field-label { flex: 0 0 auto; }
 .farm-qall .farm-field-wide .farm-date { flex: 0 0 auto; grid-template-columns: 52px 52px 72px; }
@@ -5530,7 +5543,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v321';
+  var APP_VERSION = 'qatee3-v322';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
