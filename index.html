@@ -2680,6 +2680,10 @@ FARM_STRINGS.en = {
 "معامل التحويل {0} أعلى من الطبيعي (بين 1.2 و2.5). غالبًا وزن مسجل بالكيلو بدل الجرام، أو شيكارة علف مش مسجلة.": "Feed conversion {0} is higher than normal (1.2 to 2.5). Most likely a weight logged in kg instead of grams, or a feed sack not logged.",
 "معامل التحويل {0} أقل من الطبيعي (بين 1.2 و2.5). غالبًا الوزن المسجل أكبر من الحقيقة، أو في علف مش مسجل.": "Feed conversion {0} is lower than normal (1.2 to 2.5). Most likely the logged weight is higher than real, or some feed is not logged.",
 "معامل التحويل: {0}": "Feed conversion: {0}",
+"عن {0}: {1}": "vs {0}: {1}",
+"علف {0} شيكارة": "feed {0} sacks",
+"نافق {0}": "deaths {0}",
+"أول يوم مسجل في السجل": "first day in the log",
 "آخر وزن {0} جم · {1}": "Last weight {0} g · {1}",
 "النهارده": "today",
 "من يوم": "a day ago",
@@ -5476,7 +5480,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v312';
+  var APP_VERSION = 'qatee3-v313';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -24761,6 +24765,18 @@ function buildDayReport(barns, date) {
       (farm.placed > 0 ? farmTF(" · {0}٪ من الكتاكيت", [fmtTwo((deaths / farm.placed) * 100)]) : ""),
   );
   lines.push(farmTF("علف اليوم: {0} شيكارة · {1} كيلو", [fmtSacks(sacks), fmtInt(sacks * sackKg())]));
+  /* v313: سطر «عن اليوم اللي قبله» — الفرق هو اللي بيخلي القارئ يفهم من غير ما يفتح التطبيق */
+  const dayInfo = calcDay(barns, date);
+  if (dayInfo.prevDate && dayInfo.deltaSacks !== null) {
+    const prevDeaths = dayRowsOn(barns, dayInfo.prevDate).reduce(function (sum, item) {
+      return sum + (item.day.deaths || 0);
+    }, 0);
+    const diffs = [farmTF("علف {0} شيكارة", [fmtSigned(dayInfo.deltaSacks)])];
+    if (deaths !== prevDeaths) diffs.push(farmTF("نافق {0}", [fmtSigned(deaths - prevDeaths)]));
+    lines.push(farmTF("عن {0}: {1}", [fmtDate(dayInfo.prevDate), diffs.join(" · ")]));
+  } else if (!dayInfo.prevDate) {
+    lines.push(farmT("أول يوم مسجل في السجل"));
+  }
   if (weight > 0) lines.push(farmTF("وزن المزرعة: {0} جم", [fmtWeightG(weight)]));
   if (farm.fcr !== null) lines.push(farmTF("معامل التحويل: {0}", [fmtTwo(farm.fcr)]));
   if (farm.remainingKg !== null) lines.push(farmTF("متبقي العلف: {0} كيلو", [fmtInt(farm.remainingKg)]));
