@@ -3039,6 +3039,12 @@ FARM_STRINGS.en = {
 "نسخ": "Copy",
 "مشاركة": "Share",
 "إرسال كملف إكسل": "Send as Excel file",
+"طباعة / PDF": "Print / PDF",
+"إرسال التقرير": "Send the report",
+"نسخ النص": "Copy text",
+"اتفتح اختيار الطباعة. اختار «حفظ كملف PDF».": "Print opened. Choose \"Save as PDF\".",
+"مقدرتش أفتح الطباعة. جرب تاني.": "Couldn't open printing. Try again.",
+"إغلاق المعاينة": "Close preview",
 "إرسال تقرير اليوم": "Send this day's report",
 "عدد الأجهزة المثبت عليها تطبيق قطيع": "Devices with the app installed",
 "عدد التقييمات": "Ratings",
@@ -4110,6 +4116,28 @@ html[data-farm-page="daily"] .farm-alerts { display: block; }
 .farm-report-dialog { max-width: 100%; }
 .farm-report-text { margin: 8px 0 10px; padding: 10px 12px; max-height: 46vh; overflow-y: auto; border: 1px solid var(--ds-hairline); border-radius: 10px; background: var(--farm-panel); color: var(--ds-ink); font-size: var(--farm-fs-sm); line-height: 1.8; white-space: pre-wrap; word-break: break-word; }
 .farm-report-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* v321: زر واحد «إرسال التقرير» بيفتح قايمة الخيارات — نفس اللي كان زراير، جوه قايمة واحدة */
+.farm-report-menu { flex: 1 1 100%; order: -1; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--farm-field-line); border-radius: 10px; background: var(--ds-page); box-shadow: var(--farm-sh-1, none); }
+.farm-report-menu button { width: 100%; }
+.farm-report-menu[hidden] { display: none !important; }
+/* v321: معاينة الطباعة — صفحة تقرير نضيفة من غير أي حاجة من التطبيق، والطباعة بتحفظها PDF */
+.farm-print-view { position: fixed; inset: 0; z-index: 10050; background: #fffdf9; color: #2b2320; overflow: auto; padding: 18px 16px 40px; }
+.farm-print-view[hidden] { display: none !important; }
+.farm-print-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1.5px solid #cbb9a8; }
+.farm-print-title { margin: 0; font-size: 18px; font-weight: 800; color: #2b2320; }
+.farm-print-close { flex: 0 0 auto; border: 1px solid #cbb9a8; background: #f6efe6; color: #2b2320; border-radius: 8px; padding: 7px 12px; font: inherit; font-size: 14px; }
+.farm-print-text { margin: 12px 0 0; white-space: pre-wrap; word-wrap: break-word; font-family: inherit; font-size: 15px; line-height: 1.9; color: #2b2320; }
+@media print {
+  html, body { background: #fff !important; }
+  body > *:not(.farm-print-view) { display: none !important; }
+  html, body { height: auto !important; overflow: visible !important; }
+  .farm-print-view { position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important; display: block !important; padding: 6mm 0 0 !important; overflow: visible !important; background: #fff !important; }
+  .farm-print-close { display: none !important; }
+  .farm-print-head { padding-bottom: 3mm !important; border-bottom: 1px solid #999 !important; }
+  .farm-print-title { margin: 0 0 2mm !important; font-size: 15pt !important; line-height: 1.6 !important; }
+  .farm-print-text { margin-top: 4mm !important; font-size: 11.5pt !important; line-height: 1.9 !important; }
+}
+@page { margin: 12mm; }
 .farm-report-note { margin: 8px 0 0; font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink-2); }
 
 /* v140: صفحة مقارنة العنابر */
@@ -5502,7 +5530,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v320';
+  var APP_VERSION = 'qatee3-v321';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -24527,6 +24555,53 @@ function buildFarmReport(barns) {
   });
   return lines.join("\n");
 }
+/* v321: التقرير نفسه اللي بيتصدّر إكسل بيتعرض في صفحة طباعة نضيفة، والطباعة بتحفظه PDF.
+   مفيش مكتبة PDF، ولا أي رقم بيتحسب هنا — نفس نص التقرير بالحرف. */
+function openReportPrintView(title, text) {
+  try {
+    var old = document.getElementById("farmPrintView");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var box = document.createElement("div");
+    box.id = "farmPrintView";
+    box.className = "farm-print-view";
+    box.setAttribute("dir", "rtl");
+    var head = document.createElement("div");
+    head.className = "farm-print-head";
+    var h = document.createElement("h1");
+    h.className = "farm-print-title";
+    h.textContent = String(title || "");
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "farm-print-close";
+    close.textContent = farmT("إغلاق المعاينة");
+    close.addEventListener("click", function () { removeReportPrintView(); });
+    head.appendChild(h);
+    head.appendChild(close);
+    var body = String(text || "");
+    var titleText = String(title || "").trim();
+    if (titleText && body.trim().indexOf(titleText) === 0) {
+      body = body.trim().slice(titleText.length).replace(/^[\s\u00A0]+/, "");
+    }
+    var pre = document.createElement("pre");
+    pre.className = "farm-print-text";
+    pre.textContent = body;
+    box.appendChild(head);
+    box.appendChild(pre);
+    document.body.appendChild(box);
+    var onAfter = function () { removeReportPrintView(); };
+    window.addEventListener("afterprint", onAfter);
+    setTimeout(function () {
+      try { window.print(); } catch (e) {}
+    }, 80);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+function removeReportPrintView() {
+  var box = document.getElementById("farmPrintView");
+  if (box && box.parentNode) box.parentNode.removeChild(box);
+}
 function copyReportText(text) {
   return new Promise((resolve) => {
     const fallback = () => {
@@ -24557,6 +24632,11 @@ function copyReportText(text) {
 }
 function ReportDialog({ report, onClose }) {
   const [note, setNote] = react_shim_default.useState("");
+  const [menuOpen, setMenuOpen] = react_shim_default.useState(false);
+  const pick = (fn) => () => {
+    setMenuOpen(false);
+    fn();
+  };
   const canShare = Boolean(navigator.share);
   const share = () => {
     try {
@@ -24572,6 +24652,10 @@ function ReportDialog({ report, onClose }) {
     copyReportText(report.text).then((ok) =>
       setNote(ok ? farmT("اتنسخ. الصقه في واتساب أو أي مكان.") : farmT("النسخ ما اشتغلش. علّم على النص وانسخه بإيدك.")),
     );
+  };
+  const printPdf = () => {
+    const ok = openReportPrintView(report.title, report.text);
+    setNote(ok ? farmT("اتفتح اختيار الطباعة. اختار «حفظ كملف PDF».") : farmT("مقدرتش أفتح الطباعة. جرب تاني."));
   };
   const sendFile = () => {
     if (!report.file) return;
@@ -24648,25 +24732,41 @@ function ReportDialog({ report, onClose }) {
       react_shim_default.createElement(
         "div",
         { className: "farm-report-actions" },
-        canShare
+        menuOpen
           ? react_shim_default.createElement(
-              FileButton,
-              { variant: "primary", onClick: share },
-              farmT("مشاركة"),
+              "div",
+              { className: "farm-report-menu", role: "menu" },
+              canShare
+                ? react_shim_default.createElement(
+                    FileButton,
+                    { variant: "secondary", onClick: pick(share) },
+                    farmT("مشاركة"),
+                  )
+                : null,
+              react_shim_default.createElement(
+                FileButton,
+                { variant: "secondary", onClick: pick(copy) },
+                farmT("نسخ النص"),
+              ),
+              react_shim_default.createElement(
+                FileButton,
+                { variant: "secondary", onClick: pick(printPdf) },
+                farmT("طباعة / PDF"),
+              ),
+              report.file
+                ? react_shim_default.createElement(
+                    FileButton,
+                    { variant: "secondary", onClick: pick(sendFile) },
+                    farmT("إرسال كملف إكسل"),
+                  )
+                : null,
             )
           : null,
         react_shim_default.createElement(
           FileButton,
-          { variant: canShare ? "secondary" : "primary", onClick: copy },
-          farmT("نسخ"),
+          { variant: "primary", onClick: () => setMenuOpen((open) => !open) },
+          farmT("إرسال التقرير"),
         ),
-        report.file
-          ? react_shim_default.createElement(
-              FileButton,
-              { variant: "secondary", onClick: sendFile },
-              farmT("إرسال كملف إكسل"),
-            )
-          : null,
         react_shim_default.createElement(
           FileButton,
           { variant: "ghost", onClick: onClose },
