@@ -1575,6 +1575,13 @@ html.farm-update-on .farm-pop { top: calc(var(--farm-update-h) + var(--farm-nav-
 .farm-pop-acct { top: calc(var(--farm-nav-h) + env(safe-area-inset-top, 0px) + 2px); bottom: calc(6px + env(safe-area-inset-bottom, 0px)); width: min(72vw, 280px); max-height: none; }
 html.farm-update-on .farm-pop-acct { top: calc(var(--farm-update-h) + var(--farm-nav-h) + env(safe-area-inset-top, 0px) + 2px); }
 .farm-pop-head { display: flex; align-items: center; gap: 6px; padding: 2px 2px 8px; }
+.farm-search-row { display: flex; align-items: center; gap: 6px; }
+.farm-search-row .farm-sheet-input { flex: 1 1 auto; min-width: 0; }
+.farm-search-cancel {
+  flex: 0 0 auto; min-height: 36px; padding: 0 11px; border: 1px solid var(--ds-hairline);
+  border-radius: 9px; background: var(--farm-panel); color: var(--ds-ink);
+  font-family: inherit; font-size: var(--farm-fs-xs); font-weight: 700; cursor: pointer;
+}
 /* v275: القايمة بنفس مقاس وشكل قائمة اليمين بالظبط */
 .farm-pop .farm-sheet-sec { background: transparent; border: 0; border-radius: 0; margin-bottom: 2px; overflow: visible; }
 .farm-pop .farm-sheet-sec + .farm-sheet-sec { border-top: 1px solid var(--ds-hairline); padding-top: 6px; margin-top: 6px; }
@@ -5437,7 +5444,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v308';
+  var APP_VERSION = 'qatee3-v309';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -28337,6 +28344,20 @@ function SearchPanel({ onClose, onPick }) {
   const [q, setQ] = react_shim_default.useState("");
   const ref = react_shim_default.useRef(null);
   react_shim_default.useEffect(function () { if (ref.current) { try { ref.current.focus(); } catch (e) {} } }, []);
+  /* v309: الصندوق بينزل تحت لافتة الصفحة («قطيع» والوصف) مش فوقها، ولو اللافتة
+     طويلة بيتحدد بسقف عشان الصندوق يفضل في الشاشة. */
+  const topPair = react_shim_default.useState(null);
+  const top = topPair[0];
+  const setTop = topPair[1];
+  react_shim_default.useEffect(function () {
+    try {
+      const brand = document.querySelector("header.file-header, .farm-brand");
+      if (!brand) return;
+      const rect = brand.getBoundingClientRect();
+      const room = Math.max(120, window.innerHeight - 220);
+      setTop(Math.round(Math.min(rect.bottom + 8, room)));
+    } catch (e) {}
+  }, []);
   let barns = [];
   try { barns = readBarns(JSON.parse(localStorage.getItem("farm.v1") || "{}")); } catch (e) { barns = []; }
   const query = q.trim();
@@ -28426,8 +28447,11 @@ function SearchPanel({ onClose, onPick }) {
     });
   }
   const shown = results.slice(0, 40);
-  return h("div", { className: "farm-pop", dir: "rtl", role: "dialog", "aria-modal": "false", "aria-label": "بحث" },
-    h("input", { ref: ref, className: "farm-sheet-input", type: "search", value: q, placeholder: farmT("ابحث في العنابر، الأيام، الأدوية، التبن…"), onChange: function (e) { setQ(e.target.value); } }),
+  return h("div", { className: "farm-pop", dir: "rtl", role: "dialog", "aria-modal": "false", "aria-label": "بحث", style: top ? { top: top + "px", maxHeight: "calc(100vh - " + (top + 16) + "px)" } : void 0 },
+    /* v309: زر إلغاء ظاهر جنب صندوق البحث، مش الضغط بره بس */
+    h("div", { className: "farm-search-row" },
+      h("input", { ref: ref, className: "farm-sheet-input", type: "search", value: q, placeholder: farmT("ابحث في العنابر، الأيام، الأدوية، التبن…"), onChange: function (e) { setQ(e.target.value); } }),
+      h("button", { className: "farm-search-cancel", type: "button", onClick: function () { onClose(); } }, farmT("إلغاء"))),
     query
       ? h("div", { className: "farm-sheet-sec", style: { marginTop: "8px" } },
           shown.length
