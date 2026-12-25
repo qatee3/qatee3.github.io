@@ -4027,6 +4027,23 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-qall-sep.is-toggle[aria-expanded="true"] .farm-collapse-chev { transform: rotate(180deg); }
 .farm-qall-sep { margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--ds-hairline); font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
 .farm-qall-note { margin: 0; font-size: var(--farm-fs-sm); color: var(--ds-ink-2); }
+/* v331: لمحة على السجل اللي وصلت له من البحث */
+.is-search-hit { box-shadow: 0 0 0 2px var(--ds-teal); border-radius: 10px; transition: box-shadow .25s ease; }
+
+/* v330: خانات الشكاير المستهلكة (− 0 +) وخانات النافق أكبر شوية على الموبايل.
+   الشكاير 84 ← 96 والزراير 22 ← 26 والخانة اللي في النص 34 ← 38، والنافق 46 ← 56،
+   وطول الخانات 27 ← 31. المسافات اللي اتوافق عليها زي ما هي: 2px بين نوع العلف و−،
+   و12px بين + ونافق، وكل عنوان لسه متوسّط على الخانة اللي تحته. */
+@media (max-width: 480px) {
+  .farm-qall-cols:not(.is-in),
+  .farm-qall-row:not(.is-in) { grid-template-columns: minmax(0, 1fr) 78px 96px 56px; }
+  .farm-qall-cols.is-in,
+  .farm-qall-row.is-in { grid-template-columns: minmax(0, 1fr) 78px 96px; }
+  .farm-qall-step { grid-template-columns: 26px minmax(0, 1fr) 26px; }
+  html body .farm-page .farm-qall .farm-input { height: 31px !important; min-height: 31px !important; padding: 3px 5px !important; }
+  html body .farm-page .farm-qall .farm-step { min-height: 31px; }
+  html body .farm-qall .farm-type-btn { height: 31px !important; min-height: 31px !important; }
+}
 
 /* v135: سجل الدوا والتحصين */
 .farm-feed-form.is-tight { gap: 6px; margin-top: 2px; }
@@ -5573,7 +5590,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v329';
+  var APP_VERSION = 'qatee3-v331';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -28428,8 +28445,88 @@ function farmAccountForget(email) {
     localStorage.setItem("farm.accounts", JSON.stringify(list));
   } catch (e) {}
 }
+/* v331: بعد اختيار نتيجة بحث، بنفتح السجل اللي هيشاور عليه ونوصل له في الصفحة،
+   مش بنسيب المستخدم على أول الصفحة: العنبر بيتفتح، والقسم اللي فيه السجل بيتفتح،
+   والسجل بيبان عليه لمحة. */
+function farmRevealResult(r) {
+  if (!r) return;
+  const norm = function (s) { return String(s == null ? "" : s).toLowerCase().replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه"); };
+  const nw = norm(r.match || "").trim();
+  const nfold = norm(r.fold || "").trim();
+  const all = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+  const pick = function (sel, needle, scope) {
+    if (!needle) return null;
+    return all(sel).filter(function (x) { return (!scope || scope.contains(x)) && norm(x.textContent).indexOf(needle) >= 0; })[0] || null;
+  };
+  let tries = 0;
+  const tick = function () {
+    tries += 1;
+    let el = null;
+    let waitMore = false;
+    if (r.page === "hay") {
+      const led = document.getElementById("hayLedger");
+      if (led && !led.classList.contains("is-open")) {
+        const head = document.getElementById("hayLedgerHead");
+        if (head) { try { head.click(); } catch (e) {} }
+      }
+      el = pick("#farmHayPage article.sup", nw) || led;
+    } else if (r.page === "daily" && r.barn != null) {
+      const card = all(".farm-barn")[r.barn] || null;
+      if (card) {
+        try { window.__qatee3OpenBarn && window.__qatee3OpenBarn(r.barn); } catch (e) {}
+        if (card.className.indexOf("farm-barn-open") < 0) waitMore = true;
+        if (nfold) {
+          const fold = all(".farm-fold").filter(function (f) {
+            if (!card.contains(f)) return false;
+            const t = f.querySelector(".farm-collapse-title");
+            return norm(t ? t.textContent : "").indexOf(nfold) >= 0;
+          })[0];
+          if (fold) {
+            if (fold.className.indexOf("is-closed") >= 0) {
+              const head = fold.querySelector(".farm-collapse-head");
+              if (head) { try { head.click(); } catch (e) {} }
+              waitMore = true;
+            }
+            el = fold;
+          }
+        }
+        if (!el) el = card;
+      }
+    } else if (r.page === "archive") {
+      /* الدورة في الأرشيف قابلة للفتح، فبنفتحها ونوقف عليها */
+      const fold = nw ? all(".farm-fold").filter(function (f) {
+        const t = f.querySelector(".farm-collapse-title");
+        return norm(t ? t.textContent : "").indexOf(nw) >= 0;
+      })[0] : null;
+      if (fold) {
+        if (fold.className.indexOf("is-closed") >= 0) {
+          const head = fold.querySelector(".farm-collapse-head");
+          if (head) { try { head.click(); } catch (e) {} }
+          waitMore = true;
+        }
+        el = fold;
+      } else {
+        const box = pick(".farm-arch-rows", nw);
+        el = box ? (box.parentElement || box) : null;
+      }
+    } else if (r.page === "settings") {
+      el = pick(".farm-set-row", nw);
+    }
+    if ((!el || waitMore) && tries < 22) { setTimeout(tick, 90); if (el && !waitMore) { /* keep going to settle */ } return; }
+    if (!el) return;
+    try {
+      el.scrollIntoView({ block: "center" });
+      el.classList.add("is-search-hit");
+      setTimeout(function () { try { el.classList.remove("is-search-hit"); } catch (e) {} }, 3000);
+    } catch (e) {}
+  };
+  setTimeout(tick, 60);
+}
 function farmGoPage(page) {
   try {
+    /* v331: مساعد الصفحة بقى متعرض على window من راوتر الصفحات، فالتنقل من البحث
+       مش معتمد على إن لينك القايمة موجود في الصفحة */
+    if (typeof window.__qatee3GoPage === "function") { window.__qatee3GoPage(page); return; }
     if (typeof window.setPage === "function") { window.setPage(page); return; }
     const btn = document.querySelector('.farm-drawer-link[data-page="' + page + '"]');
     if (btn) btn.click();
@@ -28630,88 +28727,141 @@ function SearchPanel({ onClose, onPick }) {
   const query = q.trim();
   const results = [];
   if (query) {
-    const norm = function (s) { return String(s == null ? "" : s).toLowerCase().replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه"); };
-    const nq = norm(query);
+    /* v331: البحث بقى كلمة كلمة مش جملة واحدة، و«ال» في أول الكلمة مش فارقة،
+       فـ«احمد علي» بيلاقي «أحمد على»، و«استلام التبن» بيلاقي صفحة «استلام تبن». */
+    const norm = function (s) {
+      return String(s == null ? "" : s).toLowerCase()
+        .replace(/[\u064B-\u0652\u0640]/g, "")
+        .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+        .replace(/[^0-9a-z\u0621-\u064A]+/g, " ").trim();
+    };
+    const stripAl = function (t) { return t.length > 3 && t.slice(0, 2) === "ال" ? t.slice(2) : t; };
+    const toks = function (s) { const n = norm(s); return n ? n.split(" ") : []; };
+    const qt = toks(query);
     const digits = query.replace(/[^\d]/g, "");
+    /* كل كلمة في البحث لازم تتلاقى في النص، و«ال» مش فارقة */
+    const hit = function (text) {
+      if (!qt.length) return false;
+      const tt = toks(text);
+      if (!tt.length) return false;
+      return qt.every(function (q1) {
+        const q2 = stripAl(q1);
+        return tt.some(function (t) { const t2 = stripAl(t); return t2.indexOf(q2) >= 0 || t.indexOf(q1) >= 0; });
+      });
+    };
+    /* كلمة زي «تبن» أو «دوا» أو «شحنة علف» بتجيب كل الصفوف من نوعها */
+    const keyword = function (words) {
+      if (!qt.length) return false;
+      const wt = toks(words);
+      return qt.every(function (q1) { const q2 = stripAl(q1); return wt.some(function (w) { return w.indexOf(q2) >= 0 || stripAl(w).indexOf(q2) >= 0; }); });
+    };
+    /* نفس النتيجة مرتين ملهاش لازمة */
+    const seen = {};
+    const push = function (r) {
+      const k = [r.kind, r.text, r.page, r.barn == null ? "" : r.barn].join("|");
+      if (seen[k]) return;
+      seen[k] = 1;
+      results.push(r);
+    };
+    /* v331: سجل التبن بقى في qatee3.hay.v1، والبحث كان لسه بيقرا qatee3.hay.ledger
+       فمكانش بيلاقي ولا مورد. بنقرا الاتنين، والتكرار بيتشال. */
+    const hayDeliveries = function () {
+      const out = [];
+      ["qatee3.hay.v1", "qatee3.hay.ledger"].forEach(function (k) {
+        try {
+          const raw = JSON.parse(localStorage.getItem(k) || "{}");
+          const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.deliveries) ? raw.deliveries : []);
+          list.forEach(function (d) { if (d && typeof d === "object") out.push(d); });
+        } catch (e) {}
+      });
+      return out;
+    };
     const fmtDate = function (d) {
       const parts = String(d || "").split("-");
       return parts.length === 3 ? parts[2] + "/" + parts[1] + "/" + parts[0] : String(d || "");
     };
     (barns || []).forEach(function (barn, bi) {
       const bname = String((barn && barn.name) || "");
-      if (norm(bname).indexOf(nq) >= 0) results.push({ kind: "عنبر", text: bname, page: "daily", barn: bi });
+      if (hit(bname)) push({ kind: "عنبر", text: bname, page: "daily", barn: bi, match: bname });
       const days = Array.isArray(barn && barn.days) ? barn.days : [];
       days.forEach(function (d) {
         const date = String((d && d.date) || "");
         const sacks = d && d.sacks != null ? String(d.sacks) : "";
-        if (norm(fmtDate(date)).indexOf(nq) >= 0 || (digits.length >= 2 && sacks === digits)) {
-          results.push({ kind: "يوم", text: bname + " · " + fmtDate(date) + (sacks ? " · " + sacks + " شيكارة" : ""), page: "daily", barn: bi });
+        if (hit(fmtDate(date)) || (digits.length >= 2 && sacks === digits)) {
+          push({ kind: "يوم", text: bname + " · " + fmtDate(date) + (sacks ? " · " + sacks + " شيكارة" : ""), page: "daily", barn: bi, match: bname, fold: "السجل اليومي" });
         }
       });
-      if (/^\d+$/.test(String(query).trim()) && Number(query) === bi + 1) results.push({ kind: "عنبر", text: bname + " · " + farmTF("العنبر رقم {0}", [bi + 1]), page: "daily", barn: bi });
+      if (/^\d+$/.test(String(query).trim()) && Number(query) === bi + 1) push({ kind: "عنبر", text: bname + " · " + farmTF("العنبر رقم {0}", [bi + 1]), page: "daily", barn: bi, match: bname });
       const meds = Array.isArray(barn && barn.meds) ? barn.meds : [];
       meds.forEach(function (m) {
         let mn = String((m && m.name) || "") + " " + String((m && m.dose) || "");
         (Array.isArray(m && m.items) ? m.items : []).forEach(function (it) { if (it && it.name) mn += " " + it.name; });
-        if (norm(mn).indexOf(nq) >= 0) results.push({ kind: "دوا", text: bname + " · " + String((m && m.name) || "") + (m.date ? " · " + fmtDate(m.date) : ""), page: "daily", barn: bi });
+        if (hit(mn) || keyword("دوا ادوية")) push({ kind: "دوا", text: bname + " · " + String((m && m.name) || "") + (m.date ? " · " + fmtDate(m.date) : ""), page: "daily", barn: bi, match: bname, fold: "الدوا والتحصين" });
       });
       (Array.isArray(barn && barn.received) ? barn.received : []).forEach(function (r) {
         const txt = String((r && r.type) || "") + " " + String((r && r.kg) || "") + " " + fmtDate((r && r.date) || "");
-        if (norm(txt).indexOf(nq) >= 0 || (digits.length >= 2 && String((r && r.kg) || "").indexOf(digits) >= 0))
-          results.push({ kind: "شحنة علف", text: bname + " · " + fmtDate((r && r.date) || "") + " · " + fmtInt((r && r.kg) || 0) + farmT(" كيلو") + ((r && r.type) ? " · " + String(r.type) : ""), page: "daily", barn: bi });
+        if (hit(txt) || keyword("شحنة علف") || (digits.length >= 2 && String((r && r.kg) || "").indexOf(digits) >= 0))
+          push({ kind: "شحنة علف", text: bname + " · " + fmtDate((r && r.date) || "") + " · " + fmtInt((r && r.kg) || 0) + farmT(" كيلو") + ((r && r.type) ? " · " + String(r.type) : ""), page: "daily", barn: bi, match: bname, fold: "العلف الوارد" });
       });
       (Array.isArray(barn && barn.sales) ? barn.sales : []).forEach(function (sl) {
         const txt = fmtDate((sl && sl.date) || "") + " " + String((sl && sl.count) || "") + " " + String((sl && sl.kg) || "");
-        if (norm(txt).indexOf(nq) >= 0 || norm("بيع فرخ").indexOf(nq) >= 0 || (digits.length >= 2 && (String((sl && sl.count) || "").indexOf(digits) >= 0 || String((sl && sl.kg) || "").indexOf(digits) >= 0)))
-          results.push({ kind: "بيع", text: bname + " · " + fmtDate((sl && sl.date) || "") + " · " + fmtInt((sl && sl.count) || 0) + farmT(" فرخ"), page: "daily", barn: bi });
+        if (hit(txt) || keyword("بيع فرخ") || (digits.length >= 2 && (String((sl && sl.count) || "").indexOf(digits) >= 0 || String((sl && sl.kg) || "").indexOf(digits) >= 0)))
+          push({ kind: "بيع", text: bname + " · " + fmtDate((sl && sl.date) || "") + " · " + fmtInt((sl && sl.count) || 0) + farmT(" فرخ"), page: "daily", barn: bi, match: bname, fold: "البيع" });
       });
-      if (norm("شحنة علف").indexOf(nq) >= 0 && (Array.isArray(barn && barn.received) ? barn.received.length : 0) > 0)
-        (barn.received || []).forEach(function (r) {
-          results.push({ kind: "شحنة علف", text: bname + " · " + fmtDate((r && r.date) || "") + " · " + fmtInt((r && r.kg) || 0) + farmT(" كيلو") + ((r && r.type) ? " · " + String(r.type) : ""), page: "daily", barn: bi });
-        });
-      if (norm("دوا").indexOf(nq) >= 0 || norm("أدوية").indexOf(nq) >= 0)
-        (Array.isArray(barn && barn.meds) ? barn.meds : []).forEach(function (m) {
-          results.push({ kind: "دوا", text: bname + " · " + String((m && m.name) || "") + (m.date ? " · " + fmtDate(m.date) : ""), page: "daily", barn: bi });
-        });
-      if (norm("تبن").indexOf(nq) >= 0) {
-        try {
-          const hayRaw = JSON.parse(localStorage.getItem("qatee3.hay.ledger") || "{}");
-          (Array.isArray(hayRaw && hayRaw.deliveries) ? hayRaw.deliveries : []).forEach(function (d) {
-            results.push({ kind: "تبن", text: String((d && d.supplier) || farmT("تبن")) + (d && d.date ? " · " + fmtDate(d.date) : ""), page: "hay" });
-          });
-        } catch (e) {}
-      }
       days.forEach(function (d) {
         const sample = Array.isArray(d && d.sample) ? d.sample : [];
         sample.forEach(function (sp) {
           const avg = sp && sp.count ? Math.round((Number(sp.total) || 0) / Number(sp.count)) : 0;
           const total = sp ? String(sp.total || "") : "";
           if (avg && (String(avg).indexOf(String(query).trim()) >= 0 || total.indexOf(String(query).trim()) >= 0 || digits.length >= 2 && (String(avg).indexOf(digits) >= 0 || total.indexOf(digits) >= 0)))
-            results.push({ kind: "وزنة", text: bname + " · " + fmtDate((d && d.date) || "") + " · " + fmtInt(avg) + farmT(" جم"), page: "daily", barn: bi });
+            push({ kind: "وزنة", text: bname + " · " + fmtDate((d && d.date) || "") + " · " + fmtInt(avg) + farmT(" جم"), page: "daily", barn: bi, match: bname, fold: "الأوزان" });
         });
       });
     });
-    try {
-      const raw = JSON.parse(localStorage.getItem("qatee3.hay.ledger") || "{}");
-      const dels = Array.isArray(raw && raw.deliveries) ? raw.deliveries : [];
-      dels.forEach(function (d) {
-        const sup = String((d && d.supplier) || "");
-        const plate = String((d && (d.plate || d.car || d.truck)) || "");
-        const txt = sup + " " + plate + " " + fmtDate((d && d.date) || "");
-        if (norm(txt).indexOf(nq) >= 0)
-          results.push({ kind: "تبن", text: (sup || farmT("تبن")) + (plate ? " · " + plate : "") + (d.date ? " · " + fmtDate(d.date) : ""), page: "hay" });
-      });
-    } catch (e) {}
+    /* v331: التبن مرة واحدة بره لوب العنابر — كان بيتكرر لكل عنبر */
+    const hayKeyword = keyword("تبن مورد توريد");
+    hayDeliveries().forEach(function (d) {
+      const sup = String((d && d.supplier) || "").trim();
+      const plate = String((d && (d.truck || d.plate || d.car)) || "").trim();
+      const date = fmtDate((d && d.date) || "");
+      const txt = [sup, plate, date, d && d.sacks, d && d.gross].filter(function (v) { return v != null && v !== ""; }).join(" ");
+      const byNum = digits.length >= 2 && (String((d && d.sacks) || "").indexOf(digits) >= 0 || String((d && d.gross) || "").indexOf(digits) >= 0);
+      if (hayKeyword || byNum || hit(txt))
+        push({ kind: "تبن", text: (sup || farmT("تبن")) + (plate ? " · " + plate : "") + (date ? " · " + date : ""), page: "hay", match: sup || plate });
+    });
     try {
       readArchive().forEach(function (row) {
         const txt = [row && row.name, row && row.barn, row && row.end, row && row.start, row && row.date].filter(Boolean).join(" ");
-        if (norm(txt).indexOf(nq) >= 0)
-          results.push({ kind: "دورة قديمة", text: String((row && (row.name || row.barn)) || farmT("دورة")) + ((row && (row.end || row.date)) ? " · " + fmtDate(row.end || row.date) : ""), page: "archive" });
+        if (hit(txt)) {
+          /* v331: الأرشيف بيعرض العنبر وتواريخ الدورة، فالسطر بيقول نفس الحاجة */
+          const span = (row && row.start && row.end) ? fmtDate(row.start) + " — " + fmtDate(row.end) : ((row && (row.end || row.date)) ? fmtDate(row.end || row.date) : "");
+          push({ kind: "دورة قديمة", text: String((row && (row.barn || row.name)) || farmT("دورة")) + (span ? " · " + span : ""), page: "archive", match: String((row && (row.barn || row.name)) || "") });
+        }
       });
     } catch (e) {}
-    [["daily", "المتابعة اليومية"], ["quick", "إدخال سريع"], ["summary", "ملخص العنابر"], ["archive", "الأرشيف"], ["hay", "استلام تبن"], ["settings", "الإعدادات"], ["backup", "النسخ الاحتياطي"], ["about", "عن التطبيق"]].forEach(function (pg) {
-      if (norm(pg[1]).indexOf(nq) >= 0) results.push({ kind: "صفحة", text: pg[1], page: pg[0] });
+    /* v331: «صفحة» نفسها مش جزء من اسم الصفحة، فبتتشال من البحث عن الصفحات */
+    const pageQt = qt.filter(function (t) { const x = stripAl(t); return x !== "صفحه" && x !== "page"; });
+    const pageHit = function (label, id) {
+      if (!pageQt.length) return false;
+      const tt = toks(label + " " + id);
+      return pageQt.every(function (q1) {
+        const q2 = stripAl(q1);
+        return tt.some(function (t) { const t2 = stripAl(t); return t2.indexOf(q2) >= 0 || t.indexOf(q1) >= 0; });
+      });
+    };
+    [["daily", "المتابعة اليومية"], ["quick", "إدخال سريع"], ["summary", "ملخص العنابر"], ["archive", "الأرشيف"], ["hay", "استلام تبن"], ["settings", "الإعدادات"], ["backup", "النسخ الاحتياطي"], ["about", "عن التطبيق"], ["ask", "اسألني"]].forEach(function (pg) {
+      if (pageHit(pg[1], pg[0])) push({ kind: "صفحة", text: pg[1], page: pg[0] });
     });
+    /* v331: إعدادات الصفحة نفسها بتتدوّر بالاسم — بنقرا عناوينها من الصفحة نفسها
+       عشان أي إعداد جديد يظهر في البحث لوحده من غير ما نكتبه هنا. */
+    try {
+      Array.prototype.slice.call(document.querySelectorAll(".farm-set-row")).forEach(function (row) {
+        const lab = row.querySelector(".farm-set-label");
+        const label = lab ? String(lab.textContent || "").trim() : "";
+        if (!label) return;
+        if (hit(label) || hit(row.textContent)) push({ kind: "إعداد", text: label, page: "settings", match: label });
+      });
+    } catch (e) {}
   }
   const shown = results.slice(0, 40);
   return h("div", { className: "farm-pop", dir: "rtl", role: "dialog", "aria-modal": "false", "aria-label": "بحث", style: top ? { top: top + "px", maxHeight: "calc(100vh - " + (top + 16) + "px)" } : void 0 },
@@ -28731,6 +28881,9 @@ function SearchPanel({ onClose, onPick }) {
       : h("p", { className: "farm-sheet-hint" }, farmT("اكتب اسم عنبر، تاريخ يوم، اسم دوا، أو اسم مورد تبن.")));
 }
 
+/* v331: لما نختار نتيجة بحث بنكون بننقل لصفحة، فقفل القايمة مايقعدش يرجع في الهيستوري
+   ورا التنقل (كان بيرجع خطوتين ويفضّي الصفحة) */
+let sheetNavigating = false;
 /* v274: القايمة في روت لوحدها، عشان فتحها ما يعيدش رسم التطبيق كله (أداء أخف) */
 function SheetHost() {
   const h = react_shim_default.createElement;
@@ -28768,15 +28921,35 @@ function SheetHost() {
     try { history.pushState({ qatee3Sheet: 1 }, ""); pushed = true; } catch (err) { pushed = false; }
     return function () {
       window.removeEventListener("popstate", onPop);
-      if (pushed && !closedByBack) { try { history.back(); } catch (err) {} }
+      /* v331: بنرجع خطوة بس لو خطوة القايمة لسه هي اللي فوق. لما نختار نتيجة بحث
+         ونتنقل لصفحة، خطوة الصفحة بتبقى هي اللي فوق، والرجوع كان بيلغي التنقل. */
+      if (pushed && !closedByBack && !sheetNavigating) {
+        let top = null;
+        try { top = history.state; } catch (err) {}
+        if (top && top.qatee3Sheet) { try { history.back(); } catch (err) {} }
+      }
     };
   }, [sheet]);
   if (!sheet) return null;
   const close = function () { setDrag(0); setDragX(0); setSheet(null); };
   const onPick = function (r) {
+    if (!r) return;
+    const page = r.page || "daily";
+    const targetState = page === "daily" ? { qatee3Base: 1 } : { qatee3Page: page };
+    /* v331: خطوة القايمة في الهيستوري كانت بتتشال بعد التنقل، فالرجوع بيلغي الصفحة
+       اللي اتفتحت. دلوقتي بنستبدل خطوة القايمة بخطوة الصفحة المطلوبة، وبنعرض الصفحة
+       من غير ما نضيف خطوة — فالتنقل بيثبت، والرجوع بيروح للي قبل القايمة. */
+    let hadStep = false;
+    try { hadStep = !!(history.state && history.state.qatee3Sheet); } catch (e) {}
+    if (hadStep) sheetNavigating = true;
+    if (hadStep) { try { history.replaceState(targetState, ""); } catch (e) {} }
     setSheet(null);
-    if (r && r.barn != null) { try { window.__qatee3OpenBarn && window.__qatee3OpenBarn(r.barn); } catch (e) {} }
-    if (r && r.page) farmGoPage(r.page);
+    try {
+      if (typeof window.__qatee3SetPage === "function") { window.__qatee3SetPage(page, { silent: true, keepScroll: true }); }
+      else farmGoPage(page);
+    } catch (e) { try { farmGoPage(page); } catch (e2) {} }
+    try { farmRevealResult(r); } catch (e) {}
+    sheetNavigating = false;
   };
   const touchStart = function (e) { startY.current = e.touches[0].clientY; startX.current = e.touches[0].clientX; };
   const touchMove = function (e) {
@@ -34970,6 +35143,8 @@ function calcDayList(barns) {
        الجديدة كانت بتفتح على نفس مكان الوقوف القديم. */
     if (!opts || !opts.keepScroll) farmScrollTop(0);
   }
+  /* v331: البحث محتاج ينقل لصفحة من غير ما يعتمد على الضغط على لينك القايمة */
+  try { window.__qatee3GoPage = setPage; window.__qatee3SetPage = setPage; } catch (err) {}
 
   navBtn.addEventListener("click", function () { if (isOpen()) closeDrawer(); else openDrawer(); });
   /* v235: زر «اسألني» بيفتح الصفحة من أي صفحة، والقائمة بتقفل لو كانت مفتوحة */
