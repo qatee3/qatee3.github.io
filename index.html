@@ -3947,9 +3947,12 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-qall-cols {
   font-size: var(--farm-fs-xs);
   color: var(--ds-ink-2);
-  padding: 0 2px;
+  /* v323: مفيش حشو أفقي في صف العناوين، عشان أعمدته تبقى بالظبط زي أعمدة الصفوف
+     (كان 2px يمين وشمال، وده اللي كان بيزح العناوين عن خاناتها) */
+  padding: 0;
 }
 .farm-qall-cols > span:nth-child(2),
+.farm-qall-cols > span:nth-child(3),
 .farm-qall-cols > span:nth-child(4) { text-align: center; }
 /* v322: تبديل العمودين البرانيين — نوع العلف قبل شكاير، والنافق آخر حاجة.
    بنستخدم order فالترتيب البصري بيتغير والتحكم نفسه بيفضل هو هو، والعناوين بتفضل فوق
@@ -5543,7 +5546,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v322';
+  var APP_VERSION = 'qatee3-v323';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
