@@ -1569,10 +1569,18 @@ html[data-farm-page="summary"] .farm-merge-page,
 html[data-farm-page="compare"] .farm-merge-page { display: block; }
 .farm-merge-page .farm-sum-cards { display: flex; flex-direction: column; }
 .farm-merge-page > .farm-look-seg { justify-content: flex-start; margin: 4px 0 10px; }
-/* v339: ملخص العنابر — الكروت في مستطيل والجدول في مستطيل، كل واحد بعرض الشاشة وتحت بعض */
-.farm-sum-box { margin: 0 0 12px; padding: 8px; border: 1px solid var(--ds-hairline); border-radius: 12px; background: var(--farm-card); }
+/* v350: ملخص العنابر صفحة واحدة — العنوان وزرار طريقة العرض في سطر واحد، واللي مختاره بس هو اللي ظاهر
+   (مفيش كارتين تحت بعض ولا نفس الأرقام مرتين)، وكروت العنابر بقت أقرب لبعض */
+.farm-sum-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; flex-wrap: wrap; }
+.farm-sum-top > .farm-compare-title { margin: 0; }
+.farm-sum-top > .farm-look-seg { margin: 0; justify-content: flex-start; }
+.farm-sum-box { margin: 0 0 12px; padding: 0; border: 0; background: transparent; }
 .farm-sum-box .farm-compare-view { margin: 0; }
-.farm-sum-box .farm-compare-scroll { border: 0; border-radius: 8px; background: transparent; }
+.farm-merge-page .farm-sum-card { margin-top: 8px; padding: 12px; }
+.farm-merge-page .farm-sum-cards > .farm-sum-card:first-child { margin-top: 0; }
+.farm-merge-page .farm-sum-grid { gap: 6px 12px; margin-top: 8px; }
+/* v350: عدد الكتاكيت الحية بقى سطر تاني جوه خلية «الكتاكيت»، بنفس شكل وقلم الأرقام التانية، بدل شيب «حية» الطاير في العنوان */
+.farm-sum-item .v-sub { display: block; margin-top: 1px; }
 .farm-about-rate { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--ds-hairline); }
 .farm-export-title { margin: 10px 0 0; font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink-2); }
 /* v175: صف تحت الكارت — تغيير الاسم / إجراءات خطيرة / تصدير في مستطيلات متساوية */
@@ -4190,10 +4198,33 @@ html[data-farm-page="daily"] .farm-alerts { display: block; }
 .farm-compare-title { margin: 0 0 4px; font-size: calc(var(--farm-fs) + 3px); font-weight: 700; color: var(--ds-ink); }
 .farm-compare-note { margin: 0 0 10px; font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink-2); }
 .farm-compare-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--ds-hairline); border-radius: 10px; background: var(--farm-card); }
-.farm-compare-table { border-collapse: separate; border-spacing: 0; min-width: 660px; width: 100%; font-size: var(--farm-fs-xs); }
-.farm-compare-table th, .farm-compare-table td { padding: 8px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--ds-hairline); }
+.farm-compare-table { border-collapse: separate; border-spacing: 0; min-width: 1160px; width: 100%; font-size: var(--farm-fs-xs); }
+.farm-compare-table th, .farm-compare-table td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--ds-hairline); }
 .farm-compare-table thead th { font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); background: var(--farm-panel); }
 .farm-compare-table tbody tr:last-child td { border-bottom: 0; }
+/* v354: فرق وزن الفرخ عن القياسي — سطر صغير تحت الرقم جوه نفس العمود */
+.farm-compare-sub { display: block; margin-top: 2px; font-size: calc(var(--farm-fs-xs) - 1px); font-weight: 400; color: var(--ds-ink-2); }
+/* v355: عنوان العمود الطويل على سطرين — الأصل فوق والكلمة المكمّلة تحته بخط أصغر باهت */
+.farm-compare-th-sub { display: block; margin-top: 1px; font-size: calc(var(--farm-fs-xs) - 1px); font-weight: 400; color: var(--ds-ink-2); }
+/* v356: مؤشر معامل التحويل — أخضر للقليل، أصفر للمتوسط، أحمر هادي للعالي (القليل هو الأحسن) */
+:root, html[data-farm-theme="light"] {
+  --farm-fcr-good-bg: rgba(74, 124, 89, .15);  --farm-fcr-good-ink: #2c5a3c;  --farm-fcr-good-dot: #4a7c59;
+  --farm-fcr-mid-bg: rgba(176, 138, 48, .17);  --farm-fcr-mid-ink: #6a5320;   --farm-fcr-mid-dot: #b08a30;
+  --farm-fcr-bad-bg: rgba(150, 60, 50, .13);   --farm-fcr-bad-ink: #7a2f26;   --farm-fcr-bad-dot: #a2503f;
+}
+html[data-farm-theme="night"] {
+  --farm-fcr-good-bg: rgba(110, 170, 130, .20); --farm-fcr-good-ink: #b9dcc4; --farm-fcr-good-dot: #7fbf96;
+  --farm-fcr-mid-bg: rgba(200, 165, 80, .20);   --farm-fcr-mid-ink: #e6cf9b;  --farm-fcr-mid-dot: #d3b268;
+  --farm-fcr-bad-bg: rgba(190, 100, 90, .20);   --farm-fcr-bad-ink: #eeb6ad;  --farm-fcr-bad-dot: #d98b7e;
+}
+.farm-fcr { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-radius: 999px; font-weight: 700; line-height: 1.5; }
+.farm-fcr-dot { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto; background: currentColor; }
+.farm-fcr.is-good { background: var(--farm-fcr-good-bg); color: var(--farm-fcr-good-ink); }
+.farm-fcr.is-good .farm-fcr-dot { background: var(--farm-fcr-good-dot); }
+.farm-fcr.is-mid { background: var(--farm-fcr-mid-bg); color: var(--farm-fcr-mid-ink); }
+.farm-fcr.is-mid .farm-fcr-dot { background: var(--farm-fcr-mid-dot); }
+.farm-fcr.is-bad { background: var(--farm-fcr-bad-bg); color: var(--farm-fcr-bad-ink); }
+.farm-fcr.is-bad .farm-fcr-dot { background: var(--farm-fcr-bad-dot); }
 .farm-compare-table th:first-child, .farm-compare-table td:first-child { position: sticky; right: 0; z-index: 2; background: var(--farm-card); box-shadow: -1px 0 0 var(--ds-hairline); font-weight: 700; color: var(--ds-ink); }
 .farm-compare-table thead th:first-child { background: var(--farm-panel); z-index: 3; }
 .farm-compare-dash { color: var(--ds-ink-2); }
@@ -5576,7 +5607,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v349';
+  var APP_VERSION = 'qatee3-v356';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -24050,6 +24081,29 @@ function WeightSample({ barn, disabled, onSaveDay }) {
   );
 }
 
+/* v356: معامل التحويل — القليل أحسن.
+   الحدود: 1.60 أو أقل = كويس (أخضر)، من فوق 1.60 لـ 1.80 = متوسط (أصفر)، فوق 1.80 = وحش (أحمر).
+   اللون مش لوحده: جنبه نقطة، والقيمة نفسها بتفضل مكتوبة. */
+var FCR_GOOD_MAX = 1.6;
+var FCR_MID_MAX = 1.8;
+function fcrTone(value) {
+  if (value === null || value === void 0 || !isFinite(value)) return "";
+  /* اللون بيتحدد على الرقم اللي بيتعرض (منزلتين) عشان اللون يطابق الأرقام اللي قدام المستخدم */
+  var shown = Math.round(value * 100) / 100;
+  if (shown <= FCR_GOOD_MAX) return "good";
+  if (shown <= FCR_MID_MAX) return "mid";
+  return "bad";
+}
+function fcrPill(value, text) {
+  var tone = fcrTone(value);
+  if (!tone) return text;
+  return react_shim_default.createElement(
+    "span",
+    { className: "farm-fcr is-" + tone },
+    react_shim_default.createElement("span", { className: "farm-fcr-dot", "aria-hidden": "true" }),
+    text,
+  );
+}
 /* v140: كل العنابر جنب بعض في جدول واحد */
 function CompareTable({ barns }) {
   const orderOf = (name) => {
@@ -24060,6 +24114,8 @@ function CompareTable({ barns }) {
     .map((barn, index) => ({
       name: barn.name.trim() || farmTF("عنبر {0}", [index + 1]),
       row: calcBarn(barn),
+      barn: barn,
+      days: Array.isArray(barn.days) ? barn.days.length : 0,
     }))
     .sort((a, b) => {
       const na = orderOf(a.name);
@@ -24080,12 +24136,17 @@ function CompareTable({ barns }) {
   const farm = calcFarm(barns);
   const head = [
     farmT("العنبر"),
-    farmT("عدد الكتاكيت"),
     farmT("العمر (يوم)"),
+    [farmT("عدد الكتاكيت"), farmT("المستلمة")],
+    farmT("المتبقي الحي"),
     farmT("النافق ونسبته"),
+    farmT("الإعاشة"),
+    farmT("أيام مسجلة"),
     farmT("العلف المستهلك"),
     farmT("العلف المتبقي"),
+    [farmT("وزن الفراخ"), farmT("في العنبر")],
     farmT("وزن آخر يوم"),
+    farmT("الوزن القياسي"),
     farmT("معامل التحويل"),
   ];
   return react_shim_default.createElement(
@@ -24112,7 +24173,18 @@ function CompareTable({ barns }) {
               react_shim_default.createElement(
                 "th",
                 { key: position, scope: "col" },
-                label,
+                Array.isArray(label)
+                  ? react_shim_default.createElement(
+                      react_shim_default.Fragment,
+                      null,
+                      label[0],
+                      react_shim_default.createElement(
+                        "span",
+                        { className: "farm-compare-th-sub" },
+                        label[1],
+                      ),
+                    )
+                  : label,
               ),
             ),
           ),
@@ -24127,15 +24199,22 @@ function CompareTable({ barns }) {
             cells.push(
               react_shim_default.createElement(
                 "td",
-                { key: "alive" },
-                row.placed > 0 ? ltr(fmtInt(row.alive)) : dash(),
+                { key: "age" },
+                row.age > 0 ? ltr(fmtInt(row.age)) : dash(),
               ),
             );
             cells.push(
               react_shim_default.createElement(
                 "td",
-                { key: "age" },
-                row.age > 0 ? ltr(fmtInt(row.age)) : dash(),
+                { key: "alive" },
+                row.placed > 0 ? ltr(fmtInt(row.placed)) : dash(),
+              ),
+            );
+            cells.push(
+              react_shim_default.createElement(
+                "td",
+                { key: "remain" },
+                row.placed > 0 ? ltr(fmtInt(row.remainingBirds)) : dash(),
               ),
             );
             cells.push(
@@ -24159,6 +24238,22 @@ function CompareTable({ barns }) {
                   : row.dead > 0
                     ? ltr(fmtInt(row.dead))
                     : dash(),
+              ),
+            );
+            cells.push(
+              react_shim_default.createElement(
+                "td",
+                { key: "livepct" },
+                row.livabilityPct === null || row.livabilityPct === void 0
+                  ? dash()
+                  : ltr(fmtTwo(row.livabilityPct) + farmT("٪")),
+              ),
+            );
+            cells.push(
+              react_shim_default.createElement(
+                "td",
+                { key: "days" },
+                entry.days > 0 ? ltr(fmtInt(entry.days)) : dash(),
               ),
             );
             cells.push(
@@ -24194,6 +24289,20 @@ function CompareTable({ barns }) {
             cells.push(
               react_shim_default.createElement(
                 "td",
+                { key: "bkg" },
+                row.birdsKg === null || row.birdsKg === void 0
+                  ? dash()
+                  : react_shim_default.createElement(
+                      react_shim_default.Fragment,
+                      null,
+                      ltr((Math.round(row.birdsKg * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })),
+                      farmT(" كيلو"),
+                    ),
+              ),
+            );
+            cells.push(
+              react_shim_default.createElement(
+                "td",
                 { key: "weight" },
                 row.followW > 0
                   ? react_shim_default.createElement(
@@ -24205,11 +24314,28 @@ function CompareTable({ barns }) {
                   : dash(),
               ),
             );
+            /* v354: الوزن القياسي المتوقع للفرخ في نفس العمر — من نفس منحنى السلالة المستخدم في كارت العنبر */
+            cells.push(
+              react_shim_default.createElement(
+                "td",
+                { key: "bench" },
+                (function () {
+                  const bench = benchCompare(row.followW, row.age, entry.barn);
+                  if (!bench) return dash();
+                  return react_shim_default.createElement(
+                    react_shim_default.Fragment,
+                    null,
+                    ltr(fmtInt(bench.standard)),
+                    farmT(" جم"),
+                  );
+                })(),
+              ),
+            );
             cells.push(
               react_shim_default.createElement(
                 "td",
                 { key: "fcr" },
-                row.fcr === null ? dash() : ltr(fmtTwo(row.fcr)),
+                row.fcr === null ? dash() : fcrPill(row.fcr, ltr(fmtTwo(row.fcr))),
               ),
             );
             return react_shim_default.createElement(
@@ -24223,12 +24349,17 @@ function CompareTable({ barns }) {
                 "tr",
                 { className: "farm-compare-total" },
                 react_shim_default.createElement("td", { key: "name" }, farmT("المجموع")),
+                react_shim_default.createElement("td", { key: "age" }, dash()),
                 react_shim_default.createElement(
                   "td",
                   { key: "alive" },
-                  farm.placed > 0 ? ltr(fmtInt(farm.alive)) : dash(),
+                  farm.placed > 0 ? ltr(fmtInt(farm.placed)) : dash(),
                 ),
-                react_shim_default.createElement("td", { key: "age" }, dash()),
+                react_shim_default.createElement(
+                  "td",
+                  { key: "remain" },
+                  farm.placed > 0 ? ltr(fmtInt(farm.remainingBirds)) : dash(),
+                ),
                 react_shim_default.createElement(
                   "td",
                   { key: "dead" },
@@ -24250,6 +24381,15 @@ function CompareTable({ barns }) {
                       ? ltr(fmtInt(farm.dead))
                       : dash(),
                 ),
+                
+                react_shim_default.createElement(
+                  "td",
+                  { key: "livepct" },
+                  farm.livabilityPct === null || farm.livabilityPct === void 0
+                    ? dash()
+                    : ltr(fmtTwo(farm.livabilityPct) + farmT("٪")),
+                ),
+                react_shim_default.createElement("td", { key: "days" }, dash()),
                 react_shim_default.createElement(
                   "td",
                   { key: "feed" },
@@ -24276,11 +24416,24 @@ function CompareTable({ barns }) {
                         farmT(" شيكارة"),
                       ),
                 ),
+                react_shim_default.createElement(
+                  "td",
+                  { key: "bkg" },
+                  farm.birdsKg === null || farm.birdsKg === void 0
+                    ? dash()
+                    : react_shim_default.createElement(
+                        react_shim_default.Fragment,
+                        null,
+                        ltr((Math.round(farm.birdsKg * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })),
+                        farmT(" كيلو"),
+                      ),
+                ),
                 react_shim_default.createElement("td", { key: "weight" }, dash()),
+                react_shim_default.createElement("td", { key: "bench" }, dash()),
                 react_shim_default.createElement(
                   "td",
                   { key: "fcr" },
-                  farm.fcr === null ? dash() : ltr(fmtTwo(farm.fcr)),
+                  farm.fcr === null ? dash() : fcrPill(farm.fcr, ltr(fmtTwo(farm.fcr))),
                 ),
               )
             : null,
@@ -24289,161 +24442,15 @@ function CompareTable({ barns }) {
     ),
   );
 }
-/* v173: ملخص العنابر ومقارنة العنابر في صفحة واحدة — كروت أو جدول */
-function SummaryCards({ barns }) {
-  const pct = (value) =>
-    value === null || value === undefined ? "\u2014" : value.toFixed(2) + farmT("\u066A");
-  const n2 = (value) =>
-    value === null || value === undefined
-      ? "\u2014"
-      : (Math.round(value * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
-  const cell = (key, label, value, unit, pre) =>
-    react_shim_default.createElement(
-      "div",
-      { className: "farm-sum-item", key: key },
-      react_shim_default.createElement("span", { className: "k" }, label),
-      react_shim_default.createElement(
-        "span",
-        { className: "v" },
-        pre ? react_shim_default.createElement("span", { className: "u" }, pre + " ") : null,
-        react_shim_default.createElement("bdi", { dir: "ltr" }, value),
-        unit ? react_shim_default.createElement("span", { className: "u" }, " " + unit) : null,
-      ),
-    );
-  if (!barns.length)
-    return react_shim_default.createElement(
-      "p",
-      { className: "farm-sum-empty" },
-      farmT("\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0639\u0646\u0627\u0628\u0631."),
-    );
-  return react_shim_default.createElement(
-    "div",
-    { className: "farm-sum-cards" },
-    barns.map(function (barn, index) {
-      const row = calcBarn(barn);
-      const days = Array.isArray(barn.days) ? barn.days.length : 0;
-      const name = (barn.name || "").trim() || farmTF("\u0639\u0646\u0628\u0631 {0}", [index + 1]);
-      const tag = row.hasData ? farmT("\u0641\u064A\u0647 \u0628\u064A\u0627\u0646\u0627\u062A") : farmT("\u0644\u0633\u0647 \u0641\u0627\u0636\u064A");
-      return react_shim_default.createElement(
-        "article",
-        { className: "farm-sum-card", key: index },
-        react_shim_default.createElement(
-          "div",
-          { className: "farm-sum-card-head" },
-          react_shim_default.createElement("span", { className: "farm-sum-card-name" }, name),
-          react_shim_default.createElement(
-            "span",
-            { className: "farm-sum-card-live" },
-            farmTF("\u062D\u064A\u0629 {0}", [fmtInt(row.remainingBirds)]),
-          ),
-          react_shim_default.createElement("span", { className: "farm-sum-card-tag" }, tag),
-        ),
-        react_shim_default.createElement(
-          "div",
-          { className: "farm-sum-grid" },
-          cell("placed", farmT("\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A"), fmtInt(row.placed), farmT("\u0643\u062A\u0643\u0648\u062A")),
-          cell("dead", farmT("\u0646\u0627\u0641\u0642"), fmtInt(row.dead), pct(row.mortalityPct)),
-          cell("days", farmT("\u0623\u064A\u0627\u0645 \u0645\u0633\u062C\u0644\u0629"), fmtInt(days), farmT("\u064A\u0648\u0645")),
-          cell("feed", farmT("\u0627\u0644\u0639\u0644\u0641 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643"), n2(row.log.kg), farmT("\u0643\u062C\u0645")),
-          cell("birds", farmT("\u0648\u0632\u0646 \u0627\u0644\u0641\u0631\u0627\u062E \u0641\u064A \u0627\u0644\u0639\u0646\u0628\u0631"), n2(row.birdsKg), farmT("\u0643\u062C\u0645")),
-          cell("fcr", farmT("\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644"), n2(row.fcr), ""),
-          row.receivedKg > 0
-            ? cell(
-                "left",
-                farmT("\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0645\u0646 \u0627\u0644\u0639\u0644\u0641"),
-                n2(row.remainingKg),
-                farmT("\u0643\u062C\u0645"),
-                (Math.abs(row.remainingKg) / sackKg()).toLocaleString("en-US", { maximumFractionDigits: 1 }) + farmT(" \u0634\u064A\u0643\u0627\u0631\u0629"),
-              )
-            : null,
-          cell("live", farmT("\u0625\u0639\u0627\u0634\u0629"), pct(row.livabilityPct), ""),
-        ),
-      );
-    }),
-  );
-}
-/* v339: الكروت والجدول بقوا مستطيلين تحت بعض في ملخص العنابر، والسحب الأفقي بينقل بينهم.
-   الاتجاه: من الشمال لليمين = الجدول، ومن اليمين للشمال = الكروت.
-   لو عايز تعكس الاتجاه، غيّر الرقم في السطر اللي تحت وبس. */
-var SUM_SWIPE_DIR = 1;
-function sumBoxOf(dx) { return dx * SUM_SWIPE_DIR > 0 ? "table" : "cards"; }
-function sumInsideHScroll(node) {
-  var el = node;
-  for (var i = 0; i < 6 && el && el.nodeType === 1; i += 1) {
-    if (el.scrollWidth - el.clientWidth > 4) {
-      var ox = "";
-      try { ox = getComputedStyle(el).overflowX || ""; } catch (err) {}
-      if (ox === "auto" || ox === "scroll" || ox === "overlay") return true;
-    }
-    el = el.parentElement;
-  }
-  return false;
-}
-function sumJump(next) {
-  var host = document.querySelector('[data-sum-box="' + next + '"]');
-  var root = document.getElementById("root");
-  if (!host || !root) return;
-  var top = host.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - 8;
-  try { root.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); } catch (err) { root.scrollTop = Math.max(0, top); }
-}
+/* v353: الكروت اتشالت — ملخص العنابر بقى جدول واحد فيه كل بيانات العنبر، ومفيش زرار عرض ولا سحب */
 function CompareHouses({ barns, onFarmReport, onDayReport, onCycleFile }) {
-  const [view, setView] = react_shim_default.useState(function () {
-    try {
-      const saved = localStorage.getItem("farm.sumview");
-      if (saved === "cards" || saved === "table") return saved;
-    } catch (err) {}
-    try {
-      if (document.documentElement.getAttribute("data-farm-page") === "compare") return "table";
-    } catch (err) {}
-    /* v339: الكروت والجدول بقوا تحت بعض، والصفحة بتفتح من فوق فالمختار كروت */
-    return "cards";
-  });
-  const swipeStart = react_shim_default.useRef(null);
-  const pick = function (next) {
-    setView(next);
-    try {
-      localStorage.setItem("farm.sumview", next);
-    } catch (err) {}
-    sumJump(next);
-  };
-  const onSumTouchStart = function (event) {
-    const touch = event.touches && event.touches[0];
-    swipeStart.current = touch && !sumInsideHScroll(event.target)
-      ? { x: touch.clientX, y: touch.clientY, at: Date.now() }
-      : null;
-  };
-  const onSumTouchEnd = function (event) {
-    const start = swipeStart.current;
-    swipeStart.current = null;
-    const touch = event.changedTouches && event.changedTouches[0];
-    if (!start || !touch) return;
-    const dx = touch.clientX - start.x;
-    const dy = touch.clientY - start.y;
-    if (Date.now() - start.at > 900) return;
-    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-    pick(sumBoxOf(dx));
-  };
   return react_shim_default.createElement(
     "div",
-    { className: "farm-merge-page", dir: farmDir(), onTouchStart: onSumTouchStart, onTouchEnd: onSumTouchEnd },
+    { className: "farm-merge-page", dir: farmDir() },
     react_shim_default.createElement(
       "h2",
       { className: "farm-compare-title" },
       farmT("\u0645\u0644\u062E\u0635 \u0627\u0644\u0639\u0646\u0627\u0628\u0631"),
-    ),
-    react_shim_default.createElement(LookSeg, {
-      label: farmT("\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0639\u0631\u0636"),
-      value: view,
-      options: [
-        { v: "cards", t: farmT("\u0643\u0631\u0648\u062A") },
-        { v: "table", t: farmT("\u062C\u062F\u0648\u0644") },
-      ],
-      onChange: pick,
-    }),
-    react_shim_default.createElement(
-      "div",
-      { className: "farm-sum-box", "data-sum-box": "cards" },
-      react_shim_default.createElement(SummaryCards, { barns }),
     ),
     react_shim_default.createElement(
       "div",
@@ -27232,7 +27239,7 @@ function BarnCard({
                       tone: "plain",
                       label:
                         farmT("\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 (\u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643 \xF7 \u0627\u0644\u0644\u062D\u0645)"),
-                      value: row.fcr === null ? "\u2014" : fmtTwo(row.fcr),
+                      value: row.fcr === null ? "\u2014" : fcrPill(row.fcr, fmtTwo(row.fcr)),
                       note:
                         row.fcr === null || row.soldCount <= 0
                           ? void 0
@@ -33620,11 +33627,16 @@ function App() {
                   "span",
                   null,
                   farmT("\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 "),
-                  react_shim_default.createElement(
-                    "bdi",
-                    { dir: "ltr" },
-                    farm.fcr === null ? "\u2014" : fmtTwo(farm.fcr),
-                  ),
+                  farm.fcr === null
+                    ? "\u2014"
+                    : fcrPill(
+                        farm.fcr,
+                        react_shim_default.createElement(
+                          "bdi",
+                          { dir: "ltr" },
+                          fmtTwo(farm.fcr),
+                        ),
+                      ),
                 ),
               )
             : null,
@@ -33643,7 +33655,7 @@ function App() {
                   /* @__PURE__ */ react_shim_default.createElement(Row, {
                     tone: "plain",
                     label: farmT("إجمالي معامل التحويل"),
-                    value: farm.fcr === null ? "\u2014" : fmtTwo(farm.fcr),
+                    value: farm.fcr === null ? "\u2014" : fcrPill(farm.fcr, fmtTwo(farm.fcr)),
                     note:
                       farm.fcr === null
                         ? farmT("سجل العلف والأوزان الأول")
