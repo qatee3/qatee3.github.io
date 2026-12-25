@@ -4010,10 +4010,15 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-qall-type { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); text-align: center; line-height: 1.35; }
 .farm-qall-total { margin: 0; font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
 /* v184: العلف الوارد — نفس صفوف الإدخال السريع، بثلاث خانات بس */
+/* v329: قسم العلف الوارد بقى بنفس نظام الصف اللي فوق: نفس عرض عمود نوع العلف
+   وعمود الشكاير، ونفس المسافة 12px، والزر الظاهر لنوع العلف بيتحاذى ناحية الشكاير
+   بمسافة 2px زي فوق بالظبط، وعنوانه بيتوسّط على الزر الظاهر. */
 .farm-qall-cols.is-in,
-.farm-qall-row.is-in { grid-template-columns: minmax(0, 1fr) 66px 56px; }
+.farm-qall-row.is-in { grid-template-columns: minmax(0, 1fr) 78px 84px; }
 .farm-qall-cols.is-in > span:nth-child(2),
 .farm-qall-cols.is-in > span:nth-child(3) { text-align: center; }
+.farm-qall-row.is-in > .farm-type-chip { justify-content: flex-end; transform: translateX(-10px); }
+.farm-qall-cols.is-in > span:nth-child(2) { transform: translateX(-25.5px); }
 .farm-qall-sep.is-toggle {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   width: 100%; border: 0; border-top: 1px solid var(--ds-hairline); background: transparent;
@@ -5568,7 +5573,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v328';
+  var APP_VERSION = 'qatee3-v329';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
