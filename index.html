@@ -3039,6 +3039,7 @@ FARM_STRINGS.en = {
 "نسخ": "Copy",
 "مشاركة": "Share",
 "إرسال كملف إكسل": "Send as Excel file",
+"الشكاير المستهلكة": "Sacks used",
 "طباعة / PDF": "Print / PDF",
 "إرسال التقرير": "Send the report",
 "نسخ النص": "Copy text",
@@ -3967,6 +3968,15 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-qall-row:not(.is-in) > .farm-qall-type { order: 2; }
 .farm-qall-row:not(.is-in) > .farm-qall-step { order: 3; }
 .farm-qall-row:not(.is-in) > .farm-qall-input { order: 4; }
+/* v325: خانات نوع العلف وعنوانها يزحوا شمال حبة، يقربوا من زر − بتاع الشكاير
+   بمسافة 7px (كانت 12) — مش لازقين، والباقي زي ما هو. التحريك بصري، فالأعمدة نفسها
+   ما اتغيرتش والشكاير لسه متوسطة تحت عنوانها. */
+.farm-qall-cols:not(.is-in) > span:nth-child(4),
+.farm-qall-row:not(.is-in) > .farm-type-chip,
+.farm-qall-row:not(.is-in) > .farm-qall-type { transform: translateX(-5px); }
+/* v325: «الشكاير المستهلكة» أطول من عمود الشكاير (84px)، فبنصغر خط العنوان ده لوحده
+   ونسيبه سطر واحد، ويفضل متوسّط فوق الشكاير */
+.farm-qall-cols:not(.is-in) > .farm-qall-lab-wide { line-height: 1.25; }
 .farm-qall .farm-field-wide { flex-direction: row; align-items: center; gap: 8px; }
 .farm-qall .farm-field-wide .farm-field-label { flex: 0 0 auto; }
 .farm-qall .farm-field-wide .farm-date { flex: 0 0 auto; grid-template-columns: 52px 52px 72px; }
@@ -5547,7 +5557,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v324';
+  var APP_VERSION = 'qatee3-v325';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -30866,7 +30876,7 @@ function QuickEntry({ barns, onSaveDays, onAddFeeds, disabled }) {
       { className: "farm-qall-cols" },
       react_shim_default.createElement("span", null, farmT("العنبر")),
       react_shim_default.createElement("span", null, farmT("نافق")),
-      react_shim_default.createElement("span", null, farmT("شكاير")),
+      react_shim_default.createElement("span", { className: "farm-qall-lab-wide" }, farmT("الشكاير المستهلكة")),
       react_shim_default.createElement("span", null, farmT("نوع العلف")),
     ),
     savedCount > 0
