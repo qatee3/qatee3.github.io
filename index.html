@@ -2680,6 +2680,11 @@ FARM_STRINGS.en = {
 "معامل التحويل {0} أعلى من الطبيعي (بين 1.2 و2.5). غالبًا وزن مسجل بالكيلو بدل الجرام، أو شيكارة علف مش مسجلة.": "Feed conversion {0} is higher than normal (1.2 to 2.5). Most likely a weight logged in kg instead of grams, or a feed sack not logged.",
 "معامل التحويل {0} أقل من الطبيعي (بين 1.2 و2.5). غالبًا الوزن المسجل أكبر من الحقيقة، أو في علف مش مسجل.": "Feed conversion {0} is lower than normal (1.2 to 2.5). Most likely the logged weight is higher than real, or some feed is not logged.",
 "معامل التحويل: {0}": "Feed conversion: {0}",
+"آخر وزن {0} جم · {1}": "Last weight {0} g · {1}",
+"النهارده": "today",
+"من يوم": "a day ago",
+"من {0} يوم": "{0} days ago",
+"عليه تنبيه": "has an alert",
 "وضع شمس": "Sun mode",
 "مسجل النهارده {0} من {1}": "{0} of {1} logged today",
 "شيكارة أقل في {0}": "one sack less in {0}",
@@ -3915,6 +3920,11 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 }
 .farm-step:disabled { opacity: .4; }
 .farm-qall-saved { margin: 0 0 2px; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); font-weight: 600; }
+.farm-barn-lastw { margin: 2px 0 0; font-size: var(--farm-fs-xs); color: var(--ds-ink-3); font-weight: 600; }
+.farm-alert-dot {
+  display: inline-block; width: 7px; height: 7px; margin-inline-start: 6px;
+  border-radius: 50%; background: var(--danger); vertical-align: middle;
+}
 .farm-qall-row.is-saved .farm-qall-name { color: var(--ds-ink-3); }
 .farm-qall-cols {
   font-size: var(--farm-fs-xs);
@@ -5460,7 +5470,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v310';
+  var APP_VERSION = 'qatee3-v311';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -26388,6 +26398,12 @@ function BarnCard({
   const [clearAsk, setClearAsk] = react_shim_default.useState(false);
   const followW = row.followW;
   const startW = row.startW;
+  /* v311: آخر وزن وتاريخه في رأس الكارت، وعنبر عليه تنبيه بياخد نقطة حمرا */
+  const lastWeigh = latestWeightOf(barn);
+  const lastWeighDays = lastWeigh
+    ? Math.max(0, Math.round((dayMs(todayIso()) - dayMs(lastWeigh.date)) / 86400000))
+    : null;
+  const barnAlerts = buildAlerts([barn], window.__FARM_LOOK || {}).length;
   const summaryBits = [];
   if (row.placed > 0)
     summaryBits.push(farmTF("{0} كتكوت", [fmtInt(row.placed)]));
@@ -26545,6 +26561,12 @@ function BarnCard({
           "h3",
           { className: "farm-barn-title" },
           name,
+          barnAlerts > 0
+            ? /* @__PURE__ */ react_shim_default.createElement("span", {
+                className: "farm-alert-dot",
+                "aria-label": farmT("عليه تنبيه"),
+              })
+            : null,
         ),
         /* @__PURE__ */ react_shim_default.createElement(
           "p",
@@ -26555,6 +26577,20 @@ function BarnCard({
               )
             : summary,
         ),
+        lastWeigh
+          ? /* @__PURE__ */ react_shim_default.createElement(
+              "p",
+              { className: "farm-barn-lastw" },
+              farmTF("آخر وزن {0} جم · {1}", [
+                fmtWeightG(lastWeigh.weight),
+                lastWeighDays === 0
+                  ? farmT("النهارده")
+                  : lastWeighDays === 1
+                    ? farmT("من يوم")
+                    : farmTF("من {0} يوم", [fmtInt(lastWeighDays)]),
+              ]),
+            )
+          : null,
       ),
       /* @__PURE__ */ react_shim_default.createElement(
         FileButton,
