@@ -1184,6 +1184,7 @@ body {
 html:not([data-farm-theme=night]) {
   --ds-white: #f7f5f1;
 }
+/* v310: وضع شمس — تفاصيله تحت قواعد data-farm-fs عشان يكسبها */
 @media print {
   html {
     --ds-foreground-1: #000 !important;
@@ -2679,6 +2680,7 @@ FARM_STRINGS.en = {
 "معامل التحويل {0} أعلى من الطبيعي (بين 1.2 و2.5). غالبًا وزن مسجل بالكيلو بدل الجرام، أو شيكارة علف مش مسجلة.": "Feed conversion {0} is higher than normal (1.2 to 2.5). Most likely a weight logged in kg instead of grams, or a feed sack not logged.",
 "معامل التحويل {0} أقل من الطبيعي (بين 1.2 و2.5). غالبًا الوزن المسجل أكبر من الحقيقة، أو في علف مش مسجل.": "Feed conversion {0} is lower than normal (1.2 to 2.5). Most likely the logged weight is higher than real, or some feed is not logged.",
 "معامل التحويل: {0}": "Feed conversion: {0}",
+"وضع شمس": "Sun mode",
 "مسجل النهارده {0} من {1}": "{0} of {1} logged today",
 "شيكارة أقل في {0}": "one sack less in {0}",
 "شيكارة أكتر في {0}": "one sack more in {0}",
@@ -3556,8 +3558,10 @@ try {
     if (!isFinite(fh)) fh = 1;
     fs = Math.max(0, Math.min(3, Math.round(fs)));
     fh = Math.max(0, Math.min(3, Math.round(fh)));
+    if (look.sun === 'on') fs = Math.min(3, fs + 1);
     d.setAttribute('data-farm-fs', String(fs));
     d.setAttribute('data-farm-fh', String(fh));
+    d.setAttribute('data-farm-sun', look.sun === 'on' ? '1' : '0');
     window.__FARM_FOLDS = look.folds || 'last';
   } catch (e) {}
 })();
@@ -3624,6 +3628,18 @@ html[data-farm-fs="3"] {
   --farm-input-fs: 15px; --farm-label-fs: 14px; --farm-sub-fs: 14px; --farm-sec-head-fs: 14px;
   --farm-barn-fs: 15px; --farm-nav-fs: 14px; --farm-type-fs: 14px; --farm-quick-fs: 14px;
 }
+/* v310: وضع شمس — تباين أعلى وخلفية أنقى وخط أعرض درجة (الدرجة بتتظبط في JS
+   عن طريق data-farm-fs، فبتفضل متوافقة مع حجم الخط اللي هو اختاره). */
+html[data-farm-sun="1"]:not([data-farm-theme=night]) {
+  --ds-white: #fdfcf7;
+  --farm-surface: #fdfcf7;
+  --ds-ink-2: #2b1f1c;
+  --ds-ink-3: #453430;
+}
+html[data-farm-sun="1"] .farm-row-label,
+html[data-farm-sun="1"] .farm-sec-head,
+html[data-farm-sun="1"] .farm-collapse-title,
+html[data-farm-sun="1"] .farm-row-value { font-weight: 800; }
 
 /* حجم الخانات: ٤ درجات واسعة — 0 = 20px أصغر من القديم، 1 = 27px القديم بالظبط، 3 = 52px */
 html[data-farm-fh="0"] { --farm-input-h: 20px; --farm-quick-h: 22px; --farm-btn-h: 30px; --farm-file-h: 30px; }
@@ -5444,7 +5460,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v309';
+  var APP_VERSION = 'qatee3-v310';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -29677,6 +29693,7 @@ var copyrightYear = /* @__PURE__ */ new Date().getFullYear();
 /* ---------- v130: الإعدادات (الشكل والقراءة والتنبيهات) ---------- */
 var LOOK_DEFAULTS = {
   font: "sans",
+  sun: "off",
   scale: 2,
   fs: 1,
   fh: 1,
@@ -29729,8 +29746,12 @@ function applyLookAttrs(look) {
   var d = document.documentElement;
   if (look.font === "naskh" || look.font === "kufi") d.setAttribute("data-farm-font", look.font);
   else d.removeAttribute("data-farm-font");
-  d.setAttribute("data-farm-fs", String(Math.max(0, Math.min(3, Math.round(Number(look.fs) || 0)))));
+  /* v310: وضع شمس بيرفع الخط درجة واحدة فوق اللي اختاره، مش بدل اختياره */
+  var sizeStep = Math.max(0, Math.min(3, Math.round(Number(look.fs) || 0)));
+  if (look.sun === "on") sizeStep = Math.min(3, sizeStep + 1);
+  d.setAttribute("data-farm-fs", String(sizeStep));
   d.setAttribute("data-farm-fh", String(Math.max(0, Math.min(3, Math.round(Number(look.fh) || 0)))));
+  d.setAttribute("data-farm-sun", look.sun === "on" ? "1" : "0");
   var sackSize = Number(look.sack);
   window.__FARM_SACK = sackSize === 30 || sackSize === 10 || sackSize === 50 ? sackSize : 50;
   window.__FARM_LOOK = look;
@@ -29940,6 +29961,20 @@ function SettingsPage(props) {
             ],
             onChange: function (value) {
               setTheme(value);
+            },
+          }),
+        }),
+        react_shim_default.createElement(LookRow, {
+          label: farmT("وضع شمس"),
+          ctl: react_shim_default.createElement(LookSeg, {
+            label: farmT("وضع شمس"),
+            value: look.sun === "on" ? "on" : "off",
+            options: [
+              { v: "off", t: farmT("مقفول") },
+              { v: "on", t: farmT("مفتوح") },
+            ],
+            onChange: function (value) {
+              on("sun", value);
             },
           }),
         }),
