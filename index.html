@@ -4030,6 +4030,42 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 /* v331: لمحة على السجل اللي وصلت له من البحث */
 .is-search-hit { box-shadow: 0 0 0 2px var(--ds-teal); border-radius: 10px; transition: box-shadow .25s ease; }
 
+/* v332: شريط العنابر في المتابعة اليومية — تختار عنبر من فوق فيتفتح لوحده،
+   والباقي يبقى سطر صغير بس، فتشوف عنبر كامل من غير ما تنزل صفحة طويلة. */
+.farm-strip {
+  /* #root أصلاً بادئ من تحت الشريط العلوي (padding-top = طوله)، فاللزق من فوق
+     بيتحسب من أول المحتوى، يعني الشريط بيفضل لازق تحت الشريط العلوي بالظبط */
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex; flex-wrap: wrap; gap: 5px;
+  margin: 0 0 8px; padding: 5px 0 6px;
+  background: var(--ds-raised);
+  border-bottom: 1px solid var(--ds-hairline);
+}
+.farm-strip-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  max-width: 100%; min-height: 0;
+  padding: 4px 9px; border: 1px solid var(--ds-hairline); border-radius: 999px;
+  background: var(--farm-panel); color: var(--ds-ink-2);
+  font: inherit; font-size: var(--farm-fs-xs); font-weight: 600; line-height: 1.25;
+  cursor: pointer; white-space: nowrap;
+}
+.farm-strip-chip.is-on {
+  background: var(--ds-raised); border-color: var(--ds-ink-2); color: var(--ds-ink);
+  font-weight: 700; box-shadow: inset 0 0 0 1px var(--ds-ink-2);
+}
+.farm-strip-name { overflow: hidden; text-overflow: ellipsis; max-width: 128px; }
+/* العنابر اللي مش مفتوحة بتبقى سطر واحد صغير */
+.farm-barn.is-compact { padding: 6px 9px; border-radius: 9px; cursor: pointer; }
+.farm-barn.is-compact .farm-barn-head { gap: 8px; min-height: 0; }
+.farm-barn.is-compact .farm-barn-title { font-size: var(--farm-fs); line-height: 1.35; }
+.farm-barn.is-compact .farm-barn-summary {
+  margin: 0; font-size: var(--farm-fs-xs); line-height: 1.4; color: var(--ds-ink-2);
+  display: flex; flex-wrap: wrap; gap: 0 6px;
+}
+.farm-barn.is-compact .farm-barn-lastw { display: none; }
+
 /* v330: خانات الشكاير المستهلكة (− 0 +) وخانات النافق أكبر شوية على الموبايل.
    الشكاير 84 ← 96 والزراير 22 ← 26 والخانة اللي في النص 34 ← 38، والنافق 46 ← 56،
    وطول الخانات 27 ← 31. المسافات اللي اتوافق عليها زي ما هي: 2px بين نوع العلف و−،
@@ -5590,7 +5626,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v331';
+  var APP_VERSION = 'qatee3-v332';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -26554,10 +26590,38 @@ function BarnTrend({ barn }) {
         ),
   );
 }
+/* v332: شريط العنابر — اسم كل عنبر في زرار صغير، واللي عليه تنبيه بياخد النقطة الحمرا */
+function BarnStrip({ barns, focus, onPick }) {
+  const h = react_shim_default.createElement;
+  const look = window.__FARM_LOOK || {};
+  return h(
+    "div",
+    { className: "farm-strip", dir: farmDir(), role: "group", "aria-label": farmT("العنابر") },
+    (barns || []).map(function (barn, index) {
+      const name = String((barn && barn.name) || "").trim() || farmTF("عنبر {0}", [index + 1]);
+      let alerts = 0;
+      try { alerts = buildAlerts([barn], look).length; } catch (err) { alerts = 0; }
+      return h(
+        "button",
+        {
+          key: index,
+          type: "button",
+          className: "farm-strip-chip" + (focus === index ? " is-on" : ""),
+          "aria-pressed": focus === index ? "true" : "false",
+          onClick: () => onPick(index),
+        },
+        h("span", { className: "farm-strip-name" }, name),
+        alerts > 0 ? h("span", { className: "farm-alert-dot", "aria-label": farmT("عليه تنبيه") }) : null,
+      );
+    }),
+  );
+}
 function BarnCard({
   index,
   barn,
   open,
+  compact,
+  onFocus,
   onToggle,
   onChange,
   onSaveDay,
@@ -26766,6 +26830,57 @@ function BarnCard({
                 ),
           ],
   };
+  /* v332: العنبر اللي مش مختار بيبقى سطر واحد صغير: الاسم وأهم تلات أرقام،
+     والضغط عليه يفتحه هو ويصغّر الباقي. */
+  if (compact) {
+    const bits = [];
+    if (row.remainingBirds > 0) bits.push(farmTF("فاضل {0}", [fmtInt(row.remainingBirds)]));
+    if (shownAge > 0) bits.push(farmTF("عمر {0} يوم", [fmtInt(shownAge)]));
+    if (row.mortalityPct !== null && row.mortalityPct !== undefined)
+      bits.push(farmTF("نافق {0}\u066A", [fmtTwo(row.mortalityPct)]));
+    return /* @__PURE__ */ react_shim_default.createElement(
+      "section",
+      {
+        className: "farm-barn is-compact",
+        role: "button",
+        tabIndex: 0,
+        "aria-label": farmTF("افتح {0}", [name]),
+        onClick: onFocus,
+        onKeyDown: (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            if (onFocus) onFocus();
+          }
+        },
+      },
+      /* @__PURE__ */ react_shim_default.createElement(
+        "div",
+        { className: "farm-barn-head" },
+        /* @__PURE__ */ react_shim_default.createElement(
+          "div",
+          { className: "farm-barn-id" },
+          /* @__PURE__ */ react_shim_default.createElement(
+            "h3",
+            { className: "farm-barn-title" },
+            name,
+            barnAlerts > 0
+              ? /* @__PURE__ */ react_shim_default.createElement("span", {
+                  className: "farm-alert-dot",
+                  "aria-label": farmT("عليه تنبيه"),
+                })
+              : null,
+          ),
+          /* @__PURE__ */ react_shim_default.createElement(
+            "p",
+            { className: "farm-barn-summary" },
+            bits.length
+              ? bits.map((bit, i) => react_shim_default.createElement("span", { key: i }, bit))
+              : farmT("لسه مفيش أرقام"),
+          ),
+        ),
+      ),
+    );
+  }
   return /* @__PURE__ */ react_shim_default.createElement(
     "section",
     { className: `farm-barn${open ? " farm-barn-open" : ""}` },
@@ -32651,9 +32766,11 @@ function App() {
   const before = dayList[1] ?? null;
   const farmFeedUp = newest && before ? newest.sacks - before.sacks : null;
   const [open, setOpen] = react_shim_default.useState({ 0: true });
+  /* v332: العنبر المختار من شريط العنابر. null يعني الوضع العادي: كل عنبر زي ما هو. */
+  const [focus, setFocus] = react_shim_default.useState(null);
   /* v274: القايمة بقت في روت لوحدها (SheetHost) عشان فتحها ما يعيدش رسم الصفحة */
   react_shim_default.useEffect(function () {
-    window.__qatee3OpenBarn = function (index) { setOpen({ [index]: true }); };
+    window.__qatee3OpenBarn = function (index) { setFocus(null); setOpen({ [index]: true }); };
     return function () { try { delete window.__qatee3OpenBarn; } catch (e) {} };
   }, []);
   const [theme, setTheme] = react_shim_default.useState(() => {
@@ -33531,12 +33648,26 @@ function App() {
           collapsible: true,
           heading: barns.length ? farmTF("العنابر ({0})", [fmtInt(barns.length)]) : farmT("العنابر"),
         },
+        /* v332: شريط العنابر فوق القايمة — بيشتغل مع أي عدد عنابر وأي أسماء */
+        barns.length > 1
+          ? /* @__PURE__ */ react_shim_default.createElement(BarnStrip, {
+              barns,
+              focus,
+              onPick: (index) => {
+                if (focus === index) { setFocus(null); return; }
+                setFocus(index);
+                setOpen({ [index]: true });
+              },
+            })
+          : null,
         barns.map((barn, index) =>
           /* @__PURE__ */ react_shim_default.createElement(BarnCard, {
             key: index,
             index,
             barn,
             open: Boolean(open[index]),
+            compact: focus !== null && focus !== index && !open[index],
+            onFocus: () => { setFocus(index); setOpen({ [index]: true }); },
             onToggle: () => setOpen({ ...open, [index]: !open[index] }),
             onChange: (field, value) => update(index, field, value),
             onSaveDay: (row) => saveDay(index, row),
