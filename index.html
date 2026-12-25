@@ -1681,6 +1681,9 @@ html:not([data-farm-page="daily"]) .farm-contact { margin-top: 0; padding-top: 0
   --farm-tone-clear-ink: #3a2205;
   --farm-tone-clear-armed-bg: #d18d1c;
   --farm-tone-clear-armed-ink: #1f1103;
+  --farm-notice-bg: #e7eff5;
+  --farm-notice-line: rgba(43, 76, 102, 0.30);
+  --farm-notice-ink: #26343d;
   --farm-tone-delete-bg: #a3231a;
   --farm-tone-delete-line: #8c1d15;
   --farm-tone-delete-ink: #fdf6f0;
@@ -1704,6 +1707,9 @@ html[data-farm-theme=night] {
   --farm-tone-clear-ink: #2f1c04;
   --farm-tone-clear-armed-bg: #c9851a;
   --farm-tone-clear-armed-ink: #180f02;
+  --farm-notice-bg: #1f2a33;
+  --farm-notice-line: rgba(190, 214, 232, 0.30);
+  --farm-notice-ink: #e9e2d6;
   --farm-tone-delete-bg: #b32b20;
   --farm-tone-delete-line: #9c241a;
   --farm-tone-delete-ink: #fff6f2;
@@ -2589,6 +2595,7 @@ FARM_STRINGS.en = {
 "مدة الدورة": "Cycle length",
 "مدة الدورة: {0} يوم": "Cycle length: {0} days",
 "مسجل في ": "logged in ",
+  "تم تسجيل بيانات ": "Data logged for ",
 "مسجلة على التليفون ده": "saved on this phone",
 "مش قادر أتأكد من كلمة المرور على الجهاز ده.": "I cannot check the password on this device.",
 "مش قادر أتحقق من الإجابة على الجهاز ده.": "I cannot check the answer on this device.",
@@ -2826,6 +2833,7 @@ FARM_STRINGS.en = {
 "العنابر": "Houses",
 "المراجعة": "Review",
 "مراجعة يوم": "Day review",
+  "مراجعة الأيام المسجلة": "Review of logged days",
 "لسه ما اتسجلش النهارده": "Not recorded today yet",
 "المجموع": "Total",
 "المزرعة كلها": "Whole farm",
@@ -3072,6 +3080,9 @@ FARM_STRINGS.en = {
 "نوفمبر": "November",
 "ديسمبر": "December",
 "إغلاق": "Close",
+  "شوف العنابر": "Show the houses",
+  "اقفل": "Close",
+  "النافق عدّى الحد في {0} عنابر (الحد {1}٪).": "Deaths passed the limit in {0} houses (limit {1}%).",
 "عنبر {0}": "House {0}",
 "العنابر ({0})": "Houses ({0})",
 "قطيع": "Qatee3",
@@ -3183,6 +3194,13 @@ FARM_STRINGS.en = {
 "وزن الفراخ اللي في العنبر": "Weight of the birds in the house",
 "{0} فرخ × {1} {2}": "{0} chicks × {1} {2}",
 "الزيادة الوزنية": "Weight gain",
+  "سيارات العلف المستهلكة": "Feed trucks used",
+  "= {0} شيكارة ÷ {1} شيكارة": "= {0} sacks ÷ {1} sacks",
+  "اللحم المنتج": "Meat produced",
+  "مبيعات + وزن الفراخ الباقية": "Sales + weight of the birds left",
+  "عنابر فيها بيانات": "Houses with data",
+  "من {0} عنبر": "of {0} houses",
+  "العنابر الفاضية مش محسوبة": "Empty houses are not counted",
 "معدل النمو اليومي": "Daily growth",
 "جرام في اليوم": "g per day",
 "مؤشر الكفاءة الأوروبي (EPEF)": "European efficiency (EPEF)",
@@ -3242,6 +3260,20 @@ FARM_STRINGS.en = {
 "نوع الشحنة": "Shipment type",
 "متأكد؟ الشحنة هتتمسح": "Sure? The shipment will be deleted",
 "إجمالي الشكاير": "Total sacks",
+  "إجمالي معامل التحويل": "Total feed conversion",
+  "سجل العلف والأوزان الأول": "Log feed and weights first",
+  "إجمالي سيارات العلف الواردة": "Total feed trucks received",
+  "كل عربية = {0} شيكارة = {1} طن": "Each truck = {0} sacks = {1} tons",
+  "مسجلش شحنات لسه": "No shipments logged yet",
+  "إجمالي العلف المتبقي": "Total feed left",
+  "إجمالي الفراخ المباعة": "Total chicks sold",
+  "إجمالي وزن الفراخ المباعة": "Total sold weight (kg)",
+  "متوسط {0} جم للفرخ": "Average {0} g per chick",
+  "مفيش بيع مسجل": "No sales logged",
+  "متوسط استهلاك الفرخة": "Average feed per chick",
+  "= {0} كيلو علف ÷ {1} كتكوت حي": "= {0} kg feed ÷ {1} live chicks",
+  "من أول الدورة لحد النهاردة": "From the start of the cycle to today",
+  "الدوا": "Medicine",
 "الشكاير المتبقية بالنوع": "Sacks left by type",
 " فرخ · اتباع ": " chicks · sold ",
 "تاريخ البيع (يوم / شهر / سنة)": "Sale date (day / month / year)",
@@ -3817,7 +3849,21 @@ html.farm-update-on.farm-notice-on[data-farm-page="hay"] #farmHayPage {
   background: var(--farm-surface); color: var(--ds-ink);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
 }
-.farm-notice-card.is-warn { border-color: var(--farm-tone-clear-line); background: var(--farm-tone-clear-bg); color: var(--farm-tone-clear-ink); }
+.farm-notice-card.is-warn { border-color: var(--farm-notice-line); background: var(--farm-notice-bg); color: var(--farm-notice-ink); }
+.farm-notice-tag {
+  flex: 0 0 auto; align-self: flex-start; font-size: var(--farm-fs-xs); font-weight: 800;
+  padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; opacity: 0.9; white-space: nowrap;
+}
+.farm-notice-alert { flex-direction: column; align-items: stretch; gap: 0; }
+.farm-notice-head { display: flex; align-items: center; gap: 8px; }
+.farm-notice-list { display: flex; flex-direction: column; margin: 6px 0 0; }
+.farm-notice-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+  background: none; border: 0; padding: 6px 2px; font: inherit; font-size: var(--farm-fs-sm);
+  font-weight: 700; color: inherit; text-align: start; cursor: pointer;
+}
+.farm-notice-row + .farm-notice-row { border-top: 1px dashed currentColor; }
+.farm-notice-row:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 .farm-notice-text { flex: 1 1 auto; font-size: var(--farm-fs-sm); line-height: 1.45; font-weight: 700; }
 .farm-notice-go {
   flex: 0 0 auto; font: inherit; font-size: var(--farm-fs-xs); font-weight: 700;
@@ -5530,7 +5576,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v343';
+  var APP_VERSION = 'qatee3-v349';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -27590,9 +27636,9 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
               /* @__PURE__ */ react_shim_default.createElement(
                 "div",
                 { className: "farm-day-sub" },
-                farmT("\u0645\u0633\u062C\u0644 \u0641\u064A "),
+                farmT("تم تسجيل بيانات "),
                 fmtInt(record.lines.length),
-                farmT(" \u0639\u0646\u0628\u0631"),
+                farmT(" عنبر"),
               ),
             ),
           ),
@@ -27613,7 +27659,6 @@ function DayReview({ barns, onSaveDay, onRemoveDay }) {
               label: farmT("\u0627\u0644\u0646\u0627\u0641\u0642"),
               value: fmtInt(record.deaths),
               unit: farmT("\u0643\u062A\u0643\u0648\u062A"),
-              note: farmTF("في {0} عنبر", [fmtInt(record.lines.length)]),
             }),
             /* @__PURE__ */ react_shim_default.createElement(Row, {
               tone: "in",
@@ -32546,6 +32591,23 @@ function App() {
   const newest = dayList[0] ?? null;
   const before = dayList[1] ?? null;
   const farmFeedUp = newest && before ? newest.sacks - before.sacks : null;
+  /* v344: أرقام العلف بالتلات وحدات مع بعض (كيلو / شيكارة / طن) */
+  const farmTrucksReceived =
+    farm.receivedKg > 0 && farmTruckSacks() > 0 && sackKg() > 0
+      ? farm.receivedKg / (farmTruckSacks() * sackKg())
+      : null;
+  const feedOtherUnits = function (kg) {
+    if (feedUnitKind() === "sack") {
+      return farmTF("{0} كيلو \u00B7 {1} طن", [fmtInt(kg), fmtTons(kg)]);
+    }
+    return farmTF("{0} شيكارة \u00B7 {1} طن", [fmtSacks(kg / sackKg()), fmtTons(kg)]);
+  };
+  const feedKgSacks = function (kg) {
+    if (feedUnitKind() === "sack") {
+      return farmTF("{0} كيلو", [fmtInt(kg)]);
+    }
+    return farmTF("{0} شيكارة", [fmtSacks(kg / sackKg())]);
+  };
   const [open, setOpen] = react_shim_default.useState({});
   /* v332: العنبر المختار من شريط العنابر. null يعني الوضع العادي: كل عنبر زي ما هو. */
   const [focus, setFocus] = react_shim_default.useState(null);
@@ -33508,7 +33570,7 @@ function App() {
         Group,
         {
           label: farmT("\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629"),
-          heading: farmT("\u0645\u0631\u0627\u062C\u0639\u0629 \u064A\u0648\u0645"),
+          heading: farmT("مراجعة الأيام المسجلة"),
           collapsible: true,
           peek: (function () {
             var rows = calcDayList(barns);
@@ -33536,9 +33598,9 @@ function App() {
       /* @__PURE__ */ react_shim_default.createElement(
         Group,
         {
-          label: farmT("\u0627\u0644\u0645\u062C\u0645\u0648\u0639"),
+          label: farmT("\u0627\u0644\u062F\u0648\u0631\u0629"),
           heading:
-            farmT("\u0627\u0644\u0645\u0632\u0631\u0639\u0629 \u0643\u0644\u0647\u0627"),
+            farmT("\u062D\u0633\u0627\u0628 \u0627\u0644\u062F\u0648\u0631\u0629 \u0627\u0644\u0643\u0644\u064A"),
           collapsible: true,
           peek: farm.hasData
             ? react_shim_default.createElement(
@@ -33567,42 +33629,75 @@ function App() {
               )
             : null,
         },
-        farm.hasData
+                farm.hasData
           ? /* @__PURE__ */ react_shim_default.createElement(
               react_shim_default.Fragment,
               null,
+              /* v344: كل مجموعة بيانات في كرت لوحدها — معامل التحويل لوحده، والعلف لوحده، وهكذا */
               /* @__PURE__ */ react_shim_default.createElement(Section, {
-                title: farmT("\u0627\u0644\u0639\u0644\u0641"),
+                title: farmT("معامل التحويل"),
+                two: true,
+                rows: /* @__PURE__ */ react_shim_default.createElement(
+                  react_shim_default.Fragment,
+                  null,
+                  /* @__PURE__ */ react_shim_default.createElement(Row, {
+                    tone: "plain",
+                    label: farmT("إجمالي معامل التحويل"),
+                    value: farm.fcr === null ? "\u2014" : fmtTwo(farm.fcr),
+                    note:
+                      farm.fcr === null
+                        ? farmT("سجل العلف والأوزان الأول")
+                        : farmTF("{0} كيلو علف \u00F7 {1} كيلو لحم", [fmtInt(farm.kg), fmtOne(farm.producedKg)]),
+                  }),
+                  /* @__PURE__ */ react_shim_default.createElement(Row, {
+                    tone: "weight",
+                    label: farmT("اللحم المنتج"),
+                    value: fmtOne(farm.producedKg),
+                    unit: farmT("كيلو"),
+                    note: farmT("مبيعات + وزن الفراخ الباقية"),
+                  }),
+                ),
+              }),
+              /* @__PURE__ */ react_shim_default.createElement(Section, {
+                title: farmT("العلف"),
                 two: true,
                 rows: /* @__PURE__ */ react_shim_default.createElement(
                   react_shim_default.Fragment,
                   null,
                   /* @__PURE__ */ react_shim_default.createElement(Row, {
                     tone: "in",
+                    label: farmT("إجمالي سيارات العلف الواردة"),
+                    value: farmTrucksReceived === null ? "\u2014" : fmtTwo(farmTrucksReceived),
+                    unit: farmTrucksReceived === null ? void 0 : farmT("عربية"),
+                    note:
+                      farmTrucksReceived === null
+                        ? farmT("مسجلش شحنات لسه")
+                        : farmTF("كل عربية = {0} شيكارة = {1} طن", [fmtSacks(farmTruckSacks()), fmtTwo((farmTruckSacks() * sackKg()) / 1e3)]),
+                  }),
+                  /* @__PURE__ */ react_shim_default.createElement(Row, {
+                    tone: "eaten",
+                    label: farmT("سيارات العلف المستهلكة"),
+                    value: fmtTwo(farm.trucks),
+                    unit: farmT("عربية"),
+                    note: farmTF("= {0} شيكارة ÷ {1} شيكارة", [fmtSacks(farm.sacks), fmtSacks(farmTruckSacks())]),
+                  }),
+                  /* @__PURE__ */ react_shim_default.createElement(Row, {
+                    tone: "in",
                     label: farmT("إجمالي العلف الوارد"),
                     value: feedVal(farm.receivedKg),
                     unit: feedUnitText(),
-                    note: (farmTruckTons() > 0 ? farmTF("{0} طن · {1} عربية", [fmtTons(farm.receivedKg), fmtTwo(farm.receivedKg / (farmTruckSacks() * sackKg()))]) : farmTF("{0} طن", [fmtTons(farm.receivedKg)])),
-                    formula:
-                      feedUnitKind() === "sack"
-                        ? farmTF("= {0} كيلو ÷ 50", [fmtInt(farm.receivedKg)])
-                        : `= ${fmtTons(farm.receivedKg)} \xD7 1000`,
+                    note: feedOtherUnits(farm.receivedKg),
                   }),
                   /* @__PURE__ */ react_shim_default.createElement(Row, {
                     tone: "eaten",
                     label: farmT("إجمالي العلف المستهلك"),
                     value: feedVal(farm.kg),
                     unit: feedUnitText(),
-                    note: farmTF("{0} طن · {1} شيكارة مستهلكة", [fmtTons(farm.kg), fmtSacks(farm.sacks)]),
-                    formula:
-                      feedUnitKind() === "sack"
-                        ? farmTF("= {0} كيلو ÷ 50", [fmtInt(farm.kg)])
-                        : `= ${fmtSacks(farm.sacks)} \xD7 50`,
+                    note: feedOtherUnits(farm.kg),
                   }),
                   /* @__PURE__ */ react_shim_default.createElement(Row, {
                     tone: "left",
-                    label:
-                      farmT("\u0627\u0644\u0645\u062A\u0628\u0642\u064A \u0641\u064A \u0627\u0644\u0639\u0646\u0627\u0628\u0631"),
+                    label: farmT("إجمالي العلف المتبقي"),
                     value:
                       farm.remainingKg === null
                         ? "\u2014"
@@ -33617,46 +33712,36 @@ function App() {
                         : unitChipText(farm.remainingKg),
                     note:
                       farm.remainingKg === null
-                        ? farmT("\u0645\u062D\u062A\u0627\u062C \u0634\u062D\u0646\u0629")
-                        : farmTF("{0} طن", [fmtTons(farm.remainingKg)]),
-                    formula:
-                      farm.remainingKg === null
-                        ? void 0
-                        : `= ${feedVal(farm.receivedKg)} \u2212 ${feedVal(farm.kg)}`,
+                        ? farmT("محتاج شحنة")
+                        : void 0,
                   }),
                   farmFeedUp !== null
                     ? /* @__PURE__ */ react_shim_default.createElement(Row, {
                         tone: "up",
                         label:
-                          farmT("\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0634\u0643\u0627\u064A\u0631 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643\u0629"),
+                          farmT("زيادة الشكاير المستهلكة"),
                         value: fmtSigned(farmFeedUp),
-                        unit: farmT("\u0634\u064A\u0643\u0627\u0631\u0629"),
+                        unit: farmT("شيكارة"),
                         note: farmTF("{0} كيلو", [fmtSigned(farmFeedUp * sackKg())]),
-                        formula: `${fmtSacks(newest.sacks)} \u2212 ${fmtSacks(before.sacks)}`,
                       })
                     : null,
                   farmFeedUp !== null
                     ? /* @__PURE__ */ react_shim_default.createElement(Row, {
                         tone: "up",
                         label:
-                          farmT("\u0632\u064A\u0627\u062F\u0629 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643 \u0644\u0644\u0643\u062A\u0643\u0648\u062A"),
+                          farmT("زيادة المستهلك للكتكوت"),
                         value:
                           farm.alive > 0
                             ? fmtInt((farmFeedUp * sackKg() * 1e3) / farm.alive)
                             : "\u2014",
-                        unit: farmT("\u062C\u0631\u0627\u0645"),
-                        note: farmT("\u0639\u0644\u0649 \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A \u0627\u0644\u062D\u064A\u0629"),
-                        formula:
-                          farm.alive > 0
-                            ? `= ${fmtSigned(farmFeedUp * sackKg())} \xD7 1000 \xF7 ${fmtInt(farm.alive)}`
-                            : void 0,
+                        unit: farmT("جرام"),
+                        note: farmT("على الكتاكيت الحية"),
                       })
                     : null,
                 ),
               }),
               /* @__PURE__ */ react_shim_default.createElement(Section, {
-                title:
-                  farmT("\u0627\u0644\u0646\u0627\u0641\u0642 \u0648\u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A"),
+                title: farmT("النافق"),
                 two: true,
                 rows: /* @__PURE__ */ react_shim_default.createElement(
                   react_shim_default.Fragment,
@@ -33672,119 +33757,134 @@ function App() {
                     label: farmT("إجمالي نسبة النافق"),
                     value:
                       farm.mortalityPct === null
-                        ? "—"
+                        ? "\u2014"
                         : fmtTwo(farm.mortalityPct),
                     unit: farm.mortalityPct === null ? void 0 : "%",
                     note:
                       farm.livabilityPct === null
                         ? void 0
                         : farmTF("إعاشة {0}%", [fmtTwo(farm.livabilityPct)]),
-                    formula:
-                      farm.mortalityPct === null
-                        ? void 0
-                        : `= ${fmtInt(farm.dead)} \xF7 ${fmtInt(farm.placed)} \xD7 100`,
                   }),
+                ),
+              }),
+              /* @__PURE__ */ react_shim_default.createElement(Section, {
+                title: farmT("الكتاكيت"),
+                two: true,
+                rows: /* @__PURE__ */ react_shim_default.createElement(
+                  react_shim_default.Fragment,
+                  null,
                   /* @__PURE__ */ react_shim_default.createElement(Row, {
                     tone: "plain",
                     label:
-                      farmT("\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A"),
+                      farmT("إجمالي الكتاكيت"),
                     value: fmtInt(farm.placed),
-                    unit: farmT("\u0643\u062A\u0643\u0648\u062A"),
-                    note:
-                      farm.soldCount > 0
-                        ? farmTF("فاضل {0} فرخ", [fmtInt(farm.remainingBirds)])
-                        : void 0,
+                    unit: farmT("كتكوت"),
                   }),
                   /* @__PURE__ */ react_shim_default.createElement(Row, {
                     tone: "plain",
                     label: farmT("الكتاكيت الحية"),
                     value: fmtInt(farm.alive),
-                    unit: farmT("\u0643\u062A\u0643\u0648\u062A"),
-                    formula: `= ${fmtInt(farm.placed)} \u2212 ${fmtInt(farm.dead)}`,
+                    unit: farmT("كتكوت"),
+                    note:
+                      farm.soldCount > 0
+                        ? farmTF("فاضل {0} فرخ بعد البيع", [fmtInt(farm.remainingBirds)])
+                        : void 0,
+                  }),
+                  /* @__PURE__ */ react_shim_default.createElement(Row, {
+                    tone: "plain",
+                    label: farmT("عنابر فيها بيانات"),
+                    value: fmtInt(farm.barnsWithData),
+                    unit: farmTF("من {0}", [fmtInt(barns.length)]),
+                    note: farmT("العنابر الفاضية مش محسوبة"),
                   }),
                 ),
               }),
               /* @__PURE__ */ react_shim_default.createElement(Section, {
-                title: farmT("\u0627\u0644\u0623\u0648\u0632\u0627\u0646"),
+                title: farmT("البيع"),
                 two: true,
                 rows: /* @__PURE__ */ react_shim_default.createElement(
                   react_shim_default.Fragment,
                   null,
-                  react_shim_default.createElement(Row, {
+                  /* @__PURE__ */ react_shim_default.createElement(Row, {
+                    tone: "plain",
+                    label: farmT("إجمالي الفراخ المباعة"),
+                    value: fmtInt(farm.soldCount),
+                    unit: farmT("فرخ"),
+                    note:
+                      farm.soldCount > 0
+                        ? void 0
+                        : farmT("مفيش بيع مسجل"),
+                  }),
+                  /* @__PURE__ */ react_shim_default.createElement(Row, {
+                    tone: "weight",
+                    label: farmT("إجمالي وزن الفراخ المباعة"),
+                    value: fmtOne(farm.soldKg),
+                    unit: farmT("كيلو"),
+                    note:
+                      farm.soldCount > 0
+                        ? farmTF("متوسط {0} جم للفرخ", [fmtInt((farm.soldKg * 1e3) / farm.soldCount)])
+                        : void 0,
+                  }),
+                ),
+              }),
+              /* @__PURE__ */ react_shim_default.createElement(Section, {
+                title: farmT("متوسط استهلاك الفرخة"),
+                rows: /* @__PURE__ */ react_shim_default.createElement(Row, {
+                  tone: "plain",
+                  label: farmT("متوسط استهلاك الفرخة"),
+                  value:
+                    farm.feedPerBird === null
+                      ? "\u2014"
+                      : fmtTwo(farm.feedPerBird),
+                  unit:
+                    farm.feedPerBird === null
+                      ? void 0
+                      : farmT("كيلو"),
+                  note:
+                    farm.feedPerBird === null
+                      ? void 0
+                      : farmTF("= {0} كيلو علف \u00F7 {1} كتكوت حي", [fmtInt(farm.kg), fmtInt(farm.alive)]),
+                }),
+              }),
+              /* @__PURE__ */ react_shim_default.createElement(Section, {
+                title: farmT("الأوزان"),
+                two: true,
+                rows: /* @__PURE__ */ react_shim_default.createElement(
+                  react_shim_default.Fragment,
+                  null,
+                  /* @__PURE__ */ react_shim_default.createElement(Row, {
                     tone: "weight",
                     label: farmT("وزن الفراخ اللي في العنابر"),
                     value:
                       farm.remainingBirds === 0
                         ? farmT("مفيش كتاكيت حية")
                         : farm.birdsKg === null
-                          ? "—"
+                          ? "\u2014"
                           : fmtOne(farm.birdsKg),
                     unit: farm.remainingBirds === 0 ? void 0 : farmT("كيلو"),
                     note:
                       farm.remainingBirds === 0
                         ? farmT("سجل عدد الكتاكيت والأوزان")
                         : farmTF("{0} فرخ باقين", [fmtInt(farm.remainingBirds)]),
-                    formula:
-                      farm.remainingBirds === 0
-                        ? void 0
-                        : farmTF("= مجموع (فاضل كل عنبر × وزنه)", []),
+                  }),
+                  /* @__PURE__ */ react_shim_default.createElement(Row, {
+                    tone: "weight",
+                    label: farmT("الزيادة الوزنية"),
+                    value: fmtOne(farm.gainKg),
+                    unit: farmT("كيلو"),
+                    note: farmT("من أول الدورة لحد النهاردة"),
                   }),
                 ),
               }),
               /* @__PURE__ */ react_shim_default.createElement(Section, {
-                title:
-                  farmT("\u062D\u0633\u0627\u0628 \u0627\u0644\u062F\u0648\u0631\u0629 \u0627\u0644\u0643\u0644\u064A"),
-                two: true,
-                rows: /* @__PURE__ */ react_shim_default.createElement(
-                  react_shim_default.Fragment,
-                  null,
-                  /* @__PURE__ */ react_shim_default.createElement(Row, {
-                    tone: "plain",
-                    label:
-                      farmTruckSacks() > 0 ? farmTF("\u0628\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643\u0629 ({0} \u0634\u064A\u0643\u0627\u0631\u0629)", [fmtSacks(farmTruckSacks())]) : farmT("\u0627\u0644\u0639\u0631\u0628\u064A\u0627\u062A"),
-                    value: fmtTwo(farm.trucks),
-                    unit: farmT("\u0639\u0631\u0628\u064A\u0629"),
-                    formula: farmTruckSacks() > 0 ? `= ${fmtSacks(farm.sacks)} \xF7 ${fmtSacks(farmTruckSacks())}` : "",
-                  }),
-                  /* @__PURE__ */ react_shim_default.createElement(Row, {
-                    tone: "plain",
-                    label: farmT("إجمالي معامل التحويل (المستهلك ÷ اللحم)"),
-                    value: farm.fcr === null ? "\u2014" : fmtTwo(farm.fcr),
-                    note:
-                      farm.fcr === null || farm.soldCount <= 0
-                        ? void 0
-                        : farmTF("{0} كيلو اتباع + {1} فرخ × الوزن", [fmtInt(farm.soldKg), fmtInt(farm.remainingBirds)]),
-                    formula:
-                      farm.fcr === null
-                        ? void 0
-                        : `= ${fmtInt(farm.kg)} \xF7 ${fmtOne(farm.producedKg)}`,
-                  }),
-                  /* @__PURE__ */ react_shim_default.createElement(Row, {
-                    tone: "plain",
-                    label:
-                      farmT("\u0645\u062A\u0648\u0633\u0637 \u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643 \u0644\u0644\u0643\u062A\u0643\u0648\u062A"),
-                    value:
-                      farm.feedPerBird === null
-                        ? "\u2014"
-                        : fmtTwo(farm.feedPerBird),
-                    unit:
-                      farm.feedPerBird === null
-                        ? void 0
-                        : farmT("\u0643\u064A\u0644\u0648"),
-                    formula:
-                      farm.feedPerBird === null
-                        ? void 0
-                        : `= ${fmtInt(farm.kg)} \xF7 ${fmtInt(farm.alive)}`,
-                  }),
-                  /* @__PURE__ */ react_shim_default.createElement(Row, {
-                    tone: "plain",
-                    label:
-                      farmT("\u0623\u064A\u0627\u0645 \u0641\u064A\u0647\u0627 \u062F\u0648\u0627"),
-                    value: fmtInt(farm.medsDays),
-                    unit: farmT("\u064A\u0648\u0645"),
-                    formula: farmTF("من {0} يوم مسجل", [fmtInt(farm.loggedDays)]),
-                  }),
-                ),
+                title: farmT("الدوا"),
+                rows: /* @__PURE__ */ react_shim_default.createElement(Row, {
+                  tone: "plain",
+                  label: farmT("أيام فيها دوا"),
+                  value: fmtInt(farm.medsDays),
+                  unit: farmT("يوم"),
+                  note: farmTF("من {0} يوم مسجل", [fmtInt(farm.loggedDays)]),
+                }),
               }),
             )
           : /* @__PURE__ */ react_shim_default.createElement(
@@ -34778,7 +34878,7 @@ html body .farm-days > .farm-day-lines-head + div .farm-days-main:first-child { 
       var anyToday = false;
       for (var i = 0; i < barns.length; i += 1) if (barnStats(barns[i]).hasToday) anyToday = true;
       if (hhmm >= at && !anyToday && !dismissed("remind")) {
-        items.push({ id: "remind", text: farmT("لسه ما سجلتش يوم النهاردة. سجّل بيانات اليوم قبل ما تنسى."), go: farmT("افتح المتابعة اليومية"), page: "daily" });
+        items.push({ id: "remind", tag: farmT("تذكير"), text: farmT("لسه ما سجلتش يوم النهاردة. سجّل بيانات اليوم قبل ما تنسى."), go: farmT("افتح المتابعة اليومية"), page: "daily" });
       }
     }
     if (lk.alert === "on") {
@@ -34790,6 +34890,12 @@ html body .farm-days > .farm-day-lines-head + div .farm-days-main:first-child { 
           var name = barns[b] && barns[b].name ? String(barns[b].name) : farmT("عنبر ") + (b + 1);
           items.push({
             id: "alert" + b,
+            kind: "alert",
+            barn: b,
+            name: name,
+            pct: stat.pct,
+            limit: limit,
+            tag: farmT("تنبيه"),
             text: farmT("النافق في ") + name + farmT(" وصل ") + (Math.round(stat.pct * 100) / 100) + farmT("٪ من الكتاكيت، أكتر من الحد اللي انت حاطه (") + limit + farmT("٪)."),
             go: farmT("شوف العنبر"),
             page: "daily",
@@ -34800,40 +34906,121 @@ html body .farm-days > .farm-day-lines-head + div .farm-days-main:first-child { 
     }
     return items;
   }
+  /* v347: تنبيهات النافق بتتجمع في كارت واحد بيتفتح على العنابر بدل كارت لكل عنبر */
+  var noticesAlertOpen = false;
+  function noticeCard(item) {
+    var card = document.createElement("div");
+    card.className = "farm-notice-card" + (item.warn ? " is-warn" : "");
+    if (item.tag) {
+      var tag = document.createElement("span");
+      tag.className = "farm-notice-tag";
+      tag.textContent = item.tag;
+      card.appendChild(tag);
+    }
+    var text = document.createElement("span");
+    text.className = "farm-notice-text";
+    text.textContent = item.text;
+    var go = document.createElement("button");
+    go.type = "button";
+    go.className = "farm-notice-go";
+    go.textContent = item.go;
+    go.addEventListener("click", function () {
+      openPage(item.page);
+      markSeen(item.id);
+      render();
+    });
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "farm-notice-x";
+    close.setAttribute("aria-label", farmT("إغلاق"));
+    close.textContent = "\u2715";
+    close.addEventListener("click", function () {
+      markSeen(item.id);
+      render();
+    });
+    card.appendChild(text);
+    card.appendChild(go);
+    card.appendChild(close);
+    return card;
+  }
+  function alertGroupCard(alerts) {
+    var card = document.createElement("div");
+    card.className = "farm-notice-card is-warn farm-notice-alert";
+    var head = document.createElement("div");
+    head.className = "farm-notice-head";
+    var tag = document.createElement("span");
+    tag.className = "farm-notice-tag";
+    tag.textContent = farmT("تنبيه");
+    head.appendChild(tag);
+    var text = document.createElement("span");
+    text.className = "farm-notice-text";
+    text.textContent =
+      alerts.length === 1
+        ? alerts[0].text
+        : farmTF("النافق عدّى الحد في {0} عنابر (الحد {1}٪).", [String(alerts.length), String(alerts[0].limit)]);
+    head.appendChild(text);
+    var toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "farm-notice-go";
+    toggle.textContent = noticesAlertOpen ? farmT("اقفل") : farmT("شوف العنابر");
+    toggle.addEventListener("click", function () {
+      noticesAlertOpen = !noticesAlertOpen;
+      render();
+    });
+    head.appendChild(toggle);
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "farm-notice-x";
+    close.setAttribute("aria-label", farmT("إغلاق"));
+    close.textContent = "\u2715";
+    close.addEventListener("click", function () {
+      alerts.forEach(function (a) { markSeen(a.id); });
+      noticesAlertOpen = false;
+      render();
+    });
+    head.appendChild(close);
+    card.appendChild(head);
+    if (noticesAlertOpen) {
+      var list = document.createElement("div");
+      list.className = "farm-notice-list";
+      alerts.forEach(function (a) {
+        var row = document.createElement("button");
+        row.type = "button";
+        row.className = "farm-notice-row";
+        var nameEl = document.createElement("span");
+        nameEl.className = "farm-notice-row-name";
+        nameEl.textContent = a.name;
+        var pctEl = document.createElement("bdi");
+        pctEl.className = "farm-notice-row-pct";
+        pctEl.setAttribute("dir", "ltr");
+        pctEl.textContent = (Math.round(a.pct * 100) / 100) + farmT("٪");
+        row.appendChild(nameEl);
+        row.appendChild(pctEl);
+        row.addEventListener("click", function () {
+          openPage("daily");
+          setTimeout(function () {
+            try {
+              if (typeof window.__qatee3OpenBarn === "function") window.__qatee3OpenBarn(a.barn);
+            } catch (e) {}
+          }, 350);
+        });
+        list.appendChild(row);
+      });
+      card.appendChild(list);
+    }
+    return card;
+  }
   function render() {
     if (document.documentElement.hasAttribute("data-farm-stopped")) return;
     var items = buildNotices();
     var host = ensureBox();
     while (host.firstChild) host.removeChild(host.firstChild);
+    var alertItems = [];
     items.forEach(function (item) {
-      var card = document.createElement("div");
-      card.className = "farm-notice-card" + (item.warn ? " is-warn" : "");
-      var text = document.createElement("span");
-      text.className = "farm-notice-text";
-      text.textContent = item.text;
-      var go = document.createElement("button");
-      go.type = "button";
-      go.className = "farm-notice-go";
-      go.textContent = item.go;
-      go.addEventListener("click", function () {
-        openPage(item.page);
-        markSeen(item.id);
-        render();
-      });
-      var close = document.createElement("button");
-      close.type = "button";
-      close.className = "farm-notice-x";
-      close.setAttribute("aria-label", farmT("إغلاق"));
-      close.textContent = "\u2715";
-      close.addEventListener("click", function () {
-        markSeen(item.id);
-        render();
-      });
-      card.appendChild(text);
-      card.appendChild(go);
-      card.appendChild(close);
-      host.appendChild(card);
+      if (item.kind === "alert") { alertItems.push(item); return; }
+      host.appendChild(noticeCard(item));
     });
+    if (alertItems.length) host.appendChild(alertGroupCard(alertItems));
     var root = document.documentElement;
     if (items.length) {
       root.classList.add("farm-notice-on");
