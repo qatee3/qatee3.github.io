@@ -1569,6 +1569,10 @@ html[data-farm-page="summary"] .farm-merge-page,
 html[data-farm-page="compare"] .farm-merge-page { display: block; }
 .farm-merge-page .farm-sum-cards { display: flex; flex-direction: column; }
 .farm-merge-page > .farm-look-seg { justify-content: flex-start; margin: 4px 0 10px; }
+/* v339: ملخص العنابر — الكروت في مستطيل والجدول في مستطيل، كل واحد بعرض الشاشة وتحت بعض */
+.farm-sum-box { margin: 0 0 12px; padding: 8px; border: 1px solid var(--ds-hairline); border-radius: 12px; background: var(--farm-card); }
+.farm-sum-box .farm-compare-view { margin: 0; }
+.farm-sum-box .farm-compare-scroll { border: 0; border-radius: 8px; background: transparent; }
 .farm-about-rate { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--ds-hairline); }
 .farm-export-title { margin: 10px 0 0; font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink-2); }
 /* v175: صف تحت الكارت — تغيير الاسم / إجراءات خطيرة / تصدير في مستطيلات متساوية */
@@ -1652,6 +1656,8 @@ html:not([data-farm-page="daily"]) .farm-contact { margin-top: 0; padding-top: 0
   padding: var(--farm-card-pad); margin-top: 10px;
 }
 .farm-sum-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+/* v340: عدد الفراخ الحية المتبقية في كارت العنبر — سطر العنوان، من غير ما يطوّل الكارت */
+.farm-sum-card-live { font-size: var(--farm-fs-xs); font-weight: 700; color: var(--ds-ink); white-space: nowrap; }
 .farm-sum-card-name { font-size:calc(16px * var(--farm-zoom, 1)); font-weight: 700; color: var(--ds-ink); }
 .farm-sum-card-tag { font-size: var(--farm-fs-xs); color: var(--ds-ink-2); }
 .farm-sum-grid {
@@ -1915,6 +1921,8 @@ html, body { overflow-x: clip; }
 @media (max-width: 480px) { html body .farm-quad { gap: 4px !important; } }
 .farm-feed-inline.is-compact > .farm-field { flex: 0 0 calc((100% - 5px) / 2); min-width: 0; }
 .farm-feed-inline.is-add > .farm-field { flex: 0 1 84px; min-width: 0; }
+/* v341: أزرار الزيادة السريعة بقت أربعة (10/20/60/160) — الصف بيلف بدل ما يزحم */
+.farm-feed-inline.is-add { flex-wrap: wrap; }
 .farm-quick { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; height: var(--farm-input-h); min-height: var(--farm-input-h); padding: 0 7px; border: 1px solid var(--ds-hairline); border-radius: 6px; background: var(--farm-surface); color: var(--ds-ink); font: inherit; font-size: var(--farm-fs-sm); font-weight: 700; cursor: pointer; }
 .farm-quick:disabled { color: var(--ds-ink-4); }
 .farm-feed-inline.is-add > * { align-self: flex-end !important; }
@@ -2688,6 +2696,7 @@ FARM_STRINGS.en = {
 "{0} يوم": "Days: {0}",
 "إرسال تقرير اليوم واتساب": "Send this day's report on WhatsApp",
 "تقرير الدورة كاملة إكسل": "Whole-cycle Excel report",
+  "تقرير الدورة كاملة": "Whole-cycle report",
 "تقرير يوم — {0}": "Day report — {0}",
 "الكتاكيت الحية: {0}": "Live chicks: {0}",
 "نافق اليوم: {0}": "Deaths today: {0}",
@@ -3127,8 +3136,8 @@ FARM_STRINGS.en = {
 "أيام فيها دوا": "Days with medication",
 "يوم": "days",
 "من {0} يوم مسجل": "of {0} days recorded",
-"المجموع تقريبي": "The total is approximate",
-"العنابر بأعمار مختلفة، فتحويل المزرعة تقريبي، ومؤشر الكفاءة بيتحسب لكل عنبر لوحده.": "The houses are at different ages, so the farm conversion is approximate, and the efficiency figure is calculated per house.",
+"ملحوظة :-": "Note:",
+"المجموع تقريبي لأن العنابر بأعمار مختلفة فتحويل المزرعة تقريبي ومؤشر الكفاءة بيحسب كل عنبر لوحده .": "The total is approximate because the houses are at different ages, so the farm conversion is approximate and the efficiency figure is calculated per house.",
 "النسخة الاحتياطية": "Backup",
 "خد نسخة من بياناتك": "Take a copy of your data",
 "تصفير كل العنابر": "Clear all houses",
@@ -5521,7 +5530,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v338';
+  var APP_VERSION = 'qatee3-v343';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -23323,30 +23332,23 @@ function FeedStock({ barn, name, disabled, onAdd, onRemove, onType, onEdit }) {
           onChange: setSacks,
           disabled,
         }),
-        react_shim_default.createElement(
-          "button",
-          {
-            type: "button",
-            className: "farm-quick",
-            onClick: function () {
-              setSacks("10");
+        [10, 20, 60, 160].map(function (step) {
+          return react_shim_default.createElement(
+            "button",
+            {
+              type: "button",
+              className: "farm-quick",
+              key: step,
+              onClick: function () {
+                setSacks(function (prev) {
+                  return String((Number(prev) || 0) + step);
+                });
+              },
+              disabled,
             },
-            disabled,
-          },
-          "10",
-        ),
-        react_shim_default.createElement(
-          "button",
-          {
-            type: "button",
-            className: "farm-quick",
-            onClick: function () {
-              setSacks("20");
-            },
-            disabled,
-          },
-          "20",
-        ),
+            String(step),
+          );
+        }),
         react_shim_default.createElement(FeedTypeSelect, {
           label: farmT("\u0646\u0648\u0639 \u0627\u0644\u0639\u0644\u0641"),
           value: feedType || typeTotals.lastType || "",
@@ -24283,6 +24285,11 @@ function SummaryCards({ barns }) {
           "div",
           { className: "farm-sum-card-head" },
           react_shim_default.createElement("span", { className: "farm-sum-card-name" }, name),
+          react_shim_default.createElement(
+            "span",
+            { className: "farm-sum-card-live" },
+            farmTF("\u062D\u064A\u0629 {0}", [fmtInt(row.remainingBirds)]),
+          ),
           react_shim_default.createElement("span", { className: "farm-sum-card-tag" }, tag),
         ),
         react_shim_default.createElement(
@@ -24309,6 +24316,30 @@ function SummaryCards({ barns }) {
     }),
   );
 }
+/* v339: الكروت والجدول بقوا مستطيلين تحت بعض في ملخص العنابر، والسحب الأفقي بينقل بينهم.
+   الاتجاه: من الشمال لليمين = الجدول، ومن اليمين للشمال = الكروت.
+   لو عايز تعكس الاتجاه، غيّر الرقم في السطر اللي تحت وبس. */
+var SUM_SWIPE_DIR = 1;
+function sumBoxOf(dx) { return dx * SUM_SWIPE_DIR > 0 ? "table" : "cards"; }
+function sumInsideHScroll(node) {
+  var el = node;
+  for (var i = 0; i < 6 && el && el.nodeType === 1; i += 1) {
+    if (el.scrollWidth - el.clientWidth > 4) {
+      var ox = "";
+      try { ox = getComputedStyle(el).overflowX || ""; } catch (err) {}
+      if (ox === "auto" || ox === "scroll" || ox === "overlay") return true;
+    }
+    el = el.parentElement;
+  }
+  return false;
+}
+function sumJump(next) {
+  var host = document.querySelector('[data-sum-box="' + next + '"]');
+  var root = document.getElementById("root");
+  if (!host || !root) return;
+  var top = host.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - 8;
+  try { root.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); } catch (err) { root.scrollTop = Math.max(0, top); }
+}
 function CompareHouses({ barns, onFarmReport, onDayReport, onCycleFile }) {
   const [view, setView] = react_shim_default.useState(function () {
     try {
@@ -24318,18 +24349,37 @@ function CompareHouses({ barns, onFarmReport, onDayReport, onCycleFile }) {
     try {
       if (document.documentElement.getAttribute("data-farm-page") === "compare") return "table";
     } catch (err) {}
-    /* v307: الملخص بيفتح على الجدول — نظرة واحدة على العنابر بدل تمرير كروت طويلة */
-    return "table";
+    /* v339: الكروت والجدول بقوا تحت بعض، والصفحة بتفتح من فوق فالمختار كروت */
+    return "cards";
   });
+  const swipeStart = react_shim_default.useRef(null);
   const pick = function (next) {
     setView(next);
     try {
       localStorage.setItem("farm.sumview", next);
     } catch (err) {}
+    sumJump(next);
+  };
+  const onSumTouchStart = function (event) {
+    const touch = event.touches && event.touches[0];
+    swipeStart.current = touch && !sumInsideHScroll(event.target)
+      ? { x: touch.clientX, y: touch.clientY, at: Date.now() }
+      : null;
+  };
+  const onSumTouchEnd = function (event) {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    const touch = event.changedTouches && event.changedTouches[0];
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Date.now() - start.at > 900) return;
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    pick(sumBoxOf(dx));
   };
   return react_shim_default.createElement(
     "div",
-    { className: "farm-merge-page", dir: farmDir() },
+    { className: "farm-merge-page", dir: farmDir(), onTouchStart: onSumTouchStart, onTouchEnd: onSumTouchEnd },
     react_shim_default.createElement(
       "h2",
       { className: "farm-compare-title" },
@@ -24344,9 +24394,16 @@ function CompareHouses({ barns, onFarmReport, onDayReport, onCycleFile }) {
       ],
       onChange: pick,
     }),
-    view === "cards"
-      ? react_shim_default.createElement(SummaryCards, { barns })
-      : react_shim_default.createElement(CompareTable, { barns }),
+    react_shim_default.createElement(
+      "div",
+      { className: "farm-sum-box", "data-sum-box": "cards" },
+      react_shim_default.createElement(SummaryCards, { barns }),
+    ),
+    react_shim_default.createElement(
+      "div",
+      { className: "farm-sum-box", "data-sum-box": "table" },
+      react_shim_default.createElement(CompareTable, { barns }),
+    ),
     react_shim_default.createElement(DayReports, {
       barns: barns,
       onDay: onDayReport,
@@ -24365,6 +24422,14 @@ function reportRange(barn) {
   const lengthDays =
     start && end ? Math.round((dayMs(end) - dayMs(start)) / 86400000) + 1 : 0;
   return { start, end, lengthDays };
+}
+/* v339: نص تقرير الدورة الكاملة — تقرير المزرعة وتحته تقرير كل عنبر */
+function buildCycleReportText(barns) {
+  const parts = [buildFarmReport(barns)];
+  barns.forEach(function (barn, index) {
+    parts.push(buildHouseReport(barn, index));
+  });
+  return parts.join("\n\n");
 }
 function buildHouseReport(barn, index) {
   const row = calcBarn(barn);
@@ -25142,7 +25207,7 @@ function DayReports({ barns, onDay, onCycle }) {
       react_shim_default.createElement(
         FileButton,
         { variant: "primary", compact: true, className: "farm-cycle-btn", onClick: onCycle },
-        farmT("تقرير الدورة كاملة إكسل"),
+        farmT("تقرير الدورة كاملة"),
       ),
     ),
   );
@@ -26418,6 +26483,12 @@ function BarnCard({
 }) {
   const row = calcBarn(barn);
   const benchInfo = benchForBarn(barn);
+  /* v340: آخر يوم اتسجل فيه وزن — لو اليوم مالوش وزن، بنعرض آخر وزن مسجل */
+  const lastWeightDate = (barn.days || [])
+    .filter(function (entry) { return entry && entry.followW > 0 && entry.date; })
+    .map(function (entry) { return entry.date; })
+    .sort()
+    .pop() || "";
   const feedCoverInfo = feedCover(barn, row);
   const ledger = saleLedger(barn);
   const hasCycle =
@@ -26974,6 +27045,16 @@ function BarnCard({
                   rows: /* @__PURE__ */ react_shim_default.createElement(
                     react_shim_default.Fragment,
                     null,
+                    react_shim_default.createElement(Row, {
+                      tone: "weight",
+                      label: farmT("وزن البداية"),
+                      value: startW > 0 ? fmtInt(startW) : "—",
+                      unit: startW > 0 ? farmT("جرام") : void 0,
+                      note:
+                        startW > 0
+                          ? farmT("أول وزن في الدورة")
+                          : farmT("مفيش وزن بداية مسجل"),
+                    }),
                     /* @__PURE__ */                     /* @__PURE__ */ react_shim_default.createElement(Row, {
                       tone: "weight",
                       label: farmT("الوزن القياسي"),
@@ -27005,15 +27086,19 @@ function BarnCard({
                                   : farmTF("حوالي {0} يوم ورا", [fmtInt(-benchInfo.dayShift)]),
                             ]),
                     }),
-react_shim_default.createElement(Row, {
+                    react_shim_default.createElement(Row, {
                       tone: "weight",
-                      label: farmT("وزن البداية"),
-                      value: startW > 0 ? fmtInt(startW) : "—",
-                      unit: startW > 0 ? farmT("جرام") : void 0,
+                      label: farmT("الوزن الحالي"),
+                      value: row.currentAvgG > 0 ? fmtInt(row.currentAvgG) : "—",
+                      unit: row.currentAvgG > 0 ? farmT("جم") : void 0,
                       note:
-                        startW > 0
-                          ? farmT("أول وزن في الدورة")
-                          : farmT("مفيش وزن بداية مسجل"),
+                        row.currentAvgG <= 0
+                          ? farmT("مفيش وزن مسجل")
+                          : lastWeightDate === todayIso()
+                            ? farmT("مسجل النهارده")
+                            : lastWeightDate
+                              ? farmTF("آخر وزن مسجل · {0}", [fmtDate(lastWeightDate)])
+                              : farmT("آخر وزن محفوظ"),
                     }),
                     react_shim_default.createElement(Row, {
                       tone: "weight",
@@ -32452,6 +32537,11 @@ function App() {
     if (JSON.stringify(next) !== JSON.stringify(stored)) setStored(next);
   }, []);
   const farm = calcFarm(barns);
+  /* v343: الملحوظة بتظهر بس لما العنابر تبقى بأعمار مختلفة فعلاً */
+  const farmAges = barns
+    .map(function (barn) { return calcBarn(barn).age; })
+    .filter(function (age) { return age > 0; });
+  const mixedAges = farmAges.length > 1 && new Set(farmAges).size > 1;
   const dayList = calcDayList(barns);
   const newest = dayList[0] ?? null;
   const before = dayList[1] ?? null;
@@ -33713,15 +33803,14 @@ function App() {
               farmT("\u0641\u064A \u0639\u0646\u0628\u0631 \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0646\u0627\u0641\u0642 \u0641\u064A\u0647 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0639\u062F\u062F \u0627\u0644\u0643\u062A\u0627\u0643\u064A\u062A. \u0635\u0644\u0651\u062D\u0647 \u0639\u0634\u0627\u0646 \u0627\u0644\u0645\u062C\u0645\u0648\u0639 \u064A\u0628\u0642\u0649 \u0635\u062D."),
             )
           : null,
-        farm.hasData
+        farm.hasData && mixedAges
           ? /* @__PURE__ */ react_shim_default.createElement(
               Callout,
               {
-                title:
-                  farmT("\u0627\u0644\u0645\u062C\u0645\u0648\u0639 \u062A\u0642\u0631\u064A\u0628\u064A"),
+                title: farmT("ملحوظة :-"),
                 tone: "note",
               },
-              farmT("\u0627\u0644\u0639\u0646\u0627\u0628\u0631 \u0628\u0623\u0639\u0645\u0627\u0631 \u0645\u062E\u062A\u0644\u0641\u0629\u060C \u0641\u062A\u062D\u0648\u064A\u0644 \u0627\u0644\u0645\u0632\u0631\u0639\u0629 \u062A\u0642\u0631\u064A\u0628\u064A\u060C \u0648\u0645\u0624\u0634\u0631 \u0627\u0644\u0643\u0641\u0627\u0621\u0629 \u0628\u064A\u062A\u062D\u0633\u0628 \u0644\u0643\u0644 \u0639\u0646\u0628\u0631 \u0644\u0648\u062D\u062F\u0647."),
+              farmT("المجموع تقريبي لأن العنابر بأعمار مختلفة فتحويل المزرعة تقريبي ومؤشر الكفاءة بيحسب كل عنبر لوحده ."),
             )
           : null,
       ),
@@ -33782,11 +33871,14 @@ function App() {
             },
           }),
         onCycleFile: () =>
-          downloadBytes(
-            "qatee3-cycle-" + todayIso() + ".xlsx",
-            buildCycleXlsx(barns),
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          ),
+          setReport({
+            title: farmT("تقرير الدورة كاملة"),
+            text: buildCycleReportText(barns),
+            file: {
+              name: "qatee3-cycle-" + todayIso() + ".xlsx",
+              build: () => buildCycleXlsx(barns),
+            },
+          }),
       }),
       report
         ? react_shim_default.createElement(ReportDialog, {
@@ -34381,6 +34473,22 @@ var SAMPLE_MAX = 10;
 #qatee3-pull .qatee3-pull-spin{display:none;width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff}
 #qatee3-pull.is-spinning .qatee3-pull-spin{display:inline-block;animation:qatee3-spin .7s linear infinite}
 @keyframes qatee3-spin{to{transform:rotate(360deg)}}
+
+/* v342: مراجعة اليوم — كل قسم له عنوان واضح وفاصل قبله، والصفوف بينها خطوط */
+html body .farm-day-lines-head {
+  display: block;
+  margin: 12px 0 5px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ds-hairline);
+  font-size: var(--farm-fs);
+  line-height: 1.35;
+  font-weight: 800;
+  color: var(--ds-ink);
+}
+html body .farm-day { margin-top: 10px; }
+html body .farm-day-meds { margin-top: 10px; }
+html body .farm-days-main { border-top: 1px solid var(--ds-hairline); border-radius: 0; }
+html body .farm-days > .farm-day-lines-head + div .farm-days-main:first-child { border-top: 0; }
 </style>
 <script>
 /* v80: اسحب لأسفل من أول الصفحة عشان التطبيق يحدّث نفسه وبياناته */
