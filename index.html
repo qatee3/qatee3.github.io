@@ -2133,7 +2133,7 @@ html[data-farm-owner-open] .farm-owner {
 /* v269: كل حساب جوجل ليه مساحة بياناته لوحده على الجهاز.
    المفاتيح اللي تحت دي بتتبدّل لما الحساب يتغير، وبيانات كل حساب بتتحفظ في دلو مستقل
    (farm.acct.<scope>) — بنخبي مش بنمسح، فأي حساب يرجع يلاقي شغله زي ما هو. */
-var FARM_SCOPE_KEYS = ["farm.v1", "farm.archive", "qatee3.ask.v1", "qatee3.hay.ledger", "qatee3.hay.v1"];
+var FARM_SCOPE_KEYS = ["farm.v1", "farm.archive", "qatee3.ask.v1", "qatee3.ask.mem.v1", "qatee3.hay.ledger", "qatee3.hay.v1"];
 var FARM_SCOPE_ACTIVE = "farm.scope.active";
 function farmScopeProfile() {
   try { return JSON.parse(localStorage.getItem("farm.gprofile") || "null"); } catch (e) { return null; }
@@ -5502,7 +5502,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v319';
+  var APP_VERSION = 'qatee3-v320';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -32000,6 +32000,113 @@ function askHouses(barns) {
 function askPlain(text) {
   return String(text || "").replace(/\*\*/g, "").replace(/^[ \t]*[*-][ \t]+/gm, "\u2022 ");
 }
+/* v320: ذاكرة المساعد — في مساحة الحساب بس، بتتبدّل مع الحساب وبتتفضى مع مساحة الضيف.
+   بتحفظ آخر نصيحة لكل موضوع، والتفضيلات اللي قالها، وتصحيحاته، وبتتبعت مع كل سؤال
+   عشان ما يكررش نفسه وما يسألش نفس السؤال مرتين. مفيش أي حاجة بتتكتب برة مساحة الحساب. */
+var ASK_MEM_KEY = "qatee3.ask.mem.v1";
+var ASK_MEM_TOPICS = {
+  feed: ["علف", "عليقة", "عليقه", "شكاير", "شيكارة"],
+  deaths: ["نافق", "نفوق", "موت", "بيموت"],
+  weight: ["وزن", "جرام", "الوزن"],
+  selling: ["بيع", "أبيع", "ابيع", "تسويق", "سعر الفراخ", "سعر الكيلو"],
+};
+var ASK_MEM_LABEL = { feed: "العلف", deaths: "النافق", weight: "الوزن", selling: "البيع" };
+var ASK_MEM_PREF = /(بحب|بفضل|مش بحب|مش بحبش|عايز|عاوز|مش عايز|مش عاوز|دايماً|دايما|على طول|بلاش|مينفعش|يفضل)/;
+var ASK_MEM_FIX = /^(لا|لأ|مش|غلط|الصح|بالعكس|مش كده|مش صح|أنا قلت)/;
+function askMemBlank() { return { v: 1, advice: {}, prefs: [], fixes: [] }; }
+function askMemClean(text) {
+  return String(text || "").replace(/\s+/g, " ").replace(/^[\s\u2022*-]+/, "").trim().slice(0, 220);
+}
+function askMemRead() {
+  var mem = null;
+  try { mem = JSON.parse(localStorage.getItem(ASK_MEM_KEY) || "null"); } catch (e) { mem = null; }
+  if (!mem || typeof mem !== "object") return askMemBlank();
+  var out = askMemBlank();
+  if (mem.advice && typeof mem.advice === "object") {
+    Object.keys(ASK_MEM_TOPICS).forEach(function (topic) {
+      var row = mem.advice[topic];
+      if (row && row.text) out.advice[topic] = { text: askMemClean(row.text), date: String(row.date || "") };
+    });
+  }
+  ["prefs", "fixes"].forEach(function (name) {
+    if (Array.isArray(mem[name])) {
+      mem[name].forEach(function (row) {
+        var text = askMemClean(row && row.text ? row.text : row);
+        if (text && out[name].length < 8) out[name].push({ text: text, date: String((row && row.date) || "") });
+      });
+    }
+  });
+  return out;
+}
+function askMemWrite(mem) {
+  try { localStorage.setItem(ASK_MEM_KEY, JSON.stringify(mem)); } catch (e) {}
+}
+function askMemTopic(text) {
+  var low = String(text || "").toLowerCase();
+  var hit = "";
+  Object.keys(ASK_MEM_TOPICS).forEach(function (topic) {
+    if (hit) return;
+    var words = ASK_MEM_TOPICS[topic];
+    for (var i = 0; i < words.length; i += 1) {
+      if (low.indexOf(String(words[i]).toLowerCase()) >= 0) { hit = topic; return; }
+    }
+  });
+  return hit;
+}
+function askMemToday() {
+  try {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  } catch (e) { return ""; }
+}
+function askMemPush(list, text) {
+  var clean = askMemClean(text);
+  if (!clean) return list;
+  var same = list.filter(function (row) { return row.text === clean; });
+  var out = same.length ? list : list.concat([{ text: clean, date: askMemToday() }]);
+  return out.slice(-8);
+}
+/* كل رسالة بيكتبها المستخدم بتتفحص: تصحيح لرد سابق، ولا تفضيل صريح بيتحفظ */
+function askMemLearnUser(text, afterBot) {
+  var raw = String(text || "").trim();
+  if (!raw) return;
+  var mem = askMemRead();
+  var topic = askMemTopic(raw);
+  var isFix = afterBot && ASK_MEM_FIX.test(raw) && raw.length <= 220;
+  if (isFix) {
+    mem.fixes = askMemPush(mem.fixes, topic ? "[" + topic + "] " + raw : raw);
+  } else if (ASK_MEM_PREF.test(raw) && topic && raw.length <= 220) {
+    mem.prefs = askMemPush(mem.prefs, "[" + topic + "] " + raw);
+  }
+  askMemWrite(mem);
+}
+/* آخر نصيحة لكل موضوع — بتتسجل من رد المساعد نفسه */
+function askMemLearnBot(question, answer) {
+  var topic = askMemTopic(question) || askMemTopic(answer);
+  var text = askMemClean(answer);
+  if (!topic || !text) return;
+  var mem = askMemRead();
+  mem.advice[topic] = { text: text, date: askMemToday() };
+  askMemWrite(mem);
+}
+/* السطر اللي بيروح مع السؤال جوه المحادثة، عشان المساعد يبني عليه بدل ما يعيد نفسه */
+function askMemNote() {
+  var mem = askMemRead();
+  var en = false;
+  try { en = farmLang() === "en"; } catch (e) { en = false; }
+  var parts = [];
+  mem.prefs.forEach(function (row) { parts.push((en ? "Preference: " : "تفضيل: ") + row.text); });
+  mem.fixes.forEach(function (row) { parts.push((en ? "Correction: " : "تصحيح: ") + row.text); });
+  Object.keys(mem.advice).forEach(function (topic) {
+    var row = mem.advice[topic];
+    if (row && row.text) parts.push((en ? "Last advice on " : "آخر نصيحة في ") + (en ? topic : (ASK_MEM_LABEL[topic] || topic)) + ": " + row.text);
+  });
+  if (!parts.length) return "";
+  var head = en
+    ? "Saved notes about the farm owner from earlier messages. Follow them, build on them, and do not ask about them again: "
+    : "ملاحظات محفوظة عن صاحب المزرعة من كلامه السابق. التزم بيها، وابني عليها، وما تسألش عنها تاني: ";
+  return head + parts.join(" | ");
+}
 /* v232: المساعد بيقترح فعل، والتطبيق هو اللي بينفذه بعد تأكيد صريح من المستخدم. */
 var ASK_ACTION_TEXT = {
   deleteBarn: "هتحذف {0} وكل بياناته. مش هينفع ترجع.",
@@ -32088,15 +32195,19 @@ function Ask({ barns, onAct }) {
       if (ctrl) timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 30000);
       /* v256: بنبعت آخر ردود المحادثة مع السؤال، عشان المساعد يكمّل على إجابة المستخدم
          بدل ما يسأل نفس السؤال تاني. الترحيب والأخطاء مش داخلين. */
-      const history = msgs
+      /* v320: ذاكرة المساعد بتتبعت أول المحادثة، فما يكررش نصيحته وما يسألش نفس السؤال تاني */
+      const memNote = typeof askMemNote === "function" ? askMemNote() : "";
+      const history = (memNote ? [{ role: "model", text: memNote }] : []).concat(msgs
         .filter((m) => m.role === "user" || (m.role === "bot" && !askWelcomeIs(m.text)))
         .slice(-8)
-        .map((m) => ({ role: m.role === "user" ? "user" : "model", text: askPlain(m.text) }));
+        .map((m) => ({ role: m.role === "user" ? "user" : "model", text: askPlain(m.text) })));
+      const lastWasBot = !!msgs.length && msgs[msgs.length - 1] && msgs[msgs.length - 1].role === "bot";
+      try { if (typeof askMemLearnUser === "function") askMemLearnUser(question, lastWasBot); } catch (e) {}
       const res = await fetch(ASK_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         /* v244: السؤال ولغته + بيانات الجهاز ده بس (إعداداته وملخص عنابره). مفيش رقم جهاز. */
-        body: JSON.stringify(Object.assign({ action: "ask", q: question, lang: farmLang(), history: history, houses: houses, settings: askSettings(barns) }, askFocus(barns, question))),
+        body: JSON.stringify(Object.assign({ action: "ask", q: question, lang: farmLang(), history: history, memory: (typeof askMemRead === "function" ? askMemRead() : undefined), houses: houses, settings: askSettings(barns) }, askFocus(barns, question))),
         signal: ctrl ? ctrl.signal : undefined,
       });
       const raw = await res.text();
@@ -32106,6 +32217,7 @@ function Ask({ barns, onAct }) {
         setMsgs((list) => list.concat([{ role: "err", text: farmT("الرد مش مفهوم. جرّب تاني.") }]));
       } else if (data.ok && data.answer) {
         var act = data && data.action && data.action.type ? data.action : null;
+        try { if (typeof askMemLearnBot === "function") askMemLearnBot(question, String(data.answer)); } catch (e) {}
         setMsgs((list) => list.concat([{ role: "bot", text: String(data.answer), q: question, action: act }]));
       } else if (data.ok === false) {
         const shown = String(data.msg || "").trim();
