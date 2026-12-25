@@ -4038,14 +4038,15 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
   position: sticky;
   top: 0;
   z-index: 20;
-  display: flex; flex-wrap: wrap; gap: 5px;
-  margin: 0 0 8px; padding: 5px 0 6px;
+  /* v334: أربع عنابر في الصف، والباقي بينزل صف تحت */
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+  margin: 0 0 6px; padding: 5px 0 6px;
   background: var(--ds-raised);
   border-bottom: 1px solid var(--ds-hairline);
 }
 .farm-strip-chip {
-  display: inline-flex; align-items: center; gap: 4px;
-  max-width: 100%; min-height: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  width: 100%; max-width: 100%; min-height: 0;
   padding: 4px 9px; border: 1px solid var(--ds-hairline); border-radius: 999px;
   background: var(--farm-panel); color: var(--ds-ink-2);
   font: inherit; font-size: var(--farm-fs-xs); font-weight: 600; line-height: 1.25;
@@ -4055,16 +4056,7 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
   background: var(--ds-raised); border-color: var(--ds-ink-2); color: var(--ds-ink);
   font-weight: 700; box-shadow: inset 0 0 0 1px var(--ds-ink-2);
 }
-.farm-strip-name { overflow: hidden; text-overflow: ellipsis; max-width: 128px; }
-/* العنابر اللي مش مفتوحة بتبقى سطر واحد صغير */
-.farm-barn.is-compact { padding: 6px 9px; border-radius: 9px; cursor: pointer; }
-.farm-barn.is-compact .farm-barn-head { gap: 8px; min-height: 0; }
-.farm-barn.is-compact .farm-barn-title { font-size: var(--farm-fs); line-height: 1.35; }
-.farm-barn.is-compact .farm-barn-summary {
-  margin: 0; font-size: var(--farm-fs-xs); line-height: 1.4; color: var(--ds-ink-2);
-  display: flex; flex-wrap: wrap; gap: 0 6px;
-}
-.farm-barn.is-compact .farm-barn-lastw { display: none; }
+.farm-strip-name { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 /* v330: خانات الشكاير المستهلكة (− 0 +) وخانات النافق أكبر شوية على الموبايل.
    الشكاير 84 ← 96 والزراير 22 ← 26 والخانة اللي في النص 34 ← 38، والنافق 46 ← 56،
@@ -5626,7 +5618,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v332';
+  var APP_VERSION = 'qatee3-v335';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -26620,8 +26612,6 @@ function BarnCard({
   index,
   barn,
   open,
-  compact,
-  onFocus,
   onToggle,
   onChange,
   onSaveDay,
@@ -26659,6 +26649,17 @@ function BarnCard({
         ? String(row.age)
         : "",
   );
+  /* v333: العمر اللي بيتكتب في «عمر الفراخ» كان بيفضل على الشاشة بس، ولو العنبر
+     لسه مالوش سجل يومي كان بيضيع مع أول تحديث. بنحفظه في العنبر نفسه، فالسطر
+     الصغير في شريط العنابر يعرف عمر العنبر من غير ما يكون فيه سجل يومي. */
+  function onAgeChange(value) {
+    setDailyAge(value);
+    if ((barn.days || []).length > 0) return;
+    const digits = String(value == null ? "" : value).replace(/[^\d]/g, "");
+    const ageValue = Math.max(0, Math.round(Number(digits) || 0));
+    const carry = barn.carry && typeof barn.carry === "object" ? barn.carry : {};
+    onChange("carry", { ...carry, age: ageValue });
+  }
   const log = row.log;
   const name = barn.name.trim() || farmTF("عنبر {0}", [index + 1]);
   const [deleteAsk, setDeleteAsk] = react_shim_default.useState(false);
@@ -26830,57 +26831,6 @@ function BarnCard({
                 ),
           ],
   };
-  /* v332: العنبر اللي مش مختار بيبقى سطر واحد صغير: الاسم وأهم تلات أرقام،
-     والضغط عليه يفتحه هو ويصغّر الباقي. */
-  if (compact) {
-    const bits = [];
-    if (row.remainingBirds > 0) bits.push(farmTF("فاضل {0}", [fmtInt(row.remainingBirds)]));
-    if (shownAge > 0) bits.push(farmTF("عمر {0} يوم", [fmtInt(shownAge)]));
-    if (row.mortalityPct !== null && row.mortalityPct !== undefined)
-      bits.push(farmTF("نافق {0}\u066A", [fmtTwo(row.mortalityPct)]));
-    return /* @__PURE__ */ react_shim_default.createElement(
-      "section",
-      {
-        className: "farm-barn is-compact",
-        role: "button",
-        tabIndex: 0,
-        "aria-label": farmTF("افتح {0}", [name]),
-        onClick: onFocus,
-        onKeyDown: (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            if (onFocus) onFocus();
-          }
-        },
-      },
-      /* @__PURE__ */ react_shim_default.createElement(
-        "div",
-        { className: "farm-barn-head" },
-        /* @__PURE__ */ react_shim_default.createElement(
-          "div",
-          { className: "farm-barn-id" },
-          /* @__PURE__ */ react_shim_default.createElement(
-            "h3",
-            { className: "farm-barn-title" },
-            name,
-            barnAlerts > 0
-              ? /* @__PURE__ */ react_shim_default.createElement("span", {
-                  className: "farm-alert-dot",
-                  "aria-label": farmT("عليه تنبيه"),
-                })
-              : null,
-          ),
-          /* @__PURE__ */ react_shim_default.createElement(
-            "p",
-            { className: "farm-barn-summary" },
-            bits.length
-              ? bits.map((bit, i) => react_shim_default.createElement("span", { key: i }, bit))
-              : farmT("لسه مفيش أرقام"),
-          ),
-        ),
-      ),
-    );
-  }
   return /* @__PURE__ */ react_shim_default.createElement(
     "section",
     { className: `farm-barn${open ? " farm-barn-open" : ""}` },
@@ -26958,7 +26908,7 @@ function BarnCard({
                   label: farmT("عمر الفراخ"),
                   value: dailyAge,
                   placeholder: "0",
-                  onChange: setDailyAge,
+                  onChange: onAgeChange,
                   disabled,
                 }),
                 react_shim_default.createElement(Field, {
@@ -28574,6 +28524,7 @@ function farmRevealResult(r) {
     return all(sel).filter(function (x) { return (!scope || scope.contains(x)) && norm(x.textContent).indexOf(needle) >= 0; })[0] || null;
   };
   let tries = 0;
+  let repainted = false;
   const tick = function () {
     tries += 1;
     let el = null;
@@ -28586,7 +28537,17 @@ function farmRevealResult(r) {
       }
       el = pick("#farmHayPage article.sup", nw) || led;
     } else if (r.page === "daily" && r.barn != null) {
-      const card = all(".farm-barn")[r.barn] || null;
+      /* v334: العنابر جوه مجموعة «التفاصيل»، فلو مقفولة بنفتحها عشان النتيجة تبان */
+      all(".file-group").forEach(function (g) {
+        if (g.className.indexOf("is-closed") < 0) return;
+        const head = g.querySelector(".file-group-head");
+        const label = norm(head ? head.textContent : g.textContent);
+        if (label.indexOf(norm(farmT("العنابر"))) < 0) return;
+        const btn = g.querySelector("button") || head;
+        if (btn) { try { btn.click(); } catch (e) {} }
+      });
+      /* v334: العنبر المفتوح بقى كارت لوحده تحت مستطيل السطور، فبندور عليه الأول */
+      const card = all(".farm-barn.farm-barn-open")[0] || all(".farm-barn")[r.barn] || null;
       if (card) {
         try { window.__qatee3OpenBarn && window.__qatee3OpenBarn(r.barn); } catch (e) {}
         if (card.className.indexOf("farm-barn-open") < 0) waitMore = true;
@@ -28634,6 +28595,12 @@ function farmRevealResult(r) {
       el.classList.add("is-search-hit");
       setTimeout(function () { try { el.classList.remove("is-search-hit"); } catch (e) {} }, 3000);
     } catch (e) {}
+    /* v334: لو الصفحة أعادت الرسم بعد اللمحة (زي فتح مجموعة العنابر)، بنعيدها
+       على العنصر الجديد مرة واحدة */
+    if (!repainted) {
+      repainted = true;
+      setTimeout(tick, 350);
+    }
   };
   setTimeout(tick, 60);
 }
@@ -32765,7 +32732,7 @@ function App() {
   const newest = dayList[0] ?? null;
   const before = dayList[1] ?? null;
   const farmFeedUp = newest && before ? newest.sacks - before.sacks : null;
-  const [open, setOpen] = react_shim_default.useState({ 0: true });
+  const [open, setOpen] = react_shim_default.useState({});
   /* v332: العنبر المختار من شريط العنابر. null يعني الوضع العادي: كل عنبر زي ما هو. */
   const [focus, setFocus] = react_shim_default.useState(null);
   /* v274: القايمة بقت في روت لوحدها (SheetHost) عشان فتحها ما يعيدش رسم الصفحة */
@@ -33197,6 +33164,45 @@ function App() {
       },
     });
   }
+  /* v334: كارت العنبر بقى في مكان واحد، عشان الشريط يعرض سطور مختصرة في مستطيل
+     واحد، وكارت العنبر اللي اتختار يظهر تحتهم. */
+  const barnCard = (barn, index, extra) =>
+    react_shim_default.createElement(BarnCard, {
+      key: index,
+      index,
+      barn,
+      open: Boolean(open[index]),
+                  onToggle: () => setOpen({ ...open, [index]: !open[index] }),
+            onChange: (field, value) => update(index, field, value),
+            onSaveDay: (row) => saveDay(index, row),
+            onRemoveDay: (date) => removeDay(index, date),
+            onAddFeed: (kg, date, type) => addFeed(index, kg, date, type),
+            onRemoveFeed: (position) => removeFeed(index, position),
+            onEditFeed: (position, kg, date, type) => editFeed(index, position, kg, date, type),
+            onEditMed: (position, entry) => editMed(index, position, entry),
+            onFeedType: (position, type) => setFeedType(index, position, type),
+            onAddMed: (entry) => addMed(index, entry),
+            onRemoveMed: (position) => removeMed(index, position),
+            onCloseCycle: () => closeCycle(index),
+            onReport: () =>
+              setReport({
+                title: farmTF("تقرير {0}", [barn.name.trim() || farmTF("عنبر {0}", [index + 1])]),
+                text: buildHouseReport(barn, index),
+              }),
+            onFarmReport: () =>
+              setReport({
+                title: farmT("تقرير المزرعة"),
+                text: buildFarmReport(barns),
+              }),
+            onAddSale: (sale) => addSale(index, sale),
+            onRemoveSale: (position) => removeSale(index, position),
+            onEditSale: (position, sale) => editSale(index, position, sale),
+            onClear: () => clearBarn(index),
+            onRemove: () => removeBarn(index),
+            canRemove: barns.length > 1,
+            disabled: !saved.ready,
+      ...(extra || {}),
+    });
   return /* @__PURE__ */ react_shim_default.createElement(
     FileCard,
     { lang: "ar", dir: farmDir() },
@@ -33648,56 +33654,20 @@ function App() {
           collapsible: true,
           heading: barns.length ? farmTF("العنابر ({0})", [fmtInt(barns.length)]) : farmT("العنابر"),
         },
-        /* v332: شريط العنابر فوق القايمة — بيشتغل مع أي عدد عنابر وأي أسماء */
+        /* v334: أربع عنابر في الصف، وتحتها مستطيل واحد فيه سطور العنابر المطوية */
         barns.length > 1
           ? /* @__PURE__ */ react_shim_default.createElement(BarnStrip, {
               barns,
               focus,
               onPick: (index) => {
-                if (focus === index) { setFocus(null); return; }
+                if (focus === index) { setFocus(null); setOpen({}); return; }
                 setFocus(index);
                 setOpen({ [index]: true });
               },
             })
           : null,
         barns.map((barn, index) =>
-          /* @__PURE__ */ react_shim_default.createElement(BarnCard, {
-            key: index,
-            index,
-            barn,
-            open: Boolean(open[index]),
-            compact: focus !== null && focus !== index && !open[index],
-            onFocus: () => { setFocus(index); setOpen({ [index]: true }); },
-            onToggle: () => setOpen({ ...open, [index]: !open[index] }),
-            onChange: (field, value) => update(index, field, value),
-            onSaveDay: (row) => saveDay(index, row),
-            onRemoveDay: (date) => removeDay(index, date),
-            onAddFeed: (kg, date, type) => addFeed(index, kg, date, type),
-            onRemoveFeed: (position) => removeFeed(index, position),
-            onEditFeed: (position, kg, date, type) => editFeed(index, position, kg, date, type),
-            onEditMed: (position, entry) => editMed(index, position, entry),
-            onFeedType: (position, type) => setFeedType(index, position, type),
-            onAddMed: (entry) => addMed(index, entry),
-            onRemoveMed: (position) => removeMed(index, position),
-            onCloseCycle: () => closeCycle(index),
-            onReport: () =>
-              setReport({
-                title: farmTF("تقرير {0}", [barn.name.trim() || farmTF("عنبر {0}", [index + 1])]),
-                text: buildHouseReport(barn, index),
-              }),
-            onFarmReport: () =>
-              setReport({
-                title: farmT("تقرير المزرعة"),
-                text: buildFarmReport(barns),
-              }),
-            onAddSale: (sale) => addSale(index, sale),
-            onRemoveSale: (position) => removeSale(index, position),
-            onEditSale: (position, sale) => editSale(index, position, sale),
-            onClear: () => clearBarn(index),
-            onRemove: () => removeBarn(index),
-            canRemove: barns.length > 1,
-            disabled: !saved.ready,
-          }),
+          barns.length > 1 && !open[index] ? null : barnCard(barn, index),
         ),
         /* @__PURE__ */ react_shim_default.createElement(
           "div",
