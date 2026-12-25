@@ -3968,12 +3968,15 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-qall-row:not(.is-in) > .farm-qall-type { order: 2; }
 .farm-qall-row:not(.is-in) > .farm-qall-step { order: 3; }
 .farm-qall-row:not(.is-in) > .farm-qall-input { order: 4; }
+/* v326: خانات نافق وعنوانها يزحوا 6px ناحية زر + ، فالمسافة بينهم تبقى 6px بالظبط */
+.farm-qall-cols:not(.is-in) > span:nth-child(2),
+.farm-qall-row:not(.is-in) > .farm-qall-input { transform: translateX(6px); }
 /* v325: خانات نوع العلف وعنوانها يزحوا شمال حبة، يقربوا من زر − بتاع الشكاير
    بمسافة 7px (كانت 12) — مش لازقين، والباقي زي ما هو. التحريك بصري، فالأعمدة نفسها
    ما اتغيرتش والشكاير لسه متوسطة تحت عنوانها. */
 .farm-qall-cols:not(.is-in) > span:nth-child(4),
 .farm-qall-row:not(.is-in) > .farm-type-chip,
-.farm-qall-row:not(.is-in) > .farm-qall-type { transform: translateX(-5px); }
+.farm-qall-row:not(.is-in) > .farm-qall-type { transform: translateX(-10px); }
 /* v325: «الشكاير المستهلكة» أطول من عمود الشكاير (84px)، فبنصغر خط العنوان ده لوحده
    ونسيبه سطر واحد، ويفضل متوسّط فوق الشكاير */
 .farm-qall-cols:not(.is-in) > .farm-qall-lab-wide { line-height: 1.25; }
@@ -5557,7 +5560,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v325';
+  var APP_VERSION = 'qatee3-v326';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
