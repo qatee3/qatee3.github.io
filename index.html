@@ -2239,6 +2239,10 @@ function farmScopeBoot() {
       /* الحساب فيه بيانات: بيانات الحساب هي اللي تفضل، ونسخة الضيف بتتحفظ لوحده */
       try { localStorage.setItem("farm.acct." + scope + ".guest.bak", JSON.stringify(current)); } catch (e) {}
     }
+    /* v318: لو الحساب فيه بيانات ومساحة الضيف فيها بيانات كمان، بنسأله الأول */
+    if (acctHas && guestHas) {
+      try { localStorage.setItem("farm.merge.pending", JSON.stringify(current)); } catch (e) {}
+    }
     /* ومساحة الضيف بتتفضى في كل الحالات، عشان الخروج يبان فاضي */
     try { localStorage.removeItem("farm.acct.guest"); } catch (e) {}
   }
@@ -5483,7 +5487,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v317';
+  var APP_VERSION = 'qatee3-v318';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -28639,11 +28643,95 @@ function SheetHost() {
         ? h(AccountPanel, { onClose: close })
         : h(SearchPanel, { onClose: close, onPick: onPick })));
 }
+/* v318: دمج بيانات مساحة الضيف في الحساب — يوم بتاريخه، وشحنة بشحنتها، من غير تكرار */
+function farmMergeKey(row, keys) {
+  if (Array.isArray(row)) return row.slice(0, keys).join("|");
+  return keys.map(function (k) { return String((row && row[k]) == null ? "" : row[k]); }).join("|");
+}
+function farmMergeGuestIntoAccount() {
+  var pending = null;
+  try { pending = JSON.parse(localStorage.getItem("farm.merge.pending") || "null"); } catch (e) { pending = null; }
+  if (!pending) return { days: 0, other: 0 };
+  var guestBarns = [];
+  try { guestBarns = (JSON.parse(pending["farm.v1"] || "{}").barns) || []; } catch (e) { guestBarns = []; }
+  var acct = { barns: [] };
+  try { acct = JSON.parse(localStorage.getItem("farm.v1") || "{}") || { barns: [] }; } catch (e) { acct = { barns: [] }; }
+  var barns = Array.isArray(acct.barns) ? acct.barns : [];
+  var addedDays = 0, addedOther = 0;
+  function addUnique(target, field, rows, keys) {
+    if (!Array.isArray(rows) || !rows.length) return;
+    var list = Array.isArray(target[field]) ? target[field] : [];
+    var have = {};
+    list.forEach(function (r) { have[farmMergeKey(r, keys)] = 1; });
+    rows.forEach(function (r) {
+      var k = farmMergeKey(r, keys);
+      if (have[k]) return;
+      list.push(r); have[k] = 1; addedOther += 1;
+    });
+    target[field] = list;
+  }
+  guestBarns.forEach(function (gb) {
+    if (!gb) return;
+    var name = String(gb.name || "").trim();
+    var target = null;
+    for (var i = 0; i < barns.length; i += 1) {
+      if (String((barns[i] && barns[i].name) || "").trim() === name) { target = barns[i]; break; }
+    }
+    if (!target) {
+      barns.push(gb);
+      addedDays += (gb.days || []).length;
+      addedOther += (gb.received || []).length + (gb.sales || []).length + (gb.meds || []).length;
+      return;
+    }
+    var haveDays = {};
+    (Array.isArray(target.days) ? target.days : []).forEach(function (d) { haveDays[farmMergeKey(d, 1)] = 1; });
+    (Array.isArray(gb.days) ? gb.days : []).forEach(function (d) {
+      var k = farmMergeKey(d, 1);
+      if (haveDays[k]) return;
+      target.days = (Array.isArray(target.days) ? target.days : []).concat([d]);
+      haveDays[k] = 1; addedDays += 1;
+    });
+    addUnique(target, "received", gb.received, 3);
+    addUnique(target, "sales", gb.sales, 3);
+    addUnique(target, "meds", gb.meds, 2);
+  });
+  try { localStorage.setItem("farm.v1", JSON.stringify({ barns: barns })); } catch (e) {}
+  try { localStorage.removeItem("farm.merge.pending"); } catch (e) {}
+  return { days: addedDays, other: addedOther };
+}
+function farmLeaveGuestAside() {
+  var pending = null;
+  try { pending = JSON.parse(localStorage.getItem("farm.merge.pending") || "null"); } catch (e) { pending = null; }
+  if (pending) {
+    try { localStorage.setItem("farm.acct.guest.bak", JSON.stringify(pending)); } catch (e) {}
+  }
+  try { localStorage.removeItem("farm.merge.pending"); } catch (e) {}
+  try { localStorage.removeItem("farm.acct.guest"); } catch (e) {}
+}
+function MergeAsk() {
+  const h = react_shim_default.createElement;
+  const [ask, setAsk] = react_shim_default.useState(function () {
+    try { return Boolean(localStorage.getItem("farm.merge.pending")); } catch (e) { return false; }
+  });
+  if (!ask) return null;
+  const done = function (added) {
+    setAsk(false);
+    try { window.location.reload(); } catch (e) {}
+    return added;
+  };
+  return h("div", { className: "farm-pop-scrim", style: { zIndex: 200 } },
+    h("div", { className: "farm-pop", dir: "rtl", role: "dialog", "aria-modal": "true", style: { top: "20vh", left: "10px", right: "10px", width: "auto", maxWidth: "340px", padding: "14px" } },
+      h("p", { className: "farm-pop-title", style: { marginBottom: "8px" } }, farmT("عندك بيانات في مساحة الزائر")),
+      h("p", { className: "farm-sheet-hint", style: { marginBottom: "12px" } }, farmT("تحب تضيفها على حسابك؟ الأيام اللي موجودة عندك مش هتتكرر، والباقي هيتضاف.")),
+      h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap" } },
+        h("button", { type: "button", className: "file-button is-compact", "data-variant": "primary", onClick: function () { farmMergeGuestIntoAccount(); done(); } }, farmT("ضيفها لحسابي")),
+        h("button", { type: "button", className: "file-button is-compact", "data-variant": "secondary", onClick: function () { farmLeaveGuestAside(); done(); } }, farmT("سيبها زي ما هي")))));
+}
 (function mountFarmSheet() {
   try {
     const host = document.getElementById("farmSheetHost");
     if (!host) return;
-    createRoot(host).render(react_shim_default.createElement(SheetHost));
+    createRoot(host).render(react_shim_default.createElement(react_shim_default.Fragment, null, react_shim_default.createElement(SheetHost), react_shim_default.createElement(MergeAsk)));
   } catch (e) {}
 })();
 
