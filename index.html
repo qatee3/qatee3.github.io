@@ -2680,6 +2680,9 @@ FARM_STRINGS.en = {
 "معامل التحويل {0} أعلى من الطبيعي (بين 1.2 و2.5). غالبًا وزن مسجل بالكيلو بدل الجرام، أو شيكارة علف مش مسجلة.": "Feed conversion {0} is higher than normal (1.2 to 2.5). Most likely a weight logged in kg instead of grams, or a feed sack not logged.",
 "معامل التحويل {0} أقل من الطبيعي (بين 1.2 و2.5). غالبًا الوزن المسجل أكبر من الحقيقة، أو في علف مش مسجل.": "Feed conversion {0} is lower than normal (1.2 to 2.5). Most likely the logged weight is higher than real, or some feed is not logged.",
 "معامل التحويل: {0}": "Feed conversion: {0}",
+"النسخة الاحتياطية": "Backup",
+"آخر نسخة بقالها {0} يوم": "The last backup is {0} days old",
+"النسخة الاحتياطية قديمة": "Backup is old",
 "عن {0}: {1}": "vs {0}: {1}",
 "علف {0} شيكارة": "feed {0} sacks",
 "نافق {0}": "deaths {0}",
@@ -5480,7 +5483,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v313';
+  var APP_VERSION = 'qatee3-v314';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -25876,6 +25879,15 @@ function buildAlerts(barns, look) {
       });
     }
   });
+  /* v314: نسخة احتياطية قديمة — تنبيه واحد للمزرعة كلها مش لكل عنبر */
+  const backupAge = backupAgeDays();
+  if (backupAge !== null && backupAge >= 7 && barns.length > 0) {
+    out.push({
+      key: `0|backup|${backupAge}`,
+      barn: farmT("النسخة الاحتياطية"),
+      text: farmTF("آخر نسخة بقالها {0} يوم", [fmtInt(backupAge)]),
+    });
+  }
   return out;
 }
 /* v302: كارت تنبيهات واحد بدل كارت لكل عنبر. العنوان بيقول العدد، وكل نوع
@@ -25885,6 +25897,7 @@ var ALERT_KINDS = [
   { key: "feed", label: "العلف قرب يخلص" },
   { key: "mort", label: "النافق بيزيد" },
   { key: "vaccine", label: "التحصين مستحق" },
+  { key: "backup", label: "النسخة الاحتياطية قديمة" },
 ];
 function alertKindOf(alert) {
   const parts = String((alert && alert.key) || "").split("|");
@@ -27997,6 +28010,20 @@ function writeAskLog(rows) {
   }
   return false;
 }
+/* v314: آخر مرة اتعملت فيها نسخة — عشان التطبيق يقول لو النسخة قديمة */
+var BACKUP_STAMP_KEY = "farm.lastbak";
+function markBackupDone() {
+  try { window.localStorage.setItem(BACKUP_STAMP_KEY, todayIso()); } catch (err) {}
+}
+function backupAgeDays() {
+  try {
+    const raw = window.localStorage.getItem(BACKUP_STAMP_KEY);
+    if (!raw || !ISO_DAY.test(raw)) return null;
+    return Math.max(0, Math.round((dayMs(todayIso()) - dayMs(raw)) / 86400000));
+  } catch (err) {
+    return null;
+  }
+}
 function farmBackupText(barns) {
   return JSON.stringify({
     app: "farm-log",
@@ -28777,6 +28804,7 @@ function Backup({
       const found = await driveFind(tok);
       if (found) await driveUpdate(tok, found.id, text);
       else await driveCreate(tok, text);
+      markBackupDone();
       setDriveNote(farmT("اتحفظت نسختك على درايف بتاعك."));
     } catch (e) {
       setDriveNote(farmT("مقدرتش أحفظ على درايف. جرّب تاني."));
@@ -28829,6 +28857,7 @@ function Backup({
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5e3);
+    markBackupDone();
     setNote(
       farmTF("جهزت ملف النسخة: {0}، حجمه {1}. دور عليه في التنزيلات بتاعة التليفون. لو مش لاقيه، اضغط \"انسخ نص النسخة\" واحفظه في رسالة لنفسك.", [fileName, sizeLabel(blob.size)]),
     );
