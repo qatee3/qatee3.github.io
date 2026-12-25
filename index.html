@@ -2672,6 +2672,9 @@ FARM_STRINGS.en = {
 "معامل التحويل {0} أعلى من الطبيعي (بين 1.2 و2.5). غالبًا وزن مسجل بالكيلو بدل الجرام، أو شيكارة علف مش مسجلة.": "Feed conversion {0} is higher than normal (1.2 to 2.5). Most likely a weight logged in kg instead of grams, or a feed sack not logged.",
 "معامل التحويل {0} أقل من الطبيعي (بين 1.2 و2.5). غالبًا الوزن المسجل أكبر من الحقيقة، أو في علف مش مسجل.": "Feed conversion {0} is lower than normal (1.2 to 2.5). Most likely the logged weight is higher than real, or some feed is not logged.",
 "معامل التحويل: {0}": "Feed conversion: {0}",
+"مسجل النهارده {0} من {1}": "{0} of {1} logged today",
+"شيكارة أقل في {0}": "one sack less in {0}",
+"شيكارة أكتر في {0}": "one sack more in {0}",
 "التحصين الاسترشادي": "Advisory vaccination plan",
 "التحصين مستحق": "Vaccination due",
 "ماريك (في المعمل)": "Marek (at the hatchery)",
@@ -3876,10 +3879,20 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-qall-cols,
 .farm-qall-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 52px 66px 56px;
-  gap: 5px;
+  /* v308: عمود الشكاير وسّع شوية عشان يستحمل زر − والرقم وزر + */
+  grid-template-columns: minmax(0, 1fr) 50px 62px 96px;
+  gap: 4px;
   align-items: center;
 }
+.farm-qall-step { display: grid; grid-template-columns: 22px minmax(0, 1fr) 22px; gap: 3px; align-items: center; }
+.farm-step {
+  min-height: 30px; padding: 0; border: 1px solid var(--ds-hairline); border-radius: 7px;
+  background: var(--farm-panel); color: var(--ds-ink); font-family: inherit;
+  font-size: 16px; font-weight: 700; line-height: 1; cursor: pointer;
+}
+.farm-step:disabled { opacity: .4; }
+.farm-qall-saved { margin: 0 0 2px; font-size: var(--farm-fs-xs); color: var(--ds-ink-2); font-weight: 600; }
+.farm-qall-row.is-saved .farm-qall-name { color: var(--ds-ink-3); }
 .farm-qall-cols {
   font-size: var(--farm-fs-xs);
   color: var(--ds-ink-2);
@@ -5424,7 +5437,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v307';
+  var APP_VERSION = 'qatee3-v308';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -30331,6 +30344,7 @@ function QuickEntry({ barns, onSaveDays, onAddFeeds, disabled }) {
   const setField = (index, field, value) => {
     setRows({ ...rows, [index]: { ...(rows[index] || {}), [field]: value } });
   };
+  const savedCount = barns.filter((barn, index) => savedRows[index]).length;
   const rowSacks = (index) => {
     if (savedRows[index]) return savedRows[index].sacks;
     return Number((rows[index] || {}).sacks) || 0;
@@ -30484,6 +30498,13 @@ function QuickEntry({ barns, onSaveDays, onAddFeeds, disabled }) {
       react_shim_default.createElement("span", null, farmT("نوع العلف")),
       react_shim_default.createElement("span", null, farmT("شكاير")),
     ),
+    savedCount > 0
+      ? react_shim_default.createElement(
+          "p",
+          { className: "farm-qall-saved" },
+          farmTF("مسجل النهارده {0} من {1}", [fmtInt(savedCount), fmtInt(barns.length)]),
+        )
+      : null,
     react_shim_default.createElement(
       "div",
       { className: "farm-qall-list" },
@@ -30492,18 +30513,11 @@ function QuickEntry({ barns, onSaveDays, onAddFeeds, disabled }) {
         const name = quickHouseName(barn, index);
         return react_shim_default.createElement(
           "div",
-          { className: "farm-qall-row", key: index },
+          { className: "farm-qall-row" + (saved ? " is-saved" : ""), key: index },
           react_shim_default.createElement(
             "div",
             { className: "farm-qall-name" },
             react_shim_default.createElement("bdi", null, name),
-            saved
-              ? react_shim_default.createElement(
-                  "span",
-                  { className: "farm-qall-tag" },
-                  farmT("مسجل"),
-                )
-              : null,
           ),
           react_shim_default.createElement("input", {
             className: "farm-input farm-qall-input",
@@ -30528,17 +30542,43 @@ function QuickEntry({ barns, onSaveDays, onAddFeeds, disabled }) {
                 onChange: (type) => setField(index, "type", type),
                 disabled,
               }),
-          react_shim_default.createElement("input", {
-            className: "farm-input farm-qall-input",
-            type: "text",
-            inputMode: "decimal",
-            dir: "ltr",
-            value: saved ? String(saved.sacks) : (rows[index] || {}).sacks || "",
-            placeholder: "0",
-            "aria-label": farmTF("شكاير العلف في {0}", [name]),
-            disabled: disabled || Boolean(saved),
-            onChange: (event) => setField(index, "sacks", cleanNumber(event.target.value)),
-          }),
+          react_shim_default.createElement(
+            "div",
+            { className: "farm-qall-step" },
+            react_shim_default.createElement(
+              "button",
+              {
+                type: "button",
+                className: "farm-step",
+                disabled: disabled || Boolean(saved),
+                "aria-label": farmTF("شيكارة أقل في {0}", [name]),
+                onClick: () => setField(index, "sacks", String(Math.max(0, rowSacks(index) - 1))),
+              },
+              "\u2212",
+            ),
+            react_shim_default.createElement("input", {
+              className: "farm-input farm-qall-input",
+              type: "text",
+              inputMode: "decimal",
+              dir: "ltr",
+              value: saved ? String(saved.sacks) : (rows[index] || {}).sacks || "",
+              placeholder: "0",
+              "aria-label": farmTF("شكاير العلف في {0}", [name]),
+              disabled: disabled || Boolean(saved),
+              onChange: (event) => setField(index, "sacks", cleanNumber(event.target.value)),
+            }),
+            react_shim_default.createElement(
+              "button",
+              {
+                type: "button",
+                className: "farm-step",
+                disabled: disabled || Boolean(saved),
+                "aria-label": farmTF("شيكارة أكتر في {0}", [name]),
+                onClick: () => setField(index, "sacks", String(rowSacks(index) + 1)),
+              },
+              "+",
+            ),
+          ),
         );
       }),
     ),
