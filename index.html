@@ -3974,12 +3974,20 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 /* v325: خانات نوع العلف وعنوانها يزحوا شمال حبة، يقربوا من زر − بتاع الشكاير
    بمسافة 7px (كانت 12) — مش لازقين، والباقي زي ما هو. التحريك بصري، فالأعمدة نفسها
    ما اتغيرتش والشكاير لسه متوسطة تحت عنوانها. */
-.farm-qall-cols:not(.is-in) > span:nth-child(4),
-.farm-qall-row:not(.is-in) > .farm-type-chip,
-.farm-qall-row:not(.is-in) > .farm-qall-type { transform: translateX(-10px); }
+/* v328: الزر الظاهر بتاع نوع العلف بيتحاذى على آخر الخانة (ناحية الشكاير)، فالفراغ
+   اللي بيتشاف بينه وبين زر − يبقى 2px بالظبط، والمسافة الكبيرة تفضل ناحية نافق.
+   العنوان بيتوسّط على الزر الظاهر مش على الخانة. */
+.farm-qall-row:not(.is-in) > .farm-type-chip { transform: translateX(-4px); justify-content: flex-end; }
+.farm-qall-row:not(.is-in) > .farm-qall-type { transform: translateX(-4px); }
+.farm-qall-cols:not(.is-in) > span:nth-child(4) { transform: translateX(-19.5px); }
 /* v325: «الشكاير المستهلكة» أطول من عمود الشكاير (84px)، فبنصغر خط العنوان ده لوحده
    ونسيبه سطر واحد، ويفضل متوسّط فوق الشكاير */
-.farm-qall-cols:not(.is-in) > .farm-qall-lab-wide { line-height: 1.25; }
+.farm-qall-cols:not(.is-in) > .farm-qall-lab-wide,
+.farm-qall-row:not(.is-in) > .farm-qall-step { line-height: 1.25; }
+/* v327: عمود الشكاير المستهلكة كله (العنوان وخانات − 0 +) يزح 6px يمين، فالمسافة
+   بينه وبين نافق تبقى 12px، ونوع العلف يزح معاه بنفس المقدار فتفضل 2px بين البادئ و− */
+.farm-qall-cols:not(.is-in) > .farm-qall-lab-wide,
+.farm-qall-row:not(.is-in) > .farm-qall-step { transform: translateX(6px); }
 .farm-qall .farm-field-wide { flex-direction: row; align-items: center; gap: 8px; }
 .farm-qall .farm-field-wide .farm-field-label { flex: 0 0 auto; }
 .farm-qall .farm-field-wide .farm-date { flex: 0 0 auto; grid-template-columns: 52px 52px 72px; }
@@ -5560,7 +5568,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v326';
+  var APP_VERSION = 'qatee3-v328';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
