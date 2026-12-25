@@ -3959,6 +3959,12 @@ html[data-farm-page="quick"] .farm-qall { display: flex; flex-direction: column;
 .farm-qall-row.is-in { grid-template-columns: minmax(0, 1fr) 66px 56px; }
 .farm-qall-cols.is-in > span:nth-child(2),
 .farm-qall-cols.is-in > span:nth-child(3) { text-align: center; }
+.farm-qall-sep.is-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  width: 100%; border: 0; border-top: 1px solid var(--ds-hairline); background: transparent;
+  font-family: inherit; text-align: start; cursor: pointer;
+}
+.farm-qall-sep.is-toggle[aria-expanded="true"] .farm-collapse-chev { transform: rotate(180deg); }
 .farm-qall-sep { margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--ds-hairline); font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); }
 .farm-qall-note { margin: 0; font-size: var(--farm-fs-sm); color: var(--ds-ink-2); }
 
@@ -5470,7 +5476,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   window.addEventListener('online', function () { outboxFlush(); });
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v311';
+  var APP_VERSION = 'qatee3-v312';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -30428,6 +30434,7 @@ function QuickEntry({ barns, onSaveDays, onAddFeeds, disabled }) {
   const [inRows, setInRows] = react_shim_default.useState({});
   const [inTypes, setInTypes] = react_shim_default.useState({});
   const [inNote, setInNote] = react_shim_default.useState("");
+  const [feedOpen, setFeedOpen] = react_shim_default.useState(false);
   const date = isoDate(day, month, year);
   const savedRows = {};
   if (date) {
@@ -30700,12 +30707,31 @@ function QuickEntry({ barns, onSaveDays, onAddFeeds, disabled }) {
       ),
     ),
     note ? react_shim_default.createElement("p", { className: "farm-qall-note" }, note) : null,
+    /* v312: قسم العلف الوارد بيتطوى — أغلب الأيام مفيش شحنة */
     react_shim_default.createElement(
-      "p",
-      { className: "farm-qall-sep" },
+      "button",
+      {
+        type: "button",
+        className: "farm-qall-sep is-toggle",
+        "aria-expanded": feedOpen ? "true" : "false",
+        onClick: () => setFeedOpen((prev) => !prev),
+      },
       farmT("العلف الوارد لكل العنابر"),
+      react_shim_default.createElement(
+        "span",
+        { className: "farm-collapse-chev", "aria-hidden": "true" },
+        react_shim_default.createElement(
+          "svg",
+          { viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" },
+          react_shim_default.createElement("path", { d: "M6 9l6 6 6-6" }),
+        ),
+      ),
     ),
-    react_shim_default.createElement(
+    feedOpen
+      ? react_shim_default.createElement(
+          react_shim_default.Fragment,
+          null,
+          react_shim_default.createElement(
       "div",
       { className: "farm-qall-cols is-in" },
       react_shim_default.createElement("span", null, farmT("العنبر")),
@@ -30764,6 +30790,8 @@ function QuickEntry({ barns, onSaveDays, onAddFeeds, disabled }) {
         farmT("حفظ العلف الوارد لكل العنابر"),
       ),
     ),
+        )
+      : null,
     inNote ? react_shim_default.createElement("p", { className: "farm-qall-note" }, inNote) : null,
     ask
       ? react_shim_default.createElement(ConfirmDialog, {
