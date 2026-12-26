@@ -113,14 +113,15 @@
       <span>مفيش بيانات محفوظة على الجهاز ده من النسخة القديمة. تقدر تفتح التطبيق الجديد على طول.</span>
     </div>
 
-    <button class="btn btn-primary" id="download" type="button">نزّل بياناتي</button>
+    <button class="btn btn-primary" id="move" type="button">انقل بياناتي للعنوان الجديد</button>
     <a class="btn btn-ghost" id="openNew" href="https://qatee3.pages.dev/">افتح التطبيق في عنوانه الجديد</a>
+    <button class="btn btn-ghost" id="download" type="button">نزّل نسخة على تليفونك كمان</button>
     <button class="btn btn-ghost" id="downloadOthers" type="button" hidden>نزّل بقية الحسابات</button>
 
     <ol class="steps">
-      <li><b>نزّل بياناتي</b> هنا، وخلي الملف على تليفونك.</li>
-      <li><b>افتح التطبيق الجديد</b> من اللينك فوق، وضيفه للشاشة الرئيسية.</li>
-      <li>من التطبيق الجديد اختار <b>استرجع نسختك الاحتياطية</b> واختار الملف اللي نزّلته.</li>
+      <li>اضغط <b>انقل بياناتي</b> — هيفتح التطبيق الجديد وبياناتك معاه.</li>
+      <li>وافق على النقل جوه التطبيق، وهتلاقي عنابرك وأيامك زي ما هي.</li>
+      <li>لو حبيت، <b>نزّل نسخة</b> على تليفونك كاحتياطي في أي وقت.</li>
     </ol>
 
     <p class="note" id="status" aria-live="polite">بياناتك مش بتتبعت لأي حد. الصفحة دي مش بتوصل بالنت خالص — كل حاجة بتتقرا من التليفون وتتحفظ في ملف عندك.</p>
@@ -149,6 +150,55 @@
   var dlBtn = el('download'), dlOthers = el('downloadOthers'), status = el('status');
   var openNew = el('openNew');
   if (openNew) openNew.setAttribute('href', NEW_HOME);
+
+  /* v374: جسر النقل — البيانات بتتحول base64 في الهاش، مش بتروح أي سيرفر */
+  var moveBtn = el('move');
+  function b64url(bytes) {
+    var bin = '', i;
+    for (i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function packPayload(obj) {
+    var text = JSON.stringify(obj);
+    var enc = new TextEncoder().encode(text);
+    if (window.CompressionStream) {
+      try {
+        var stream = new Blob([enc]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+        return new Response(stream).arrayBuffer().then(function (buf) {
+          return 'z' + b64url(new Uint8Array(buf));
+        }).catch(function () { return 'r' + b64url(enc); });
+      } catch (e) {}
+    }
+    return Promise.resolve('r' + b64url(enc));
+  }
+  /* v374: بناخد نسخة خام من نفس مفاتيح التطبيق القديم، عشان اللي مش بيتغطى
+     بالنسخة الاحتياطية (زي سجل التبن والأرشيف والإعدادات) يوصل زي ما هو */
+  var RAW_KEYS = ['farm.v1', 'farm.archive', 'qatee3.hay.v1', 'qatee3.hay.ledger', 'qatee3.ask.v1',
+    'farm.look', 'farm.theme', 'farm.scope.active'];
+  function readRaw() {
+    var out = {};
+    for (var i = 0; i < RAW_KEYS.length; i += 1) {
+      var k = RAW_KEYS[i];
+      var v = get(k);
+      if (v !== null && v !== undefined && v !== '') out[k] = v;
+    }
+    return out;
+  }
+  function moveData() {
+    var backup = buildBackup(readLiveStore());
+    backup.raw = readRaw();
+    var c = countData(backup);
+    if (!hasAnything(c)) { say('مفيش بيانات على الجهاز ده تنقلها. افتح التطبيق الجديد من اللينك فوق.'); return; }
+    if (moveBtn) { moveBtn.disabled = true; moveBtn.textContent = 'بجهّز بياناتك…'; }
+    packPayload(backup).then(function (payload) {
+      say('بفتح التطبيق الجديد وبياناتك معاك…');
+      location.href = NEW_HOME + '#import=' + payload;
+    }).catch(function () {
+      if (moveBtn) { moveBtn.disabled = false; moveBtn.textContent = 'انقل بياناتي للعنوان الجديد'; }
+      say('مش قادر أجهّز البيانات. جرّب تنزّل النسخة واسترجعها في التطبيق الجديد.');
+    });
+  }
+  if (moveBtn) moveBtn.addEventListener('click', moveData);
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function parse(raw) { try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
