@@ -1633,6 +1633,7 @@ html[data-farm-page="about"] .farm-contact { display: flex !important; }
 .farm-about-intro { display: none; }
 html[data-farm-page="about"] .farm-about-intro { display: flex; flex-direction: column; gap: 10px; }
 .farm-about-title { margin: 0; font-size: calc(var(--farm-fs) + 3px); font-weight: 700; color: var(--ds-ink); }
+.farm-about-ver { margin: -6px 0 0; font-size: var(--farm-fs-xs); font-weight: 400; color: var(--ds-ink-2); }
 .farm-about-intro p { margin: 0; }
 .farm-about-list { margin: 0; padding-inline-start: 22px; list-style: disc outside; }
 .farm-about-intro li { font-size: var(--farm-fs); line-height: 1.6; margin: 0 0 4px; }
@@ -2755,6 +2756,7 @@ FARM_STRINGS.en = {
 "الإعدادات": "Settings",
 "النسخ الاحتياطي": "Backup",
 "عن التطبيق": "About the app",
+"الإصدار: {0}": "Version: {0}",
 "قيّم التطبيق": "Rate the app",
 "قيّم التطبيق من 1 لـ 5": "Rate the app from 1 to 5",
 "التقييم": "Rating",
@@ -5613,7 +5615,10 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v360';
+  var APP_VERSION = 'qatee3-v361';
+  /* v361: رقم الإصدار يظهر في صفحة «عن التطبيق» — مصدره نفس الثابت، مش مكتوب بإيد */
+  var APP_VERSION_NO = (function () { var m = /v(\d+)\s*$/.exec(APP_VERSION); return m ? m[1] : APP_VERSION; })();
+  try { window.__FARM_APP_VERSION__ = APP_VERSION; window.__FARM_APP_VERSION_NO__ = APP_VERSION_NO; } catch (e) {}
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -33117,6 +33122,11 @@ function App() {
           "h2",
           { className: "farm-about-title" },
           farmT("برنامج قطيع"),
+        ),
+        react_shim_default.createElement(
+          "p",
+          { className: "farm-about-ver" },
+          farmTF("الإصدار: {0}", [window.__FARM_APP_VERSION_NO__ || ""]),
         ),
         react_shim_default.createElement(
           "p",
