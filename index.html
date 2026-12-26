@@ -4199,13 +4199,17 @@ html[data-farm-page="daily"] .farm-alerts { display: block; }
 .farm-compare-note { margin: 0 0 10px; font-size: var(--farm-fs-xs); line-height: 1.6; color: var(--ds-ink-2); }
 .farm-compare-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--ds-hairline); border-radius: 10px; background: var(--farm-card); }
 .farm-compare-table { border-collapse: separate; border-spacing: 0; min-width: 1160px; width: 100%; font-size: var(--farm-fs-xs); }
-.farm-compare-table th, .farm-compare-table td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--ds-hairline); }
+.farm-compare-table th, .farm-compare-table td { padding: 6px 10px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--ds-hairline); }
+/* v359: أرقام الخلايا عريضة ووسط الخلية، وعمود اسم العنبر بس يفضل على اليمين */
+html body .farm-compare-table tbody td { font-weight: 700; }
+html body .farm-compare-table th:first-child,
+html body .farm-compare-table td:first-child { text-align: right; }
 .farm-compare-table thead th { font-size: var(--farm-fs-sm); font-weight: 700; color: var(--ds-ink); background: var(--farm-panel); }
 .farm-compare-table tbody tr:last-child td { border-bottom: 0; }
 /* v354: فرق وزن الفرخ عن القياسي — سطر صغير تحت الرقم جوه نفس العمود */
 .farm-compare-sub { display: block; margin-top: 2px; font-size: calc(var(--farm-fs-xs) - 1px); font-weight: 400; color: var(--ds-ink-2); }
 /* v355: عنوان العمود الطويل على سطرين — الأصل فوق والكلمة المكمّلة تحته بخط أصغر باهت */
-.farm-compare-th-sub { display: block; margin-top: 1px; font-size: calc(var(--farm-fs-xs) - 1px); font-weight: 400; color: var(--ds-ink-2); }
+.farm-compare-th-sub { display: block; margin-top: 1px; font-family: inherit; font-size: calc(var(--farm-fs-xs) + 1px); font-weight: 700; line-height: 1.4; color: inherit; opacity: .82; }
 /* v356: مؤشر معامل التحويل — أخضر للقليل، أصفر للمتوسط، أحمر هادي للعالي (القليل هو الأحسن) */
 :root, html[data-farm-theme="light"] {
   --farm-fcr-good-bg: rgba(74, 124, 89, .15);  --farm-fcr-good-ink: #2c5a3c;  --farm-fcr-good-dot: #4a7c59;
@@ -4227,6 +4231,8 @@ html[data-farm-theme="night"] {
 .farm-fcr.is-bad .farm-fcr-dot { background: var(--farm-fcr-bad-dot); }
 .farm-compare-table th:first-child, .farm-compare-table td:first-child { position: sticky; right: 0; z-index: 2; background: var(--farm-card); box-shadow: -1px 0 0 var(--ds-hairline); font-weight: 700; color: var(--ds-ink); }
 .farm-compare-table thead th:first-child { background: var(--farm-panel); z-index: 3; }
+/* v360: عمود اسم العنبر ياخد نفس لون صف العناوين — يفصل البيانات الثابتة عن المتغيّرة (خلفية معتمة عشان الـsticky) */
+html body .farm-compare-table tbody td:first-child { background: var(--farm-panel); }
 .farm-compare-dash { color: var(--ds-ink-2); }
 .farm-compare-total td { background: var(--farm-panel); font-weight: 700; color: var(--ds-ink); border-top: 1px solid var(--ds-hairline); }
 .farm-compare-total td:first-child { background: var(--farm-panel); }
@@ -5607,7 +5613,7 @@ html[data-farm-theme="night"] .farm-select { box-shadow: inset 0 1px 2px rgba(0,
   })();
 
   /* ---------- v118: update notice ---------- */
-  var APP_VERSION = 'qatee3-v356';
+  var APP_VERSION = 'qatee3-v360';
   var updateBar = el('farmUpdate');
   var updateGo = el('farmUpdateGo');
   var typedFields = [];
@@ -20862,6 +20868,7 @@ function calcFarm(barns) {
   let soldKg = 0;
   let soldCount = 0;
   let remainingBirds = 0;
+  let maxAge = 0;
   let producedKg = 0;
   let birdsKg = 0;
   let birdsKgBarns = 0;
@@ -20884,6 +20891,7 @@ function calcFarm(barns) {
     soldKg += row.soldKg ?? 0;
     soldCount += row.soldCount ?? 0;
     remainingBirds += row.remainingBirds ?? 0;
+    if ((row.age || 0) > maxAge) maxAge = row.age || 0;
     producedKg += row.producedKg ?? 0;
     if (row.birdsKg !== null && row.birdsKg !== void 0) {
       birdsKg += row.birdsKg;
@@ -20913,6 +20921,7 @@ function calcFarm(barns) {
     soldKg: round2(soldKg),
     soldCount,
     remainingBirds,
+    maxAge,
     producedKg,
     birdsKg: birdsKgBarns > 0 ? birdsKg : null,
     fcr: producedKg > 0 && kg > 0 ? kg / producedKg : null,
@@ -24086,6 +24095,8 @@ function WeightSample({ barn, disabled, onSaveDay }) {
    اللون مش لوحده: جنبه نقطة، والقيمة نفسها بتفضل مكتوبة. */
 var FCR_GOOD_MAX = 1.6;
 var FCR_MID_MAX = 1.8;
+/* v357: التلوين يبدأ من يوم 21 — قبل كده معامل التحويل بيطلع منخفض طبيعي فبيتساب بدون لون */
+var FCR_COLOR_MIN_AGE = 21;
 function fcrTone(value) {
   if (value === null || value === void 0 || !isFinite(value)) return "";
   /* اللون بيتحدد على الرقم اللي بيتعرض (منزلتين) عشان اللون يطابق الأرقام اللي قدام المستخدم */
@@ -24094,7 +24105,8 @@ function fcrTone(value) {
   if (shown <= FCR_MID_MAX) return "mid";
   return "bad";
 }
-function fcrPill(value, text) {
+function fcrPill(value, text, age) {
+  if (!(Number(age) >= FCR_COLOR_MIN_AGE)) return text;
   var tone = fcrTone(value);
   if (!tone) return text;
   return react_shim_default.createElement(
@@ -24335,7 +24347,7 @@ function CompareTable({ barns }) {
               react_shim_default.createElement(
                 "td",
                 { key: "fcr" },
-                row.fcr === null ? dash() : fcrPill(row.fcr, ltr(fmtTwo(row.fcr))),
+                row.fcr === null ? dash() : fcrPill(row.fcr, ltr(fmtTwo(row.fcr)), row.age),
               ),
             );
             return react_shim_default.createElement(
@@ -24433,7 +24445,7 @@ function CompareTable({ barns }) {
                 react_shim_default.createElement(
                   "td",
                   { key: "fcr" },
-                  farm.fcr === null ? dash() : fcrPill(farm.fcr, ltr(fmtTwo(farm.fcr))),
+                  farm.fcr === null ? dash() : fcrPill(farm.fcr, ltr(fmtTwo(farm.fcr)), farm.maxAge),
                 ),
               )
             : null,
@@ -27239,7 +27251,7 @@ function BarnCard({
                       tone: "plain",
                       label:
                         farmT("\u0645\u0639\u0627\u0645\u0644 \u0627\u0644\u062A\u062D\u0648\u064A\u0644 (\u0627\u0644\u0645\u0633\u062A\u0647\u0644\u0643 \xF7 \u0627\u0644\u0644\u062D\u0645)"),
-                      value: row.fcr === null ? "\u2014" : fcrPill(row.fcr, fmtTwo(row.fcr)),
+                      value: row.fcr === null ? "\u2014" : fcrPill(row.fcr, fmtTwo(row.fcr), row.age),
                       note:
                         row.fcr === null || row.soldCount <= 0
                           ? void 0
@@ -33636,6 +33648,7 @@ function App() {
                           { dir: "ltr" },
                           fmtTwo(farm.fcr),
                         ),
+                        farm.maxAge,
                       ),
                 ),
               )
@@ -33655,7 +33668,7 @@ function App() {
                   /* @__PURE__ */ react_shim_default.createElement(Row, {
                     tone: "plain",
                     label: farmT("إجمالي معامل التحويل"),
-                    value: farm.fcr === null ? "\u2014" : fcrPill(farm.fcr, fmtTwo(farm.fcr)),
+                    value: farm.fcr === null ? "\u2014" : fcrPill(farm.fcr, fmtTwo(farm.fcr), farm.maxAge),
                     note:
                       farm.fcr === null
                         ? farmT("سجل العلف والأوزان الأول")
@@ -33750,6 +33763,23 @@ function App() {
                         note: farmT("على الكتاكيت الحية"),
                       })
                     : null,
+                  /* v358: متوسط استهلاك الفرخة بقى جوه قسم العلف بدل ما كان قسم لوحده */
+                  /* @__PURE__ */ react_shim_default.createElement(Row, {
+                    tone: "plain",
+                    label: farmT("متوسط استهلاك الفرخة"),
+                    value:
+                      farm.feedPerBird === null
+                        ? "\u2014"
+                        : fmtTwo(farm.feedPerBird),
+                    unit:
+                      farm.feedPerBird === null
+                        ? void 0
+                        : farmT("كيلو"),
+                    note:
+                      farm.feedPerBird === null
+                        ? void 0
+                        : farmTF("= {0} كيلو علف \u00F7 {1} كتكوت حي", [fmtInt(farm.kg), fmtInt(farm.alive)]),
+                  }),
                 ),
               }),
               /* @__PURE__ */ react_shim_default.createElement(Section, {
@@ -33838,25 +33868,6 @@ function App() {
                         : void 0,
                   }),
                 ),
-              }),
-              /* @__PURE__ */ react_shim_default.createElement(Section, {
-                title: farmT("متوسط استهلاك الفرخة"),
-                rows: /* @__PURE__ */ react_shim_default.createElement(Row, {
-                  tone: "plain",
-                  label: farmT("متوسط استهلاك الفرخة"),
-                  value:
-                    farm.feedPerBird === null
-                      ? "\u2014"
-                      : fmtTwo(farm.feedPerBird),
-                  unit:
-                    farm.feedPerBird === null
-                      ? void 0
-                      : farmT("كيلو"),
-                  note:
-                    farm.feedPerBird === null
-                      ? void 0
-                      : farmTF("= {0} كيلو علف \u00F7 {1} كتكوت حي", [fmtInt(farm.kg), fmtInt(farm.alive)]),
-                }),
               }),
               /* @__PURE__ */ react_shim_default.createElement(Section, {
                 title: farmT("الأوزان"),
